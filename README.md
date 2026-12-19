@@ -1,23 +1,61 @@
-# bakalauras2027
+# Baigiamasis bakalauro darbas
 
-To install dependencies:
+## Tematika
 
-```bash
-bun install
+Baigiamoji darbo tema yra kalbinių žemėlapių nuotraukų skaitmenizacija ir suskaitmenintų duomenų agregacija bei
+pateikimas vartotojui.
+
+## Tikslas
+
+Pagrindiniai projekto tikslai:  
+* Turėti internetinį puslapį, kurio pagalba būtų galima skaitmenizuoti žemėlapių duomenis (su ribota prieiga)
+* Turėti puslapius, kuriuose būtų galima peržiūrėti suskaitmenintus žemėlapius
+* Turėti galimybę peržiūrėti agreguotus duomenis (pavyzdžiui peržiūrėti visus persidengčius taškus pagal legendas iš 
+skirtingų žemėlapių), tiek žemėlapio formatu, tiek pateiktus JSON formatu.
+* Sukurti būdą, kuris leistų įterpti jau sugenuortus žemėlapius ir jų pjūvius į nesusijusius puslapius.
+
+## Duomenys
+
+Projektui naudojami duomenys yra tarminių žemėlapių nuotraukos iš
+[Lietuvos muziejų kolekcijos (limis)](https://www.limis.lt/valuables/e/283441382/364210064?menuIndex=2&digitalObjectId=364210077).  
+![Žemėlapio pavyzdys](https://www.limis.lt/api/media/image/364238667/364238692/false)  
+Žemėlapio pavyzdys  
+
+Kiekviename žemėlapyje yra virš 700 kalbinių punktų, kurie naudojant įvairius raštus būna pažymėti pagal legendą.
+
+## Susiję projektai
+
+Suskaitmenizuoti žemėlapiai taip pat yra pasiekimi ir
+[Lietuvių kalbos instututo svetainėje](https://gis.lki.lt/portal/apps/experiencebuilder/experience/?id=7207c67234e14cf78e1e2384e408cc3a),
+tačiau juos galima tik peržiūrėti akimis atskirai po vieną - nėra galimybių perdengti kelių žemėlapių ar operuoti
+duomenis laisvai.
+
+## Projekto struktūra ir implementacija
+
+Projektas yra vystomas iteracijomis pagal [planą](https://github.com/users/Voldemortas/projects/5/views/1) ir kiekviena
+užduotis yra padaroma savo branch'e, tada sumerg'inama į masterį
+
+### Failų struktūra
+
+```
+/docs - įvairios diagramos ir dokumentacija
+/src - kodas
 ```
 
-To run:
+<!-- 
+## Live peržiūra
+Gyvai projektą galima peržiūrėti [https://bakalaurinis.andriaus.lt]
+-->
 
-```bash
-bun run index.ts
-```
+<!--
+## Naudojamos technologijos ir bibliotekos:
 
-To type check:
+* [bun](https://bun.sh) (v 1.5.0)
+* [typescript](https://www.typescriptlang.org/) (v 7.1.0)
+* [sqlite](https://www.sqlite.org/releaselog/3_55_0.html) (v. 3.55.0)
+* [react](https://react.dev/) (v 19.3)
+--->
 
-```bash
-bun check
-```
+---
 
-Run `bun lint` to find problems in the code and `bun fmt` to format it.
-
-This project was created using `bun init` in bun v1.5.0. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+Andrius Simanaitis, 2026-2027
