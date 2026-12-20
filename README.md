@@ -7,19 +7,20 @@ pateikimas vartotojui.
 
 ## Tikslas
 
-Pagrindiniai projekto tikslai:  
-* Turėti internetinį puslapį, kurio pagalba būtų galima skaitmenizuoti žemėlapių duomenis (su ribota prieiga)
-* Turėti puslapius, kuriuose būtų galima peržiūrėti suskaitmenintus žemėlapius
-* Turėti galimybę peržiūrėti agreguotus duomenis (pavyzdžiui peržiūrėti visus persidengčius taškus pagal legendas iš 
-skirtingų žemėlapių), tiek žemėlapio formatu, tiek pateiktus JSON formatu.
-* Sukurti būdą, kuris leistų įterpti jau sugenuortus žemėlapius ir jų pjūvius į nesusijusius puslapius.
+Pagrindiniai projekto tikslai:
+
+- Turėti internetinį puslapį, kurio pagalba būtų galima skaitmenizuoti žemėlapių duomenis (su ribota prieiga)
+- Turėti puslapius, kuriuose būtų galima peržiūrėti suskaitmenintus žemėlapius
+- Turėti galimybę peržiūrėti agreguotus duomenis (pavyzdžiui peržiūrėti visus persidengčius taškus pagal legendas iš
+  skirtingų žemėlapių), tiek žemėlapio formatu, tiek pateiktus JSON formatu.
+- Sukurti būdą, kuris leistų įterpti jau sugenuortus žemėlapius ir jų pjūvius į nesusijusius puslapius.
 
 ## Duomenys
 
 Projektui naudojami duomenys yra tarminių žemėlapių nuotraukos iš
 [Lietuvos muziejų kolekcijos (limis)](https://www.limis.lt/valuables/e/283441382/364210064?menuIndex=2&digitalObjectId=364210077).  
 ![Žemėlapio pavyzdys](https://www.limis.lt/api/media/image/364238667/364238692/false)  
-Žemėlapio pavyzdys  
+Žemėlapio pavyzdys
 
 Kiekviename žemėlapyje yra virš 700 kalbinių punktų, kurie naudojant įvairius raštus būna pažymėti pagal legendą.
 
@@ -42,7 +43,7 @@ užduotis yra padaroma savo branch'e, tada sumerg'inama į masterį
 /src - kodas
 ```
 
-<!-- 
+<!--
 ## Live peržiūra
 Gyvai projektą galima peržiūrėti [https://bakalaurinis.andriaus.lt]
 -->
