@@ -1,5 +1,9 @@
 # Baigiamasis bakalauro darbas
 
+[![Tests](https://github.com/Voldemortas/bakalauras2027/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/Voldemortas/bakalauras2027/actions/workflows/test.yml)
+[![Coverage: lines](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/Voldemortas/a143dc3bb4fc17fcff8a5a7a232004a1/raw/bakalauras2027-coverage-lines.json)](https://github.com/Voldemortas/bakalauras2027/actions/workflows/test.yml)
+[![Coverage: functions](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/Voldemortas/a143dc3bb4fc17fcff8a5a7a232004a1/raw/bakalauras2027-coverage-functions.json)](https://github.com/Voldemortas/bakalauras2027/actions/workflows/test.yml)
+
 ## Tematika
 
 Baigiamoji darbo tema yra kalbinių žemėlapių nuotraukų skaitmenizacija ir suskaitmenintų duomenų agregacija bei
