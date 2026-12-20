@@ -39,7 +39,7 @@ jobs:
 
       - name: Update lines coverage badge
         if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-        uses: schneegans/dynamic-badges-action@v1
+        uses: schneegans/dynamic-badges-action@v1.9.0
         with:
           auth: ${{ secrets.GIST_TOKEN }}
           gistID: ${{ secrets.GIST_ID }}
@@ -50,7 +50,7 @@ jobs:
 
       - name: Update functions coverage badge
         if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-        uses: schneegans/dynamic-badges-action@v1
+        uses: schneegans/dynamic-badges-action@v1.9.0
         with:
           auth: ${{ secrets.GIST_TOKEN }}
           gistID: ${{ secrets.GIST_ID }}
