@@ -8,7 +8,7 @@ if (!GlobalRegistrator.isRegistered) {
   GlobalRegistrator.register()
 }
 
-;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
 
 describe('Landing', () => {
   test('clicking the toggle switches off to on', async () => {
