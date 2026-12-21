@@ -22,11 +22,17 @@ Pagrindiniai projekto tikslai:
 ## Duomenys
 
 Projektui naudojami duomenys yra tarminių žemėlapių nuotraukos iš
-[Lietuvos muziejų kolekcijos (limis)](https://www.limis.lt/valuables/e/283441382/364210064?menuIndex=2&digitalObjectId=364210077).  
-![Žemėlapio pavyzdys](https://www.limis.lt/api/media/image/364238667/364238692/false)  
+[Lietuvių kalbos instituto atvirųjų duomenų platformos](https://atviri-duomenys.lki.lt/).
+![Žemėlapio pavyzdys](https://images.andriaus.lt/images/50e526a6-c4d8-49c9-bdce-07eb4feb523a/1301x962.webp)
 Žemėlapio pavyzdys
 
 Kiekviename žemėlapyje yra virš 700 kalbinių punktų, kurie naudojant įvairius raštus būna pažymėti pagal legendą.
+
+### Naudojimo sąlygos
+
+Naudojami duomenys atverti pagal [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.lt)
+licenciją, todėl šiame projekte juos leidžiama naudoti ir dalintis. Naudojant duomenis nurodoma LKI atvertų duomenų
+autorystė, pateikiama nuoroda į licenciją ir pažymimi atlikti pakeitimai (jei jų yra).
 
 ## Susiję projektai
 
