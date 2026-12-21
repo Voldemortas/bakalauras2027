@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+
+title Bazinių geoduomenų paruošimo veiklos diagrama
+
+|Autorius|
+start
+:Nubraižyti žemėlapio kontūrą\n(`geo/base.svg`);
+:Sužymėti kalbinius punktus su ID\n(`geo/base.svg`);
+:Suvesti punktų metaduomenis\n(`geo/points.toml`);
+:Paleisti generavimo skriptą;
+
+|Generavimo skriptas|
+:Nuskaityti `geo/base.svg`\n(kontūras, punktų ID ir koordinatės);
+:Nuskaityti `geo/points.toml`\n(punktų metaduomenys);
+:Patikrinti punktų ID atitikimą\ntarp SVG ir TOML;
+:Sugeneruoti Voronoi poligonus\npagal žemėlapio kontūrą;
+:Įrašyti rezultatą į\n`artifacts/voronoi.svg`;
+
+|Autorius|
+:Peržiūrėti sugeneruotą rezultatą;
+stop
+
+@enduml
