@@ -9,7 +9,9 @@ async function waitForServer() {
     try {
       const res = await fetch(`http://localhost:${PORT}/`)
       if (res.ok) return
-    } catch {}
+    } catch {
+      // Server may not be ready yet; retry until timeout.
+    }
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
   throw new Error('server did not start')
