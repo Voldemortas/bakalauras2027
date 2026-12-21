@@ -1,0 +1,97 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+title Naudotojų atvejų diagrama - Kalbinių žemėlapių sistema
+
+actor "Lankytojas" as L
+actor "Redaktorius" as R
+
+R --|> L
+
+rectangle "Kalbinių žemėlapių sistema" {
+
+  package "Žemėlapiai" {
+    usecase "Peržiūrėti žemėlapių\nsąrašą" as UC_L1
+    usecase "Filtruoti žemėlapius\npagal pavadinimą" as UC_L2
+    usecase "Peržiūrėti žemėlapį" as UC_L3
+    usecase "Įkelti žemėlapį" as UC_R3
+    usecase "Skaitmenizuoti žemėlapį\n(sužymėti punktų reikšmes)" as UC_R4
+    usecase "Redaguoti žemėlapį" as UC_R5
+    usecase "Ištrinti žemėlapį" as UC_R6
+  }
+
+  package "Kalbiniai punktai" {
+    usecase "Peržiūrėti kalbinių\npunktų sąrašą" as UC_L4
+    usecase "Filtruoti punktus\npagal pavadinimą" as UC_L5
+    usecase "Peržiūrėti kalbinį punktą\n(ir reikšmes žemėlapiuose)" as UC_L6
+  }
+
+  package "Persidengimai" {
+    usecase "Sugeneruoti žemėlapių\npersidengimo rodinį" as UC_L7
+    usecase "Sugeneruoti kalbinio punkto\npersidengimo rodinį" as UC_L8
+    usecase "Atidaryti persidengimą\npagal nuorodą" as UC_L9
+    usecase "Peržiūrėti viešus greitosios\nprieigos persidengimus" as UC_L10
+    usecase "Išsaugoti persidengimą\nį greitąją prieigą" as UC_R7
+    usecase "Peržiūrėti greitąją\nprieigą" as UC_R8
+    usecase "Pašalinti persidengimą\niš greitosios prieigos" as UC_R9
+  }
+
+  package "Prieiga" {
+    usecase "Prisijungti" as UC_R1
+    usecase "Atsijungti" as UC_R2
+  }
+}
+
+' Lankytojas
+L --> UC_L1
+L --> UC_L3
+L --> UC_L4
+L --> UC_L6
+L --> UC_L7
+L --> UC_L8
+L --> UC_L9
+L --> UC_L10
+L --> UC_R1
+
+' Redaktorius (papildomi)
+R --> UC_R2
+R --> UC_R3
+R --> UC_R4
+R --> UC_R5
+R --> UC_R6
+R --> UC_R7
+R --> UC_R8
+R --> UC_R9
+
+' Sąryšiai
+UC_L2 ..> UC_L1 : <<extend>>
+UC_L5 ..> UC_L4 : <<extend>>
+
+UC_R4 ..> UC_R3 : <<extend>>
+UC_R4 ..> UC_R5 : <<extend>>
+
+UC_R7 ..> UC_L7 : <<extend>>
+UC_R7 ..> UC_L8 : <<extend>>
+
+note right of R
+  Redaktorius paveldi visas
+  Lankytojo galimybes.
+end note
+
+note bottom of UC_R7
+  Greitosios prieigos įrašas:
+  pavadinimas, aprašymas,
+  URL/parametrai,
+  matomumas (viešas / juodraštis).
+end note
+
+note bottom of UC_L9
+  Persidengimas generuojamas pagal
+  URL parametrus. Lankytojas gali
+  keisti parametrus nuorodoje.
+end note
+
+@enduml
