@@ -6,7 +6,6 @@
   version="1.1"
   id="lka-dialect-map"
   sodipodi:docname="base.svg"
-  inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
   xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -15,7 +14,7 @@
   xmlns:dc="http://purl.org/dc/elements/1.1/"
 >
   <sodipodi:namedview
-    id="namedview2193"
+    id="namedview-base"
     pagecolor="#ffffff"
     bordercolor="#000000"
     borderopacity="0.25"
@@ -24,15 +23,6 @@
     inkscape:pagecheckerboard="0"
     inkscape:deskcolor="#d1d1d1"
     showgrid="false"
-    inkscape:zoom="1.232687"
-    inkscape:cx="2817.4224"
-    inkscape:cy="2496.9842"
-    inkscape:window-width="2560"
-    inkscape:window-height="1002"
-    inkscape:window-x="0"
-    inkscape:window-y="0"
-    inkscape:window-maximized="1"
-    inkscape:current-layer="mainland-border-layer"
   />
   <metadata id="map-metadata">
     <rdf:RDF>
@@ -178,2180 +168,2196 @@
   </g>
   <g
     inkscape:groupmode="layer"
+    id="layer1"
+    inkscape:label="lt"
+    style="opacity: 0.5"
+    transform="matrix(2.9775124,0,0,2.9775124,-59.369963,-2281.7997)"
+  >
+    <image
+      width="1341.5688"
+      height="1032.8557"
+      preserveAspectRatio="none"
+      xlink:href="https://images.andriaus.lt/images/787d91d5-cc73-482b-b169-214a15fe8116/1359x1042.webp"
+      id="image1707"
+      x="36.738167"
+      y="719.66907"
+    />
+  </g>
+  <g
+    inkscape:groupmode="layer"
     id="kp-points-layer"
     inkscape:label="KP points"
     style="display: inline"
   >
-    <circle class="kp-point" id="kp_1" cx="852.90344" cy="49.465172" r="4">
-      <desc id="desc20">Pikeliai</desc>
+    <circle class="kp-point" id="kp_1" cx="843.68744" cy="48.653934" r="4">
+      <desc>Pikeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_2" cx="928.02509" cy="89.46212" r="4">
-      <desc id="desc23">Leckava</desc>
+    <circle class="kp-point" id="kp_2" cx="920.13098" cy="76.602577" r="4">
+      <desc>Leckava</desc>
     </circle>
-    <circle class="kp-point" id="kp_3" cx="1018.8451" cy="89.710922" r="4">
-      <desc id="desc26">Knabikai</desc>
+    <circle class="kp-point" id="kp_3" cx="1025.8895" cy="92.073936" r="4">
+      <desc>Knabikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_4" cx="1108.0214" cy="108.97964" r="4">
-      <desc id="desc29">Laižuva</desc>
+    <circle class="kp-point" id="kp_4" cx="1119.5604" cy="99.340637" r="4">
+      <desc>Laižuva</desc>
     </circle>
-    <circle class="kp-point" id="kp_5" cx="1291.0553" cy="129.90958" r="4">
-      <desc id="desc32">Klykoliai</desc>
+    <circle class="kp-point" id="kp_5" cx="1288.7767" cy="119.6376" r="4">
+      <desc>Klykoliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_6" cx="1376.6632" cy="97.905159" r="4">
-      <desc id="desc35">Vegeriai</desc>
+    <circle class="kp-point" id="kp_6" cx="1363.2699" cy="78.078262" r="4">
+      <desc>Vegeriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_7" cx="1568.6897" cy="127.54472" r="4">
-      <desc id="desc38">Žagarė</desc>
+    <circle class="kp-point" id="kp_7" cx="1545.6388" cy="126.73349" r="4">
+      <desc>Žagarė</desc>
     </circle>
-    <circle class="kp-point" id="kp_8" cx="1850.7385" cy="155.96672" r="4">
-      <desc id="desc41">Gudaičiai</desc>
+    <circle class="kp-point" id="kp_8" cx="1833.6481" cy="142.39575" r="4">
+      <desc>Gudaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_9" cx="2416.4517" cy="126.87042" r="4">
-      <desc id="desc44">Kuldūnai</desc>
+    <circle class="kp-point" id="kp_9" cx="2395.9121" cy="126.87042" r="4">
+      <desc>Kuldūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_10" cx="2491.5823" cy="94.989372" r="4">
-      <desc id="desc47">Nemunėlio Radviliškis</desc>
+    <circle class="kp-point" id="kp_10" cx="2476.1973" cy="85.790352" r="4">
+      <desc>Nemunėlio Radviliškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_11" cx="2554.9937" cy="55.653011" r="4">
-      <desc id="desc50">Totorkalnis</desc>
+    <circle class="kp-point" id="kp_11" cx="2555.0908" cy="46.163425" r="4">
+      <desc>Totorkalnis</desc>
     </circle>
-    <circle class="kp-point" id="kp_12" cx="645.35779" cy="146.52046" r="4">
-      <desc id="desc53">Kerviai</desc>
+    <circle class="kp-point" id="kp_12" cx="650.47412" cy="139.30969" r="4">
+      <desc>Kerviai</desc>
     </circle>
-    <circle class="kp-point" id="kp_13" cx="737.53247" cy="111.68797" r="4">
-      <desc id="desc56">Skliaustė</desc>
+    <circle class="kp-point" id="kp_13" cx="747.64789" cy="106.13257" r="4">
+      <desc>Skliaustė</desc>
     </circle>
-    <circle class="kp-point" id="kp_14" cx="784.16785" cy="169.56677" r="4">
-      <desc id="desc59">Židikai</desc>
+    <circle class="kp-point" id="kp_14" cx="781.33868" cy="153.50873" r="4">
+      <desc>Židikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_15" cx="878.55078" cy="121.6883" r="4">
-      <desc id="desc62">Dapšiai</desc>
+    <circle class="kp-point" id="kp_15" cx="861.55206" cy="119.66021" r="4">
+      <desc>Dapšiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_16" cx="905.86328" cy="162.05882" r="4">
-      <desc id="desc65">Zastaučiai</desc>
+    <circle class="kp-point" id="kp_16" cx="929.48181" cy="159.5522" r="4">
+      <desc>Zastaučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_17" cx="1008.7674" cy="135.21092" r="4">
-      <desc id="desc68">Urvikiai</desc>
+    <circle class="kp-point" id="kp_17" cx="1021.5783" cy="138.36322" r="4">
+      <desc>Urvikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_18" cx="1081.7842" cy="164.09785" r="4">
-      <desc id="desc71">Purvėnai</desc>
+    <circle class="kp-point" id="kp_18" cx="1103.4211" cy="171.34149" r="4">
+      <desc>Purvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_19" cx="1235.7634" cy="162.40817" r="4">
-      <desc id="desc74">Kivyliai</desc>
+    <circle class="kp-point" id="kp_19" cx="1234.9521" cy="131.83167" r="4">
+      <desc>Kivyliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_20" cx="1375.6158" cy="137.90274" r="4">
-      <desc id="desc77">Gėpaičiai</desc>
+    <circle class="kp-point" id="kp_20" cx="1389.4601" cy="129.51855" r="4">
+      <desc>Gėpaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_21" cx="1513.183" cy="179.92477" r="4">
-      <desc id="desc80">Dilbinai</desc>
+    <circle class="kp-point" id="kp_21" cx="1484.9097" cy="174.0213" r="4">
+      <desc>Dilbinai</desc>
     </circle>
-    <circle class="kp-point" id="kp_22" cx="1644.4054" cy="187.17281" r="4">
-      <desc id="desc83">Skaistgirys</desc>
+    <circle class="kp-point" id="kp_22" cx="1626.6884" cy="183.39056" r="4">
+      <desc>Skaistgirys</desc>
     </circle>
-    <circle class="kp-point" id="kp_23" cx="1762.6685" cy="170.08807" r="4">
-      <desc id="desc86">Vaineikiai</desc>
+    <circle class="kp-point" id="kp_23" cx="1737.6079" cy="162.77968" r="4">
+      <desc>Vaineikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_24" cx="1901.126" cy="198.86115" r="4">
-      <desc id="desc89">Kriukai</desc>
+    <circle class="kp-point" id="kp_24" cx="1894.3564" cy="196.47983" r="4">
+      <desc>Kriukai</desc>
     </circle>
-    <circle class="kp-point" id="kp_25" cx="2005.7015" cy="241.86263" r="4">
-      <desc id="desc92">Žeimelis</desc>
+    <circle class="kp-point" id="kp_25" cx="2004.8903" cy="220.60596" r="4">
+      <desc>Žeimelis</desc>
     </circle>
-    <circle class="kp-point" id="kp_26" cx="2215.3579" cy="234.66156" r="4">
-      <desc id="desc95">Namajūnai</desc>
+    <circle class="kp-point" id="kp_26" cx="2195.3552" cy="210.71878" r="4">
+      <desc>Namajūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_27" cx="2484.9526" cy="190.48938" r="4">
-      <desc id="desc98">Užušiliai</desc>
+    <circle class="kp-point" id="kp_27" cx="2465.2153" cy="195.52654" r="4">
+      <desc>Užušiliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_28" cx="2581.4333" cy="153.82207" r="4">
-      <desc id="desc101">Lujėnai</desc>
+    <circle class="kp-point" id="kp_28" cx="2601.2244" cy="176.26282" r="4">
+      <desc>Lujėnai</desc>
     </circle>
     <circle class="kp-point" id="kp_29" cx="481.06415" cy="198.60649" r="4">
-      <desc id="desc104">Skuodas</desc>
+      <desc>Skuodas</desc>
     </circle>
-    <circle class="kp-point" id="kp_30" cx="579.64386" cy="221.07834" r="4">
-      <desc id="desc107">Šarkė</desc>
+    <circle class="kp-point" id="kp_30" cx="568.92828" cy="218.27829" r="4">
+      <desc>Šarkė</desc>
     </circle>
-    <circle class="kp-point" id="kp_31" cx="688.37781" cy="185.99393" r="4">
-      <desc id="desc110">Ylakiai</desc>
+    <circle class="kp-point" id="kp_31" cx="684.42242" cy="195.93881" r="4">
+      <desc>Ylakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_32" cx="843.10089" cy="248.48285" r="4">
-      <desc id="desc113">Mažaičiai</desc>
+    <circle class="kp-point" id="kp_32" cx="837.52283" cy="222.62424" r="4">
+      <desc>Mažaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_33" cx="955.22369" cy="225.84224" r="4">
-      <desc id="desc116">Tirkšliai</desc>
+    <circle class="kp-point" id="kp_33" cx="962.57538" cy="222.82307" r="4">
+      <desc>Tirkšliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_34" cx="1074.1036" cy="250.57712" r="4">
-      <desc id="desc119">Viekšniai</desc>
+    <circle class="kp-point" id="kp_34" cx="1087.3973" cy="257.06702" r="4">
+      <desc>Viekšniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_35" cx="1196.5717" cy="239.92094" r="4">
-      <desc id="desc122">Padvarėliai</desc>
+    <circle class="kp-point" id="kp_35" cx="1206.2273" cy="249.59259" r="4">
+      <desc>Padvarėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_36" cx="1297.9779" cy="246.16463" r="4">
-      <desc id="desc125">Sablauskiai</desc>
+    <circle class="kp-point" id="kp_36" cx="1313.1838" cy="245.61884" r="4">
+      <desc>Sablauskiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_37" cx="1541.5103" cy="217.69965" r="4">
-      <desc id="desc128">Dameliai</desc>
+    <circle class="kp-point" id="kp_37" cx="1550.4105" cy="223.57091" r="4">
+      <desc>Dameliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_38" cx="426.09787" cy="276.54996" r="4">
-      <desc id="desc131">Paluknė</desc>
+    <circle class="kp-point" id="kp_38" cx="422.11075" cy="251.57326" r="4">
+      <desc>Paluknė</desc>
     </circle>
-    <circle class="kp-point" id="kp_39" cx="335.26712" cy="323.99561" r="4">
-      <desc id="desc134">Žemytė</desc>
+    <circle class="kp-point" id="kp_39" cx="345.70624" cy="313.28708" r="4">
+      <desc>Žemytė</desc>
     </circle>
-    <circle class="kp-point" id="kp_40" cx="518.0777" cy="308.11713" r="4">
-      <desc id="desc137">Mosėdis</desc>
+    <circle class="kp-point" id="kp_40" cx="507.31189" cy="316.08188" r="4">
+      <desc>Mosėdis</desc>
     </circle>
-    <circle class="kp-point" id="kp_41" cx="631.53625" cy="295.19873" r="4">
-      <desc id="desc140">Vabaliai</desc>
+    <circle class="kp-point" id="kp_41" cx="634.32227" cy="280.55414" r="4">
+      <desc>Vabaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_42" cx="725.20563" cy="282.97971" r="4">
-      <desc id="desc143">Puokė</desc>
+    <circle class="kp-point" id="kp_42" cx="710.48303" cy="299.384" r="4">
+      <desc>Puokė</desc>
     </circle>
     <circle class="kp-point" id="kp_43" cx="822.17224" cy="325.10434" r="4">
-      <desc id="desc146">Seda</desc>
+      <desc>Seda</desc>
     </circle>
-    <circle class="kp-point" id="kp_44" cx="890.57654" cy="286.84094" r="4">
-      <desc id="desc149">Skuodiškiai</desc>
+    <circle class="kp-point" id="kp_44" cx="895.92157" cy="278.51038" r="4">
+      <desc>Skuodiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_45" cx="995.39032" cy="320.40555" r="4">
-      <desc id="desc152">Pievėnai</desc>
+    <circle class="kp-point" id="kp_45" cx="1004.1441" cy="331.66553" r="4">
+      <desc>Pievėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_46" cx="1144.623" cy="305.88452" r="4">
-      <desc id="desc155">Avižliai</desc>
+    <circle class="kp-point" id="kp_46" cx="1169.9479" cy="323.07913" r="4">
+      <desc>Avižliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_47" cx="1257.4795" cy="332.54489" r="4">
-      <desc id="desc158">Papilė</desc>
+    <circle class="kp-point" id="kp_47" cx="1255.5991" cy="355.81573" r="4">
+      <desc>Papilė</desc>
     </circle>
-    <circle class="kp-point" id="kp_48" cx="1399.4806" cy="255.02924" r="4">
-      <desc id="desc161">Kruopiai</desc>
+    <circle class="kp-point" id="kp_48" cx="1395.8605" cy="254.62361" r="4">
+      <desc>Kruopiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_49" cx="1477.7089" cy="320.3945" r="4">
-      <desc id="desc164">Šakyna</desc>
+    <circle class="kp-point" id="kp_49" cx="1464.5715" cy="325.66547" r="4">
+      <desc>Šakyna</desc>
     </circle>
-    <circle class="kp-point" id="kp_50" cx="1649.9994" cy="268.64081" r="4">
-      <desc id="desc167">Kyburiai</desc>
+    <circle class="kp-point" id="kp_50" cx="1627.0156" cy="277.89529" r="4">
+      <desc>Kyburiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_51" cx="1777.0397" cy="293.2113" r="4">
-      <desc id="desc170">Noriūnai</desc>
+    <circle class="kp-point" id="kp_51" cx="1780.0845" cy="292.13263" r="4">
+      <desc>Noriūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_52" cx="1905.0934" cy="292.97989" r="4">
-      <desc id="desc173">Bučiūnai</desc>
+    <circle class="kp-point" id="kp_52" cx="1869.6807" cy="292.65594" r="4">
+      <desc>Bučiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_53" cx="2028.3689" cy="314.62347" r="4">
-      <desc id="desc176">Steigviliai</desc>
+    <circle class="kp-point" id="kp_53" cx="2009.4535" cy="314.62347" r="4">
+      <desc>Steigviliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_54" cx="2150.3086" cy="297.03882" r="4">
-      <desc id="desc179">Nairiai</desc>
+    <circle class="kp-point" id="kp_54" cx="2111.6775" cy="289.14951" r="4">
+      <desc>Nairiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_55" cx="2262.3721" cy="282.39581" r="4">
-      <desc id="desc182">Saločiai</desc>
+    <circle class="kp-point" id="kp_55" cx="2253.1377" cy="272.66595" r="4">
+      <desc>Saločiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_56" cx="2355.2053" cy="246.03595" r="4">
-      <desc id="desc185">Smilgiai</desc>
+    <circle class="kp-point" id="kp_56" cx="2337.9006" cy="247.65721" r="4">
+      <desc>Smilgiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_57" cx="2420.0439" cy="321.03653" r="4">
-      <desc id="desc188">Pabiržė</desc>
+    <circle class="kp-point" id="kp_57" cx="2397.5608" cy="319.07193" r="4">
+      <desc>Pabiržė</desc>
     </circle>
     <circle class="kp-point" id="kp_58" cx="2526.8755" cy="250.38313" r="4">
-      <desc id="desc191">Parovėja</desc>
+      <desc>Parovėja</desc>
     </circle>
-    <circle class="kp-point" id="kp_59" cx="2515.6365" cy="325.75632" r="4">
-      <desc id="desc194">Obelaukiai</desc>
+    <circle class="kp-point" id="kp_59" cx="2523.6672" cy="310.30658" r="4">
+      <desc>Obelaukiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_60" cx="2632.8279" cy="256.10895" r="4">
-      <desc id="desc197">Virškupėnai</desc>
+    <circle class="kp-point" id="kp_60" cx="2651.1274" cy="265.39801" r="4">
+      <desc>Virškupėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_61" cx="318.26111" cy="385.54855" r="4">
-      <desc id="desc200">Įpiltis</desc>
+    <circle class="kp-point" id="kp_61" cx="306.31152" cy="359.30331" r="4">
+      <desc>Įpiltis</desc>
     </circle>
-    <circle class="kp-point" id="kp_62" cx="412.23843" cy="377.75296" r="4">
-      <desc id="desc203">Serapinai</desc>
+    <circle class="kp-point" id="kp_62" cx="411.13565" cy="360.73068" r="4">
+      <desc>Serapinai</desc>
     </circle>
-    <circle class="kp-point" id="kp_63" cx="498.43674" cy="367.83463" r="4">
-      <desc id="desc206">Šaukliai</desc>
+    <circle class="kp-point" id="kp_63" cx="507.34576" cy="354.05734" r="4">
+      <desc>Šaukliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_64" cx="575.3089" cy="371.45758" r="4">
-      <desc id="desc209">Vindeikiai</desc>
+    <circle class="kp-point" id="kp_64" cx="581.6825" cy="356.93192" r="4">
+      <desc>Vindeikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_65" cx="687.94568" cy="344.66333" r="4">
-      <desc id="desc212">Gudaliai</desc>
+    <circle class="kp-point" id="kp_65" cx="688.85687" cy="360.7861" r="4">
+      <desc>Gudaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_66" cx="781.64917" cy="378.86972" r="4">
-      <desc id="desc215">Žemaičių Kalvarija</desc>
+    <circle class="kp-point" id="kp_66" cx="775.85834" cy="389.77945" r="4">
+      <desc>Žemaičių Kalvarija</desc>
     </circle>
-    <circle class="kp-point" id="kp_67" cx="895.76776" cy="361.78851" r="4">
-      <desc id="desc218">Ketūnai</desc>
+    <circle class="kp-point" id="kp_67" cx="877.57886" cy="331.14865" r="4">
+      <desc>Ketūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_68" cx="988.20892" cy="374.50528" r="4">
-      <desc id="desc221">Trimėsėdis</desc>
+    <circle class="kp-point" id="kp_68" cx="994.44147" cy="395.91919" r="4">
+      <desc>Trimėsėdis</desc>
     </circle>
-    <circle class="kp-point" id="kp_69" cx="1097.0444" cy="348.19272" r="4">
-      <desc id="desc224">Dauginiai</desc>
+    <circle class="kp-point" id="kp_69" cx="1109.4728" cy="361.0116" r="4">
+      <desc>Dauginiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_70" cx="1195.8799" cy="387.54626" r="4">
-      <desc id="desc227">Mickiškė</desc>
+    <circle class="kp-point" id="kp_70" cx="1189.5038" cy="428.11887" r="4">
+      <desc>Mickiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_71" cx="1343.194" cy="343.909" r="4">
-      <desc id="desc230">Klaišiai</desc>
+    <circle class="kp-point" id="kp_71" cx="1349.7229" cy="363.5903" r="4">
+      <desc>Klaišiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_72" cx="1401.3071" cy="377.2511" r="4">
-      <desc id="desc233">Auksučiai</desc>
+    <circle class="kp-point" id="kp_72" cx="1397.4183" cy="394.2915" r="4">
+      <desc>Auksučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_73" cx="1555.8053" cy="348.80676" r="4">
-      <desc id="desc236">Dargaičiai</desc>
+    <circle class="kp-point" id="kp_73" cx="1544.6665" cy="377.9209" r="4">
+      <desc>Dargaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_74" cx="1661.8236" cy="346.78085" r="4">
-      <desc id="desc239">Rudiškiai</desc>
+    <circle class="kp-point" id="kp_74" cx="1656.9869" cy="355.74091" r="4">
+      <desc>Rudiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_75" cx="1753.1572" cy="395.16495" r="4">
-      <desc id="desc242">Stupurai</desc>
+    <circle class="kp-point" id="kp_75" cx="1741.5043" cy="392.45639" r="4">
+      <desc>Stupurai</desc>
     </circle>
-    <circle class="kp-point" id="kp_76" cx="1874.7716" cy="404.89557" r="4">
-      <desc id="desc245">Mikniūnai</desc>
+    <circle class="kp-point" id="kp_76" cx="1831.0898" cy="392.53799" r="4">
+      <desc>Mikniūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_77" cx="1975.2896" cy="358.41165" r="4">
-      <desc id="desc248">Gaižūnai</desc>
+    <circle class="kp-point" id="kp_77" cx="1959.4117" cy="374.63464" r="4">
+      <desc>Gaižūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_78" cx="2055.178" cy="379.71207" r="4">
-      <desc id="desc251">Guostagalis</desc>
+    <circle class="kp-point" id="kp_78" cx="2044.77" cy="389.98407" r="4">
+      <desc>Guostagalis</desc>
     </circle>
-    <circle class="kp-point" id="kp_79" cx="2173.6299" cy="397.99817" r="4">
-      <desc id="desc254">Kriaušiškiai</desc>
+    <circle class="kp-point" id="kp_79" cx="2138.0151" cy="397.34247" r="4">
+      <desc>Kriaušiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_80" cx="2270.5203" cy="382.21036" r="4">
-      <desc id="desc257">Puodžiai</desc>
+    <circle class="kp-point" id="kp_80" cx="2252.2271" cy="378.80817" r="4">
+      <desc>Puodžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_81" cx="2402.5198" cy="425.8024" r="4">
-      <desc id="desc260">Daukniūnai</desc>
+    <circle class="kp-point" id="kp_81" cx="2353.0361" cy="407.7587" r="4">
+      <desc>Daukniūnai</desc>
     </circle>
     <circle class="kp-point" id="kp_82" cx="2508.2861" cy="398.12354" r="4">
-      <desc id="desc263">Geidžiūnai</desc>
+      <desc>Geidžiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_83" cx="2560.5901" cy="360.13541" r="4">
-      <desc id="desc266">Anglininkai</desc>
+    <circle class="kp-point" id="kp_83" cx="2532.7742" cy="384.41431" r="4">
+      <desc>Anglininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_84" cx="2646.0786" cy="388.41302" r="4">
-      <desc id="desc269">Papilys</desc>
+    <circle class="kp-point" id="kp_84" cx="2628.3779" cy="401.26764" r="4">
+      <desc>Papilys</desc>
     </circle>
-    <circle class="kp-point" id="kp_85" cx="2784.6389" cy="354.84164" r="4">
-      <desc id="desc272">Suvainiškis</desc>
+    <circle class="kp-point" id="kp_85" cx="2791.5225" cy="344.02341" r="4">
+      <desc>Suvainiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_86" cx="2749.4287" cy="428.56787" r="4">
-      <desc id="desc275">Aukštadvarys</desc>
+    <circle class="kp-point" id="kp_86" cx="2756.989" cy="429.73538" r="4">
+      <desc>Aukštadvarys</desc>
     </circle>
-    <circle class="kp-point" id="kp_87" cx="2856.6089" cy="382.84262" r="4">
-      <desc id="desc278">Užubaliai</desc>
+    <circle class="kp-point" id="kp_87" cx="2928.8816" cy="363.3363" r="4">
+      <desc>Užubaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_88" cx="2967.7551" cy="374.11899" r="4">
-      <desc id="desc281">Onuškis</desc>
+    <circle class="kp-point" id="kp_88" cx="2954.7217" cy="374.11899" r="4">
+      <desc>Onuškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_89" cx="3055.1643" cy="393.25858" r="4">
-      <desc id="desc284">Juodupė</desc>
+    <circle class="kp-point" id="kp_89" cx="2999.9944" cy="415.9422" r="4">
+      <desc>Juodupė</desc>
     </circle>
-    <circle class="kp-point" id="kp_90" cx="235.80457" cy="450.86536" r="4">
-      <desc id="desc287">Kalgraužiai</desc>
+    <circle class="kp-point" id="kp_90" cx="221.31252" cy="452.42731" r="4">
+      <desc>Kalgraužiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_91" cx="297.36874" cy="478.94394" r="4">
-      <desc id="desc290">Darbėnai</desc>
+    <circle class="kp-point" id="kp_91" cx="300.83472" cy="468.49344" r="4">
+      <desc>Darbėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_92" cx="404.57941" cy="433.20709" r="4">
-      <desc id="desc293">Grūšlaukė</desc>
+    <circle class="kp-point" id="kp_92" cx="398.67279" cy="416.77121" r="4">
+      <desc>Grūšlaukė</desc>
     </circle>
     <circle class="kp-point" id="kp_93" cx="497.09103" cy="432.35687" r="4">
-      <desc id="desc296">Salantai</desc>
+      <desc>Salantai</desc>
     </circle>
-    <circle class="kp-point" id="kp_94" cx="585.3324" cy="435.31259" r="4">
-      <desc id="desc299">Gintališkė</desc>
+    <circle class="kp-point" id="kp_94" cx="592.84192" cy="449.76874" r="4">
+      <desc>Gintališkė</desc>
     </circle>
-    <circle class="kp-point" id="kp_95" cx="738.0022" cy="439.78342" r="4">
-      <desc id="desc302">Skirpsčiai</desc>
+    <circle class="kp-point" id="kp_95" cx="764.28778" cy="463.12897" r="4">
+      <desc>Skirpsčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_96" cx="796.66589" cy="460.92953" r="4">
-      <desc id="desc305">Alsėdžiai</desc>
+    <circle class="kp-point" id="kp_96" cx="795.98706" cy="475.29327" r="4">
+      <desc>Alsėdžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_97" cx="893.34326" cy="421.16571" r="4">
-      <desc id="desc308">Gadūnavas</desc>
+    <circle class="kp-point" id="kp_97" cx="900.16223" cy="440.12268" r="4">
+      <desc>Gadūnavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_98" cx="1006.7268" cy="488.13907" r="4">
-      <desc id="desc311">Eigirdžiai</desc>
+    <circle class="kp-point" id="kp_98" cx="994.73029" cy="505.93985" r="4">
+      <desc>Eigirdžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_99" cx="1122.7836" cy="435.91669" r="4">
-      <desc id="desc314">Tryškiai</desc>
+    <circle class="kp-point" id="kp_99" cx="1129.1713" cy="456.10898" r="4">
+      <desc>Tryškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_100" cx="1209.5316" cy="474.73322" r="4">
-      <desc id="desc317">Raudėnai</desc>
+    <circle class="kp-point" id="kp_100" cx="1209.4347" cy="504.23343" r="4">
+      <desc>Raudėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_101" cx="1334.8474" cy="423.40448" r="4">
-      <desc id="desc320">Pakšteliai</desc>
+    <circle class="kp-point" id="kp_101" cx="1347.996" cy="448.54288" r="4">
+      <desc>Pakšteliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_102" cx="1334.048" cy="470.65073" r="4">
-      <desc id="desc323">Kuršėnai</desc>
+    <circle class="kp-point" id="kp_102" cx="1340.0979" cy="517.30737" r="4">
+      <desc>Kuršėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_103" cx="1501.1838" cy="419.62415" r="4">
-      <desc id="desc326">Lukošaičiai</desc>
+    <circle class="kp-point" id="kp_103" cx="1483.2909" cy="444.39365" r="4">
+      <desc>Lukošaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_104" cx="1609.4078" cy="390.93124" r="4">
-      <desc id="desc329">Dimšiai</desc>
+    <circle class="kp-point" id="kp_104" cx="1580.9315" cy="416.62463" r="4">
+      <desc>Dimšiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_105" cx="1590.8732" cy="496.30313" r="4">
-      <desc id="desc332">Bridai</desc>
+    <circle class="kp-point" id="kp_105" cx="1599.5842" cy="510.47855" r="4">
+      <desc>Bridai</desc>
     </circle>
-    <circle class="kp-point" id="kp_106" cx="1655.158" cy="454.19754" r="4">
-      <desc id="desc335">Lūpaičiai</desc>
+    <circle class="kp-point" id="kp_106" cx="1652.2974" cy="470.6564" r="4">
+      <desc>Lūpaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_107" cx="1760.922" cy="486.98853" r="4">
-      <desc id="desc338">Beinoraičiai</desc>
+    <circle class="kp-point" id="kp_107" cx="1753.4294" cy="489.88098" r="4">
+      <desc>Beinoraičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_108" cx="1872.4253" cy="471.43893" r="4">
-      <desc id="desc341">Norvaišiai</desc>
+    <circle class="kp-point" id="kp_108" cx="1844.7074" cy="470.6001" r="4">
+      <desc>Norvaišiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_109" cx="1967.2462" cy="458.2717" r="4">
-      <desc id="desc344">Megučioniai</desc>
+    <circle class="kp-point" id="kp_109" cx="1965.2181" cy="463.54474" r="4">
+      <desc>Megučioniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_110" cx="2054.2549" cy="438.87512" r="4">
-      <desc id="desc347">Gailioniai</desc>
+    <circle class="kp-point" id="kp_110" cx="2050.6541" cy="464.66479" r="4">
+      <desc>Gailioniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_111" cx="2122.9124" cy="484.32983" r="4">
-      <desc id="desc350">Joniškėlis</desc>
+    <circle class="kp-point" id="kp_111" cx="2107.3484" cy="503.30444" r="4">
+      <desc>Joniškėlis</desc>
     </circle>
-    <circle class="kp-point" id="kp_112" cx="2266.7671" cy="470.54633" r="4">
-      <desc id="desc353">Pasvalys</desc>
+    <circle class="kp-point" id="kp_112" cx="2258.5554" cy="464.517" r="4">
+      <desc>Pasvalys</desc>
     </circle>
-    <circle class="kp-point" id="kp_113" cx="2441.3574" cy="475.27612" r="4">
-      <desc id="desc356">Šukionys</desc>
+    <circle class="kp-point" id="kp_113" cx="2413.3206" cy="489.66376" r="4">
+      <desc>Šukionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_114" cx="2542.2053" cy="449.19943" r="4">
-      <desc id="desc359">Gataučiai</desc>
+    <circle class="kp-point" id="kp_114" cx="2483.3259" cy="459.32751" r="4">
+      <desc>Gataučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_115" cx="2600.2014" cy="477.92459" r="4">
-      <desc id="desc362">Kupreliškis</desc>
+    <circle class="kp-point" id="kp_115" cx="2603.3398" cy="478.94229" r="4">
+      <desc>Kupreliškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_116" cx="2666.043" cy="438.01462" r="4">
-      <desc id="desc365">Šiekštininkai</desc>
+    <circle class="kp-point" id="kp_116" cx="2676.1296" cy="477.86145" r="4">
+      <desc>Šiekštininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_117" cx="2759.5078" cy="496.45184" r="4">
-      <desc id="desc368">Pandėlys</desc>
+    <circle class="kp-point" id="kp_117" cx="2764.7461" cy="497.05203" r="4">
+      <desc>Pandėlys</desc>
     </circle>
-    <circle class="kp-point" id="kp_118" cx="2878.7686" cy="460.83224" r="4">
-      <desc id="desc371">Paliepis</desc>
+    <circle class="kp-point" id="kp_118" cx="2860.6016" cy="471.85876" r="4">
+      <desc>Paliepis</desc>
     </circle>
-    <circle class="kp-point" id="kp_119" cx="2994.8391" cy="439.00751" r="4">
-      <desc id="desc374">Sodeliai</desc>
+    <circle class="kp-point" id="kp_119" cx="3007.6448" cy="454.2822" r="4">
+      <desc>Sodeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_120" cx="3095.7288" cy="481.44156" r="4">
-      <desc id="desc377">Lukštai</desc>
+    <circle class="kp-point" id="kp_120" cx="3079.0679" cy="481.44156" r="4">
+      <desc>Lukštai</desc>
     </circle>
-    <circle class="kp-point" id="kp_121" cx="3198.2463" cy="514.26929" r="4">
-      <desc id="desc380">Bučiūnai</desc>
+    <circle class="kp-point" id="kp_121" cx="3140.4355" cy="486.5202" r="4">
+      <desc>Bučiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_122" cx="244.4511" cy="535.36603" r="4">
-      <desc id="desc383">Žibininkai</desc>
+    <circle class="kp-point" id="kp_122" cx="234.21848" cy="532.93231" r="4">
+      <desc>Žibininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_123" cx="359.49286" cy="548.96741" r="4">
-      <desc id="desc386">Ruginiai</desc>
+    <circle class="kp-point" id="kp_123" cx="385.75989" cy="544.09088" r="4">
+      <desc>Ruginiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_124" cx="481.66724" cy="508.40906" r="4">
-      <desc id="desc389">Stropeliai</desc>
+    <circle class="kp-point" id="kp_124" cx="503.42682" cy="531.08594" r="4">
+      <desc>Stropeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_125" cx="585.46393" cy="531.94897" r="4">
-      <desc id="desc392">Mišėnai</desc>
+    <circle class="kp-point" id="kp_125" cx="593.12811" cy="544.25055" r="4">
+      <desc>Mišėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_126" cx="682.4751" cy="499.42703" r="4">
-      <desc id="desc395">Babrungėnai</desc>
+    <circle class="kp-point" id="kp_126" cx="684.37207" cy="524.61444" r="4">
+      <desc>Babrungėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_127" cx="831.79761" cy="518.63165" r="4">
-      <desc id="desc398">Lieplaukė</desc>
+    <circle class="kp-point" id="kp_127" cx="826.99219" cy="546.61121" r="4">
+      <desc>Lieplaukė</desc>
     </circle>
-    <circle class="kp-point" id="kp_128" cx="912.10364" cy="535.47162" r="4">
-      <desc id="desc401">Telšiai</desc>
+    <circle class="kp-point" id="kp_128" cx="914.32471" cy="534.70685" r="4">
+      <desc>Telšiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_129" cx="1028.7999" cy="571.24524" r="4">
-      <desc id="desc404">Rūdupiai</desc>
+    <circle class="kp-point" id="kp_129" cx="1020.8678" cy="611.11127" r="4">
+      <desc>Rūdupiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_130" cx="1116.1774" cy="532.48132" r="4">
-      <desc id="desc407">Kaunatava</desc>
+    <circle class="kp-point" id="kp_130" cx="1118.0226" cy="553.57544" r="4">
+      <desc>Kaunatava</desc>
     </circle>
-    <circle class="kp-point" id="kp_131" cx="1197.3917" cy="582.22565" r="4">
-      <desc id="desc410">Ginteniai</desc>
+    <circle class="kp-point" id="kp_131" cx="1176.96" cy="620.0484" r="4">
+      <desc>Ginteniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_131a" cx="1355.2889" cy="562.73254" r="4">
-      <desc id="desc413">Urkuvėnai</desc>
+    <circle class="kp-point" id="kp_131a" cx="1306.4536" cy="629.7511" r="4">
+      <desc>Urkuvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_132" cx="1472.1073" cy="549.40869" r="4">
-      <desc id="desc416">Džiuikai</desc>
+    <circle class="kp-point" id="kp_132" cx="1450.7509" cy="592.26434" r="4">
+      <desc>Džiuikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_133" cx="1566.009" cy="636.42932" r="4">
-      <desc id="desc419">Lieporiai</desc>
+    <circle class="kp-point" id="kp_133" cx="1540.2633" cy="640.17535" r="4">
+      <desc>Lieporiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_134" cx="1636.5385" cy="553.91632" r="4">
-      <desc id="desc422">Šapnagiai</desc>
+    <circle class="kp-point" id="kp_134" cx="1618.5801" cy="559.74646" r="4">
+      <desc>Šapnagiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_135" cx="1733.505" cy="602.90887" r="4">
-      <desc id="desc425">Norušaičiai</desc>
+    <circle class="kp-point" id="kp_135" cx="1717.7216" cy="607.60364" r="4">
+      <desc>Norušaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_136" cx="1810.908" cy="553.81921" r="4">
-      <desc id="desc428">Joniškaičiai</desc>
+    <circle class="kp-point" id="kp_136" cx="1803.4222" cy="548.79944" r="4">
+      <desc>Joniškaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_137" cx="1912.8816" cy="556.03107" r="4">
-      <desc id="desc431">Pakruojis</desc>
+    <circle class="kp-point" id="kp_137" cx="1912.827" cy="553.81378" r="4">
+      <desc>Pakruojis</desc>
     </circle>
-    <circle class="kp-point" id="kp_138" cx="2014.4944" cy="516.13245" r="4">
-      <desc id="desc434">Kapčiūnai</desc>
+    <circle class="kp-point" id="kp_138" cx="2029.4949" cy="542.84186" r="4">
+      <desc>Kapčiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_139" cx="2110.667" cy="574.21655" r="4">
-      <desc id="desc437">Dikoniai</desc>
+    <circle class="kp-point" id="kp_139" cx="2083.9329" cy="605.72052" r="4">
+      <desc>Dikoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_140" cx="2244.6553" cy="543.09729" r="4">
-      <desc id="desc440">Jurgėnai</desc>
+    <circle class="kp-point" id="kp_140" cx="2226.1375" cy="535.82733" r="4">
+      <desc>Jurgėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_141" cx="2337.1201" cy="580.08655" r="4">
-      <desc id="desc443">Berklainiai</desc>
+    <circle class="kp-point" id="kp_141" cx="2338.6951" cy="569.91071" r="4">
+      <desc>Berklainiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_142" cx="2473.6511" cy="569.45325" r="4">
-      <desc id="desc446">Vabalninkas</desc>
+    <circle class="kp-point" id="kp_142" cx="2468.0947" cy="548.06067" r="4">
+      <desc>Vabalninkas</desc>
     </circle>
-    <circle class="kp-point" id="kp_143" cx="2562.7349" cy="607.8255" r="4">
-      <desc id="desc449">Salamiestis</desc>
+    <circle class="kp-point" id="kp_143" cx="2548.7788" cy="587.75909" r="4">
+      <desc>Salamiestis</desc>
     </circle>
-    <circle class="kp-point" id="kp_144" cx="2618.3516" cy="562.95959" r="4">
-      <desc id="desc452">Alizava</desc>
+    <circle class="kp-point" id="kp_144" cx="2625.0188" cy="557.79694" r="4">
+      <desc>Alizava</desc>
     </circle>
-    <circle class="kp-point" id="kp_145" cx="2743.5803" cy="551.65222" r="4">
-      <desc id="desc455">Sriubiškiai</desc>
+    <circle class="kp-point" id="kp_145" cx="2762.3232" cy="544.37048" r="4">
+      <desc>Sriubiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_146" cx="2842.1001" cy="608.87683" r="4">
-      <desc id="desc458">Rybokai</desc>
+    <circle class="kp-point" id="kp_146" cx="2846.1118" cy="598.72949" r="4">
+      <desc>Rybokai</desc>
     </circle>
-    <circle class="kp-point" id="kp_147" cx="3049.3552" cy="549.65442" r="4">
-      <desc id="desc461">Rokiškis</desc>
+    <circle class="kp-point" id="kp_147" cx="3025.6826" cy="552.24658" r="4">
+      <desc>Rokiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_148" cx="3158.1543" cy="588.48914" r="4">
-      <desc id="desc464">Obeliai</desc>
+    <circle class="kp-point" id="kp_148" cx="3117.9971" cy="580.02594" r="4">
+      <desc>Obeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_149" cx="3245.8599" cy="542.45062" r="4">
-      <desc id="desc467">Kreščionys</desc>
+    <circle class="kp-point" id="kp_149" cx="3146.2317" cy="523.27234" r="4">
+      <desc>Kreščionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_150" cx="3250.6233" cy="580.89081" r="4">
-      <desc id="desc470">Svobiškis</desc>
+    <circle class="kp-point" id="kp_150" cx="3220.3889" cy="559.28882" r="4">
+      <desc>Svobiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_151" cx="215.66675" cy="598.41882" r="4">
-      <desc id="desc473">Pryšmančiai</desc>
+    <circle class="kp-point" id="kp_151" cx="246.57237" cy="614.85736" r="4">
+      <desc>Pryšmančiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_152" cx="284.23178" cy="612.08374" r="4">
-      <desc id="desc476">Kretinga</desc>
+    <circle class="kp-point" id="kp_152" cx="283.59454" cy="613.29663" r="4">
+      <desc>Kretinga</desc>
     </circle>
-    <circle class="kp-point" id="kp_153" cx="428.18866" cy="626.54999" r="4">
-      <desc id="desc479">Budriai</desc>
+    <circle class="kp-point" id="kp_153" cx="426.49149" cy="629.0882" r="4">
+      <desc>Budriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_154" cx="486.61264" cy="589.6756" r="4">
-      <desc id="desc482">Kalniškiai</desc>
+    <circle class="kp-point" id="kp_154" cx="492.27689" cy="625.91003" r="4">
+      <desc>Kalniškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_155" cx="574.76184" cy="650.96979" r="4">
-      <desc id="desc485">Karklėnai</desc>
+    <circle class="kp-point" id="kp_155" cx="571.90955" cy="639.46411" r="4">
+      <desc>Karklėnai</desc>
     </circle>
     <circle class="kp-point" id="kp_156" cx="660.8186" cy="602.03595" r="4">
-      <desc id="desc488">Plungė</desc>
+      <desc>Plungė</desc>
     </circle>
-    <circle class="kp-point" id="kp_157" cx="803.49719" cy="612.224" r="4">
-      <desc id="desc491">Žlibinai</desc>
+    <circle class="kp-point" id="kp_157" cx="760.4408" cy="639.41632" r="4">
+      <desc>Žlibinai</desc>
     </circle>
-    <circle class="kp-point" id="kp_158" cx="929.62671" cy="621.96686" r="4">
-      <desc id="desc494">Lauko Soda</desc>
+    <circle class="kp-point" id="kp_158" cx="920.92279" cy="633.90594" r="4">
+      <desc>Lauko Soda</desc>
     </circle>
-    <circle class="kp-point" id="kp_159" cx="983.42108" cy="671.47791" r="4">
-      <desc id="desc497">Eidžiotai</desc>
+    <circle class="kp-point" id="kp_159" cx="986.20349" cy="694.27197" r="4">
+      <desc>Eidžiotai</desc>
     </circle>
-    <circle class="kp-point" id="kp_160" cx="1083.7003" cy="620.26343" r="4">
-      <desc id="desc500">Luokė</desc>
+    <circle class="kp-point" id="kp_160" cx="1089.3362" cy="638.13776" r="4">
+      <desc>Luokė</desc>
     </circle>
-    <circle class="kp-point" id="kp_161" cx="1209.917" cy="669.26373" r="4">
-      <desc id="desc503">Vidsodis</desc>
+    <circle class="kp-point" id="kp_161" cx="1206.4498" cy="676.48828" r="4">
+      <desc>Vidsodis</desc>
     </circle>
-    <circle class="kp-point" id="kp_162" cx="1417.1001" cy="646.26843" r="4">
-      <desc id="desc506">Gudmoniškė</desc>
+    <circle class="kp-point" id="kp_162" cx="1350.4841" cy="672.14905" r="4">
+      <desc>Gudmoniškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_163" cx="1514.0907" cy="679.95471" r="4">
-      <desc id="desc509">Aukštelkė</desc>
+    <circle class="kp-point" id="kp_163" cx="1515.285" cy="659.03766" r="4">
+      <desc>Aukštelkė</desc>
     </circle>
-    <circle class="kp-point" id="kp_164" cx="1647.8967" cy="654.8432" r="4">
-      <desc id="desc512">Kirbaičiai</desc>
+    <circle class="kp-point" id="kp_164" cx="1648.7008" cy="649.49835" r="4">
+      <desc>Kirbaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_165" cx="1758.3613" cy="670.66095" r="4">
-      <desc id="desc515">Voskoniai</desc>
+    <circle class="kp-point" id="kp_165" cx="1738.9386" cy="660.86328" r="4">
+      <desc>Voskoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_166" cx="1876.5114" cy="699.47583" r="4">
-      <desc id="desc518">Derveliai</desc>
+    <circle class="kp-point" id="kp_166" cx="1847.8763" cy="665.32996" r="4">
+      <desc>Derveliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_167" cx="1934.1208" cy="641.66638" r="4">
-      <desc id="desc521">Rozalimas</desc>
+    <circle class="kp-point" id="kp_167" cx="1932.3765" cy="647.34503" r="4">
+      <desc>Rozalimas</desc>
     </circle>
-    <circle class="kp-point" id="kp_168" cx="2050.8645" cy="643.91064" r="4">
-      <desc id="desc524">Getautai</desc>
+    <circle class="kp-point" id="kp_168" cx="2009.1982" cy="656.86304" r="4">
+      <desc>Getautai</desc>
     </circle>
-    <circle class="kp-point" id="kp_169" cx="2161.7275" cy="668.77771" r="4">
-      <desc id="desc527">Medikoniai</desc>
+    <circle class="kp-point" id="kp_169" cx="2150.1418" cy="658.35138" r="4">
+      <desc>Medikoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_170" cx="2261.5305" cy="654.60773" r="4">
-      <desc id="desc530">Sereikoniai</desc>
+    <circle class="kp-point" id="kp_170" cx="2223.0105" cy="632.99719" r="4">
+      <desc>Sereikoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_171" cx="2380.6843" cy="689.62524" r="4">
-      <desc id="desc533">Stumbriškis</desc>
+    <circle class="kp-point" id="kp_171" cx="2364.9951" cy="676.95844" r="4">
+      <desc>Stumbriškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_172" cx="2485.4143" cy="653.27747" r="4">
-      <desc id="desc536">Daršiškiai</desc>
+    <circle class="kp-point" id="kp_172" cx="2487.0532" cy="628.37488" r="4">
+      <desc>Daršiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_173" cx="2483.6418" cy="727.26587" r="4">
-      <desc id="desc539">Šalteniai</desc>
+    <circle class="kp-point" id="kp_173" cx="2488.0083" cy="709.93042" r="4">
+      <desc>Šalteniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_174" cx="2595.4524" cy="709.62848" r="4">
-      <desc id="desc542">Kupiškis</desc>
+    <circle class="kp-point" id="kp_174" cx="2603.2815" cy="706.18671" r="4">
+      <desc>Kupiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_175" cx="2647.7781" cy="626.94659" r="4">
-      <desc id="desc545">Jutkonys</desc>
+    <circle class="kp-point" id="kp_175" cx="2661.9915" cy="611.88104" r="4">
+      <desc>Jutkonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_176" cx="2733.8154" cy="640.48346" r="4">
-      <desc id="desc548">Skapiškis</desc>
+    <circle class="kp-point" id="kp_176" cx="2752.4983" cy="640.48346" r="4">
+      <desc>Skapiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_177" cx="2941.4221" cy="653.7124" r="4">
-      <desc id="desc551">Robliai</desc>
+    <circle class="kp-point" id="kp_177" cx="2916.2195" cy="661.75372" r="4">
+      <desc>Robliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_178" cx="3064.4482" cy="664.83362" r="4">
-      <desc id="desc554">Rageliai</desc>
+    <circle class="kp-point" id="kp_178" cx="3020.8735" cy="651.9173" r="4">
+      <desc>Rageliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_179" cx="3148.7454" cy="682.98993" r="4">
-      <desc id="desc557">Kriaunos</desc>
+    <circle class="kp-point" id="kp_179" cx="3122.5701" cy="678.40088" r="4">
+      <desc>Kriaunos</desc>
     </circle>
-    <circle class="kp-point" id="kp_180" cx="3247.3196" cy="648.20917" r="4">
-      <desc id="desc560">Aleksandravėlė</desc>
+    <circle class="kp-point" id="kp_180" cx="3210.6897" cy="637.86511" r="4">
+      <desc>Aleksandravėlė</desc>
     </circle>
-    <circle class="kp-point" id="kp_181" cx="3324.073" cy="701.7074" r="4">
-      <desc id="desc563">Suviekas</desc>
+    <circle class="kp-point" id="kp_181" cx="3306.8008" cy="686.77026" r="4">
+      <desc>Suviekas</desc>
     </circle>
     <circle class="kp-point" id="kp_182" cx="3389.6506" cy="722.7196" r="4">
-      <desc id="desc566">Stelmužė</desc>
+      <desc>Stelmužė</desc>
     </circle>
     <circle class="kp-point" id="kp_183" cx="210.7959" cy="724.72412" r="4">
-      <desc id="desc569">Kalotė</desc>
+      <desc>Kalotė</desc>
     </circle>
-    <circle class="kp-point" id="kp_184" cx="305.00571" cy="714.07843" r="4">
-      <desc id="desc572">Plikiai</desc>
+    <circle class="kp-point" id="kp_184" cx="308.25064" cy="730.78247" r="4">
+      <desc>Plikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_185" cx="416.91516" cy="754.73773" r="4">
-      <desc id="desc575">Lapiai</desc>
+    <circle class="kp-point" id="kp_185" cx="421.75439" cy="753.23145" r="4">
+      <desc>Lapiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_186" cx="479.56155" cy="717.24762" r="4">
-      <desc id="desc578">Šakiniai</desc>
+    <circle class="kp-point" id="kp_186" cx="488.16574" cy="729.9317" r="4">
+      <desc>Šakiniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_187" cx="604.38501" cy="730.6217" r="4">
-      <desc id="desc581">Mižuikai</desc>
+    <circle class="kp-point" id="kp_187" cx="598.60944" cy="750.8252" r="4">
+      <desc>Mižuikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_188" cx="733.74469" cy="762.16602" r="4">
-      <desc id="desc584">Alkas</desc>
+    <circle class="kp-point" id="kp_188" cx="729.16455" cy="759.12067" r="4">
+      <desc>Alkas</desc>
     </circle>
-    <circle class="kp-point" id="kp_189" cx="825.85486" cy="707.23309" r="4">
-      <desc id="desc587">Medingėnai</desc>
+    <circle class="kp-point" id="kp_189" cx="802.28235" cy="715.07422" r="4">
+      <desc>Medingėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_190" cx="913.0722" cy="702.63104" r="4">
-      <desc id="desc590">Vismaldai</desc>
+    <circle class="kp-point" id="kp_190" cx="894.86456" cy="716.87958" r="4">
+      <desc>Vismaldai</desc>
     </circle>
-    <circle class="kp-point" id="kp_191" cx="994.70392" cy="789.68231" r="4">
-      <desc id="desc593">Varniai</desc>
+    <circle class="kp-point" id="kp_191" cx="989.34534" cy="799.53479" r="4">
+      <desc>Varniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_192" cx="1135.7368" cy="733.44403" r="4">
-      <desc id="desc596">Šlapgirė</desc>
+    <circle class="kp-point" id="kp_192" cx="1107.0026" cy="740.54474" r="4">
+      <desc>Šlapgirė</desc>
     </circle>
-    <circle class="kp-point" id="kp_193" cx="1194.3091" cy="772.97638" r="4">
-      <desc id="desc599">Užventis</desc>
+    <circle class="kp-point" id="kp_193" cx="1165.1868" cy="761.86603" r="4">
+      <desc>Užventis</desc>
     </circle>
-    <circle class="kp-point" id="kp_194" cx="1313.3074" cy="722.12006" r="4">
-      <desc id="desc602">Šaukėnai</desc>
+    <circle class="kp-point" id="kp_194" cx="1306.8412" cy="734.96143" r="4">
+      <desc>Šaukėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_195" cx="1428.535" cy="715.24561" r="4">
-      <desc id="desc605">Kurtuvėnai</desc>
+    <circle class="kp-point" id="kp_195" cx="1413.2998" cy="713.72278" r="4">
+      <desc>Kurtuvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_196" cx="1559.0587" cy="769.35638" r="4">
-      <desc id="desc608">Pakapė</desc>
+    <circle class="kp-point" id="kp_196" cx="1551.1644" cy="766.95465" r="4">
+      <desc>Pakapė</desc>
     </circle>
-    <circle class="kp-point" id="kp_197" cx="1679.0726" cy="749.52875" r="4">
-      <desc id="desc611">Liutkiškiai</desc>
+    <circle class="kp-point" id="kp_197" cx="1659.9963" cy="733.46655" r="4">
+      <desc>Liutkiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_198" cx="1770.3036" cy="761.46045" r="4">
-      <desc id="desc614">Karčemos</desc>
+    <circle class="kp-point" id="kp_198" cx="1753.0275" cy="765.36865" r="4">
+      <desc>Karčemos</desc>
     </circle>
-    <circle class="kp-point" id="kp_199" cx="1860.5375" cy="786.04218" r="4">
-      <desc id="desc617">Šeduva</desc>
+    <circle class="kp-point" id="kp_199" cx="1853.2527" cy="801.32672" r="4">
+      <desc>Šeduva</desc>
     </circle>
-    <circle class="kp-point" id="kp_200" cx="1921.2698" cy="730.74365" r="4">
-      <desc id="desc620">Raginėnai</desc>
+    <circle class="kp-point" id="kp_200" cx="1924.3263" cy="749.97913" r="4">
+      <desc>Raginėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_201" cx="2042.3868" cy="737.78259" r="4">
-      <desc id="desc623">Smilgiai</desc>
+    <circle class="kp-point" id="kp_201" cx="2014.8324" cy="746.92657" r="4">
+      <desc>Smilgiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_202" cx="2154.0835" cy="759.60431" r="4">
-      <desc id="desc626">Spirakiai</desc>
+    <circle class="kp-point" id="kp_202" cx="2135.4546" cy="750.84399" r="4">
+      <desc>Spirakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_203" cx="2254.2766" cy="763.74475" r="4">
-      <desc id="desc629">Piniava</desc>
+    <circle class="kp-point" id="kp_203" cx="2233.042" cy="770.55688" r="4">
+      <desc>Piniava</desc>
     </circle>
-    <circle class="kp-point" id="kp_204" cx="2385.1975" cy="760.80731" r="4">
-      <desc id="desc632">Karsakiškis</desc>
+    <circle class="kp-point" id="kp_204" cx="2364.8501" cy="756.11639" r="4">
+      <desc>Karsakiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_205" cx="2583.0259" cy="756.94098" r="4">
-      <desc id="desc635">Noriūnai</desc>
+    <circle class="kp-point" id="kp_205" cx="2559.5071" cy="747.40839" r="4">
+      <desc>Noriūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_206" cx="2680.5825" cy="763.18115" r="4">
-      <desc id="desc638">Papiliai</desc>
+    <circle class="kp-point" id="kp_206" cx="2679.4563" cy="754.37341" r="4">
+      <desc>Papiliai</desc>
     </circle>
     <circle class="kp-point" id="kp_207" cx="2748.8823" cy="743.10016" r="4">
-      <desc id="desc641">Juodpėnai</desc>
+      <desc>Juodpėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_208" cx="2882.0347" cy="759.85052" r="4">
-      <desc id="desc644">Verksnionys</desc>
+    <circle class="kp-point" id="kp_208" cx="2894.6516" cy="756.63678" r="4">
+      <desc>Verksnionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_209" cx="3010.3076" cy="784.34912" r="4">
-      <desc id="desc647">Kamajėliai</desc>
+    <circle class="kp-point" id="kp_209" cx="2984.2454" cy="751.32642" r="4">
+      <desc>Kamajėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_210" cx="3108.7151" cy="746.01154" r="4">
-      <desc id="desc650">Minkūnai</desc>
+    <circle class="kp-point" id="kp_210" cx="3078.2144" cy="741.42249" r="4">
+      <desc>Minkūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_211" cx="3219.7251" cy="738.1076" r="4">
-      <desc id="desc653">Antazavė</desc>
+    <circle class="kp-point" id="kp_211" cx="3205.9451" cy="715.52118" r="4">
+      <desc>Antazavė</desc>
     </circle>
-    <circle class="kp-point" id="kp_212" cx="3199.6741" cy="809.30768" r="4">
-      <desc id="desc656">Dusetos</desc>
+    <circle class="kp-point" id="kp_212" cx="3156.3174" cy="792.03516" r="4">
+      <desc>Dusetos</desc>
     </circle>
-    <circle class="kp-point" id="kp_213" cx="3277.3989" cy="801.54578" r="4">
-      <desc id="desc659">Aviliai</desc>
+    <circle class="kp-point" id="kp_213" cx="3267.6213" cy="784.67847" r="4">
+      <desc>Aviliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_214" cx="3344.1167" cy="770.58539" r="4">
-      <desc id="desc662">Imbradas</desc>
+    <circle class="kp-point" id="kp_214" cx="3324.4824" cy="758.44537" r="4">
+      <desc>Imbradas</desc>
     </circle>
-    <circle class="kp-point" id="kp_215" cx="299.29391" cy="778.6817" r="4">
-      <desc id="desc665">Birbinčiai</desc>
+    <circle class="kp-point" id="kp_215" cx="320.42508" cy="783.47357" r="4">
+      <desc>Birbinčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_216" cx="384.63159" cy="791.1803" r="4">
-      <desc id="desc668">Gargždai</desc>
+    <circle class="kp-point" id="kp_216" cx="379.2934" cy="815.62488" r="4">
+      <desc>Gargždai</desc>
     </circle>
-    <circle class="kp-point" id="kp_217" cx="481.24234" cy="819.12183" r="4">
-      <desc id="desc671">Antkoptis</desc>
+    <circle class="kp-point" id="kp_217" cx="497.47192" cy="829.74084" r="4">
+      <desc>Antkoptis</desc>
     </circle>
-    <circle class="kp-point" id="kp_218" cx="609.57764" cy="834.52563" r="4">
-      <desc id="desc674">Endriejavas</desc>
+    <circle class="kp-point" id="kp_218" cx="582.23962" cy="841.9505" r="4">
+      <desc>Endriejavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_219" cx="705.42505" cy="813.21667" r="4">
-      <desc id="desc677">Rietavas</desc>
+    <circle class="kp-point" id="kp_219" cx="711.04285" cy="815.65039" r="4">
+      <desc>Rietavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_220" cx="860.81445" cy="812.7276" r="4">
-      <desc id="desc680">Tverai</desc>
+    <circle class="kp-point" id="kp_220" cx="847.45123" cy="809.54315" r="4">
+      <desc>Tverai</desc>
     </circle>
-    <circle class="kp-point" id="kp_220a" cx="789.24219" cy="797.06891" r="4">
-      <desc id="desc683">Užpeliai</desc>
+    <circle class="kp-point" id="kp_220a" cx="805.80237" cy="789.75427" r="4">
+      <desc>Užpeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_221" cx="928.20587" cy="839.27661" r="4">
-      <desc id="desc686">Drobūkščiai</desc>
+    <circle class="kp-point" id="kp_221" cx="928.56226" cy="843.13525" r="4">
+      <desc>Drobūkščiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_222" cx="1018.1044" cy="876.64551" r="4">
-      <desc id="desc689">Gomaliai</desc>
+    <circle class="kp-point" id="kp_222" cx="995.02637" cy="861.21313" r="4">
+      <desc>Gomaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_223" cx="1133.5265" cy="848.39203" r="4">
-      <desc id="desc692">Labūnavėlė</desc>
+    <circle class="kp-point" id="kp_223" cx="1124.517" cy="838.67633" r="4">
+      <desc>Labūnavėlė</desc>
     </circle>
-    <circle class="kp-point" id="kp_224" cx="1237.3961" cy="856.09985" r="4">
-      <desc id="desc695">Vaiguva</desc>
+    <circle class="kp-point" id="kp_224" cx="1224.1936" cy="852.75049" r="4">
+      <desc>Vaiguva</desc>
     </circle>
-    <circle class="kp-point" id="kp_225" cx="1350.5797" cy="842.48608" r="4">
-      <desc id="desc698">Kušleikiai</desc>
+    <circle class="kp-point" id="kp_225" cx="1333.9585" cy="849.28992" r="4">
+      <desc>Kušleikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_226" cx="1444.5046" cy="819.36627" r="4">
-      <desc id="desc701">Padubysys</desc>
+    <circle class="kp-point" id="kp_226" cx="1421.6517" cy="809.61865" r="4">
+      <desc>Padubysys</desc>
     </circle>
-    <circle class="kp-point" id="kp_227" cx="1498.2867" cy="859.87762" r="4">
-      <desc id="desc704">Kiaunoriai</desc>
+    <circle class="kp-point" id="kp_227" cx="1489.0905" cy="857.03827" r="4">
+      <desc>Kiaunoriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_228" cx="1643.6133" cy="882.89874" r="4">
-      <desc id="desc707">Šiaulėnai</desc>
+    <circle class="kp-point" id="kp_228" cx="1621.9828" cy="889.03003" r="4">
+      <desc>Šiaulėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_229" cx="1758.2936" cy="812.4046" r="4">
-      <desc id="desc710">Miežaičiai</desc>
+    <circle class="kp-point" id="kp_229" cx="1753.4111" cy="825.06134" r="4">
+      <desc>Miežaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_230" cx="1846.7736" cy="849.71747" r="4">
-      <desc id="desc713">Vaiduloniai</desc>
+    <circle class="kp-point" id="kp_230" cx="1848.396" cy="863.74957" r="4">
+      <desc>Vaiduloniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_231" cx="1962.3801" cy="852.53912" r="4">
-      <desc id="desc716">Sidabravas</desc>
+    <circle class="kp-point" id="kp_231" cx="1959.1843" cy="862.63977" r="4">
+      <desc>Sidabravas</desc>
     </circle>
     <circle class="kp-point" id="kp_232" cx="2107.7202" cy="872.25244" r="4">
-      <desc id="desc719">Naujamiestis</desc>
+      <desc>Naujamiestis</desc>
     </circle>
-    <circle class="kp-point" id="kp_233" cx="2235.1194" cy="822.00696" r="4">
-      <desc id="desc722">Panevėžys</desc>
+    <circle class="kp-point" id="kp_233" cx="2231.9761" cy="825.0564" r="4">
+      <desc>Panevėžys</desc>
     </circle>
-    <circle class="kp-point" id="kp_234" cx="2354.8479" cy="876.87738" r="4">
-      <desc id="desc725">Miežiškiai</desc>
+    <circle class="kp-point" id="kp_234" cx="2340.9424" cy="886.54767" r="4">
+      <desc>Miežiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_235" cx="2476.2778" cy="783.73083" r="4">
-      <desc id="desc728">Subačius</desc>
+    <circle class="kp-point" id="kp_235" cx="2491.2468" cy="818.44708" r="4">
+      <desc>Subačius</desc>
     </circle>
-    <circle class="kp-point" id="kp_236" cx="2543.7356" cy="837.25873" r="4">
-      <desc id="desc731">Navikai</desc>
+    <circle class="kp-point" id="kp_236" cx="2534.5718" cy="857.76312" r="4">
+      <desc>Navikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_237" cx="2622.9751" cy="862.82233" r="4">
-      <desc id="desc734">Viešintos</desc>
+    <circle class="kp-point" id="kp_237" cx="2626.3533" cy="869.09369" r="4">
+      <desc>Viešintos</desc>
     </circle>
-    <circle class="kp-point" id="kp_238" cx="2705.7188" cy="814.79761" r="4">
-      <desc id="desc737">Šimonys</desc>
+    <circle class="kp-point" id="kp_238" cx="2716.3628" cy="814.79761" r="4">
+      <desc>Šimonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_239" cx="2874.1829" cy="863.22852" r="4">
-      <desc id="desc740">Svėdasai</desc>
+    <circle class="kp-point" id="kp_239" cx="2858.8765" cy="871.25934" r="4">
+      <desc>Svėdasai</desc>
     </circle>
-    <circle class="kp-point" id="kp_240" cx="2992.4761" cy="849.93414" r="4">
-      <desc id="desc743">Vilučiai</desc>
+    <circle class="kp-point" id="kp_240" cx="2956.0117" cy="851.45117" r="4">
+      <desc>Vilučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_241" cx="3115.5962" cy="865.38928" r="4">
-      <desc id="desc746">Vaiskūnai</desc>
+    <circle class="kp-point" id="kp_241" cx="3079.5442" cy="856.50104" r="4">
+      <desc>Vaiskūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_242" cx="3216.8689" cy="872.94037" r="4">
-      <desc id="desc749">Antalieptė</desc>
+    <circle class="kp-point" id="kp_242" cx="3174.3215" cy="887.21631" r="4">
+      <desc>Antalieptė</desc>
     </circle>
-    <circle class="kp-point" id="kp_243" cx="3345.0884" cy="850.6792" r="4">
-      <desc id="desc752">Blyniškės</desc>
+    <circle class="kp-point" id="kp_243" cx="3301.9224" cy="837.76508" r="4">
+      <desc>Blyniškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_244" cx="3441.5952" cy="814.45935" r="4">
-      <desc id="desc755">Zarasai</desc>
+    <circle class="kp-point" id="kp_244" cx="3408.6597" cy="804.43878" r="4">
+      <desc>Zarasai</desc>
     </circle>
-    <circle class="kp-point" id="kp_245" cx="3431.2405" cy="880.88513" r="4">
-      <desc id="desc758">Berčiūnai</desc>
+    <circle class="kp-point" id="kp_245" cx="3409.5283" cy="863.04449" r="4">
+      <desc>Berčiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_246" cx="3578.9414" cy="850.85803" r="4">
-      <desc id="desc761">Turmantas</desc>
+    <circle class="kp-point" id="kp_246" cx="3543.2644" cy="840.4494" r="4">
+      <desc>Turmantas</desc>
     </circle>
-    <circle class="kp-point" id="kp_247" cx="294.45926" cy="844.38959" r="4">
-      <desc id="desc764">Dumpiai</desc>
+    <circle class="kp-point" id="kp_247" cx="293.42075" cy="900.16107" r="4">
+      <desc>Dumpiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_248" cx="263.23734" cy="913.61829" r="4">
-      <desc id="desc767">Dercekliai</desc>
+    <circle class="kp-point" id="kp_248" cx="287.0517" cy="959.98401" r="4">
+      <desc>Dercekliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_249" cx="389.06998" cy="884.30145" r="4">
-      <desc id="desc770">Kojeliai</desc>
+    <circle class="kp-point" id="kp_249" cx="369.8157" cy="933.45105" r="4">
+      <desc>Kojeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_250" cx="494.30209" cy="926.60675" r="4">
-      <desc id="desc773">Veiviržėnai</desc>
+    <circle class="kp-point" id="kp_250" cx="497.37701" cy="946.14685" r="4">
+      <desc>Veiviržėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_251" cx="546.31824" cy="893.42358" r="4">
-      <desc id="desc776">Mataičiai</desc>
+    <circle class="kp-point" id="kp_251" cx="574.7749" cy="934.00159" r="4">
+      <desc>Mataičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_252" cx="657.04175" cy="866.60297" r="4">
-      <desc id="desc779">Žadvainai</desc>
+    <circle class="kp-point" id="kp_252" cx="676.58954" cy="892.30035" r="4">
+      <desc>Žadvainai</desc>
     </circle>
-    <circle class="kp-point" id="kp_253" cx="811.45947" cy="905.44751" r="4">
-      <desc id="desc782">Stirbiškė</desc>
+    <circle class="kp-point" id="kp_253" cx="801.46338" cy="906.28937" r="4">
+      <desc>Stirbiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_254" cx="888.29877" cy="931.151" r="4">
-      <desc id="desc785">Laukuva</desc>
+    <circle class="kp-point" id="kp_254" cx="897.92865" cy="935.11182" r="4">
+      <desc>Laukuva</desc>
     </circle>
-    <circle class="kp-point" id="kp_255" cx="1012.6917" cy="933.70819" r="4">
-      <desc id="desc788">Skabučiai</desc>
+    <circle class="kp-point" id="kp_255" cx="1014.8425" cy="939.84662" r="4">
+      <desc>Skabučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_256" cx="1096.6533" cy="950.35046" r="4">
-      <desc id="desc791">Pašilė</desc>
+    <circle class="kp-point" id="kp_256" cx="1089.2043" cy="950.35046" r="4">
+      <desc>Pašilė</desc>
     </circle>
-    <circle class="kp-point" id="kp_257" cx="1196.0978" cy="968.88531" r="4">
-      <desc id="desc794">Kražiai</desc>
+    <circle class="kp-point" id="kp_257" cx="1185.5364" cy="961.03094" r="4">
+      <desc>Kražiai</desc>
     </circle>
     <circle class="kp-point" id="kp_258" cx="1334.4967" cy="932.58099" r="4">
-      <desc id="desc797">Kelmė</desc>
+      <desc>Kelmė</desc>
     </circle>
-    <circle class="kp-point" id="kp_259" cx="1459.7943" cy="951.6767" r="4">
-      <desc id="desc800">Kubiliai</desc>
+    <circle class="kp-point" id="kp_259" cx="1445.9276" cy="945.18683" r="4">
+      <desc>Kubiliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_260" cx="1526.579" cy="984.56091" r="4">
-      <desc id="desc803">Tytuvėnai</desc>
+    <circle class="kp-point" id="kp_260" cx="1501.2941" cy="971.24084" r="4">
+      <desc>Tytuvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_261" cx="1650.8274" cy="989.47034" r="4">
-      <desc id="desc806">Šaukotas</desc>
+    <circle class="kp-point" id="kp_261" cx="1638.7615" cy="993.54169" r="4">
+      <desc>Šaukotas</desc>
     </circle>
-    <circle class="kp-point" id="kp_262" cx="1754.881" cy="914.4118" r="4">
-      <desc id="desc809">Legečiai</desc>
+    <circle class="kp-point" id="kp_262" cx="1742.0138" cy="911.16687" r="4">
+      <desc>Legečiai</desc>
     </circle>
     <circle class="kp-point" id="kp_263" cx="1751.1018" cy="988.85773" r="4">
-      <desc id="desc812">Pašušvys</desc>
+      <desc>Pašušvys</desc>
     </circle>
-    <circle class="kp-point" id="kp_264" cx="1848.0365" cy="931.59918" r="4">
-      <desc id="desc815">Baisogala</desc>
+    <circle class="kp-point" id="kp_264" cx="1834.1752" cy="941.26288" r="4">
+      <desc>Baisogala</desc>
     </circle>
-    <circle class="kp-point" id="kp_265" cx="1926.3212" cy="993.30389" r="4">
-      <desc id="desc818">Pociūnėliai</desc>
+    <circle class="kp-point" id="kp_265" cx="1922.3925" cy="1001.7565" r="4">
+      <desc>Pociūnėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_266" cx="2025.1082" cy="911.64539" r="4">
-      <desc id="desc821">Vadaktai</desc>
+    <circle class="kp-point" id="kp_266" cx="2000.8895" cy="935.46277" r="4">
+      <desc>Vadaktai</desc>
     </circle>
-    <circle class="kp-point" id="kp_267" cx="2148.4929" cy="976.00812" r="4">
-      <desc id="desc824">Ėriškiai</desc>
+    <circle class="kp-point" id="kp_267" cx="2158.4993" cy="988.09363" r="4">
+      <desc>Ėriškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_268" cx="2241.0369" cy="952.69019" r="4">
-      <desc id="desc827">Uliūnai</desc>
+    <circle class="kp-point" id="kp_268" cx="2233.2051" cy="947.14923" r="4">
+      <desc>Uliūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_269" cx="2401.6475" cy="946.75836" r="4">
-      <desc id="desc830">Narbutai</desc>
+    <circle class="kp-point" id="kp_269" cx="2385.8789" cy="938.6701" r="4">
+      <desc>Narbutai</desc>
     </circle>
-    <circle class="kp-point" id="kp_270" cx="2480.1511" cy="925.40234" r="4">
-      <desc id="desc833">Rukiškis</desc>
+    <circle class="kp-point" id="kp_270" cx="2467.791" cy="930.71637" r="4">
+      <desc>Rukiškis</desc>
     </circle>
     <circle class="kp-point" id="kp_271" cx="2550.5562" cy="982.21545" r="4">
-      <desc id="desc836">Troškūnai</desc>
+      <desc>Troškūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_272" cx="2640.2891" cy="962.29846" r="4">
-      <desc id="desc839">Andrioniškis</desc>
+    <circle class="kp-point" id="kp_272" cx="2658.7231" cy="969.12628" r="4">
+      <desc>Andrioniškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_273" cx="2795.1748" cy="925.3255" r="4">
-      <desc id="desc842">Mičionys</desc>
+    <circle class="kp-point" id="kp_273" cx="2784.5227" cy="913.68512" r="4">
+      <desc>Mičionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_274" cx="2881.5251" cy="976.04871" r="4">
-      <desc id="desc845">Debeikiai</desc>
+    <circle class="kp-point" id="kp_274" cx="2833.3623" cy="983.00623" r="4">
+      <desc>Debeikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_275" cx="2988.113" cy="972.18115" r="4">
-      <desc id="desc848">Vyžuonos</desc>
+    <circle class="kp-point" id="kp_275" cx="2942.9707" cy="979.9646" r="4">
+      <desc>Vyžuonos</desc>
     </circle>
-    <circle class="kp-point" id="kp_276" cx="3058.8811" cy="923.31628" r="4">
-      <desc id="desc851">Sudeikiai</desc>
+    <circle class="kp-point" id="kp_276" cx="3060.8713" cy="975.55493" r="4">
+      <desc>Sudeikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_277" cx="3195.0823" cy="959.57666" r="4">
-      <desc id="desc854">Daugailiai</desc>
+    <circle class="kp-point" id="kp_277" cx="3154.1682" cy="967.45233" r="4">
+      <desc>Daugailiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_278" cx="3325.6526" cy="953.68994" r="4">
-      <desc id="desc857">Kiemionys</desc>
+    <circle class="kp-point" id="kp_278" cx="3292.4312" cy="950.1048" r="4">
+      <desc>Kiemionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_279" cx="3534.1924" cy="885.77057" r="4">
-      <desc id="desc860">Smalvos</desc>
+    <circle class="kp-point" id="kp_279" cx="3484.449" cy="901.68036" r="4">
+      <desc>Smalvos</desc>
     </circle>
-    <circle class="kp-point" id="kp_280" cx="3646.7827" cy="882.48779" r="4">
-      <desc id="desc863">Tilžė</desc>
+    <circle class="kp-point" id="kp_280" cx="3617.689" cy="877.68756" r="4">
+      <desc>Tilžė</desc>
     </circle>
-    <circle class="kp-point" id="kp_281" cx="3656.6863" cy="965.17731" r="4">
-      <desc id="desc866">Gaidė</desc>
+    <circle class="kp-point" id="kp_281" cx="3607.4636" cy="986.08752" r="4">
+      <desc>Gaidė</desc>
     </circle>
-    <circle class="kp-point" id="kp_282" cx="193.20963" cy="1017.3718" r="4">
-      <desc id="desc869">Juodkrantė</desc>
+    <circle class="kp-point" id="kp_282" cx="193.20963" cy="999.52466" r="4">
+      <desc>Juodkrantė</desc>
     </circle>
-    <circle class="kp-point" id="kp_283" cx="313.33548" cy="985.25861" r="4">
-      <desc id="desc872">Priekulė</desc>
+    <circle class="kp-point" id="kp_283" cx="321.03967" cy="988.40118" r="4">
+      <desc>Priekulė</desc>
     </circle>
-    <circle class="kp-point" id="kp_284" cx="408.53833" cy="948.84155" r="4">
-      <desc id="desc875">Pėžaičiai</desc>
+    <circle class="kp-point" id="kp_284" cx="426.10251" cy="963.35699" r="4">
+      <desc>Pėžaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_285" cx="515.39459" cy="1017.7675" r="4">
-      <desc id="desc878">Švėkšna</desc>
+    <circle class="kp-point" id="kp_285" cx="509.79022" cy="1039.3351" r="4">
+      <desc>Švėkšna</desc>
     </circle>
-    <circle class="kp-point" id="kp_286" cx="625.69043" cy="942.67285" r="4">
-      <desc id="desc881">Judrėnai</desc>
+    <circle class="kp-point" id="kp_286" cx="628.43854" cy="965.8468" r="4">
+      <desc>Judrėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_287" cx="664.55518" cy="1026.0016" r="4">
-      <desc id="desc884">Stirbiškė</desc>
+    <circle class="kp-point" id="kp_287" cx="658.32086" cy="1037.3907" r="4">
+      <desc>Stirbiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_288" cx="746.36511" cy="977.27179" r="4">
-      <desc id="desc887">Kvėdarna</desc>
+    <circle class="kp-point" id="kp_288" cx="748.37952" cy="1000.5492" r="4">
+      <desc>Kvėdarna</desc>
     </circle>
-    <circle class="kp-point" id="kp_289" cx="882.25024" cy="991.25146" r="4">
-      <desc id="desc890">Šiauduva</desc>
+    <circle class="kp-point" id="kp_289" cx="900.38019" cy="986.73486" r="4">
+      <desc>Šiauduva</desc>
     </circle>
-    <circle class="kp-point" id="kp_290" cx="1023.3017" cy="1000.9047" r="4">
-      <desc id="desc893">Kaltinėnai</desc>
+    <circle class="kp-point" id="kp_290" cx="1035.462" cy="1000.9047" r="4">
+      <desc>Kaltinėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_291" cx="1082.0363" cy="1042.9512" r="4">
-      <desc id="desc896">Nuomininkai</desc>
+    <circle class="kp-point" id="kp_291" cx="1088.4441" cy="1028.8203" r="4">
+      <desc>Nuomininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_292" cx="1170.2856" cy="1022.5018" r="4">
-      <desc id="desc899">Adomaičiai</desc>
+    <circle class="kp-point" id="kp_292" cx="1185.4812" cy="1024.1851" r="4">
+      <desc>Adomaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_293" cx="1293.3135" cy="1026.6838" r="4">
-      <desc id="desc902">Pakražantis</desc>
+    <circle class="kp-point" id="kp_293" cx="1259.3823" cy="1016.1757" r="4">
+      <desc>Pakražantis</desc>
     </circle>
-    <circle class="kp-point" id="kp_294" cx="1452.1954" cy="1074.1302" r="4">
-      <desc id="desc905">Lyduvėnai</desc>
+    <circle class="kp-point" id="kp_294" cx="1429.9471" cy="1071.5835" r="4">
+      <desc>Lyduvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_295" cx="1522.6492" cy="1042.9264" r="4">
-      <desc id="desc908">Šiluva</desc>
+    <circle class="kp-point" id="kp_295" cx="1518.8036" cy="1045.1504" r="4">
+      <desc>Šiluva</desc>
     </circle>
-    <circle class="kp-point" id="kp_296" cx="1622.3583" cy="1032.1147" r="4">
-      <desc id="desc911">Reksčiai</desc>
+    <circle class="kp-point" id="kp_296" cx="1632.2257" cy="1021.5495" r="4">
+      <desc>Reksčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_297" cx="1838.8265" cy="1046.708" r="4">
-      <desc id="desc914">Gražiškiai</desc>
+    <circle class="kp-point" id="kp_297" cx="1824.7108" cy="1052.2808" r="4">
+      <desc>Gražiškiai</desc>
     </circle>
     <circle class="kp-point" id="kp_298" cx="1939.5276" cy="1047.0576" r="4">
-      <desc id="desc917">Devynduoniai</desc>
+      <desc>Devynduoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_299" cx="2053.0737" cy="1034.042" r="4">
-      <desc id="desc920">Krekenava</desc>
+    <circle class="kp-point" id="kp_299" cx="2067.3076" cy="1029.4658" r="4">
+      <desc>Krekenava</desc>
     </circle>
-    <circle class="kp-point" id="kp_300" cx="2189.9644" cy="1076.457" r="4">
-      <desc id="desc923">Ramygala</desc>
+    <circle class="kp-point" id="kp_300" cx="2191.5444" cy="1073.307" r="4">
+      <desc>Ramygala</desc>
     </circle>
-    <circle class="kp-point" id="kp_301" cx="2269.4348" cy="1050.6045" r="4">
-      <desc id="desc926">Jotainiai</desc>
+    <circle class="kp-point" id="kp_301" cx="2261.4514" cy="1021.3945" r="4">
+      <desc>Jotainiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_302" cx="2395.9619" cy="1019.6103" r="4">
-      <desc id="desc929">Raguva</desc>
+    <circle class="kp-point" id="kp_302" cx="2397.5842" cy="1009.1597" r="4">
+      <desc>Raguva</desc>
     </circle>
-    <circle class="kp-point" id="kp_303" cx="2488.5085" cy="1053.4122" r="4">
-      <desc id="desc932">Traupis</desc>
+    <circle class="kp-point" id="kp_303" cx="2473.2332" cy="1067.2991" r="4">
+      <desc>Traupis</desc>
     </circle>
-    <circle class="kp-point" id="kp_304" cx="2584.5271" cy="1052.1737" r="4">
-      <desc id="desc935">Grybuliai</desc>
+    <circle class="kp-point" id="kp_304" cx="2560.677" cy="1023.8968" r="4">
+      <desc>Grybuliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_305" cx="2707.6001" cy="1050.047" r="4">
-      <desc id="desc938">Anykščiai</desc>
+    <circle class="kp-point" id="kp_305" cx="2702.061" cy="1050.047" r="4">
+      <desc>Anykščiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_306" cx="2796.4124" cy="994.99451" r="4">
-      <desc id="desc941">Čekonys</desc>
+    <circle class="kp-point" id="kp_306" cx="2780.4163" cy="986.96368" r="4">
+      <desc>Čekonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_307" cx="2954.9878" cy="1036.8901" r="4">
-      <desc id="desc944">Aknystėlės</desc>
+    <circle class="kp-point" id="kp_307" cx="2899.0251" cy="1048.1675" r="4">
+      <desc>Aknystėlės</desc>
     </circle>
-    <circle class="kp-point" id="kp_308" cx="3024.9412" cy="1069.969" r="4">
-      <desc id="desc947">Utena</desc>
+    <circle class="kp-point" id="kp_308" cx="3018.1807" cy="1073.2848" r="4">
+      <desc>Utena</desc>
     </circle>
-    <circle class="kp-point" id="kp_309" cx="3140.5005" cy="1039.0283" r="4">
-      <desc id="desc950">Spitrėnai</desc>
+    <circle class="kp-point" id="kp_309" cx="3120.499" cy="1055.2775" r="4">
+      <desc>Spitrėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_310" cx="3220.4849" cy="1012.3828" r="4">
-      <desc id="desc953">Juknėnai</desc>
+    <circle class="kp-point" id="kp_310" cx="3180.1658" cy="1022.4363" r="4">
+      <desc>Juknėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_311" cx="3346.7388" cy="1046.4437" r="4">
-      <desc id="desc956">Tolimėnai</desc>
+    <circle class="kp-point" id="kp_311" cx="3298.5574" cy="1040.7074" r="4">
+      <desc>Tolimėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_312" cx="3409.7356" cy="995.74554" r="4">
-      <desc id="desc959">Luodžiai</desc>
+    <circle class="kp-point" id="kp_312" cx="3366.0759" cy="983.12567" r="4">
+      <desc>Luodžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_313" cx="3500.0837" cy="1002.5735" r="4">
-      <desc id="desc962">Dūkštas</desc>
+    <circle class="kp-point" id="kp_313" cx="3462.7793" cy="1034.925" r="4">
+      <desc>Dūkštas</desc>
     </circle>
-    <circle class="kp-point" id="kp_314" cx="3565.4819" cy="968.95135" r="4">
-      <desc id="desc965">Kalviškiai</desc>
+    <circle class="kp-point" id="kp_314" cx="3519.9656" cy="994.39825" r="4">
+      <desc>Kalviškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_315" cx="3581.0898" cy="1049.9561" r="4">
-      <desc id="desc968">Rimšė</desc>
+    <circle class="kp-point" id="kp_315" cx="3537.9553" cy="1030.4124" r="4">
+      <desc>Rimšė</desc>
     </circle>
-    <circle class="kp-point" id="kp_316" cx="3619.3867" cy="1008.9367" r="4">
-      <desc id="desc971">Vigutėnai</desc>
+    <circle class="kp-point" id="kp_316" cx="3578.3606" cy="995.34192" r="4">
+      <desc>Vigutėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_317" cx="323.5238" cy="1086.5883" r="4">
-      <desc id="desc974">Sakūčiai</desc>
+    <circle class="kp-point" id="kp_317" cx="330.45456" cy="1104.1244" r="4">
+      <desc>Sakūčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_318" cx="402.86917" cy="1099.532" r="4">
-      <desc id="desc977">Saugos</desc>
+    <circle class="kp-point" id="kp_318" cx="405.9512" cy="1094.2836" r="4">
+      <desc>Saugos</desc>
     </circle>
-    <circle class="kp-point" id="kp_319" cx="510.51385" cy="1059.1973" r="4">
-      <desc id="desc980">Tvaskučiai</desc>
+    <circle class="kp-point" id="kp_319" cx="517.04218" cy="1089.5383" r="4">
+      <desc>Tvaskučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_320" cx="622.72467" cy="1076.9662" r="4">
-      <desc id="desc983">Būdviečiai</desc>
+    <circle class="kp-point" id="kp_320" cx="588.03589" cy="1106.3938" r="4">
+      <desc>Būdviečiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_321" cx="696.76093" cy="1088.783" r="4">
-      <desc id="desc986">Teneniai</desc>
+    <circle class="kp-point" id="kp_321" cx="695.42822" cy="1105.0996" r="4">
+      <desc>Teneniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_322" cx="777.60681" cy="1127.1863" r="4">
-      <desc id="desc989">Pajūris</desc>
+    <circle class="kp-point" id="kp_322" cx="763.86786" cy="1124.0217" r="4">
+      <desc>Pajūris</desc>
     </circle>
     <circle class="kp-point" id="kp_323" cx="862.43646" cy="1075.9238" r="4">
-      <desc id="desc992">Šilalė</desc>
+      <desc>Šilalė</desc>
     </circle>
-    <circle class="kp-point" id="kp_324" cx="979.68195" cy="1116.8662" r="4">
-      <desc id="desc995">Vytogala</desc>
+    <circle class="kp-point" id="kp_324" cx="983.59204" cy="1120.0031" r="4">
+      <desc>Vytogala</desc>
     </circle>
-    <circle class="kp-point" id="kp_325" cx="1085.4221" cy="1110.1173" r="4">
-      <desc id="desc998">Girdiškė</desc>
+    <circle class="kp-point" id="kp_325" cx="1071.4822" cy="1109.204" r="4">
+      <desc>Girdiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_326" cx="1167.7952" cy="1083.8026" r="4">
-      <desc id="desc1001">Stulgiai</desc>
+    <circle class="kp-point" id="kp_326" cx="1173.3097" cy="1089.0037" r="4">
+      <desc>Stulgiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_327" cx="1236.2739" cy="1139.4819" r="4">
-      <desc id="desc1004">Nemakščiai</desc>
+    <circle class="kp-point" id="kp_327" cx="1232.9082" cy="1155.298" r="4">
+      <desc>Nemakščiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_328" cx="1339.0188" cy="1085.1279" r="4">
-      <desc id="desc1007">Giniočiai</desc>
+    <circle class="kp-point" id="kp_328" cx="1289.932" cy="1101.0372" r="4">
+      <desc>Giniočiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_329" cx="1413.1975" cy="1136.499" r="4">
-      <desc id="desc1010">Alėjai</desc>
+    <circle class="kp-point" id="kp_329" cx="1410.3582" cy="1145.048" r="4">
+      <desc>Alėjai</desc>
     </circle>
-    <circle class="kp-point" id="kp_330" cx="1545.438" cy="1139.2435" r="4">
-      <desc id="desc1013">Tverijoniškė</desc>
+    <circle class="kp-point" id="kp_330" cx="1525.9885" cy="1134.3761" r="4">
+      <desc>Tverijoniškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_331" cx="1650.1179" cy="1142.1759" r="4">
-      <desc id="desc1016">Šnipaičiai</desc>
+    <circle class="kp-point" id="kp_331" cx="1604.0449" cy="1151.7069" r="4">
+      <desc>Šnipaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_332" cx="1775.5061" cy="1133.4524" r="4">
-      <desc id="desc1019">Ažytėnai</desc>
+    <circle class="kp-point" id="kp_332" cx="1765.9574" cy="1123.9364" r="4">
+      <desc>Ažytėnai</desc>
     </circle>
     <circle class="kp-point" id="kp_333" cx="1830.6965" cy="1183.5543" r="4">
-      <desc id="desc1022">Krakės</desc>
+      <desc>Krakės</desc>
     </circle>
-    <circle class="kp-point" id="kp_334" cx="1933.5121" cy="1165.1726" r="4">
-      <desc id="desc1025">Šlapaberžė</desc>
+    <circle class="kp-point" id="kp_334" cx="1959.924" cy="1161.8043" r="4">
+      <desc>Šlapaberžė</desc>
     </circle>
-    <circle class="kp-point" id="kp_335" cx="2040.826" cy="1157.4923" r="4">
-      <desc id="desc1028">Surviliškis</desc>
+    <circle class="kp-point" id="kp_335" cx="2027.0613" cy="1141.0361" r="4">
+      <desc>Surviliškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_336" cx="2143.5999" cy="1167.1825" r="4">
-      <desc id="desc1031">Truskava</desc>
+    <circle class="kp-point" id="kp_336" cx="2148.3555" cy="1159.5332" r="4">
+      <desc>Truskava</desc>
     </circle>
-    <circle class="kp-point" id="kp_337" cx="2243.3" cy="1129.6183" r="4">
-      <desc id="desc1034">Aukštadvaris</desc>
+    <circle class="kp-point" id="kp_337" cx="2192.4507" cy="1106.5685" r="4">
+      <desc>Aukštadvaris</desc>
     </circle>
-    <circle class="kp-point" id="kp_338" cx="2387.9126" cy="1098.1118" r="4">
-      <desc id="desc1037">Šilai</desc>
+    <circle class="kp-point" id="kp_338" cx="2385.3904" cy="1089.0657" r="4">
+      <desc>Šilai</desc>
     </circle>
-    <circle class="kp-point" id="kp_339" cx="2473.374" cy="1144.7905" r="4">
-      <desc id="desc1040">Radžiūnai</desc>
+    <circle class="kp-point" id="kp_339" cx="2482.3469" cy="1169.2899" r="4">
+      <desc>Radžiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_340" cx="2600.3855" cy="1130.4199" r="4">
-      <desc id="desc1043">Kavarskas</desc>
+    <circle class="kp-point" id="kp_340" cx="2590.3574" cy="1154.3767" r="4">
+      <desc>Kavarskas</desc>
     </circle>
-    <circle class="kp-point" id="kp_341" cx="2691.4072" cy="1165.3595" r="4">
-      <desc id="desc1046">Kurkliai</desc>
+    <circle class="kp-point" id="kp_341" cx="2672.8645" cy="1174.1416" r="4">
+      <desc>Kurkliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_342" cx="2835.1147" cy="1058.3579" r="4">
-      <desc id="desc1049">Rubikiai</desc>
+    <circle class="kp-point" id="kp_342" cx="2787.6404" cy="1067.7651" r="4">
+      <desc>Rubikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_343" cx="2841.0498" cy="1176.0791" r="4">
-      <desc id="desc1052">Skiemonys</desc>
+    <circle class="kp-point" id="kp_343" cx="2809.3196" cy="1167.3051" r="4">
+      <desc>Skiemonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_344" cx="2937.5457" cy="1104.592" r="4">
-      <desc id="desc1055">Leliūnai</desc>
+    <circle class="kp-point" id="kp_344" cx="2880.7617" cy="1103.1705" r="4">
+      <desc>Leliūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_345" cx="3019.9187" cy="1148.6683" r="4">
-      <desc id="desc1058">Deguliai</desc>
+    <circle class="kp-point" id="kp_345" cx="2970.9138" cy="1142.8551" r="4">
+      <desc>Deguliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_346" cx="3186.585" cy="1110.1908" r="4">
-      <desc id="desc1061">Tauragnai</desc>
+    <circle class="kp-point" id="kp_346" cx="3146.3997" cy="1130.5226" r="4">
+      <desc>Tauragnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_347" cx="3274.562" cy="1081.1082" r="4">
-      <desc id="desc1064">Balčiai</desc>
+    <circle class="kp-point" id="kp_347" cx="3209.3767" cy="1075.5852" r="4">
+      <desc>Balčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_348" cx="3400.533" cy="1118.0374" r="4">
-      <desc id="desc1067">Kazitiškis</desc>
+    <circle class="kp-point" id="kp_348" cx="3361.2222" cy="1126.0161" r="4">
+      <desc>Kazitiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_349" cx="3437.147" cy="1045.2611" r="4">
-      <desc id="desc1070">Biržiniškė</desc>
+    <circle class="kp-point" id="kp_349" cx="3368.8965" cy="1061.551" r="4">
+      <desc>Biržiniškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_350" cx="3552.6736" cy="1129.5608" r="4">
-      <desc id="desc1073">Medeišiai</desc>
+    <circle class="kp-point" id="kp_350" cx="3514.5322" cy="1117.4673" r="4">
+      <desc>Medeišiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_351" cx="3603.1565" cy="1094.5026" r="4">
-      <desc id="desc1076">Vėlūnai</desc>
+    <circle class="kp-point" id="kp_351" cx="3570.3713" cy="1093.6715" r="4">
+      <desc>Vėlūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_352" cx="276.38446" cy="1194.6858" r="4">
-      <desc id="desc1079">Ventė</desc>
+    <circle class="kp-point" id="kp_352" cx="252.1524" cy="1211.0529" r="4">
+      <desc>Ventė</desc>
     </circle>
-    <circle class="kp-point" id="kp_353" cx="404.59293" cy="1220.0348" r="4">
-      <desc id="desc1082">Šilutė</desc>
+    <circle class="kp-point" id="kp_353" cx="404.04703" cy="1221.3605" r="4">
+      <desc>Šilutė</desc>
     </circle>
-    <circle class="kp-point" id="kp_354" cx="496.18338" cy="1149.3007" r="4">
-      <desc id="desc1085">Ramučiai</desc>
+    <circle class="kp-point" id="kp_354" cx="477.51065" cy="1154.6461" r="4">
+      <desc>Ramučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_355" cx="566.08282" cy="1202.7253" r="4">
-      <desc id="desc1088">Žemaičių Naumiestis</desc>
+    <circle class="kp-point" id="kp_355" cx="556.23413" cy="1216.9891" r="4">
+      <desc>Žemaičių Naumiestis</desc>
     </circle>
-    <circle class="kp-point" id="kp_356" cx="659.62628" cy="1184.2917" r="4">
-      <desc id="desc1091">Vainutas</desc>
+    <circle class="kp-point" id="kp_356" cx="658.83948" cy="1211.4958" r="4">
+      <desc>Vainutas</desc>
     </circle>
-    <circle class="kp-point" id="kp_357" cx="784.20306" cy="1168.6489" r="4">
-      <desc id="desc1094">Žvingiai</desc>
+    <circle class="kp-point" id="kp_357" cx="760.63049" cy="1174.3734" r="4">
+      <desc>Žvingiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_358" cx="899.526" cy="1215.0038" r="4">
-      <desc id="desc1097">Pagramantis</desc>
+    <circle class="kp-point" id="kp_358" cx="893.12695" cy="1219.0498" r="4">
+      <desc>Pagramantis</desc>
     </circle>
-    <circle class="kp-point" id="kp_359" cx="996.7973" cy="1209.7976" r="4">
-      <desc id="desc1100">Lomiai</desc>
+    <circle class="kp-point" id="kp_359" cx="1010.0345" cy="1215.4348" r="4">
+      <desc>Lomiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_360" cx="1074.5493" cy="1227.7048" r="4">
-      <desc id="desc1103">Batakiai</desc>
+    <circle class="kp-point" id="kp_360" cx="1068.5231" cy="1236.9741" r="4">
+      <desc>Batakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_361" cx="1128.4601" cy="1171.4801" r="4">
-      <desc id="desc1106">Skaudvilė</desc>
+    <circle class="kp-point" id="kp_361" cx="1112.4397" cy="1177.9301" r="4">
+      <desc>Skaudvilė</desc>
     </circle>
-    <circle class="kp-point" id="kp_362" cx="1177.901" cy="1227.2537" r="4">
-      <desc id="desc1109">Petkaičiai</desc>
+    <circle class="kp-point" id="kp_362" cx="1152.1864" cy="1231.1346" r="4">
+      <desc>Petkaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_363" cx="1308.2524" cy="1179.0652" r="4">
-      <desc id="desc1112">Viduklė</desc>
+    <circle class="kp-point" id="kp_363" cx="1309.1566" cy="1184.0771" r="4">
+      <desc>Viduklė</desc>
     </circle>
-    <circle class="kp-point" id="kp_364" cx="1453.067" cy="1214.9454" r="4">
-      <desc id="desc1115">Raseiniai</desc>
+    <circle class="kp-point" id="kp_364" cx="1451.9606" cy="1214.5605" r="4">
+      <desc>Raseiniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_365" cx="1546.6176" cy="1211.9822" r="4">
-      <desc id="desc1118">Laužai</desc>
+    <circle class="kp-point" id="kp_365" cx="1532.9841" cy="1223.8843" r="4">
+      <desc>Laužai</desc>
     </circle>
-    <circle class="kp-point" id="kp_366" cx="1642.6411" cy="1235.6564" r="4">
-      <desc id="desc1121">Betygala</desc>
+    <circle class="kp-point" id="kp_366" cx="1606.8429" cy="1234.712" r="4">
+      <desc>Betygala</desc>
     </circle>
-    <circle class="kp-point" id="kp_367" cx="1716.6968" cy="1196.3899" r="4">
-      <desc id="desc1124">Ilgižiai</desc>
+    <circle class="kp-point" id="kp_367" cx="1691.3601" cy="1202.1177" r="4">
+      <desc>Ilgižiai</desc>
     </circle>
     <circle class="kp-point" id="kp_368" cx="1802.6046" cy="1242.1135" r="4">
-      <desc id="desc1127">Sutkūnai</desc>
+      <desc>Sutkūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_369" cx="1942.8466" cy="1245.8815" r="4">
-      <desc id="desc1130">Dotnuva</desc>
+    <circle class="kp-point" id="kp_369" cx="1936.6641" cy="1231.5569" r="4">
+      <desc>Dotnuva</desc>
     </circle>
-    <circle class="kp-point" id="kp_370" cx="2080.3728" cy="1250.7498" r="4">
-      <desc id="desc1133">Pliupai</desc>
+    <circle class="kp-point" id="kp_370" cx="2081.9062" cy="1263.9034" r="4">
+      <desc>Pliupai</desc>
     </circle>
-    <circle class="kp-point" id="kp_371" cx="2161.179" cy="1220.9471" r="4">
-      <desc id="desc1136">Okainiai</desc>
+    <circle class="kp-point" id="kp_371" cx="2154.9243" cy="1207.0314" r="4">
+      <desc>Okainiai</desc>
     </circle>
     <circle class="kp-point" id="kp_372" cx="2263.0344" cy="1236.6965" r="4">
-      <desc id="desc1139">Pagiriai</desc>
+      <desc>Pagiriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_373" cx="2361.0117" cy="1265.2562" r="4">
-      <desc id="desc1142">Meilūnai</desc>
+    <circle class="kp-point" id="kp_373" cx="2346.8342" cy="1261.3611" r="4">
+      <desc>Meilūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_374" cx="2483.5603" cy="1210.9738" r="4">
-      <desc id="desc1145">Taujėnai</desc>
+    <circle class="kp-point" id="kp_374" cx="2485.6343" cy="1201.345" r="4">
+      <desc>Taujėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_375" cx="2604.7273" cy="1233.3995" r="4">
-      <desc id="desc1148">Vidiškiai</desc>
+    <circle class="kp-point" id="kp_375" cx="2573.2212" cy="1248.0228" r="4">
+      <desc>Vidiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_375a" cx="2561.4243" cy="1269.585" r="4">
-      <desc id="desc1151">Knitiškiai</desc>
+    <circle class="kp-point" id="kp_375a" cx="2552.9807" cy="1294.6141" r="4">
+      <desc>Knitiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_376" cx="2736.0051" cy="1239.1348" r="4">
-      <desc id="desc1154">Dapkūniškiai</desc>
+    <circle class="kp-point" id="kp_376" cx="2712.5994" cy="1246.0039" r="4">
+      <desc>Dapkūniškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_377" cx="2851.6882" cy="1255.7335" r="4">
-      <desc id="desc1157">Alanta</desc>
+    <circle class="kp-point" id="kp_377" cx="2821.1155" cy="1242.426" r="4">
+      <desc>Alanta</desc>
     </circle>
-    <circle class="kp-point" id="kp_378" cx="2934.9829" cy="1216.3956" r="4">
-      <desc id="desc1160">Skudutiškis</desc>
+    <circle class="kp-point" id="kp_378" cx="2924.1616" cy="1200.2577" r="4">
+      <desc>Skudutiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_379" cx="2991.0173" cy="1260.1895" r="4">
-      <desc id="desc1163">Suginčiai</desc>
+    <circle class="kp-point" id="kp_379" cx="2965.2539" cy="1253.1404" r="4">
+      <desc>Suginčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_380" cx="3142.8723" cy="1188.6549" r="4">
-      <desc id="desc1166">Kuktiškės</desc>
+    <circle class="kp-point" id="kp_380" cx="3059.4253" cy="1189.9839" r="4">
+      <desc>Kuktiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_381" cx="3263.1208" cy="1193.3329" r="4">
-      <desc id="desc1169">Kirdeikiai</desc>
+    <circle class="kp-point" id="kp_381" cx="3228.5986" cy="1206.2452" r="4">
+      <desc>Kirdeikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_382" cx="3384.7837" cy="1241.1121" r="4">
-      <desc id="desc1172">Ignalina</desc>
+    <circle class="kp-point" id="kp_382" cx="3378.3225" cy="1241.1121" r="4">
+      <desc>Ignalina</desc>
     </circle>
-    <circle class="kp-point" id="kp_383" cx="3457.5156" cy="1168.1785" r="4">
-      <desc id="desc1175">Antakmenė</desc>
+    <circle class="kp-point" id="kp_383" cx="3413.4438" cy="1164.6814" r="4">
+      <desc>Antakmenė</desc>
     </circle>
-    <circle class="kp-point" id="kp_384" cx="3571.918" cy="1196.7783" r="4">
-      <desc id="desc1178">Kačergiškė</desc>
+    <circle class="kp-point" id="kp_384" cx="3531.0967" cy="1215.0211" r="4">
+      <desc>Kačergiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_385" cx="112.38998" cy="1247.968" r="4">
-      <desc id="desc1181">Nida</desc>
+    <circle class="kp-point" id="kp_385" cx="106.11141" cy="1255.9812" r="4">
+      <desc>Nida</desc>
     </circle>
-    <circle class="kp-point" id="kp_386" cx="338.40796" cy="1275.1523" r="4">
-      <desc id="desc1184">Rusnė</desc>
+    <circle class="kp-point" id="kp_386" cx="343.84576" cy="1275.9636" r="4">
+      <desc>Rusnė</desc>
     </circle>
-    <circle class="kp-point" id="kp_387" cx="486.08347" cy="1285.1617" r="4">
-      <desc id="desc1187">Juknaičiai</desc>
+    <circle class="kp-point" id="kp_387" cx="476.16553" cy="1289.9874" r="4">
+      <desc>Juknaičiai</desc>
     </circle>
     <circle class="kp-point" id="kp_388" cx="551.86304" cy="1312.5583" r="4">
-      <desc id="desc1190">Kavoliai</desc>
+      <desc>Kavoliai</desc>
     </circle>
     <circle class="kp-point" id="kp_389" cx="633.45032" cy="1287.7163" r="4">
-      <desc id="desc1193">Katyčiai</desc>
+      <desc>Katyčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_390" cx="766.54254" cy="1261.9406" r="4">
-      <desc id="desc1196">Žygaičiai</desc>
+    <circle class="kp-point" id="kp_390" cx="764.04572" cy="1271.5031" r="4">
+      <desc>Žygaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_391" cx="854.77844" cy="1260.4415" r="4">
-      <desc id="desc1199">Jociai</desc>
+    <circle class="kp-point" id="kp_391" cx="882.52606" cy="1270.9188" r="4">
+      <desc>Jociai</desc>
     </circle>
-    <circle class="kp-point" id="kp_392" cx="968.98602" cy="1349.3844" r="4">
-      <desc id="desc1202">Stragutė</desc>
+    <circle class="kp-point" id="kp_392" cx="958.70184" cy="1355.2944" r="4">
+      <desc>Stragutė</desc>
     </circle>
-    <circle class="kp-point" id="kp_393" cx="994.27844" cy="1286.7045" r="4">
-      <desc id="desc1205">Joniškė</desc>
+    <circle class="kp-point" id="kp_393" cx="982.00708" cy="1318.8278" r="4">
+      <desc>Joniškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_394" cx="1109.601" cy="1306.1658" r="4">
-      <desc id="desc1208">Pašaltuonys</desc>
+    <circle class="kp-point" id="kp_394" cx="1121.5492" cy="1328.9169" r="4">
+      <desc>Pašaltuonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_395" cx="1193.7877" cy="1323.4901" r="4">
-      <desc id="desc1211">Eržvilkas</desc>
+    <circle class="kp-point" id="kp_395" cx="1188.1558" cy="1340.8387" r="4">
+      <desc>Eržvilkas</desc>
     </circle>
-    <circle class="kp-point" id="kp_396" cx="1256.2726" cy="1271.4141" r="4">
-      <desc id="desc1214">Paupys</desc>
+    <circle class="kp-point" id="kp_396" cx="1289.5719" cy="1280.8333" r="4">
+      <desc>Paupys</desc>
     </circle>
-    <circle class="kp-point" id="kp_397" cx="1327.6377" cy="1341.193" r="4">
-      <desc id="desc1217">Vadžgirys</desc>
+    <circle class="kp-point" id="kp_397" cx="1322.1643" cy="1351.6428" r="4">
+      <desc>Vadžgirys</desc>
     </circle>
-    <circle class="kp-point" id="kp_398" cx="1456.0935" cy="1280.5582" r="4">
-      <desc id="desc1220">Kalnujai</desc>
+    <circle class="kp-point" id="kp_398" cx="1435.5757" cy="1273.943" r="4">
+      <desc>Kalnujai</desc>
     </circle>
-    <circle class="kp-point" id="kp_398a" cx="1379.3009" cy="1259.2838" r="4">
-      <desc id="desc1223">Gervinė</desc>
+    <circle class="kp-point" id="kp_398a" cx="1369.5768" cy="1261.1234" r="4">
+      <desc>Gervinė</desc>
     </circle>
-    <circle class="kp-point" id="kp_399" cx="1531.7726" cy="1299.656" r="4">
-      <desc id="desc1226">Girkalnis</desc>
+    <circle class="kp-point" id="kp_399" cx="1503.3533" cy="1289.1133" r="4">
+      <desc>Girkalnis</desc>
     </circle>
-    <circle class="kp-point" id="kp_400" cx="1690.5181" cy="1331.9084" r="4">
-      <desc id="desc1229">Ariogala</desc>
+    <circle class="kp-point" id="kp_400" cx="1671.0699" cy="1343.5173" r="4">
+      <desc>Ariogala</desc>
     </circle>
-    <circle class="kp-point" id="kp_401" cx="1718.5854" cy="1289.339" r="4">
-      <desc id="desc1232">Lenčiai</desc>
+    <circle class="kp-point" id="kp_401" cx="1696.9583" cy="1317.9336" r="4">
+      <desc>Lenčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_402" cx="1808.6108" cy="1330.0668" r="4">
-      <desc id="desc1235">Pavinkšniai</desc>
+    <circle class="kp-point" id="kp_402" cx="1792.4514" cy="1326.4127" r="4">
+      <desc>Pavinkšniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_403" cx="1944.8369" cy="1291.4673" r="4">
-      <desc id="desc1238">Mištautai</desc>
+    <circle class="kp-point" id="kp_403" cx="1932.7897" cy="1288.5083" r="4">
+      <desc>Mištautai</desc>
     </circle>
-    <circle class="kp-point" id="kp_404" cx="1993.3783" cy="1315.3558" r="4">
-      <desc id="desc1241">Kėdainiai</desc>
+    <circle class="kp-point" id="kp_404" cx="1991.6832" cy="1318.4222" r="4">
+      <desc>Kėdainiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_405" cx="2060.2708" cy="1363.1099" r="4">
-      <desc id="desc1244">Bubliai</desc>
+    <circle class="kp-point" id="kp_405" cx="2050.0068" cy="1340.895" r="4">
+      <desc>Bubliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_406" cx="2174.696" cy="1324.325" r="4">
-      <desc id="desc1247">Šėta</desc>
+    <circle class="kp-point" id="kp_406" cx="2160.0613" cy="1332.5092" r="4">
+      <desc>Šėta</desc>
     </circle>
-    <circle class="kp-point" id="kp_407" cx="2240.8242" cy="1353.0548" r="4">
-      <desc id="desc1250">Gaižūnai</desc>
+    <circle class="kp-point" id="kp_407" cx="2234.614" cy="1343.4427" r="4">
+      <desc>Gaižūnai</desc>
     </circle>
     <circle class="kp-point" id="kp_408" cx="2328.4531" cy="1311.8252" r="4">
-      <desc id="desc1253">Siesikai</desc>
+      <desc>Siesikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_409" cx="2485.1079" cy="1313.6547" r="4">
-      <desc id="desc1256">Kunigiškiai</desc>
+    <circle class="kp-point" id="kp_409" cx="2478.9849" cy="1285.9666" r="4">
+      <desc>Kunigiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_410" cx="2615.6912" cy="1334.3958" r="4">
-      <desc id="desc1259">Lyduokiai</desc>
+    <circle class="kp-point" id="kp_410" cx="2605.9395" cy="1341.2649" r="4">
+      <desc>Lyduokiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_411" cx="2733.1951" cy="1314.2664" r="4">
-      <desc id="desc1262">Balninkai</desc>
+    <circle class="kp-point" id="kp_411" cx="2714.8845" cy="1307.946" r="4">
+      <desc>Balninkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_412" cx="2825.9854" cy="1344.0066" r="4">
-      <desc id="desc1265">Girsteitiškis</desc>
+    <circle class="kp-point" id="kp_412" cx="2806.7686" cy="1317.413" r="4">
+      <desc>Girsteitiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_413" cx="3024.3359" cy="1337.2349" r="4">
-      <desc id="desc1268">Purvėnai</desc>
+    <circle class="kp-point" id="kp_413" cx="2994.9192" cy="1333.7931" r="4">
+      <desc>Purvėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_414" cx="3151.1736" cy="1331.6185" r="4">
-      <desc id="desc1271">Labanoras</desc>
+    <circle class="kp-point" id="kp_414" cx="3127.5635" cy="1325.8822" r="4">
+      <desc>Labanoras</desc>
     </circle>
-    <circle class="kp-point" id="kp_415" cx="3256.2666" cy="1261.65" r="4">
-      <desc id="desc1274">Linkmenys</desc>
+    <circle class="kp-point" id="kp_415" cx="3240.5513" cy="1271.6985" r="4">
+      <desc>Linkmenys</desc>
     </circle>
-    <circle class="kp-point" id="kp_416" cx="3298.8289" cy="1304.9972" r="4">
-      <desc id="desc1277">Motiejūnai</desc>
+    <circle class="kp-point" id="kp_416" cx="3293.5085" cy="1279.8342" r="4">
+      <desc>Motiejūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_417" cx="3461.0239" cy="1318.9384" r="4">
-      <desc id="desc1280">Ceikinėliai</desc>
+    <circle class="kp-point" id="kp_417" cx="3412.6621" cy="1298.7457" r="4">
+      <desc>Ceikinėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_418" cx="3570.9004" cy="1315.0048" r="4">
-      <desc id="desc1283">Mielagėnai</desc>
+    <circle class="kp-point" id="kp_418" cx="3547.365" cy="1325.4709" r="4">
+      <desc>Mielagėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_419" cx="3596.3877" cy="1257.399" r="4">
-      <desc id="desc1286">Šiūlėnai</desc>
+    <circle class="kp-point" id="kp_419" cx="3573.126" cy="1244.257" r="4">
+      <desc>Šiūlėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_420" cx="3699.7058" cy="1238.999" r="4">
-      <desc id="desc1289">Tverečius</desc>
+    <circle class="kp-point" id="kp_420" cx="3646.8525" cy="1260.5558" r="4">
+      <desc>Tverečius</desc>
     </circle>
     <circle class="kp-point" id="kp_421" cx="3710.4812" cy="1276.8633" r="4">
-      <desc id="desc1292">Sekonys</desc>
+      <desc>Sekonys</desc>
     </circle>
     <circle class="kp-point" id="kp_422" cx="3792.9443" cy="1253.4817" r="4">
-      <desc id="desc1295">Vosiūnai</desc>
+      <desc>Vosiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_423" cx="3779.3677" cy="1285.4694" r="4">
-      <desc id="desc1298">Lazinkos</desc>
+    <circle class="kp-point" id="kp_423" cx="3769.6787" cy="1291.0293" r="4">
+      <desc>Lazinkos</desc>
     </circle>
-    <circle class="kp-point" id="kp_424" cx="433.57385" cy="1314.3704" r="4">
-      <desc id="desc1301">Sausgalviai</desc>
+    <circle class="kp-point" id="kp_424" cx="402.89865" cy="1310.2627" r="4">
+      <desc>Sausgalviai</desc>
     </circle>
-    <circle class="kp-point" id="kp_425" cx="448.69205" cy="1373.7971" r="4">
-      <desc id="desc1304">Šilininkai</desc>
+    <circle class="kp-point" id="kp_425" cx="456.14166" cy="1390.7604" r="4">
+      <desc>Šilininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_426" cx="575.67523" cy="1402.245" r="4">
-      <desc id="desc1307">Plaškiai</desc>
+    <circle class="kp-point" id="kp_426" cx="563.54834" cy="1412.3981" r="4">
+      <desc>Plaškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_427" cx="662.54926" cy="1409.0107" r="4">
-      <desc id="desc1310">Rukai</desc>
+    <circle class="kp-point" id="kp_427" cx="608.40887" cy="1404.9772" r="4">
+      <desc>Rukai</desc>
     </circle>
-    <circle class="kp-point" id="kp_428" cx="714.64441" cy="1346.4727" r="4">
-      <desc id="desc1313">Timsriai</desc>
+    <circle class="kp-point" id="kp_428" cx="706.68378" cy="1357.6793" r="4">
+      <desc>Timsriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_429" cx="779.81348" cy="1313.7933" r="4">
-      <desc id="desc1316">Kulmenai</desc>
+    <circle class="kp-point" id="kp_429" cx="753.8476" cy="1340.6536" r="4">
+      <desc>Kulmenai</desc>
     </circle>
-    <circle class="kp-point" id="kp_430" cx="761.41284" cy="1411.7108" r="4">
-      <desc id="desc1319">Trakininkai</desc>
+    <circle class="kp-point" id="kp_430" cx="783.23083" cy="1383.6123" r="4">
+      <desc>Trakininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_431" cx="856.78455" cy="1362.2421" r="4">
-      <desc id="desc1322">Lauksargiai</desc>
+    <circle class="kp-point" id="kp_431" cx="845.64648" cy="1391.0369" r="4">
+      <desc>Lauksargiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_432" cx="1167.4611" cy="1446.1808" r="4">
-      <desc id="desc1325">Vertimai</desc>
+    <circle class="kp-point" id="kp_432" cx="1144.9303" cy="1441.929" r="4">
+      <desc>Vertimai</desc>
     </circle>
-    <circle class="kp-point" id="kp_433" cx="1186.9175" cy="1411.5736" r="4">
-      <desc id="desc1328">Žindaičiai</desc>
+    <circle class="kp-point" id="kp_433" cx="1177.0833" cy="1427.0665" r="4">
+      <desc>Žindaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_434" cx="1343.818" cy="1414.718" r="4">
-      <desc id="desc1331">Pauliai</desc>
+    <circle class="kp-point" id="kp_434" cx="1352.6947" cy="1433.0061" r="4">
+      <desc>Pauliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_435" cx="1412.6534" cy="1375.0332" r="4">
-      <desc id="desc1334">Medininkai</desc>
+    <circle class="kp-point" id="kp_435" cx="1408.6427" cy="1368.912" r="4">
+      <desc>Medininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_436" cx="1441.489" cy="1426.3273" r="4">
-      <desc id="desc1337">Stakiai</desc>
+    <circle class="kp-point" id="kp_436" cx="1429.3605" cy="1431.353" r="4">
+      <desc>Stakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_437" cx="1592.7363" cy="1382.7045" r="4">
-      <desc id="desc1340">Juodaičiai</desc>
+    <circle class="kp-point" id="kp_437" cx="1590.494" cy="1384.267" r="4">
+      <desc>Juodaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_438" cx="1649.5469" cy="1432.6305" r="4">
-      <desc id="desc1343">Pagausantys</desc>
+    <circle class="kp-point" id="kp_438" cx="1640.2976" cy="1428.3717" r="4">
+      <desc>Pagausantys</desc>
     </circle>
-    <circle class="kp-point" id="kp_439" cx="1717.0006" cy="1402.5378" r="4">
-      <desc id="desc1346">Daugėliškiai</desc>
+    <circle class="kp-point" id="kp_439" cx="1717.7556" cy="1387.2853" r="4">
+      <desc>Daugėliškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_440" cx="1844.7787" cy="1379.4358" r="4">
-      <desc id="desc1349">Rugėnai</desc>
+    <circle class="kp-point" id="kp_440" cx="1820.3042" cy="1382.3717" r="4">
+      <desc>Rugėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_441" cx="1912.2521" cy="1364.4753" r="4">
-      <desc id="desc1352">Josvainiai</desc>
+    <circle class="kp-point" id="kp_441" cx="1901.5778" cy="1366.1133" r="4">
+      <desc>Josvainiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_442" cx="2004.5284" cy="1432.7285" r="4">
-      <desc id="desc1355">Labūnava</desc>
+    <circle class="kp-point" id="kp_442" cx="1945.7772" cy="1429.5399" r="4">
+      <desc>Labūnava</desc>
     </circle>
-    <circle class="kp-point" id="kp_443" cx="2041.7102" cy="1399.4882" r="4">
-      <desc id="desc1358">Slikiai</desc>
+    <circle class="kp-point" id="kp_443" cx="2045.6055" cy="1398.7666" r="4">
+      <desc>Slikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_444" cx="2159.9307" cy="1442.8395" r="4">
-      <desc id="desc1361">Žeimiai</desc>
+    <circle class="kp-point" id="kp_444" cx="2144.7527" cy="1441.2272" r="4">
+      <desc>Žeimiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_445" cx="2260.9236" cy="1404.1869" r="4">
-      <desc id="desc1364">Pasoda</desc>
+    <circle class="kp-point" id="kp_445" cx="2237.9207" cy="1419.1951" r="4">
+      <desc>Pasoda</desc>
     </circle>
-    <circle class="kp-point" id="kp_446" cx="2393.998" cy="1388.361" r="4">
-      <desc id="desc1367">Jakutiškiai</desc>
+    <circle class="kp-point" id="kp_446" cx="2373.5381" cy="1384.8088" r="4">
+      <desc>Jakutiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_447" cx="2546.9644" cy="1342.3868" r="4">
-      <desc id="desc1370">Juodausiai</desc>
+    <circle class="kp-point" id="kp_447" cx="2540.7559" cy="1344.4683" r="4">
+      <desc>Juodausiai</desc>
     </circle>
     <circle class="kp-point" id="kp_448" cx="2617.6604" cy="1430.0476" r="4">
-      <desc id="desc1373">Šešuoliai</desc>
+      <desc>Šešuoliai</desc>
     </circle>
     <circle class="kp-point" id="kp_449" cx="2700.3801" cy="1391.0664" r="4">
-      <desc id="desc1376">Želva</desc>
+      <desc>Želva</desc>
     </circle>
-    <circle class="kp-point" id="kp_450" cx="2815.0422" cy="1401.2701" r="4">
-      <desc id="desc1379">Videniškiai</desc>
+    <circle class="kp-point" id="kp_450" cx="2813.1094" cy="1392.4061" r="4">
+      <desc>Videniškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_451" cx="2912.3296" cy="1374.8066" r="4">
-      <desc id="desc1382">Molėtai</desc>
+    <circle class="kp-point" id="kp_451" cx="2905.6694" cy="1363.8568" r="4">
+      <desc>Molėtai</desc>
     </circle>
-    <circle class="kp-point" id="kp_452" cx="3053.0754" cy="1390.2876" r="4">
-      <desc id="desc1385">Čiulai</desc>
+    <circle class="kp-point" id="kp_452" cx="3030.5164" cy="1367.7275" r="4">
+      <desc>Čiulai</desc>
     </circle>
-    <circle class="kp-point" id="kp_453" cx="3128.4043" cy="1423.151" r="4">
-      <desc id="desc1388">Pastovėlis</desc>
+    <circle class="kp-point" id="kp_453" cx="3079.5779" cy="1423.167" r="4">
+      <desc>Pastovėlis</desc>
     </circle>
-    <circle class="kp-point" id="kp_454" cx="3238.7754" cy="1385.0762" r="4">
-      <desc id="desc1391">Antaliedė</desc>
+    <circle class="kp-point" id="kp_454" cx="3208.9424" cy="1358.0458" r="4">
+      <desc>Antaliedė</desc>
     </circle>
-    <circle class="kp-point" id="kp_455" cx="3343.0593" cy="1383.9685" r="4">
-      <desc id="desc1394">Kretuonys</desc>
+    <circle class="kp-point" id="kp_455" cx="3300.4233" cy="1363.0837" r="4">
+      <desc>Kretuonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_456" cx="3510.1255" cy="1371.5635" r="4">
-      <desc id="desc1397">Gražuliai</desc>
+    <circle class="kp-point" id="kp_456" cx="3423.5662" cy="1398.6901" r="4">
+      <desc>Gražuliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_457" cx="3583.2673" cy="1409.2332" r="4">
-      <desc id="desc1400">Jurgeliškė</desc>
+    <circle class="kp-point" id="kp_457" cx="3523.79" cy="1394.1562" r="4">
+      <desc>Jurgeliškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_458" cx="3634.3831" cy="1388.522" r="4">
-      <desc id="desc1403">Piršteliškė</desc>
+    <circle class="kp-point" id="kp_458" cx="3616.3845" cy="1381.77" r="4">
+      <desc>Piršteliškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_459" cx="3729.4065" cy="1326.7889" r="4">
-      <desc id="desc1406">Radiškė</desc>
+    <circle class="kp-point" id="kp_459" cx="3689.9915" cy="1351.0938" r="4">
+      <desc>Radiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_460" cx="3694.8301" cy="1366.5583" r="4">
-      <desc id="desc1409">Kavaltiškė</desc>
+    <circle class="kp-point" id="kp_460" cx="3683.426" cy="1379.2054" r="4">
+      <desc>Kavaltiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_461" cx="701.22778" cy="1457.802" r="4">
-      <desc id="desc1412">Pagėgiai</desc>
+    <circle class="kp-point" id="kp_461" cx="677.12164" cy="1467.6903" r="4">
+      <desc>Pagėgiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_462" cx="827.30847" cy="1474.6521" r="4">
-      <desc id="desc1415">Vilkyškiai</desc>
+    <circle class="kp-point" id="kp_462" cx="819.74005" cy="1489.4272" r="4">
+      <desc>Vilkyškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_463" cx="936.4848" cy="1426.4148" r="4">
-      <desc id="desc1418">Rūgaliai</desc>
+    <circle class="kp-point" id="kp_463" cx="919.41205" cy="1455.5664" r="4">
+      <desc>Rūgaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_464" cx="1067.7281" cy="1424.9197" r="4">
-      <desc id="desc1421">Eičiai</desc>
+    <circle class="kp-point" id="kp_464" cx="1042.3167" cy="1444.9781" r="4">
+      <desc>Eičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_465" cx="1269.7479" cy="1445.8623" r="4">
-      <desc id="desc1424">Girdžiai</desc>
+    <circle class="kp-point" id="kp_465" cx="1239.5807" cy="1452.713" r="4">
+      <desc>Girdžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_466" cx="1324.8535" cy="1517.8422" r="4">
-      <desc id="desc1427">Skirsnemunė</desc>
+    <circle class="kp-point" id="kp_466" cx="1311.2544" cy="1529.1776" r="4">
+      <desc>Skirsnemunė</desc>
     </circle>
-    <circle class="kp-point" id="kp_467" cx="1462.7716" cy="1512.1128" r="4">
-      <desc id="desc1430">Raudonė</desc>
+    <circle class="kp-point" id="kp_467" cx="1455.6589" cy="1523.5992" r="4">
+      <desc>Raudonė</desc>
     </circle>
-    <circle class="kp-point" id="kp_468" cx="1558.4739" cy="1529.4165" r="4">
-      <desc id="desc1433">Veliuona</desc>
+    <circle class="kp-point" id="kp_468" cx="1539.6891" cy="1547.8469" r="4">
+      <desc>Veliuona</desc>
     </circle>
-    <circle class="kp-point" id="kp_469" cx="1721.5778" cy="1476.2795" r="4">
-      <desc id="desc1436">Čekiškė</desc>
+    <circle class="kp-point" id="kp_469" cx="1700.3301" cy="1462.4031" r="4">
+      <desc>Čekiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_470" cx="1868.7124" cy="1519.3042" r="4">
-      <desc id="desc1439">Vareikoniai</desc>
+    <circle class="kp-point" id="kp_470" cx="1863.2789" cy="1521.6798" r="4">
+      <desc>Vareikoniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_471" cx="1984.8312" cy="1498.6567" r="4">
-      <desc id="desc1442">Vandžiogala</desc>
+    <circle class="kp-point" id="kp_471" cx="1980.504" cy="1509.6748" r="4">
+      <desc>Vandžiogala</desc>
     </circle>
-    <circle class="kp-point" id="kp_472" cx="2116.4812" cy="1509.1544" r="4">
-      <desc id="desc1445">Kulva</desc>
+    <circle class="kp-point" id="kp_472" cx="2119.3457" cy="1514.9045" r="4">
+      <desc>Kulva</desc>
     </circle>
-    <circle class="kp-point" id="kp_473" cx="2275.3809" cy="1482.8796" r="4">
-      <desc id="desc1448">Markutiškiai</desc>
+    <circle class="kp-point" id="kp_473" cx="2256.238" cy="1482.1465" r="4">
+      <desc>Markutiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_474" cx="2372.8281" cy="1460.7018" r="4">
-      <desc id="desc1451">Vepriai</desc>
+    <circle class="kp-point" id="kp_474" cx="2367.3599" cy="1472.4829" r="4">
+      <desc>Vepriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_475" cx="2495.2185" cy="1441.5016" r="4">
-      <desc id="desc1454">Pabaiskas</desc>
+    <circle class="kp-point" id="kp_475" cx="2490.0972" cy="1452.8065" r="4">
+      <desc>Pabaiskas</desc>
     </circle>
-    <circle class="kp-point" id="kp_476" cx="2549.8965" cy="1476.5538" r="4">
-      <desc id="desc1457">Krikštėnai</desc>
+    <circle class="kp-point" id="kp_476" cx="2549.2539" cy="1502.4286" r="4">
+      <desc>Krikštėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_477" cx="2687.1758" cy="1472.0715" r="4">
-      <desc id="desc1460">Kiaukliai</desc>
+    <circle class="kp-point" id="kp_477" cx="2690.7109" cy="1495.2732" r="4">
+      <desc>Kiaukliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_478" cx="2816.7327" cy="1505.8195" r="4">
-      <desc id="desc1463">Šiaudžiai</desc>
+    <circle class="kp-point" id="kp_478" cx="2807.9341" cy="1493.8052" r="4">
+      <desc>Šiaudžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_479" cx="2934.1897" cy="1498.4934" r="4">
-      <desc id="desc1466">Bijutiškis</desc>
+    <circle class="kp-point" id="kp_479" cx="2894.3635" cy="1499.5751" r="4">
+      <desc>Bijutiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_480" cx="3000.8193" cy="1456.0223" r="4">
-      <desc id="desc1469">Inturkė</desc>
+    <circle class="kp-point" id="kp_480" cx="2993.8176" cy="1449.2042" r="4">
+      <desc>Inturkė</desc>
     </circle>
-    <circle class="kp-point" id="kp_481" cx="3167.0095" cy="1469.2854" r="4">
-      <desc id="desc1472">Medeikiai</desc>
+    <circle class="kp-point" id="kp_481" cx="3103.0608" cy="1510.0416" r="4">
+      <desc>Medeikiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_482" cx="3312.7717" cy="1452.4209" r="4">
-      <desc id="desc1475">Švenčionėliai</desc>
+    <circle class="kp-point" id="kp_482" cx="3270.8196" cy="1436.9917" r="4">
+      <desc>Švenčionėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_483" cx="3391.5261" cy="1473.1936" r="4">
-      <desc id="desc1478">Švenčionys</desc>
+    <circle class="kp-point" id="kp_483" cx="3382.1284" cy="1471.989" r="4">
+      <desc>Švenčionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_484" cx="3474.4473" cy="1422.9729" r="4">
-      <desc id="desc1481">Trečiūnai</desc>
+    <circle class="kp-point" id="kp_484" cx="3457.0728" cy="1430.4226" r="4">
+      <desc>Trečiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_485" cx="3670.2329" cy="1422.2421" r="4">
-      <desc id="desc1484">Adutiškis</desc>
+    <circle class="kp-point" id="kp_485" cx="3644.0691" cy="1432.1145" r="4">
+      <desc>Adutiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_486" cx="783.57764" cy="1538.4485" r="4">
-      <desc id="desc1487">Bitėnai</desc>
+    <circle class="kp-point" id="kp_486" cx="768.65637" cy="1538.4485" r="4">
+      <desc>Bitėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_487" cx="881.63379" cy="1526.2134" r="4">
-      <desc id="desc1490">Sokaičiai</desc>
+    <circle class="kp-point" id="kp_487" cx="879.78503" cy="1549.5337" r="4">
+      <desc>Sokaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_488" cx="1007.471" cy="1517.6401" r="4">
-      <desc id="desc1493">Viešvilė</desc>
+    <circle class="kp-point" id="kp_488" cx="980.10895" cy="1545.8082" r="4">
+      <desc>Viešvilė</desc>
     </circle>
-    <circle class="kp-point" id="kp_489" cx="1119.3538" cy="1520.5553" r="4">
-      <desc id="desc1496">Smalininkai</desc>
+    <circle class="kp-point" id="kp_489" cx="1102.8068" cy="1540.7336" r="4">
+      <desc>Smalininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_490" cx="1162.7706" cy="1589.6683" r="4">
-      <desc id="desc1499">Sudargas</desc>
+    <circle class="kp-point" id="kp_490" cx="1141.8586" cy="1582.9958" r="4">
+      <desc>Sudargas</desc>
     </circle>
     <circle class="kp-point" id="kp_491" cx="1228.7877" cy="1551.0172" r="4">
-      <desc id="desc1502">Jurbarkas</desc>
+      <desc>Jurbarkas</desc>
     </circle>
-    <circle class="kp-point" id="kp_492" cx="1339.8126" cy="1611.9673" r="4">
-      <desc id="desc1505">Valenčiūnai</desc>
+    <circle class="kp-point" id="kp_492" cx="1336.1489" cy="1607.4718" r="4">
+      <desc>Valenčiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_493" cx="1488.5482" cy="1589.0568" r="4">
-      <desc id="desc1508">Jotija</desc>
+    <circle class="kp-point" id="kp_493" cx="1493.9551" cy="1589.6152" r="4">
+      <desc>Jotija</desc>
     </circle>
-    <circle class="kp-point" id="kp_494" cx="1624.4438" cy="1574.1963" r="4">
-      <desc id="desc1511">Kriūkai</desc>
+    <circle class="kp-point" id="kp_494" cx="1631.7997" cy="1557.1838" r="4">
+      <desc>Kriūkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_495" cx="1755.5773" cy="1579.2491" r="4">
-      <desc id="desc1514">Vilkija</desc>
+    <circle class="kp-point" id="kp_495" cx="1742.7084" cy="1592.9728" r="4">
+      <desc>Vilkija</desc>
     </circle>
-    <circle class="kp-point" id="kp_496" cx="1900.4905" cy="1599.339" r="4">
-      <desc id="desc1517">Muniškiai</desc>
+    <circle class="kp-point" id="kp_496" cx="1881.2139" cy="1614.337" r="4">
+      <desc>Muniškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_497" cx="2076.8108" cy="1549.7518" r="4">
-      <desc id="desc1520">Batėgala</desc>
+    <circle class="kp-point" id="kp_497" cx="2073.3574" cy="1591.1233" r="4">
+      <desc>Batėgala</desc>
     </circle>
-    <circle class="kp-point" id="kp_498" cx="2302.8372" cy="1564.9742" r="4">
-      <desc id="desc1523">Padaigai, Upninkai</desc>
+    <circle class="kp-point" id="kp_498" cx="2280.4497" cy="1579.1902" r="4">
+      <desc>Padaigai, Upninkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_499" cx="2320.7637" cy="1631.4884" r="4">
-      <desc id="desc1526">Gegužinė</desc>
+    <circle class="kp-point" id="kp_499" cx="2306.1394" cy="1621.8223" r="4">
+      <desc>Gegužinė</desc>
     </circle>
-    <circle class="kp-point" id="kp_500" cx="2425.6018" cy="1552.322" r="4">
-      <desc id="desc1529">Mančiušėnai</desc>
+    <circle class="kp-point" id="kp_500" cx="2408.8838" cy="1554.228" r="4">
+      <desc>Mančiušėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_501" cx="2511.2065" cy="1592.1005" r="4">
-      <desc id="desc1532">Neveronys</desc>
+    <circle class="kp-point" id="kp_501" cx="2482.6516" cy="1596.6704" r="4">
+      <desc>Neveronys</desc>
     </circle>
-    <circle class="kp-point" id="kp_502" cx="2623.3433" cy="1597.2402" r="4">
-      <desc id="desc1535">Širvintos</desc>
+    <circle class="kp-point" id="kp_502" cx="2618.6892" cy="1592.118" r="4">
+      <desc>Širvintos</desc>
     </circle>
-    <circle class="kp-point" id="kp_503" cx="2700.0137" cy="1553.6599" r="4">
-      <desc id="desc1538">Šešuolėliai</desc>
+    <circle class="kp-point" id="kp_503" cx="2694.792" cy="1565.4688" r="4">
+      <desc>Šešuolėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_504" cx="2818.6147" cy="1556.7761" r="4">
-      <desc id="desc1541">Giedraičiai</desc>
+    <circle class="kp-point" id="kp_504" cx="2814.6787" cy="1553.2119" r="4">
+      <desc>Giedraičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_505" cx="2948.4238" cy="1565.9512" r="4">
-      <desc id="desc1544">Dubingiai</desc>
+    <circle class="kp-point" id="kp_505" cx="2932.0061" cy="1562.5477" r="4">
+      <desc>Dubingiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_506" cx="3063.9321" cy="1537.2614" r="4">
-      <desc id="desc1547">Joniškis</desc>
+    <circle class="kp-point" id="kp_506" cx="3064.1118" cy="1546.8431" r="4">
+      <desc>Joniškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_507" cx="3278.8201" cy="1521.9346" r="4">
-      <desc id="desc1550">Melagėnai</desc>
+    <circle class="kp-point" id="kp_507" cx="3249.676" cy="1517.8976" r="4">
+      <desc>Melagėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_508" cx="3361.0586" cy="1569.4816" r="4">
-      <desc id="desc1553">Ziboliškė</desc>
+    <circle class="kp-point" id="kp_508" cx="3348.8093" cy="1573.9735" r="4">
+      <desc>Ziboliškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_509" cx="3410.6821" cy="1594.3431" r="4">
-      <desc id="desc1556">Ropiškė</desc>
+    <circle class="kp-point" id="kp_509" cx="3407.1477" cy="1588.0332" r="4">
+      <desc>Ropiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_510" cx="1245.4598" cy="1693.2207" r="4">
-      <desc id="desc1559">Slavikai</desc>
+    <circle class="kp-point" id="kp_510" cx="1209.251" cy="1678.1394" r="4">
+      <desc>Slavikai</desc>
     </circle>
-    <circle class="kp-point" id="kp_511" cx="1315.1326" cy="1657.379" r="4">
-      <desc id="desc1562">Baltkojai</desc>
+    <circle class="kp-point" id="kp_511" cx="1320.1262" cy="1661.3732" r="4">
+      <desc>Baltkojai</desc>
     </circle>
-    <circle class="kp-point" id="kp_512" cx="1397.0266" cy="1684.8842" r="4">
-      <desc id="desc1565">Šakiai</desc>
+    <circle class="kp-point" id="kp_512" cx="1397.7563" cy="1685.6954" r="4">
+      <desc>Šakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_513" cx="1496.687" cy="1690.7781" r="4">
-      <desc id="desc1568">Lukšiai</desc>
+    <circle class="kp-point" id="kp_513" cx="1479.0854" cy="1693.1255" r="4">
+      <desc>Lukšiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_514" cx="1701.6772" cy="1647.7444" r="4">
-      <desc id="desc1571">Lekėčiai</desc>
+    <circle class="kp-point" id="kp_514" cx="1685.9067" cy="1653.3459" r="4">
+      <desc>Lekėčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_515" cx="1797.4087" cy="1728.5465" r="4">
-      <desc id="desc1574">Zapyškis</desc>
+    <circle class="kp-point" id="kp_515" cx="1788.8578" cy="1718.8578" r="4">
+      <desc>Zapyškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_516" cx="1908.2598" cy="1709.5261" r="4">
-      <desc id="desc1577">Kaniūkai</desc>
+    <circle class="kp-point" id="kp_516" cx="1883.4698" cy="1705.7313" r="4">
+      <desc>Kaniūkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_517" cx="2060.425" cy="1667.2628" r="4">
-      <desc id="desc1580">Karmėlava</desc>
+    <circle class="kp-point" id="kp_517" cx="2046.1969" cy="1671.1813" r="4">
+      <desc>Karmėlava</desc>
     </circle>
-    <circle class="kp-point" id="kp_518" cx="2144.4402" cy="1656.8588" r="4">
-      <desc id="desc1583">Užusaliai</desc>
+    <circle class="kp-point" id="kp_518" cx="2127.9241" cy="1660.1654" r="4">
+      <desc>Užusaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_519" cx="2310.0764" cy="1689.7339" r="4">
-      <desc id="desc1586">Palomenė</desc>
+    <circle class="kp-point" id="kp_519" cx="2297.814" cy="1707.4935" r="4">
+      <desc>Palomenė</desc>
     </circle>
-    <circle class="kp-point" id="kp_520" cx="2452.446" cy="1665.2416" r="4">
-      <desc id="desc1589">Čiobiškis</desc>
+    <circle class="kp-point" id="kp_520" cx="2424.9854" cy="1685.5978" r="4">
+      <desc>Čiobiškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_521" cx="2566.4014" cy="1674.5605" r="4">
-      <desc id="desc1592">Musninkai</desc>
+    <circle class="kp-point" id="kp_521" cx="2540.3755" cy="1693.8418" r="4">
+      <desc>Musninkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_522" cx="2716.0024" cy="1665.6012" r="4">
-      <desc id="desc1595">Šiauliai</desc>
+    <circle class="kp-point" id="kp_522" cx="2689.229" cy="1679.5026" r="4">
+      <desc>Šiauliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_523" cx="2800.8123" cy="1636.6443" r="4">
-      <desc id="desc1598">Skliausčiai</desc>
+    <circle class="kp-point" id="kp_523" cx="2775.8545" cy="1658.4244" r="4">
+      <desc>Skliausčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_524" cx="2921.7039" cy="1678.197" r="4">
-      <desc id="desc1601">Akmena</desc>
+    <circle class="kp-point" id="kp_524" cx="2883.4919" cy="1665.3827" r="4">
+      <desc>Akmena</desc>
     </circle>
-    <circle class="kp-point" id="kp_525" cx="3070.0325" cy="1662.0105" r="4">
-      <desc id="desc1604">Troškūnai</desc>
+    <circle class="kp-point" id="kp_525" cx="3002.7773" cy="1667.042" r="4">
+      <desc>Troškūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_526" cx="3117.9121" cy="1585.3638" r="4">
-      <desc id="desc1607">Arnionys</desc>
+    <circle class="kp-point" id="kp_526" cx="3100.0569" cy="1568.4771" r="4">
+      <desc>Arnionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_527" cx="3312.7734" cy="1615.3219" r="4">
-      <desc id="desc1610">Šutai</desc>
+    <circle class="kp-point" id="kp_527" cx="3307.2002" cy="1589.606" r="4">
+      <desc>Šutai</desc>
     </circle>
-    <circle class="kp-point" id="kp_528" cx="1321.1758" cy="1802.2185" r="4">
-      <desc id="desc1613">Bajoraičiai</desc>
+    <circle class="kp-point" id="kp_528" cx="1297.0758" cy="1821.1534" r="4">
+      <desc>Bajoraičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_529" cx="1384.0992" cy="1759.9565" r="4">
-      <desc id="desc1616">Sintautai</desc>
+    <circle class="kp-point" id="kp_529" cx="1362.3329" cy="1766.1515" r="4">
+      <desc>Sintautai</desc>
     </circle>
-    <circle class="kp-point" id="kp_530" cx="1494.3536" cy="1788.3767" r="4">
-      <desc id="desc1619">Griškabūdis</desc>
+    <circle class="kp-point" id="kp_530" cx="1473.8201" cy="1801.2699" r="4">
+      <desc>Griškabūdis</desc>
     </circle>
-    <circle class="kp-point" id="kp_531" cx="1577.4375" cy="1754.8591" r="4">
-      <desc id="desc1622">Giriniai Šunkariai</desc>
+    <circle class="kp-point" id="kp_531" cx="1587.3668" cy="1760.3612" r="4">
+      <desc>Giriniai Šunkariai</desc>
     </circle>
-    <circle class="kp-point" id="kp_532" cx="1692.1486" cy="1811.3274" r="4">
-      <desc id="desc1625">Agurkiškė</desc>
+    <circle class="kp-point" id="kp_532" cx="1718.7279" cy="1814.061" r="4">
+      <desc>Agurkiškė</desc>
     </circle>
-    <circle class="kp-point" id="kp_533" cx="1880.074" cy="1792.0867" r="4">
-      <desc id="desc1628">Poderiškiai</desc>
+    <circle class="kp-point" id="kp_533" cx="1859.8921" cy="1782.8057" r="4">
+      <desc>Poderiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_534" cx="2025.2186" cy="1802.7181" r="4">
-      <desc id="desc1631">Armališkės</desc>
+    <circle class="kp-point" id="kp_534" cx="2006.0411" cy="1808.2638" r="4">
+      <desc>Armališkės</desc>
     </circle>
-    <circle class="kp-point" id="kp_535" cx="2198.7754" cy="1724.7057" r="4">
-      <desc id="desc1634">Pravieniškės</desc>
+    <circle class="kp-point" id="kp_535" cx="2147.6816" cy="1742.4608" r="4">
+      <desc>Pravieniškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_536" cx="2148.6401" cy="1781.0852" r="4">
-      <desc id="desc1637">Rumšiškės</desc>
+    <circle class="kp-point" id="kp_536" cx="2135.5444" cy="1794.5544" r="4">
+      <desc>Rumšiškės</desc>
     </circle>
     <circle class="kp-point" id="kp_537" cx="2297.8491" cy="1786.9276" r="4">
-      <desc id="desc1640">Kaišiadorys</desc>
+      <desc>Kaišiadorys</desc>
     </circle>
-    <circle class="kp-point" id="kp_538" cx="2415.8445" cy="1780.2255" r="4">
-      <desc id="desc1643">Žasliai</desc>
+    <circle class="kp-point" id="kp_538" cx="2383.6316" cy="1786.5457" r="4">
+      <desc>Žasliai</desc>
     </circle>
     <circle class="kp-point" id="kp_539" cx="2474.2451" cy="1734.0671" r="4">
-      <desc id="desc1646">Paparčiai</desc>
+      <desc>Paparčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_540" cx="2576.2581" cy="1745.6813" r="4">
-      <desc id="desc1649">Kernavė</desc>
+    <circle class="kp-point" id="kp_540" cx="2553.8547" cy="1758.9885" r="4">
+      <desc>Kernavė</desc>
     </circle>
-    <circle class="kp-point" id="kp_541" cx="2721.0974" cy="1764.5613" r="4">
-      <desc id="desc1652">Maišiagala</desc>
+    <circle class="kp-point" id="kp_541" cx="2683.0378" cy="1778.5876" r="4">
+      <desc>Maišiagala</desc>
     </circle>
-    <circle class="kp-point" id="kp_542" cx="2898.6528" cy="1762.3672" r="4">
-      <desc id="desc1655">Ažulaukė</desc>
+    <circle class="kp-point" id="kp_542" cx="2879.4482" cy="1772.7926" r="4">
+      <desc>Ažulaukė</desc>
     </circle>
-    <circle class="kp-point" id="kp_543" cx="3011.585" cy="1729.663" r="4">
-      <desc id="desc1658">Nemenčinė</desc>
+    <circle class="kp-point" id="kp_543" cx="2943.2114" cy="1797.0793" r="4">
+      <desc>Nemenčinė</desc>
     </circle>
-    <circle class="kp-point" id="kp_544" cx="3080.3733" cy="1780.0096" r="4">
-      <desc id="desc1661">Šventininkai</desc>
+    <circle class="kp-point" id="kp_544" cx="3050.3296" cy="1772.0608" r="4">
+      <desc>Šventininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_545" cx="3164.3789" cy="1749.6897" r="4">
-      <desc id="desc1664">Magūnai</desc>
+    <circle class="kp-point" id="kp_545" cx="3136.6306" cy="1745.2109" r="4">
+      <desc>Magūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_546" cx="1319.734" cy="1865.2281" r="4">
-      <desc id="desc1667">Kudirkos Naumiestis</desc>
+    <circle class="kp-point" id="kp_546" cx="1278.6339" cy="1883.9651" r="4">
+      <desc>Kudirkos Naumiestis</desc>
     </circle>
-    <circle class="kp-point" id="kp_547" cx="1403.2216" cy="1859.7257" r="4">
-      <desc id="desc1670">Žvirgždaičiai</desc>
+    <circle class="kp-point" id="kp_547" cx="1385.2874" cy="1861.338" r="4">
+      <desc>Žvirgždaičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_548" cx="1516.9515" cy="1885.3638" r="4">
-      <desc id="desc1673">Barzdai</desc>
+    <circle class="kp-point" id="kp_548" cx="1492.292" cy="1878.3208" r="4">
+      <desc>Barzdai</desc>
     </circle>
-    <circle class="kp-point" id="kp_549" cx="1693.7178" cy="1920.6595" r="4">
-      <desc id="desc1676">Kazlų Rūda</desc>
+    <circle class="kp-point" id="kp_549" cx="1679.8564" cy="1916.6781" r="4">
+      <desc>Kazlų Rūda</desc>
     </circle>
-    <circle class="kp-point" id="kp_550" cx="1825.0204" cy="1903.4098" r="4">
-      <desc id="desc1679">Skriaudžiai</desc>
+    <circle class="kp-point" id="kp_550" cx="1793.2887" cy="1921.9008" r="4">
+      <desc>Skriaudžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_551" cx="1858.7537" cy="1861.5302" r="4">
-      <desc id="desc1682">Mauručiai</desc>
+    <circle class="kp-point" id="kp_551" cx="1855.6833" cy="1885.0698" r="4">
+      <desc>Mauručiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_552" cx="1947.7218" cy="1831.1057" r="4">
-      <desc id="desc1685">Garliava</desc>
+    <circle class="kp-point" id="kp_552" cx="1924.1782" cy="1836.1361" r="4">
+      <desc>Garliava</desc>
     </circle>
-    <circle class="kp-point" id="kp_553" cx="2036.7791" cy="1873.4871" r="4">
-      <desc id="desc1688">Margininkai</desc>
+    <circle class="kp-point" id="kp_553" cx="2036.0436" cy="1871.5323" r="4">
+      <desc>Margininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_554" cx="2181.8628" cy="1905.3341" r="4">
-      <desc id="desc1691">Kruonis</desc>
+    <circle class="kp-point" id="kp_554" cx="2158.8997" cy="1907.6396" r="4">
+      <desc>Kruonis</desc>
     </circle>
     <circle class="kp-point" id="kp_555" cx="2291.313" cy="1852.6519" r="4">
-      <desc id="desc1694">Žiežmariai</desc>
+      <desc>Žiežmariai</desc>
     </circle>
-    <circle class="kp-point" id="kp_556" cx="2407.9634" cy="1930.4635" r="4">
-      <desc id="desc1697">Kietaviškės</desc>
+    <circle class="kp-point" id="kp_556" cx="2394.2185" cy="1905.8604" r="4">
+      <desc>Kietaviškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_557" cx="2540.8176" cy="1900.3555" r="4">
-      <desc id="desc1700">Vievis</desc>
+    <circle class="kp-point" id="kp_557" cx="2527.6726" cy="1889.6647" r="4">
+      <desc>Vievis</desc>
     </circle>
-    <circle class="kp-point" id="kp_558" cx="2594.2441" cy="1863.8516" r="4">
-      <desc id="desc1703">Paneriai</desc>
+    <circle class="kp-point" id="kp_558" cx="2588.8081" cy="1874.0581" r="4">
+      <desc>Paneriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_559" cx="2715.1143" cy="1866.3689" r="4">
-      <desc id="desc1706">Sudervė</desc>
+    <circle class="kp-point" id="kp_559" cx="2701.8906" cy="1876.7378" r="4">
+      <desc>Sudervė</desc>
     </circle>
-    <circle class="kp-point" id="kp_560" cx="2838.0364" cy="1853.6313" r="4">
-      <desc id="desc1709">Gulbinai</desc>
+    <circle class="kp-point" id="kp_560" cx="2827.9229" cy="1862.7074" r="4">
+      <desc>Gulbinai</desc>
     </circle>
-    <circle class="kp-point" id="kp_561" cx="2996.8794" cy="1845.2903" r="4">
-      <desc id="desc1712">Bezdonys</desc>
+    <circle class="kp-point" id="kp_561" cx="2981.3967" cy="1846.4375" r="4">
+      <desc>Bezdonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_562" cx="3123.2798" cy="1825.0532" r="4">
-      <desc id="desc1715">Buivydžiai</desc>
+    <circle class="kp-point" id="kp_562" cx="3121.2708" cy="1812.4333" r="4">
+      <desc>Buivydžiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_563" cx="3108.5708" cy="1913.5065" r="4">
-      <desc id="desc1718">Puntuzai</desc>
+    <circle class="kp-point" id="kp_563" cx="3091.2026" cy="1900.3263" r="4">
+      <desc>Puntuzai</desc>
     </circle>
-    <circle class="kp-point" id="kp_564" cx="1310.1093" cy="1936.6173" r="4">
-      <desc id="desc1721">Žalioji</desc>
+    <circle class="kp-point" id="kp_564" cx="1323.9954" cy="1949.354" r="4">
+      <desc>Žalioji</desc>
     </circle>
-    <circle class="kp-point" id="kp_565" cx="1420.4912" cy="1937.9716" r="4">
-      <desc id="desc1724">Alksnėnai</desc>
+    <circle class="kp-point" id="kp_565" cx="1431.0966" cy="1944.3961" r="4">
+      <desc>Alksnėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_566" cx="1533.9194" cy="1950.5398" r="4">
-      <desc id="desc1727">Pilviškiai</desc>
+    <circle class="kp-point" id="kp_566" cx="1511.8323" cy="1953.28" r="4">
+      <desc>Pilviškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_567" cx="1653.5" cy="1961.4916" r="4">
-      <desc id="desc1730">Kazliškiai</desc>
+    <circle class="kp-point" id="kp_567" cx="1634.4569" cy="1957.6722" r="4">
+      <desc>Kazliškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_568" cx="1758.2023" cy="1970.2427" r="4">
-      <desc id="desc1733">Ąžuolų Būda</desc>
+    <circle class="kp-point" id="kp_568" cx="1702.1165" cy="1966.0315" r="4">
+      <desc>Ąžuolų Būda</desc>
     </circle>
-    <circle class="kp-point" id="kp_569" cx="1897.5496" cy="1944.8396" r="4">
-      <desc id="desc1736">Mozūriškės</desc>
+    <circle class="kp-point" id="kp_569" cx="1846.9556" cy="1943.4159" r="4">
+      <desc>Mozūriškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_570" cx="1985.1538" cy="1923.5615" r="4">
-      <desc id="desc1739">Išlaužas</desc>
+    <circle class="kp-point" id="kp_570" cx="1955.7668" cy="1929.7278" r="4">
+      <desc>Išlaužas</desc>
     </circle>
-    <circle class="kp-point" id="kp_571" cx="2122.8667" cy="1933.9506" r="4">
-      <desc id="desc1742">Darsūniškis</desc>
+    <circle class="kp-point" id="kp_571" cx="2083.1797" cy="1931.725" r="4">
+      <desc>Darsūniškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_572" cx="2211.9448" cy="1970.8844" r="4">
-      <desc id="desc1745">Kalviai</desc>
+    <circle class="kp-point" id="kp_572" cx="2184.7253" cy="1964.0148" r="4">
+      <desc>Kalviai</desc>
     </circle>
-    <circle class="kp-point" id="kp_573" cx="2323.5132" cy="1966.8036" r="4">
-      <desc id="desc1748">Pakertiškės</desc>
+    <circle class="kp-point" id="kp_573" cx="2282.4189" cy="1932.9668" r="4">
+      <desc>Pakertiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_574" cx="2465.5759" cy="1821.6119" r="4">
-      <desc id="desc1751">Kaugonys</desc>
+    <circle class="kp-point" id="kp_574" cx="2472.3247" cy="1820.4319" r="4">
+      <desc>Kaugonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_575" cx="2532.0449" cy="1964.4226" r="4">
-      <desc id="desc1754">Daugirdiškės</desc>
+    <circle class="kp-point" id="kp_575" cx="2509.6895" cy="1947.0603" r="4">
+      <desc>Daugirdiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_576" cx="2657.2935" cy="1945.6415" r="4">
-      <desc id="desc1757">Rykantai</desc>
+    <circle class="kp-point" id="kp_576" cx="2636.802" cy="1949.6569" r="4">
+      <desc>Rykantai</desc>
     </circle>
     <circle class="kp-point" id="kp_577" cx="2773.0618" cy="1943.8124" r="4">
-      <desc id="desc1760">Buivydiškės</desc>
+      <desc>Buivydiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_578" cx="2912.6467" cy="1910.3429" r="4">
-      <desc id="desc1763">Baniškės</desc>
+    <circle class="kp-point" id="kp_578" cx="2901.2283" cy="1912.6375" r="4">
+      <desc>Baniškės</desc>
     </circle>
     <circle class="kp-point" id="kp_579" cx="2915.9048" cy="1965.5129" r="4">
-      <desc id="desc1766">Naujoji Vilnia</desc>
+      <desc>Naujoji Vilnia</desc>
     </circle>
     <circle class="kp-point" id="kp_580" cx="3009.9475" cy="1942.3447" r="4">
-      <desc id="desc1769">Uosininkai</desc>
+      <desc>Uosininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_581" cx="3104.9919" cy="1997.0978" r="4">
-      <desc id="desc1772">Petruliškės</desc>
+    <circle class="kp-point" id="kp_581" cx="3082.605" cy="1972.8738" r="4">
+      <desc>Petruliškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_582" cx="1237.9697" cy="2008.481" r="4">
-      <desc id="desc1775">Kybartai</desc>
+    <circle class="kp-point" id="kp_582" cx="1206.5894" cy="2031.5833" r="4">
+      <desc>Kybartai</desc>
     </circle>
-    <circle class="kp-point" id="kp_583" cx="1325.4639" cy="2017.553" r="4">
-      <desc id="desc1778">Alvitas</desc>
+    <circle class="kp-point" id="kp_583" cx="1315.7284" cy="2033.8229" r="4">
+      <desc>Alvitas</desc>
     </circle>
-    <circle class="kp-point" id="kp_584" cx="1396.4144" cy="1997.0944" r="4">
-      <desc id="desc1781">Vilkaviškis</desc>
+    <circle class="kp-point" id="kp_584" cx="1393.4177" cy="2007.5435" r="4">
+      <desc>Vilkaviškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_585" cx="1583.5565" cy="2033.0402" r="4">
-      <desc id="desc1784">Šunskai</desc>
+    <circle class="kp-point" id="kp_585" cx="1574.3435" cy="2033.8463" r="4">
+      <desc>Šunskai</desc>
     </circle>
-    <circle class="kp-point" id="kp_586" cx="1678.3832" cy="2025.2965" r="4">
-      <desc id="desc1787">Sasnava</desc>
+    <circle class="kp-point" id="kp_586" cx="1664.7552" cy="2027.4811" r="4">
+      <desc>Sasnava</desc>
     </circle>
-    <circle class="kp-point" id="kp_587" cx="1820.9329" cy="1995.5588" r="4">
-      <desc id="desc1790">Plutiškės</desc>
+    <circle class="kp-point" id="kp_587" cx="1856.2133" cy="2006.455" r="4">
+      <desc>Plutiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_588" cx="1924.3882" cy="2070.095" r="4">
-      <desc id="desc1793">Pašlavantys</desc>
+    <circle class="kp-point" id="kp_588" cx="1909.5619" cy="2067.3777" r="4">
+      <desc>Pašlavantys</desc>
     </circle>
-    <circle class="kp-point" id="kp_589" cx="1974.9977" cy="2037.4427" r="4">
-      <desc id="desc1796">Prienai</desc>
+    <circle class="kp-point" id="kp_589" cx="1975.7223" cy="2040.8109" r="4">
+      <desc>Prienai</desc>
     </circle>
-    <circle class="kp-point" id="kp_590" cx="2048.9604" cy="2085.519" r="4">
-      <desc id="desc1799">Birštonas</desc>
+    <circle class="kp-point" id="kp_590" cx="2028.2333" cy="2078.6841" r="4">
+      <desc>Birštonas</desc>
     </circle>
-    <circle class="kp-point" id="kp_591" cx="2143.8481" cy="2079.7078" r="4">
-      <desc id="desc1802">Jieznas</desc>
+    <circle class="kp-point" id="kp_591" cx="2115.0437" cy="2082.2324" r="4">
+      <desc>Jieznas</desc>
     </circle>
-    <circle class="kp-point" id="kp_592" cx="2281.9785" cy="2064.9692" r="4">
-      <desc id="desc1805">Užuguostis</desc>
+    <circle class="kp-point" id="kp_592" cx="2255.5964" cy="2054.7041" r="4">
+      <desc>Užuguostis</desc>
     </circle>
-    <circle class="kp-point" id="kp_593" cx="2386.6138" cy="2050.2629" r="4">
-      <desc id="desc1808">Mergiškės</desc>
+    <circle class="kp-point" id="kp_593" cx="2356.6345" cy="2031.2214" r="4">
+      <desc>Mergiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_594" cx="2454.8416" cy="2013.656" r="4">
-      <desc id="desc1811">Semeliškės</desc>
+    <circle class="kp-point" id="kp_594" cx="2429.7507" cy="2008.1825" r="4">
+      <desc>Semeliškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_595" cx="2502.6418" cy="2071.7202" r="4">
-      <desc id="desc1814">Barčiai</desc>
+    <circle class="kp-point" id="kp_595" cx="2508.781" cy="2081.7236" r="4">
+      <desc>Barčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_596" cx="2613.6733" cy="2031.307" r="4">
-      <desc id="desc1817">Trakai</desc>
+    <circle class="kp-point" id="kp_596" cx="2610.5737" cy="2034.6277" r="4">
+      <desc>Trakai</desc>
     </circle>
-    <circle class="kp-point" id="kp_597" cx="2714.0229" cy="2036.561" r="4">
-      <desc id="desc1820">Lentvaris</desc>
+    <circle class="kp-point" id="kp_597" cx="2677.5662" cy="2027.3646" r="4">
+      <desc>Lentvaris</desc>
     </circle>
     <circle class="kp-point" id="kp_598" cx="2842.9854" cy="2044.3591" r="4">
-      <desc id="desc1823">Kirtimai</desc>
+      <desc>Kirtimai</desc>
     </circle>
-    <circle class="kp-point" id="kp_599" cx="2896.1553" cy="2100.8521" r="4">
-      <desc id="desc1826">Rudamina</desc>
+    <circle class="kp-point" id="kp_599" cx="2884.2703" cy="2090.9426" r="4">
+      <desc>Rudamina</desc>
     </circle>
-    <circle class="kp-point" id="kp_600" cx="2974.7346" cy="2015.7643" r="4">
-      <desc id="desc1829">Čepurniškės</desc>
+    <circle class="kp-point" id="kp_600" cx="2951.2573" cy="2014.6171" r="4">
+      <desc>Čepurniškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_601" cx="3115.7896" cy="2074.5146" r="4">
-      <desc id="desc1832">Šumskas</desc>
+    <circle class="kp-point" id="kp_601" cx="3088.2463" cy="2029.7178" r="4">
+      <desc>Šumskas</desc>
     </circle>
-    <circle class="kp-point" id="kp_602" cx="3103.8579" cy="2120.2119" r="4">
-      <desc id="desc1835">Kuosinė</desc>
+    <circle class="kp-point" id="kp_602" cx="3066.5808" cy="2076.884" r="4">
+      <desc>Kuosinė</desc>
     </circle>
-    <circle class="kp-point" id="kp_603" cx="1246.2262" cy="2140.272" r="4">
-      <desc id="desc1838">Pajevonys</desc>
+    <circle class="kp-point" id="kp_603" cx="1247.1012" cy="2154.1318" r="4">
+      <desc>Pajevonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_604" cx="1318.8083" cy="2077.3403" r="4">
-      <desc id="desc1841">Klampučiai</desc>
+    <circle class="kp-point" id="kp_604" cx="1334.948" cy="2098.627" r="4">
+      <desc>Klampučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_605" cx="1522.5741" cy="2121.3386" r="4">
-      <desc id="desc1844">Keturvalakiai</desc>
+    <circle class="kp-point" id="kp_605" cx="1470.3867" cy="2132.0442" r="4">
+      <desc>Keturvalakiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_606" cx="1592.2074" cy="2129.853" r="4">
-      <desc id="desc1847">Marijampolė</desc>
+    <circle class="kp-point" id="kp_606" cx="1592.9962" cy="2130.6082" r="4">
+      <desc>Marijampolė</desc>
     </circle>
-    <circle class="kp-point" id="kp_607" cx="1792.5077" cy="2080.5286" r="4">
-      <desc id="desc1850">Igliauka</desc>
+    <circle class="kp-point" id="kp_607" cx="1782.9391" cy="2116.8303" r="4">
+      <desc>Igliauka</desc>
     </circle>
-    <circle class="kp-point" id="kp_608" cx="1889.6713" cy="2110.4751" r="4">
-      <desc id="desc1853">Naujoji Ūta</desc>
+    <circle class="kp-point" id="kp_608" cx="1850.6669" cy="2114.718" r="4">
+      <desc>Naujoji Ūta</desc>
     </circle>
-    <circle class="kp-point" id="kp_609" cx="1958.5083" cy="2162.8818" r="4">
-      <desc id="desc1856">Balbieriškis</desc>
+    <circle class="kp-point" id="kp_609" cx="1934.3177" cy="2167.928" r="4">
+      <desc>Balbieriškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_610" cx="2088.6299" cy="2120.4187" r="4">
-      <desc id="desc1859">Nemajūnai</desc>
+    <circle class="kp-point" id="kp_610" cx="2053.3696" cy="2130.1775" r="4">
+      <desc>Nemajūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_611" cx="2175.1414" cy="2193.8486" r="4">
-      <desc id="desc1862">Butrimonys</desc>
+    <circle class="kp-point" id="kp_611" cx="2168.6821" cy="2191.3716" r="4">
+      <desc>Butrimonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_612" cx="2264.8726" cy="2134.9578" r="4">
-      <desc id="desc1865">Gripiškės</desc>
+    <circle class="kp-point" id="kp_612" cx="2227.147" cy="2122.3047" r="4">
+      <desc>Gripiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_613" cx="2352.6543" cy="2107.1067" r="4">
-      <desc id="desc1868">Aukštdvarys</desc>
+    <circle class="kp-point" id="kp_613" cx="2344.6487" cy="2105.5615" r="4">
+      <desc>Aukštdvarys</desc>
     </circle>
-    <circle class="kp-point" id="kp_614" cx="2497.1914" cy="2182.509" r="4">
-      <desc id="desc1871">Panošiškės</desc>
+    <circle class="kp-point" id="kp_614" cx="2475.564" cy="2177.2708" r="4">
+      <desc>Panošiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_615" cx="2585.5173" cy="2120.4104" r="4">
-      <desc id="desc1874">Šklėriai</desc>
+    <circle class="kp-point" id="kp_615" cx="2570.7615" cy="2116.1475" r="4">
+      <desc>Šklėriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_616" cx="2714.5383" cy="2113.7642" r="4">
-      <desc id="desc1877">Lygainiai</desc>
+    <circle class="kp-point" id="kp_616" cx="2697.2036" cy="2114.6167" r="4">
+      <desc>Lygainiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_617" cx="2873.9438" cy="2177.6287" r="4">
-      <desc id="desc1880">Marijampolis</desc>
+    <circle class="kp-point" id="kp_617" cx="2858.1511" cy="2154.8462" r="4">
+      <desc>Marijampolis</desc>
     </circle>
-    <circle class="kp-point" id="kp_618" cx="2993.3657" cy="2194.8438" r="4">
-      <desc id="desc1883">Akmeniškės</desc>
+    <circle class="kp-point" id="kp_618" cx="2948.5264" cy="2166.0823" r="4">
+      <desc>Akmeniškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_619" cx="3024.3494" cy="2144.5168" r="4">
-      <desc id="desc1886">Žemaitėliai</desc>
+    <circle class="kp-point" id="kp_619" cx="3023.1104" cy="2128.0149" r="4">
+      <desc>Žemaitėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_620a" cx="1296.5166" cy="2253.2134" r="4">
-      <desc id="desc1889">Vygreliai</desc>
+    <circle class="kp-point" id="kp_620a" cx="1315.328" cy="2276.7236" r="4">
+      <desc>Vygreliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_620" cx="1219.9059" cy="2227.5303" r="4">
-      <desc id="desc1892">Vištytis</desc>
+    <circle class="kp-point" id="kp_620" cx="1179.9332" cy="2233.615" r="4">
+      <desc>Vištytis</desc>
     </circle>
-    <circle class="kp-point" id="kp_621" cx="1341.8854" cy="2211.8027" r="4">
-      <desc id="desc1895">Gražiškiai</desc>
+    <circle class="kp-point" id="kp_621" cx="1309.9916" cy="2222.4795" r="4">
+      <desc>Gražiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_622" cx="1412.1362" cy="2183.074" r="4">
-      <desc id="desc1898">Bartninkai</desc>
+    <circle class="kp-point" id="kp_622" cx="1375.6804" cy="2187.9529" r="4">
+      <desc>Bartninkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_623" cx="1483.0371" cy="2244.2266" r="4">
-      <desc id="desc1901">Vilkabaliai</desc>
+    <circle class="kp-point" id="kp_623" cx="1437.4769" cy="2237.3613" r="4">
+      <desc>Vilkabaliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_624" cx="1603.8" cy="2208.1184" r="4">
-      <desc id="desc1904">Liudvinavas</desc>
+    <circle class="kp-point" id="kp_624" cx="1592.4976" cy="2210.552" r="4">
+      <desc>Liudvinavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_625" cx="1749.0454" cy="2171.6958" r="4">
-      <desc id="desc1907">Daukšiai</desc>
+    <circle class="kp-point" id="kp_625" cx="1735.051" cy="2197.7095" r="4">
+      <desc>Daukšiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_626" cx="1857.3743" cy="2169.4106" r="4">
-      <desc id="desc1910">Gelčiai</desc>
+    <circle class="kp-point" id="kp_626" cx="1847.3842" cy="2211.5752" r="4">
+      <desc>Gelčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_627" cx="1940.3097" cy="2249.1064" r="4">
-      <desc id="desc1913">Ūdrija</desc>
+    <circle class="kp-point" id="kp_627" cx="1927.1589" cy="2264.1567" r="4">
+      <desc>Ūdrija</desc>
     </circle>
-    <circle class="kp-point" id="kp_628" cx="2052.8228" cy="2225.6326" r="4">
-      <desc id="desc1916">Kriauniai</desc>
+    <circle class="kp-point" id="kp_628" cx="2014.1307" cy="2242.9114" r="4">
+      <desc>Kriauniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_629" cx="2169.1489" cy="2248.9287" r="4">
-      <desc id="desc1919">Žagariai</desc>
+    <circle class="kp-point" id="kp_629" cx="2150.6379" cy="2267.5066" r="4">
+      <desc>Žagariai</desc>
     </circle>
-    <circle class="kp-point" id="kp_630" cx="2264.0164" cy="2236.6917" r="4">
-      <desc id="desc1922">Pivašiūnai</desc>
+    <circle class="kp-point" id="kp_630" cx="2247.9465" cy="2238.3142" r="4">
+      <desc>Pivašiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_631" cx="2385.3689" cy="2204.2261" r="4">
-      <desc id="desc1925">Dusmenys</desc>
+    <circle class="kp-point" id="kp_631" cx="2386.1306" cy="2210.532" r="4">
+      <desc>Dusmenys</desc>
     </circle>
-    <circle class="kp-point" id="kp_631a" cx="2360.3613" cy="2257.9502" r="4">
-      <desc id="desc1928">Onuškis</desc>
+    <circle class="kp-point" id="kp_631a" cx="2326.8176" cy="2264.2759" r="4">
+      <desc>Onuškis</desc>
     </circle>
-    <circle class="kp-point" id="kp_632" cx="2536.074" cy="2257.1187" r="4">
-      <desc id="desc1931">Tiltai</desc>
+    <circle class="kp-point" id="kp_632" cx="2529.9956" cy="2289.6514" r="4">
+      <desc>Tiltai</desc>
     </circle>
-    <circle class="kp-point" id="kp_633" cx="2706.384" cy="2295.5786" r="4">
-      <desc id="desc1934">Maceliai</desc>
+    <circle class="kp-point" id="kp_633" cx="2635.7046" cy="2229.178" r="4">
+      <desc>Maceliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_634" cx="2787.9534" cy="2257.1934" r="4">
-      <desc id="desc1937">Rūdninkai</desc>
+    <circle class="kp-point" id="kp_634" cx="2753.8586" cy="2256.6719" r="4">
+      <desc>Rūdninkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_635" cx="2929.8418" cy="2278.7783" r="4">
-      <desc id="desc1940">Jašiūnai</desc>
+    <circle class="kp-point" id="kp_635" cx="2942.3083" cy="2252.6958" r="4">
+      <desc>Jašiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_636" cx="3074.2156" cy="2222.5251" r="4">
-      <desc id="desc1943">Dainava</desc>
+    <circle class="kp-point" id="kp_636" cx="3074.6519" cy="2199.2117" r="4">
+      <desc>Dainava</desc>
     </circle>
-    <circle class="kp-point" id="kp_637" cx="3063.1343" cy="2277.863" r="4">
-      <desc id="desc1946">Tabariškės</desc>
+    <circle class="kp-point" id="kp_637" cx="3050.6482" cy="2248.1794" r="4">
+      <desc>Tabariškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_638" cx="1427.7416" cy="2303.0283" r="4">
-      <desc id="desc1949">Liubavas</desc>
+    <circle class="kp-point" id="kp_638" cx="1386.1605" cy="2336.355" r="4">
+      <desc>Liubavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_639" cx="1536.8215" cy="2298.5728" r="4">
-      <desc id="desc1952">Kalvarija</desc>
+    <circle class="kp-point" id="kp_639" cx="1504.2936" cy="2287.3315" r="4">
+      <desc>Kalvarija</desc>
     </circle>
-    <circle class="kp-point" id="kp_640" cx="1644.7002" cy="2263.3699" r="4">
-      <desc id="desc1955">Želsva</desc>
+    <circle class="kp-point" id="kp_640" cx="1620.2716" cy="2269.9456" r="4">
+      <desc>Želsva</desc>
     </circle>
-    <circle class="kp-point" id="kp_641" cx="1714.8591" cy="2335.437" r="4">
-      <desc id="desc1958">Krosna</desc>
+    <circle class="kp-point" id="kp_641" cx="1701.0372" cy="2326.3511" r="4">
+      <desc>Krosna</desc>
     </circle>
-    <circle class="kp-point" id="kp_642" cx="1814.0104" cy="2328.0784" r="4">
-      <desc id="desc1961">Simnas</desc>
+    <circle class="kp-point" id="kp_642" cx="1777.1432" cy="2324.3191" r="4">
+      <desc>Simnas</desc>
     </circle>
     <circle class="kp-point" id="kp_643" cx="1950.061" cy="2387.4724" r="4">
-      <desc id="desc1964">Miroslavas</desc>
+      <desc>Miroslavas</desc>
     </circle>
-    <circle class="kp-point" id="kp_644" cx="2049.4211" cy="2309.1177" r="4">
-      <desc id="desc1967">Alytus</desc>
+    <circle class="kp-point" id="kp_644" cx="2047.3478" cy="2305.7876" r="4">
+      <desc>Alytus</desc>
     </circle>
-    <circle class="kp-point" id="kp_645" cx="2136.9724" cy="2348.4648" r="4">
-      <desc id="desc1970">Alovė</desc>
+    <circle class="kp-point" id="kp_645" cx="2119.0237" cy="2362.519" r="4">
+      <desc>Alovė</desc>
     </circle>
-    <circle class="kp-point" id="kp_646" cx="2242.3843" cy="2346.3323" r="4">
-      <desc id="desc1973">Daugai</desc>
+    <circle class="kp-point" id="kp_646" cx="2227.0286" cy="2347.073" r="4">
+      <desc>Daugai</desc>
     </circle>
     <circle class="kp-point" id="kp_647" cx="2381.9653" cy="2329.2063" r="4">
-      <desc id="desc1976">Genionys</desc>
+      <desc>Genionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_648" cx="2492.3411" cy="2310.2788" r="4">
-      <desc id="desc1979">Pūčkornės</desc>
+    <circle class="kp-point" id="kp_648" cx="2498.0281" cy="2341.3494" r="4">
+      <desc>Pūčkornės</desc>
     </circle>
-    <circle class="kp-point" id="kp_649" cx="2588.0381" cy="2353.1255" r="4">
-      <desc id="desc1982">Valkininkai</desc>
+    <circle class="kp-point" id="kp_649" cx="2556.8313" cy="2347.6421" r="4">
+      <desc>Valkininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_650" cx="2831.3208" cy="2365.3557" r="4">
-      <desc id="desc1985">Gudeliai</desc>
+    <circle class="kp-point" id="kp_650" cx="2836.998" cy="2326.6521" r="4">
+      <desc>Gudeliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_651" cx="2952.9871" cy="2342.8735" r="4">
-      <desc id="desc1988">Šalčininkėliai</desc>
+    <circle class="kp-point" id="kp_651" cx="2902.5479" cy="2324.5862" r="4">
+      <desc>Šalčininkėliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_652" cx="3035.1345" cy="2336.9077" r="4">
-      <desc id="desc1991">Kurmelionys</desc>
+    <circle class="kp-point" id="kp_652" cx="3033.3164" cy="2331.4741" r="4">
+      <desc>Kurmelionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_653" cx="1456.9333" cy="2348.1921" r="4">
-      <desc id="desc1994">Salaperaugis</desc>
+    <circle class="kp-point" id="kp_653" cx="1443.2764" cy="2366.1038" r="4">
+      <desc>Salaperaugis</desc>
     </circle>
-    <circle class="kp-point" id="kp_654" cx="1593.1428" cy="2380.655" r="4">
-      <desc id="desc1997">Navininkai</desc>
+    <circle class="kp-point" id="kp_654" cx="1527.1298" cy="2384.5498" r="4">
+      <desc>Navininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_655" cx="1673.2539" cy="2442.7139" r="4">
-      <desc id="desc2000">Rudamina</desc>
+    <circle class="kp-point" id="kp_655" cx="1646.7344" cy="2426.3555" r="4">
+      <desc>Rudamina</desc>
     </circle>
-    <circle class="kp-point" id="kp_656" cx="1804.2694" cy="2453.3413" r="4">
-      <desc id="desc2003">Barčiai</desc>
+    <circle class="kp-point" id="kp_656" cx="1780.2775" cy="2423.6577" r="4">
+      <desc>Barčiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_657" cx="1860.1047" cy="2410.9927" r="4">
-      <desc id="desc2006">Meteliai</desc>
+    <circle class="kp-point" id="kp_657" cx="1837.922" cy="2415.0796" r="4">
+      <desc>Meteliai</desc>
     </circle>
-    <circle class="kp-point" id="kp_658" cx="1947.0234" cy="2462.1411" r="4">
-      <desc id="desc2009">Seiliūnai</desc>
+    <circle class="kp-point" id="kp_658" cx="1932.8037" cy="2448.1323" r="4">
+      <desc>Seiliūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_659" cx="2033.0907" cy="2410.408" r="4">
-      <desc id="desc2012">Nemunaitis</desc>
+    <circle class="kp-point" id="kp_659" cx="2022.64" cy="2414.4717" r="4">
+      <desc>Nemunaitis</desc>
     </circle>
-    <circle class="kp-point" id="kp_660" cx="2156.5325" cy="2441.8066" r="4">
-      <desc id="desc2015">Ilgininkai</desc>
+    <circle class="kp-point" id="kp_660" cx="2133.3408" cy="2432.8411" r="4">
+      <desc>Ilgininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_661" cx="2310.0684" cy="2394.4604" r="4">
-      <desc id="desc2018">Druckūnai</desc>
+    <circle class="kp-point" id="kp_661" cx="2291.4551" cy="2420.8757" r="4">
+      <desc>Druckūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_662" cx="2433.6128" cy="2391.7676" r="4">
-      <desc id="desc2021">Akmuo</desc>
+    <circle class="kp-point" id="kp_662" cx="2407.658" cy="2414.0369" r="4">
+      <desc>Akmuo</desc>
     </circle>
-    <circle class="kp-point" id="kp_663" cx="2581.9492" cy="2422.1421" r="4">
-      <desc id="desc2024">Čebatoriai</desc>
+    <circle class="kp-point" id="kp_663" cx="2563.8049" cy="2418.1208" r="4">
+      <desc>Čebatoriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_664" cx="2728.2222" cy="2416.8252" r="4">
-      <desc id="desc2027">Kuršiai</desc>
+    <circle class="kp-point" id="kp_664" cx="2669.4458" cy="2429.8982" r="4">
+      <desc>Kuršiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_665" cx="2871.1218" cy="2425.9763" r="4">
-      <desc id="desc2030">Kaniūkai</desc>
+    <circle class="kp-point" id="kp_665" cx="2818.9019" cy="2428.5547" r="4">
+      <desc>Kaniūkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_666" cx="2931.3374" cy="2391.7803" r="4">
-      <desc id="desc2033">Šalčininkai</desc>
+    <circle class="kp-point" id="kp_666" cx="2904.6003" cy="2400.4705" r="4">
+      <desc>Šalčininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_667" cx="3057.6372" cy="2440.5085" r="4">
-      <desc id="desc2036">Dailidės</desc>
+    <circle class="kp-point" id="kp_667" cx="3048.3188" cy="2426.9026" r="4">
+      <desc>Dailidės</desc>
     </circle>
-    <circle class="kp-point" id="kp_668" cx="3163.698" cy="2494.0508" r="4">
-      <desc id="desc2039">Daulėnai</desc>
+    <circle class="kp-point" id="kp_668" cx="3146.0781" cy="2472.6282" r="4">
+      <desc>Daulėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_669" cx="3061.925" cy="2511.5142" r="4">
-      <desc id="desc2042">Miežionys</desc>
+    <circle class="kp-point" id="kp_669" cx="3032.2542" cy="2490.249" r="4">
+      <desc>Miežionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_670" cx="3113.397" cy="2559.0591" r="4">
-      <desc id="desc2045">Maciučiai</desc>
+    <circle class="kp-point" id="kp_670" cx="3083.1677" cy="2562.4707" r="4">
+      <desc>Maciučiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_671" cx="1653.6449" cy="2504.4346" r="4">
-      <desc id="desc2048">Vingrėnai</desc>
+    <circle class="kp-point" id="kp_671" cx="1611.0255" cy="2470.8235" r="4">
+      <desc>Vingrėnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_672" cx="1741.7542" cy="2531.8538" r="4">
-      <desc id="desc2051">Šventežeris</desc>
+    <circle class="kp-point" id="kp_672" cx="1688.1936" cy="2484.1274" r="4">
+      <desc>Šventežeris</desc>
     </circle>
-    <circle class="kp-point" id="kp_673" cx="1837.3765" cy="2544.6553" r="4">
-      <desc id="desc2054">Avižieniai</desc>
+    <circle class="kp-point" id="kp_673" cx="1830.6155" cy="2555.7278" r="4">
+      <desc>Avižieniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_674" cx="1903.859" cy="2510.9709" r="4">
-      <desc id="desc2057">Seirijai</desc>
+    <circle class="kp-point" id="kp_674" cx="1885.6985" cy="2494.5876" r="4">
+      <desc>Seirijai</desc>
     </circle>
-    <circle class="kp-point" id="kp_675" cx="2064.2354" cy="2473.7651" r="4">
-      <desc id="desc2060">Savilionys</desc>
+    <circle class="kp-point" id="kp_675" cx="2044.3121" cy="2481.3167" r="4">
+      <desc>Savilionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_676" cx="2240.145" cy="2459.1377" r="4">
-      <desc id="desc2063">Nedzingė</desc>
+    <circle class="kp-point" id="kp_676" cx="2218.3984" cy="2472.7571" r="4">
+      <desc>Nedzingė</desc>
     </circle>
-    <circle class="kp-point" id="kp_677" cx="2278.5979" cy="2500.8203" r="4">
-      <desc id="desc2066">Perloja</desc>
+    <circle class="kp-point" id="kp_677" cx="2274.5854" cy="2513.9895" r="4">
+      <desc>Perloja</desc>
     </circle>
-    <circle class="kp-point" id="kp_678" cx="2369.5928" cy="2446.0227" r="4">
-      <desc id="desc2069">Varėna</desc>
+    <circle class="kp-point" id="kp_678" cx="2369.4026" cy="2491.0757" r="4">
+      <desc>Varėna</desc>
     </circle>
-    <circle class="kp-point" id="kp_679" cx="2480.3823" cy="2543.3196" r="4">
-      <desc id="desc2072">Vydeniai</desc>
+    <circle class="kp-point" id="kp_679" cx="2476.0042" cy="2542.5083" r="4">
+      <desc>Vydeniai</desc>
     </circle>
-    <circle class="kp-point" id="kp_680" cx="2620.7876" cy="2482.9558" r="4">
-      <desc id="desc2075">Vėžionys</desc>
+    <circle class="kp-point" id="kp_680" cx="2601.0044" cy="2478.2808" r="4">
+      <desc>Vėžionys</desc>
     </circle>
-    <circle class="kp-point" id="kp_681" cx="2711.7834" cy="2549.5024" r="4">
-      <desc id="desc2078">Eišiškės</desc>
+    <circle class="kp-point" id="kp_681" cx="2684.0847" cy="2562.344" r="4">
+      <desc>Eišiškės</desc>
     </circle>
-    <circle class="kp-point" id="kp_682" cx="2783.0222" cy="2451.9155" r="4">
-      <desc id="desc2081">Butrimonys</desc>
+    <circle class="kp-point" id="kp_682" cx="2766.1123" cy="2459.812" r="4">
+      <desc>Butrimonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_683" cx="1719.8655" cy="2602.2256" r="4">
-      <desc id="desc2084">Kučiūnai</desc>
+    <circle class="kp-point" id="kp_683" cx="1688.8544" cy="2604.728" r="4">
+      <desc>Kučiūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_684" cx="1838.9928" cy="2635.6001" r="4">
-      <desc id="desc2087">Veisiejai</desc>
+    <circle class="kp-point" id="kp_684" cx="1805.4895" cy="2636.4165" r="4">
+      <desc>Veisiejai</desc>
     </circle>
-    <circle class="kp-point" id="kp_685" cx="1929.5414" cy="2596.3931" r="4">
-      <desc id="desc2090">Jovaišiai</desc>
+    <circle class="kp-point" id="kp_685" cx="1905.9785" cy="2612.948" r="4">
+      <desc>Jovaišiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_686" cx="1951.9648" cy="2650.6365" r="4">
-      <desc id="desc2093">Leipalingis</desc>
+    <circle class="kp-point" id="kp_686" cx="1914.4618" cy="2652.5364" r="4">
+      <desc>Leipalingis</desc>
     </circle>
-    <circle class="kp-point" id="kp_687" cx="2075.2273" cy="2641.0034" r="4">
-      <desc id="desc2096">Liškiava</desc>
+    <circle class="kp-point" id="kp_687" cx="2041.1393" cy="2656.3713" r="4">
+      <desc>Liškiava</desc>
     </circle>
     <circle class="kp-point" id="kp_688" cx="2134.468" cy="2564.2688" r="4">
-      <desc id="desc2099">Merkinė</desc>
+      <desc>Merkinė</desc>
     </circle>
-    <circle class="kp-point" id="kp_689" cx="2234.2871" cy="2612.6853" r="4">
-      <desc id="desc2102">Puvočiai</desc>
+    <circle class="kp-point" id="kp_689" cx="2203.2559" cy="2621.9727" r="4">
+      <desc>Puvočiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_690" cx="2496.7576" cy="2608.4946" r="4">
-      <desc id="desc2105">Kaniava</desc>
+    <circle class="kp-point" id="kp_690" cx="2460.27" cy="2642.7197" r="4">
+      <desc>Kaniava</desc>
     </circle>
-    <circle class="kp-point" id="kp_691" cx="2603.948" cy="2534.6479" r="4">
-      <desc id="desc2108">Daugidonys</desc>
+    <circle class="kp-point" id="kp_691" cx="2575.3557" cy="2568.4224" r="4">
+      <desc>Daugidonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_692" cx="1742.6453" cy="2732.9016" r="4">
-      <desc id="desc2111">Sapiegiškiai</desc>
+    <circle class="kp-point" id="kp_692" cx="1735.8833" cy="2683.7917" r="4">
+      <desc>Sapiegiškiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_693" cx="1797.1235" cy="2756.1589" r="4">
-      <desc id="desc2114">Kapčiamiestis</desc>
+    <circle class="kp-point" id="kp_693" cx="1782.4659" cy="2746.7163" r="4">
+      <desc>Kapčiamiestis</desc>
     </circle>
-    <circle class="kp-point" id="kp_694" cx="2052.239" cy="2709.3054" r="4">
-      <desc id="desc2117">Druskininkai</desc>
+    <circle class="kp-point" id="kp_694" cx="1987.0574" cy="2731.1282" r="4">
+      <desc>Druskininkai</desc>
     </circle>
-    <circle class="kp-point" id="kp_695" cx="2143.0261" cy="2689.5457" r="4">
-      <desc id="desc2120">Mašnyčios</desc>
+    <circle class="kp-point" id="kp_695" cx="2085.5288" cy="2702.1125" r="4">
+      <desc>Mašnyčios</desc>
     </circle>
-    <circle class="kp-point" id="kp_696" cx="2292.4016" cy="2730.9082" r="4">
-      <desc id="desc2123">Darželiai</desc>
+    <circle class="kp-point" id="kp_696" cx="2220.8201" cy="2721.2156" r="4">
+      <desc>Darželiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_697" cx="2297.4224" cy="2674.5735" r="4">
-      <desc id="desc2126">Marcinkonys</desc>
+    <circle class="kp-point" id="kp_697" cx="2260.4121" cy="2673.4243" r="4">
+      <desc>Marcinkonys</desc>
     </circle>
-    <circle class="kp-point" id="kp_698" cx="2460.6218" cy="2668.9309" r="4">
-      <desc id="desc2129">Rudnia</desc>
+    <circle class="kp-point" id="kp_698" cx="2441.7456" cy="2670.5686" r="4">
+      <desc>Rudnia</desc>
     </circle>
-    <circle class="kp-point" id="kp_699" cx="2516.2976" cy="2717.8918" r="4">
-      <desc id="desc2132">Dubičiai</desc>
+    <circle class="kp-point" id="kp_699" cx="2499.2715" cy="2724.9927" r="4">
+      <desc>Dubičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_700" cx="1843.8394" cy="2800.1702" r="4">
-      <desc id="desc2135">Macevičiai</desc>
+    <circle class="kp-point" id="kp_700" cx="1836.078" cy="2800.1702" r="4">
+      <desc>Macevičiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_701" cx="1949.2328" cy="2776.7937" r="4">
-      <desc id="desc2138">Lipliūnai</desc>
+    <circle class="kp-point" id="kp_701" cx="1944.4719" cy="2775.9824" r="4">
+      <desc>Lipliūnai</desc>
     </circle>
-    <circle class="kp-point" id="kp_702" cx="2066.552" cy="2765.5981" r="4">
-      <desc id="desc2141">Ratnyčia</desc>
+    <circle class="kp-point" id="kp_702" cx="2016.7759" cy="2751.657" r="4">
+      <desc>Ratnyčia</desc>
     </circle>
-    <circle class="kp-point" id="kp_703" cx="2206.8005" cy="2748.0498" r="4">
-      <desc id="desc2144">Šklėriai</desc>
+    <circle class="kp-point" id="kp_703" cx="2165.0085" cy="2776.2253" r="4">
+      <desc>Šklėriai</desc>
     </circle>
-    <circle class="kp-point" id="kp_704" cx="2251.3535" cy="2812.9077" r="4">
-      <desc id="desc2147">Kabeliai</desc>
+    <circle class="kp-point" id="kp_704" cx="2198.4346" cy="2803.2129" r="4">
+      <desc>Kabeliai</desc>
     </circle>
     <circle class="kp-point" id="kp_801" cx="3813.9685" cy="879.96161" r="4">
-      <desc id="desc2150">Breslauja</desc>
+      <desc>Breslauja</desc>
     </circle>
     <circle class="kp-point" id="kp_802" cx="3778.7358" cy="983.33148" r="4">
-      <desc id="desc2153">Apsas</desc>
+      <desc>Apsas</desc>
     </circle>
     <circle class="kp-point" id="kp_803" cx="3671.3474" cy="1543.3242" r="4">
-      <desc id="desc2156">Kamojys</desc>
+      <desc>Kamojys</desc>
     </circle>
     <circle class="kp-point" id="kp_804" cx="3391.5884" cy="1959.1096" r="4">
-      <desc id="desc2159">Gervėčiai</desc>
+      <desc>Gervėčiai</desc>
     </circle>
     <circle class="kp-point" id="kp_805" cx="3313.4697" cy="2749.8728" r="4">
-      <desc id="desc2162">Lazūnai</desc>
+      <desc>Lazūnai</desc>
     </circle>
     <circle class="kp-point" id="kp_806" cx="2880.3555" cy="2560.2717" r="4">
-      <desc id="desc2165">Varanavas, Nevašiai</desc>
+      <desc>Varanavas, Nevašiai</desc>
     </circle>
-    <circle class="kp-point" id="kp_807" cx="2584.9521" cy="2662.7515" r="4">
-      <desc id="desc2168">Nočia</desc>
+    <circle class="kp-point" id="kp_807" cx="2552.1174" cy="2662.7515" r="4">
+      <desc>Nočia</desc>
     </circle>
-    <circle class="kp-point" id="kp_808" cx="2682.5105" cy="2685.009" r="4">
-      <desc id="desc2171">Rodūnia</desc>
+    <circle class="kp-point" id="kp_808" cx="2654.1853" cy="2692.3035" r="4">
+      <desc>Rodūnia</desc>
     </circle>
-    <circle class="kp-point" id="kp_809" cx="2648.8213" cy="2787.2791" r="4">
-      <desc id="desc2174">Pelesa</desc>
+    <circle class="kp-point" id="kp_809" cx="2641.3098" cy="2793.4033" r="4">
+      <desc>Pelesa</desc>
     </circle>
     <circle class="kp-point" id="kp_810" cx="2094.2639" cy="2856.8093" r="4">
-      <desc id="desc2177">Azierkai</desc>
+      <desc>Azierkai</desc>
     </circle>
     <circle class="kp-point" id="kp_811" cx="2456.9861" cy="2865.7744" r="4">
-      <desc id="desc2180">Naujieji Giernykai</desc>
+      <desc>Naujieji Giernykai</desc>
     </circle>
     <circle class="kp-point" id="kp_812" cx="2973.0203" cy="2866.0681" r="4">
-      <desc id="desc2183">Zietela</desc>
+      <desc>Zietela</desc>
     </circle>
-    <circle class="kp-point" id="kp_813" cx="1487.0363" cy="2475.5598" r="4">
-      <desc id="desc2186">Punskas</desc>
+    <circle class="kp-point" id="kp_813" cx="1474.4917" cy="2468.5391" r="4">
+      <desc>Punskas</desc>
     </circle>
   </g>
-  <!-- TODO [feat-003] - add rivers and towns -->
-  <!-- TODO [feat-003] - add river and town names -->
+  <!-- TODO [feat-003] - add rivers and towns --><!-- TODO [feat-003] - add river and town names -->
 </svg>
