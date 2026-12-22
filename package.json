@@ -6,12 +6,15 @@
     "prepare": "git config core.hooksPath .githooks",
     "typecheck": "bun check",
     "test": "bun test",
+    "generate-artifacts": "bun geo/generate.ts",
     "dev": "bun --hot src/server.ts",
     "start": "NODE_ENV=production bun src/server.ts"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
     "@types/bun": "latest",
+    "@types/d3-delaunay": "^6.0.4",
+    "@types/jsdom": "^30.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4"
@@ -20,6 +23,9 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "d3-delaunay": "^6.0.6",
+    "jsdom": "^31.3.0",
+    "polygon-clipping": "^0.15.7",
     "react": "^19",
     "react-dom": "^19"
   }
