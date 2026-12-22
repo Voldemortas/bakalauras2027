@@ -59,3 +59,10 @@ test('GET /styles/main.css returns 200 with css content type', async () => {
   expect(res.status).toBe(200)
   expect(res.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 })
+
+test('GET /upload returns 200 with upload params', async () => {
+  const res = await fetch(`http://localhost:${PORT}/upload`)
+  expect(res.status).toBe(200)
+  const html = await res.text()
+  expect(html).toContain('globalThis.params = {"page":"upload"}')
+})
