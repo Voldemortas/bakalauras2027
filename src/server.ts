@@ -11,6 +11,12 @@ const server = Bun.serve({
     '/styles/main.css': {
       GET: () => cssResponse('src/styles/main.css'),
     },
+    '/assets/base.svg': {
+      GET: () =>
+        new Response(Bun.file('geo/base.svg'), {
+          headers: {'Content-Type': 'image/svg+xml; charset=utf-8'},
+        }),
+    },
   },
 
   fetch() {
