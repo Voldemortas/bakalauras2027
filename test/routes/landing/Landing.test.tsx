@@ -1,14 +1,7 @@
 import {describe, expect, test} from 'bun:test'
 import {createRoot} from 'react-dom/client'
 import {act} from 'react'
-import {GlobalRegistrator} from '@happy-dom/global-registrator'
 import Landing from 'src/routes/landing/Landing.tsx'
-
-if (!GlobalRegistrator.isRegistered) {
-  GlobalRegistrator.register()
-}
-
-;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
 
 describe('Landing', () => {
   test('clicking the toggle switches off to on', async () => {
