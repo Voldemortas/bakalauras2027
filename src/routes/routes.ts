@@ -12,4 +12,9 @@ export const routes: Record<string, RouteMethods> = {
       getParams: () => ({minutes: new Date().getMinutes()}),
     },
   },
+  '/upload': {
+    GET: {
+      component: 'src/routes/upload/Upload.tsx',
+    },
+  },
 }
