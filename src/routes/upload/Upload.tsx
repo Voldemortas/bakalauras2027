@@ -1,3 +1,4 @@
+import {NameLegendWindow} from './NameLegendWindow.tsx'
 import {UploadAdjustWindow} from './UploadAdjustWindow.tsx'
 import {UploadProvider, useUpload, type UploadWindow} from './useUpload.tsx'
 
@@ -6,7 +7,7 @@ type WindowOption = {
   label: string
 }
 
-const windows: WindowOption[] = [
+const WINDOWS: WindowOption[] = [
   {id: 'upload-adjust', label: 'Įkėlimas ir derinimas'},
   {id: 'name-legend', label: 'Pavadinimas ir legenda'},
   {id: 'painting', label: 'Dažymas'},
@@ -15,14 +16,14 @@ const windows: WindowOption[] = [
 
 function WindowNav() {
   const {currentWindow, setCurrentWindow} = useUpload()
-  const currentIndex = windows.findIndex(
+  const currentIndex = WINDOWS.findIndex(
     (window) => window.id === currentWindow
   )
 
   return (
     <nav aria-label="Žingsniai">
       <ul>
-        {windows.map((window, index) => (
+        {WINDOWS.map((window, index) => (
           <li key={window.id}>
             <button
               type="button"
@@ -38,7 +39,7 @@ function WindowNav() {
         <button
           type="button"
           onClick={() => {
-            const prev = windows[currentIndex - 1]
+            const prev = WINDOWS[currentIndex - 1]
             if (prev) setCurrentWindow(prev.id)
           }}
           disabled={currentIndex <= 0}
@@ -48,10 +49,10 @@ function WindowNav() {
         <button
           type="button"
           onClick={() => {
-            const next = windows[currentIndex + 1]
+            const next = WINDOWS[currentIndex + 1]
             if (next) setCurrentWindow(next.id)
           }}
-          disabled={currentIndex >= windows.length - 1}
+          disabled={currentIndex >= WINDOWS.length - 1}
         >
           Pirmyn
         </button>
@@ -60,27 +61,23 @@ function WindowNav() {
   )
 }
 
-function WindowContent() {
+function UploadWindowView() {
   const {currentWindow} = useUpload()
 
-  switch (currentWindow) {
-    case 'upload-adjust':
-      return <UploadAdjustWindow />
-    case 'name-legend':
-      return <>PAVADINIMAS IR LEGENDA</>
-    case 'painting':
-      return <>DAŽYMAS</>
-    case 'preview':
-      return <>PERŽIŪRA</>
-  }
+  if (currentWindow === 'upload-adjust') return <UploadAdjustWindow />
+  if (currentWindow === 'name-legend') return <NameLegendWindow />
+  if (currentWindow === 'painting') return <section>DAŽYMAS (TODO)</section>
+  return <section>PERŽIŪRA (TODO)</section>
 }
 
 export default function Upload() {
   return (
     <UploadProvider>
-      <h1>Įkėlimas</h1>
-      <WindowNav />
-      <WindowContent />
+      <main>
+        <h1>Įkėlimas</h1>
+        <WindowNav />
+        <UploadWindowView />
+      </main>
     </UploadProvider>
   )
 }
