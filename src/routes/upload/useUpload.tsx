@@ -43,12 +43,15 @@ export type MapTransform = {
   rotation: number
 }
 
+export type PaintedPoints = Record<string, string[]>
+
 export type UploadData = {
   imageUrl: string
   mapName: string
   alignmentPoints: AlignmentPoint[]
   transform: MapTransform
   legendSets: LegendSet[]
+  paintedPoints: PaintedPoints
 }
 
 type UploadState = {
@@ -137,6 +140,7 @@ const DEFAULT_STATE: UploadState = {
     alignmentPoints: DEFAULT_ALIGNMENT_POINTS,
     transform: DEFAULT_TRANSFORM,
     legendSets: [],
+    paintedPoints: {},
   },
   currentWindow: 'upload-adjust',
 }
@@ -194,6 +198,16 @@ function isLegendSet(value: unknown): value is LegendSet {
       (Array.isArray(set.points) &&
         set.points.length === 2 &&
         set.points.every(isLegendPoint)))
+  )
+}
+
+function isPaintedPoints(value: unknown): value is PaintedPoints {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  return Object.entries(value as Record<string, unknown>).every(
+    ([k, v]) =>
+      typeof k === 'string' &&
+      Array.isArray(v) &&
+      v.every((id) => typeof id === 'string')
   )
 }
 
@@ -256,6 +270,9 @@ function loadState(): UploadState {
         legendSets: Array.isArray(parsed.data?.legendSets)
           ? parsed.data.legendSets.filter(isLegendSet)
           : DEFAULT_STATE.data.legendSets,
+        paintedPoints: isPaintedPoints(parsed.data?.paintedPoints)
+          ? parsed.data.paintedPoints
+          : DEFAULT_STATE.data.paintedPoints,
       },
       currentWindow,
     }

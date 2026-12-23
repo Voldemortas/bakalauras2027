@@ -9,6 +9,9 @@ mock.module('src/routes/upload/UploadAdjustWindow.tsx', () => ({
 mock.module('src/routes/upload/NameLegendWindow.tsx', () => ({
   NameLegendWindow: () => createElement('div', null, 'MOCK_NAME_LEGEND'),
 }))
+mock.module('src/routes/upload/PaintingWindow.tsx', () => ({
+  PaintingWindow: () => createElement('div', null, 'MOCK_PAINTING'),
+}))
 
 const {default: Upload} = await import('src/routes/upload/Upload.tsx')
 const {useUpload} = await import('src/routes/upload/useUpload.tsx')
@@ -56,12 +59,12 @@ describe('Upload', () => {
     await click('Pirmyn')
     expect(container.textContent).toContain('MOCK_NAME_LEGEND')
     await click('Pirmyn')
-    expect(container.textContent).toContain('DAŽYMAS')
+    expect(container.textContent).toContain('MOCK_PAINTING')
     await click('Pirmyn')
     expect(container.textContent).toContain('PERŽIŪRA')
 
     await click('Atgal')
-    expect(container.textContent).toContain('DAŽYMAS')
+    expect(container.textContent).toContain('MOCK_PAINTING')
 
     await act(async () => {
       Array.from(container.querySelectorAll('button'))
@@ -184,28 +187,100 @@ describe('Upload', () => {
   })
 
   test('falls back when stored shape is wrong', async () => {
-    window.localStorage.setItem(
-      'upload-state',
-      JSON.stringify({
+    const badStates = [
+      {
         data: {
           imageUrl: 'x',
           mapName: 'm',
           alignmentPoints: 'bad',
           transform: 'bad',
           legendSets: 'bad',
+          paintedPoints: 'bad',
         },
         currentWindow: 'nope',
+      },
+      {
+        data: {
+          imageUrl: 'x',
+          mapName: 'm',
+          alignmentPoints: [],
+          transform: {
+            xOffset: 0,
+            yOffset: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+          },
+          legendSets: [],
+          paintedPoints: ['bad'],
+        },
+        currentWindow: 'upload-adjust',
+      },
+      {
+        data: {
+          imageUrl: 'x',
+          mapName: 'm',
+          alignmentPoints: [],
+          transform: {
+            xOffset: 0,
+            yOffset: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+          },
+          legendSets: [],
+          paintedPoints: {a: 'bad'},
+        },
+        currentWindow: 'upload-adjust',
+      },
+      {
+        data: {
+          imageUrl: 'x',
+          mapName: 'm',
+          alignmentPoints: [],
+          transform: {
+            xOffset: 0,
+            yOffset: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+          },
+          legendSets: [],
+          paintedPoints: {a: [1]},
+        },
+        currentWindow: 'upload-adjust',
+      },
+      {
+        data: {
+          imageUrl: 'x',
+          mapName: 'm',
+          alignmentPoints: [],
+          transform: {
+            xOffset: 0,
+            yOffset: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+          },
+          legendSets: [],
+          paintedPoints: {a: ['v1']},
+        },
+        currentWindow: 'upload-adjust',
+      },
+    ]
+
+    for (const state of badStates) {
+      window.localStorage.setItem('upload-state', JSON.stringify(state))
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const root = createRoot(container)
+      await act(async () => {
+        root.render(createElement(Upload))
       })
-    )
-
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
-
-    await act(async () => {
-      root.render(createElement(Upload))
-    })
-
-    expect(container.textContent).toContain('MOCK_UPLOAD_ADJUST')
+      expect(container.textContent).toContain('MOCK_UPLOAD_ADJUST')
+      await act(async () => {
+        root.unmount()
+      })
+    }
   })
 })
