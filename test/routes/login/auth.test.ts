@@ -1,8 +1,10 @@
 import {describe, expect, test} from 'bun:test'
 import {
+  clearSessionCookie,
   createSession,
   extendSession,
   getSessionFromRequest,
+  getSessionToken,
   removeSession,
   sessionCookie,
   validateSession,
@@ -97,10 +99,21 @@ describe('auth sessions', () => {
     ).toEqual({username: 'admin', role: 'admin'})
   })
 
+  test('getSessionToken reads the session cookie', () => {
+    expect(getSessionToken(req('foo=bar; session=abc; baz=1'))).toBe('abc')
+    expect(getSessionToken(req())).toBeUndefined()
+  })
+
   test('sessionCookie builds cookie header value', () => {
     expect(sessionCookie('abc')).toBe(
       'session=abc; HttpOnly; Path=/; SameSite=Lax'
     )
     expect(sessionCookie('a b')).toContain('session=a%20b')
+  })
+
+  test('clearSessionCookie expires the session cookie', () => {
+    expect(clearSessionCookie()).toBe(
+      'session=; Max-Age=0; HttpOnly; Path=/; SameSite=Lax'
+    )
   })
 })

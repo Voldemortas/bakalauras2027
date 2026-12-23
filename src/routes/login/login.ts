@@ -11,7 +11,7 @@ export async function handleLoginPost(req: Request): Promise<Response> {
     return new Response(null, {
       status: 303,
       headers: {
-        Location: '/login',
+        Location: '/upload',
         'Set-Cookie': sessionCookie(token),
       },
     })

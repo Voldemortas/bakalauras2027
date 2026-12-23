@@ -4,6 +4,10 @@ export function sessionCookie(token: string): string {
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax`
 }
 
+export function clearSessionCookie(): string {
+  return `${SESSION_COOKIE}=; Max-Age=0; HttpOnly; Path=/; SameSite=Lax`
+}
+
 type User = {name: string; passwordHash: string; role: string}
 type Session = {
   tokenHash: string
@@ -92,8 +96,12 @@ export function extendSession(token: string): boolean {
   return true
 }
 
+export function getSessionToken(req: Request): string | undefined {
+  return parseCookies(req)[SESSION_COOKIE]
+}
+
 export function getSessionFromRequest(req: Request) {
-  const token = parseCookies(req)[SESSION_COOKIE]
+  const token = getSessionToken(req)
   if (!token) return null
   return validateSession(token)
 }

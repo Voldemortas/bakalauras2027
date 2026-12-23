@@ -96,8 +96,10 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     redirect: 'manual',
   })
   expect(login.status).toBe(303)
-  expect(login.headers.get('location')).toBe('/login')
-  const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0]!
+  expect(login.headers.get('location')).toBe('/upload')
+  const setCookie = login.headers.get('set-cookie') ?? ''
+  expect(setCookie).toContain('HttpOnly')
+  const cookie = setCookie.split(';')[0]!
   expect(cookie).toContain('session=')
 
   const page = await fetch(`${BASE}/upload`, {headers: {cookie}})
@@ -116,4 +118,19 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(await loginPage.text()).toContain(
     "import Page from '/client/login.js'"
   )
+
+  const logout = await fetch(`${BASE}/logout`, {
+    headers: {cookie},
+    redirect: 'manual',
+  })
+  expect(logout.status).toBe(303)
+  expect(logout.headers.get('location')).toBe('/login')
+  expect(logout.headers.get('set-cookie')).toContain('Max-Age=0')
+
+  const afterLogout = await fetch(`${BASE}/upload`, {headers: {cookie}})
+  expect(afterLogout.status).toBe(404)
+  const afterLogoutScript = await fetch(`${BASE}/client/upload.js`, {
+    headers: {cookie},
+  })
+  expect(afterLogoutScript.status).toBe(404)
 })
