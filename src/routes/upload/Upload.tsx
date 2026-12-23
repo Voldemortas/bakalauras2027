@@ -1,3 +1,4 @@
+import {UploadAdjustWindow} from './UploadAdjustWindow.tsx'
 import {UploadProvider, useUpload, type UploadWindow} from './useUpload.tsx'
 
 type WindowOption = {
@@ -6,10 +7,10 @@ type WindowOption = {
 }
 
 const windows: WindowOption[] = [
-  {id: 'upload-adjust', label: 'Upload & Map Adjustment'},
-  {id: 'name-legend', label: 'Name & Legend'},
-  {id: 'painting', label: 'Painting'},
-  {id: 'preview', label: 'Preview'},
+  {id: 'upload-adjust', label: 'Įkėlimas ir derinimas'},
+  {id: 'name-legend', label: 'Pavadinimas ir legenda'},
+  {id: 'painting', label: 'Dažymas'},
+  {id: 'preview', label: 'Peržiūra'},
 ]
 
 function WindowNav() {
@@ -19,7 +20,7 @@ function WindowNav() {
   )
 
   return (
-    <nav aria-label="Upload steps">
+    <nav aria-label="Žingsniai">
       <ul>
         {windows.map((window, index) => (
           <li key={window.id}>
@@ -42,7 +43,7 @@ function WindowNav() {
           }}
           disabled={currentIndex <= 0}
         >
-          Back
+          Atgal
         </button>
         <button
           type="button"
@@ -52,7 +53,7 @@ function WindowNav() {
           }}
           disabled={currentIndex >= windows.length - 1}
         >
-          Next
+          Pirmyn
         </button>
       </div>
     </nav>
@@ -64,20 +65,20 @@ function WindowContent() {
 
   switch (currentWindow) {
     case 'upload-adjust':
-      return <>UPLOAD & MAP ADJUSTMENT</>
+      return <UploadAdjustWindow />
     case 'name-legend':
-      return <>NAME & LEGEND</>
+      return <>PAVADINIMAS IR LEGENDA</>
     case 'painting':
-      return <>PAINTING</>
+      return <>DAŽYMAS</>
     case 'preview':
-      return <>PREVIEW</>
+      return <>PERŽIŪRA</>
   }
 }
 
 export default function Upload() {
   return (
     <UploadProvider>
-      <h1>Upload</h1>
+      <h1>Įkėlimas</h1>
       <WindowNav />
       <WindowContent />
     </UploadProvider>

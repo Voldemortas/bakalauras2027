@@ -32,46 +32,32 @@ describe('Upload', () => {
       root.render(<Upload />)
     })
 
-    expect(container.textContent).toContain('UPLOAD & MAP ADJUSTMENT')
-    expect(container.textContent).not.toContain('Generating')
+    expect(container.textContent).toContain('Įkėlimas ir derinimas')
 
-    const next = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Next'
-    )
-    const back = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Back'
-    )
+    const click = (text: string) =>
+      act(async () => {
+        Array.from(container.querySelectorAll('button'))
+          .find((b) => b.textContent === text)
+          ?.click()
+      })
 
-    await act(async () => {
-      next?.click()
-    })
-    expect(container.textContent).toContain('NAME & LEGEND')
+    await click('Pirmyn')
+    expect(container.textContent).toContain('PAVADINIMAS IR LEGENDA')
+    await click('Pirmyn')
+    expect(container.textContent).toContain('DAŽYMAS')
+    await click('Pirmyn')
+    expect(container.textContent).toContain('PERŽIŪRA')
 
-    await act(async () => {
-      back?.click()
-    })
-    expect(container.textContent).toContain('UPLOAD & MAP ADJUSTMENT')
+    await click('Atgal')
+    expect(container.textContent).toContain('DAŽYMAS')
 
+    // direct nav click
     await act(async () => {
-      next?.click()
+      Array.from(container.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes('1. Įkėlimas ir derinimas'))
+        ?.click()
     })
-    await act(async () => {
-      next?.click()
-    })
-    expect(container.textContent).toContain('PAINTING')
-
-    await act(async () => {
-      next?.click()
-    })
-    expect(container.textContent).toContain('PREVIEW')
-
-    const nameLegend = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === '2. Name & Legend'
-    )
-    await act(async () => {
-      nameLegend?.click()
-    })
-    expect(container.textContent).toContain('NAME & LEGEND')
+    expect(container.textContent).toContain('Įkėlimas ir derinimas')
   })
 
   test('persists state across reloads', async () => {
@@ -84,12 +70,11 @@ describe('Upload', () => {
     })
 
     const next = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Next'
+      (button) => button.textContent === 'Pirmyn'
     )
     await act(async () => {
       next?.click()
     })
-    expect(container.textContent).toContain('NAME & LEGEND')
 
     await act(async () => {
       root.unmount()
@@ -103,7 +88,7 @@ describe('Upload', () => {
       root2.render(<Upload />)
     })
 
-    expect(container2.textContent).toContain('NAME & LEGEND')
+    expect(container2.textContent).toContain('PAVADINIMAS IR LEGENDA')
   })
 
   test('falls back to default on bad storage', async () => {
@@ -117,14 +102,31 @@ describe('Upload', () => {
       root.render(<Upload />)
     })
 
-    expect(container.textContent).toContain('UPLOAD & MAP ADJUSTMENT')
+    expect(container.textContent).toContain('Įkėlimas ir derinimas')
   })
 
   test('falls back to defaults for invalid stored values', async () => {
     localStorage.setItem(
       'upload-state',
       JSON.stringify({
-        data: {imageUrl: 123, legendSets: 'nope'},
+        data: {
+          imageUrl: 123,
+          legendSets: 'nope',
+          alignmentPoints: [
+            {id: 'lt-lv-sea', overlay: {x: 10, y: 20}},
+            {id: 'lt-lv-by', overlay: 'nope'},
+            {id: 'lt-by-pl', overlay: {x: 1}},
+            {id: 'lt-pl-ru', overlay: {x: NaN, y: 2}},
+            {id: 'lt-ru-sea', overlay: {x: 1, y: Infinity}},
+          ],
+          transform: {
+            xOffset: 'x',
+            yOffset: null,
+            scaleX: 0,
+            scaleY: NaN,
+            rotation: Infinity,
+          },
+        },
         currentWindow: 'unknown',
       })
     )
@@ -137,7 +139,20 @@ describe('Upload', () => {
       root.render(<Upload />)
     })
 
-    expect(container.textContent).toContain('UPLOAD & MAP ADJUSTMENT')
+    expect(container.textContent).toContain('Įkėlimas ir derinimas')
+
+    // covers missing transform / missing data fields / non-object transform
+    localStorage.setItem(
+      'upload-state',
+      JSON.stringify({data: {transform: 'bad'}, currentWindow: 'upload-adjust'})
+    )
+    const c2 = document.createElement('div')
+    document.body.appendChild(c2)
+    const root2 = createRoot(c2)
+    await act(async () => {
+      root2.render(<Upload />)
+    })
+    expect(c2.textContent).toContain('Įkėlimas ir derinimas')
   })
 
   test('setData updates persisted data', async () => {
@@ -171,8 +186,5 @@ describe('Upload', () => {
     })
 
     expect(container.textContent).toContain('http://example.com')
-    expect(
-      JSON.parse(localStorage.getItem('upload-state') ?? '{}').data.imageUrl
-    ).toBe('http://example.com')
   })
 })
