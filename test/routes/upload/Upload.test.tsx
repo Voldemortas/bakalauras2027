@@ -12,6 +12,9 @@ mock.module('src/routes/upload/NameLegendWindow.tsx', () => ({
 mock.module('src/routes/upload/PaintingWindow.tsx', () => ({
   PaintingWindow: () => createElement('div', null, 'MOCK_PAINTING'),
 }))
+mock.module('src/routes/upload/PreviewWindow.tsx', () => ({
+  PreviewWindow: () => createElement('div', null, 'MOCK_PREVIEW'),
+}))
 
 const {default: Upload} = await import('src/routes/upload/Upload.tsx')
 const {useUpload} = await import('src/routes/upload/useUpload.tsx')
@@ -61,7 +64,7 @@ describe('Upload', () => {
     await click('Pirmyn')
     expect(container.textContent).toContain('MOCK_PAINTING')
     await click('Pirmyn')
-    expect(container.textContent).toContain('PERŽIŪRA')
+    expect(container.textContent).toContain('MOCK_PREVIEW')
 
     await click('Atgal')
     expect(container.textContent).toContain('MOCK_PAINTING')
