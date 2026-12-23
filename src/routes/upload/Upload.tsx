@@ -1,4 +1,5 @@
 import {NameLegendWindow} from './NameLegendWindow.tsx'
+import {PaintingWindow} from './PaintingWindow.tsx'
 import {UploadAdjustWindow} from './UploadAdjustWindow.tsx'
 import {UploadProvider, useUpload, type UploadWindow} from './useUpload.tsx'
 
@@ -66,7 +67,7 @@ function UploadWindowView() {
 
   if (currentWindow === 'upload-adjust') return <UploadAdjustWindow />
   if (currentWindow === 'name-legend') return <NameLegendWindow />
-  if (currentWindow === 'painting') return <section>DAŽYMAS (TODO)</section>
+  if (currentWindow === 'painting') return <PaintingWindow />
   return <section>PERŽIŪRA (TODO)</section>
 }
 

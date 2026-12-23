@@ -1,7 +1,11 @@
 import {renderRoutes} from 'src/routes/common/defineRoutes.ts'
 import {renderHtml} from 'src/routes/common/html.ts'
 import {renderStatic} from 'src/routes/common/renderReact.tsx'
-import {cssResponse, htmlResponse} from 'src/routes/common/responses.ts'
+import {
+  cssResponse,
+  htmlResponse,
+  svgResponse,
+} from 'src/routes/common/responses.ts'
 import NotFound from 'src/routes/404/NotFound.tsx'
 import {routes} from 'src/routes/routes.ts'
 
@@ -12,10 +16,19 @@ const server = Bun.serve({
       GET: () => cssResponse('src/styles/main.css'),
     },
     '/assets/base.svg': {
-      GET: () =>
-        new Response(Bun.file('geo/base.svg'), {
-          headers: {'Content-Type': 'image/svg+xml; charset=utf-8'},
-        }),
+      GET: () => svgResponse('geo/base.svg'),
+    },
+    '/assets/map.svg': {
+      GET: () => svgResponse('artifacts/map.svg'),
+    },
+    '/assets/points.json': {
+      GET: async () => {
+        const toml = await Bun.file('artifacts/points.toml').text()
+        const parsed = Bun.TOML.parse(toml) as {
+          point?: {id: string; x: number; y: number; name: string}[]
+        }
+        return Response.json(parsed.point ?? [])
+      },
     },
   },
 

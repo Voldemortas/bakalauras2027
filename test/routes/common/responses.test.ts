@@ -4,6 +4,7 @@ import {
   fileResponse,
   htmlResponse,
   jsResponse,
+  svgResponse,
 } from 'src/routes/common/responses.ts'
 
 describe('responses', () => {
@@ -32,6 +33,12 @@ describe('responses', () => {
     expect(res.headers.get('Content-Type')).toBe(
       'text/javascript; charset=utf-8'
     )
+  })
+
+  test('svgResponse sets an svg content type', async () => {
+    const res = svgResponse('geo/base.svg')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('image/svg+xml; charset=utf-8')
   })
 
   test('fileResponse accepts a custom content type', async () => {
