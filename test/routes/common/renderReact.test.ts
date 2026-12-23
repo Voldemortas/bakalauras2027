@@ -1,55 +1,88 @@
-import {describe, expect, mock, test} from 'bun:test'
-import {renderReact, renderStatic} from 'src/routes/common/renderReact.tsx'
+import {describe, expect, test} from 'bun:test'
 import NotFound from 'src/routes/404/NotFound.tsx'
 import InternalServerError from 'src/routes/500/InternalServerError.tsx'
-
-const req = new Request('http://localhost/')
+import {
+  renderInternalServerError,
+  renderNotFound,
+  renderReact,
+  renderStatic,
+} from 'src/routes/common/renderReact.tsx'
 
 describe('renderReact', () => {
-  test('awaits async getParams and injects the params script', async () => {
-    const handler = renderReact('console.log(1)', async () => ({
-      page: 'landing',
-    }))
-    const res = await handler(req)
+  test('renders html response with params and component hydration script', async () => {
+    const handler = renderReact('src/routes/landing/Landing.tsx', {
+      params: {param: "whatever and it's optional"},
+    })
+    expect(handler.page.component).toBe('src/routes/landing/Landing.tsx')
+    expect(handler.page.jsPathname).toBe('landing')
+    expect(handler.page.guard(new Request('http://localhost/'))).toBe(true)
+    const res = await handler(new Request('http://localhost/'))
     expect(res.status).toBe(200)
     const text = await res.text()
-    expect(text).toContain('globalThis.params = {"page":"landing"}')
-    expect(text).toContain('<script type="module">console.log(1)</script>')
+    expect(text).toContain(
+      'globalThis.params = {"param":"whatever and it\'s optional"}'
+    )
+    expect(text).toContain("import {createRoot} from 'react-dom/client'")
+    expect(text).toContain("import {jsx} from 'react/jsx-runtime'")
+    expect(text).toContain("import Page from '/client/landing.js'")
+    expect(text).toContain(
+      "createRoot(document.getElementById('root')).render(jsx(Page, globalThis.params ?? {}))"
+    )
   })
 
-  test('supports sync getParams', async () => {
-    const handler = renderReact('s', () => ({page: 'x'}))
-    const res = await handler(req)
-    const text = await res.text()
-    expect(text).toContain('globalThis.params = {"page":"x"}')
+  test('omits params script when options are not provided', async () => {
+    const handler = renderReact('src/routes/example/Example.tsx')
+    const text = await (await handler(new Request('http://localhost/'))).text()
+    expect(text).not.toContain('globalThis.params =')
+    expect(text).toContain("import Page from '/client/example.js'")
   })
 
-  test('omits the params script when getParams is not provided', async () => {
-    const handler = renderReact('s')
-    const res = await handler(req)
-    const text = await res.text()
-    expect(text).not.toContain('globalThis.params')
-    expect(text).toContain('<script type="module">s</script>')
+  test('accepts custom jsPathname and guard', async () => {
+    const guard = (req: Request) => req.headers.has('x-allow')
+    const handler = renderReact('src/routes/upload/Upload.tsx', {
+      jsPathname: 'secret-bundle',
+      guard,
+    })
+    expect(handler.page.jsPathname).toBe('secret-bundle')
+    expect(handler.page.guard).toBe(guard)
+
+    const denied = await handler(new Request('http://localhost/'))
+    expect(denied.status).toBe(404)
+    const deniedHtml = await denied.text()
+    expect(deniedHtml).toContain('404 - NOT FOUND')
+    expect(deniedHtml).not.toContain('/client/secret-bundle.js')
+
+    const allowed = await handler(
+      new Request('http://localhost/', {headers: {'x-allow': '1'}})
+    )
+    expect(allowed.status).toBe(200)
+    expect(await allowed.text()).toContain(
+      "import Page from '/client/secret-bundle.js'"
+    )
   })
 
-  test('a failing getParams yields a 500 with InternalServerError', async () => {
-    const errorMock = mock(() => {})
-    const original = console.error
-    console.error = errorMock as typeof console.error
-    try {
-      const getParams = mock(() => {
-        throw new Error('boom')
-      })
-      const handler = renderReact('s', getParams)
-      const res = await handler(req)
-      expect(res.status).toBe(500)
-      const text = await res.text()
-      expect(text).toContain('500 - INTERNAL SERVER ERROR')
-      expect(errorMock).toHaveBeenCalled()
-      expect(getParams).toHaveBeenCalled()
-    } finally {
-      console.error = original
-    }
+  test('resolves params callback per request', async () => {
+    const handler = renderReact('src/routes/example/Example.tsx', {
+      params: async (req) => ({header: req.headers.get('x-name') ?? 'none'}),
+    })
+    const res = await handler(
+      new Request('http://localhost/', {headers: {'x-name': 'admin'}})
+    )
+    expect(await res.text()).toContain('globalThis.params = {"header":"admin"}')
+  })
+})
+
+describe('error pages', () => {
+  test('renderNotFound returns 404 html', async () => {
+    const res = renderNotFound()
+    expect(res.status).toBe(404)
+    expect(await res.text()).toContain('404 - NOT FOUND')
+  })
+
+  test('renderInternalServerError returns 500 html', async () => {
+    const res = renderInternalServerError()
+    expect(res.status).toBe(500)
+    expect(await res.text()).toContain('500 - INTERNAL SERVER ERROR')
   })
 })
 

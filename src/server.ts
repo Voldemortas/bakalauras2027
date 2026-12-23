@@ -1,26 +1,33 @@
-import {renderRoutes} from 'src/routes/common/defineRoutes.ts'
-import {renderHtml} from 'src/routes/common/html.ts'
-import {renderStatic} from 'src/routes/common/renderReact.tsx'
-import {
-  cssResponse,
-  htmlResponse,
-  svgResponse,
-} from 'src/routes/common/responses.ts'
-import NotFound from 'src/routes/404/NotFound.tsx'
-import {routes} from 'src/routes/routes.ts'
-import {handleLoginPost} from 'src/routes/login/login.ts'
+import 'src/build.ts'
+import {safe} from 'src/routes/common/defineRoutes.ts'
+import type {PageEntry} from 'src/routes/common/pageConfig.ts'
+import {renderNotFound} from 'src/routes/common/renderReact.tsx'
+import {cssResponse, svgResponse} from 'src/routes/common/responses.ts'
+import {pageEntries, routes} from 'src/routes/pages.ts'
 
-const rendered = renderRoutes(routes)
+const pagesByJsPathname = new Map<string, PageEntry>(
+  pageEntries.map((page) => [page.jsPathname, page])
+)
 
 const server = Bun.serve({
   routes: {
-    ...rendered,
-    '/login': {
-      ...rendered['/login'],
-      POST: handleLoginPost,
-    },
+    ...routes,
     '/styles/main.css': {
       GET: () => cssResponse('src/styles/main.css'),
+    },
+    '/client/:file': {
+      GET: safe(async (req) => {
+        const name = req.params.file?.replace(/\.js$/, '') ?? ''
+        const page = pagesByJsPathname.get(name)
+        if (!page || !(await page.guard(req))) return renderNotFound()
+
+        return new Response(Bun.file(`out/client/${page.jsPathname}.js`), {
+          headers: {
+            'Content-Type': 'text/javascript; charset=utf-8',
+            'Cache-Control': 'private, no-store',
+          },
+        })
+      }),
     },
     '/assets/base.svg': {
       GET: () => svgResponse('geo/base.svg'),
@@ -40,7 +47,7 @@ const server = Bun.serve({
   },
 
   fetch() {
-    return htmlResponse(renderHtml({body: renderStatic(NotFound)}), 404)
+    return renderNotFound()
   },
 
   port: Number(Bun.env.port) || 3000,

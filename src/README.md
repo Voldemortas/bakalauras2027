@@ -3,31 +3,35 @@
 Šiame kataloge yra projekto kodas (`Bun` + `React` aplikacija).
 
 Aplikacija atvaizduojama kliento pusėje (be SSR ir be hidratacijos). Kiekvienas puslapis
-grąžinamas kaip statinis HTML karkasas, o React paketas naršyklėje paleidžiamas kaip
-modulis ir atvaizduoja puslapio komponentą į `<div id="root">`. Užklausos metu gauti
-duomenys į puslapį perduodami per `globalThis.params` skriptą, o sugeneruotas kliento
-įėjimo taškas pagal `page` reikšmę parenka tinkamą komponentą.
+grąžinamas kaip statinis HTML karkasas, o React naršyklėje paleidžiamas kaip modulis ir
+atvaizduoja tik to maršruto komponentą į `<div id="root">`. Užklausos metu gauti duomenys
+perduodami per `globalThis.params` skriptą.
 
 ## Struktūra
 
-- `server.ts` — `Bun` serveris: maršrutų prijungimas, 404 atsakymas ir portas iš
-  `Bun.env.port` (numatytasis `3000`).
-- `build.ts` — sugeneruoja `out/client-entry.jsx` pagal maršrutų lentelę ir su
-  `Bun.build` sukuria `out/client.js`. `react`, `react-dom` ir `react/jsx-runtime`
-  nėra įdedami į paketą (external), o HTML import žemėlapis juos nukreipia į esm.sh.
-- `routes/routes.ts` — vienintelė maršrutų lentelė: kelias → HTTP metodas →
-  `{component, getParams}`. `component` yra kelias iki komponento nuo projekto šaknies.
-- `routes/types.ts` — bendri maršrutų tipai (`PageRoute`, `RouteMethods` ir pan.).
+- `server.ts` — `Bun` serveris: maršrutų prijungimas, `/client/:file` apsauga tuo pačiu
+  `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
+- `build.ts` — pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
+  `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
+  ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
+  nukreipia į esm.sh.
+- `routes/pages.ts` — vienintelis puslapių ir maršrutų šaltinis:
+  `routes = defineRoutes({...})`, kuriame puslapis aprašomas per
+  `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?})`, ir `pageEntries`.
+- `routes/types.ts` — bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
 - `routes/common/` — bendri pagalbiniai moduliai:
   - `html.ts` — `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
     `cssLink`, `inlineScript`.
-  - `renderReact.tsx` — `renderReact` (sukuria puslapio apdorotoją, perduoda parametrus,
-    pagauna klaidas ir grąžina 500) ir `renderStatic` (statiniam klaidos puslapiui
-    sugeneruoti).
-  - `responses.ts` — `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`.
+  - `renderReact.tsx` — `renderReact`, `renderNotFound`, `renderInternalServerError`,
+    `renderStatic`.
+  - `pageConfig.ts` — `Guard`, `PageEntry`, `isPageRouteHandler`, `collectPages`.
+  - `pageHelpers.ts` — `isLoggedIn`, `hasRole`, `all`, `any`.
+  - `responses.ts` — `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`,
+    `svgResponse`.
   - `importMap.ts` — import žemėlapio HTML fragmentas išoriniams React moduliams.
-  - `pageName.ts` — iš komponento kelio išveda puslapio pavadinimą.
-  - `defineRoutes.ts` — paverčia maršrutų lentelę `Bun.serve` maršrutų objektais.
+  - `pageName.ts` — iš komponento kelio išveda kliento modulio pavadinimą.
+  - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
+- `routes/login/` — prisijungimo forma, `handleLoginPost` ir RAM sesijos (`auth.ts`).
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.
@@ -36,14 +40,12 @@ duomenys į puslapį perduodami per `globalThis.params` skriptą, o sugeneruotas
 
 ## Duomenų srautas
 
-1. `src/build.ts` perskaito `src/routes/routes.ts`, sugeneruoja `out/client-entry.jsx`
-   (kiekvienam maršruto komponentui sukuriamas importas ir įrašas registre) ir sukuria
-   `out/client.js`.
-2. `src/server.ts` per `renderRoutes(routes)` sukuria maršrutų apdorotojus. Kiekvienas
-   apdorotojas iškviečia maršruto `getParams` (jei yra), priduria `{page}` (išvestą iš
-   komponento kelio) ir grąžina HTML su įterptu kliento skriptu.
-3. Kliento įėjimo taškas perskaito `globalThis.params`, pagal `page` suranda komponentą
-   ir jį atvaizduoja, likusius parametrus perduodamas kaip props.
+1. `src/build.ts` perskaito `pageEntries`, sugeneruoja `out/entries/<jsPathname>.js`
+   ir sukuria `out/client/<jsPathname>.js`.
+2. `src/server.ts` perduoda `routes` tiesiai `Bun.serve`, o `/client/:file` prieš išduodamas
+   failą patikrina to puslapio `guard(req)`; jei jis nepraleidžia, grąžinamas 404.
+3. HTML inline skriptas importuoja tik to puslapio `/client/<jsPathname>.js`, perskaito
+   `globalThis.params` ir atvaizduoja komponentą į `#root`.
 
 ## Komandos
 
@@ -52,6 +54,3 @@ duomenys į puslapį perduodami per `globalThis.params` skriptą, o sugeneruotas
 - `bun test --coverage` — padengimo ataskaita.
 - `bun src/server.ts` arba `bun --hot src/server.ts` — serveris (portas iš `Bun.env.port`,
   numatytasis `3000`).
-
-`src/routes/routes.ts` yra pašalintas iš padengimo ataskaitos per `bunfig.toml`
-(`coveragePathIgnorePatterns`).

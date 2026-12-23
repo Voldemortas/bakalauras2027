@@ -3,11 +3,7 @@ export type BunRequest = Request & {
 }
 export type BunResponse = Response | undefined | null
 
-export type PageRoute = {
-  component: string
-  getParams?: (
-    req: Request
-  ) => Record<string, unknown> | Promise<Record<string, unknown>>
-}
-
-export type RouteMethods = Record<string, PageRoute>
+export type RouteHandler = (req: BunRequest) => Response | Promise<Response>
+export type RouteValue =
+  Response | RouteHandler | Record<string, Response | RouteHandler>
+export type Routes = Record<string, RouteValue>

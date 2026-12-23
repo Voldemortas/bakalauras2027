@@ -1,0 +1,21 @@
+import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
+import {collectPages} from 'src/routes/common/pageConfig.ts'
+import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
+import {renderReact} from 'src/routes/common/renderReact.tsx'
+import {handleLoginPost} from 'src/routes/login/login.ts'
+
+export const routes = defineRoutes({
+  '/': renderReact('src/routes/landing/Landing.tsx'),
+  '/example': renderReact('src/routes/example/Example.tsx', {
+    params: () => ({minutes: new Date().getMinutes()}),
+  }),
+  '/upload': renderReact('src/routes/upload/Upload.tsx', {
+    guard: isLoggedIn,
+  }),
+  '/login': {
+    GET: renderReact('src/routes/login/Login.tsx'),
+    POST: handleLoginPost,
+  },
+})
+
+export const pageEntries = collectPages(routes)

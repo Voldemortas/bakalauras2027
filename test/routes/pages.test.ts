@@ -1,0 +1,79 @@
+import {describe, expect, test} from 'bun:test'
+import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
+import {createSession} from 'src/routes/login/auth.ts'
+import {pageEntries, routes} from 'src/routes/pages.ts'
+
+function req(cookie?: string): Request {
+  return {headers: new Headers(cookie ? {cookie} : {})} as unknown as Request
+}
+
+describe('pages and routes', () => {
+  const call = (value: unknown, request = req()): Promise<Response> =>
+    (value as (req: Request) => Promise<Response>)(request)
+
+  test('pageEntries lists client bundles and guards from all pages', () => {
+    expect(pageEntries).toHaveLength(4)
+    expect(pageEntries).toEqual(
+      expect.arrayContaining([
+        {
+          component: 'src/routes/landing/Landing.tsx',
+          jsPathname: 'landing',
+          guard: expect.any(Function),
+        },
+        {
+          component: 'src/routes/example/Example.tsx',
+          jsPathname: 'example',
+          guard: expect.any(Function),
+        },
+        {
+          component: 'src/routes/upload/Upload.tsx',
+          jsPathname: 'upload',
+          guard: isLoggedIn,
+        },
+        {
+          component: 'src/routes/login/Login.tsx',
+          jsPathname: 'login',
+          guard: expect.any(Function),
+        },
+      ])
+    )
+  })
+
+  test('serves public landing and dynamic example pages', async () => {
+    const landing = await call(routes['/'])
+    expect(landing.status).toBe(200)
+    expect(await landing.text()).toContain(
+      "import Page from '/client/landing.js'"
+    )
+
+    const example = await call(routes['/example'])
+    expect(example.status).toBe(200)
+    expect(await example.text()).toContain('globalThis.params = {"minutes":')
+  })
+
+  test('guards upload page', async () => {
+    expect((await call(routes['/upload'])).status).toBe(404)
+    const token = createSession('admin')
+    const authed = await call(routes['/upload'], req(`session=${token}`))
+    expect(authed.status).toBe(200)
+    expect(await authed.text()).toContain(
+      "import Page from '/client/upload.js'"
+    )
+  })
+
+  test('login GET renders login page and POST handles login', async () => {
+    const methods = routes['/login'] as Record<string, unknown>
+    const form = new FormData()
+    form.set('username', 'admin')
+    form.set('password', 'admin')
+    const post = await call(
+      methods.POST,
+      new Request('http://localhost/login', {method: 'POST', body: form})
+    )
+    expect(post.status).toBe(303)
+    expect(post.headers.get('location')).toBe('/login')
+
+    const get = await call(methods.GET)
+    expect(await get.text()).toContain("import Page from '/client/login.js'")
+  })
+})

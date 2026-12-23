@@ -1,13 +1,14 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
 
 const PORT = 4599
+const BASE = `http://localhost:${PORT}`
 
 let proc: Bun.Subprocess | undefined
 
 async function waitForServer() {
   for (let i = 0; i < 100; i++) {
     try {
-      const res = await fetch(`http://localhost:${PORT}/`)
+      const res = await fetch(`${BASE}/`)
       if (res.ok) return
     } catch {
       // Server may not be ready yet; retry until timeout.
@@ -24,45 +25,95 @@ beforeAll(async () => {
     stderr: 'ignore',
   })
   await waitForServer()
-})
+}, 15000)
 
 afterAll(() => {
   proc?.kill()
 })
 
-test('GET / returns 200 with params, importmap and the inline client script', async () => {
-  const res = await fetch(`http://localhost:${PORT}/`)
+test('GET / returns 200 with importmap and the inline client script', async () => {
+  const res = await fetch(`${BASE}/`)
   expect(res.status).toBe(200)
   const html = await res.text()
   expect(html).toContain('importmap')
-  expect(html).toContain('globalThis.params = {"page":"landing"}')
+  expect(html).toContain("import Page from '/client/landing.js'")
   expect(html).toContain('react-dom/client')
 })
 
 test('GET /example returns 200 with example params', async () => {
-  const res = await fetch(`http://localhost:${PORT}/example`)
+  const res = await fetch(`${BASE}/example`)
   expect(res.status).toBe(200)
   const html = await res.text()
-  expect(html).toContain('globalThis.params = {"page":"example"')
-  expect(html).toContain('"minutes":')
+  expect(html).toContain('globalThis.params = {"minutes":')
+  expect(html).toContain("import Page from '/client/example.js'")
 })
 
 test('GET /nope returns 404 with the NotFound page', async () => {
-  const res = await fetch(`http://localhost:${PORT}/nope`)
+  const res = await fetch(`${BASE}/nope`)
   expect(res.status).toBe(404)
   const html = await res.text()
   expect(html).toContain('404 - NOT FOUND')
 })
 
 test('GET /styles/main.css returns 200 with css content type', async () => {
-  const res = await fetch(`http://localhost:${PORT}/styles/main.css`)
+  const res = await fetch(`${BASE}/styles/main.css`)
   expect(res.status).toBe(200)
   expect(res.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 })
 
-test('GET /upload returns 200 with upload params', async () => {
-  const res = await fetch(`http://localhost:${PORT}/upload`)
+test('public client bundle is served without session', async () => {
+  const res = await fetch(`${BASE}/client/landing.js`)
   expect(res.status).toBe(200)
-  const html = await res.text()
-  expect(html).toContain('globalThis.params = {"page":"upload"}')
+  expect(res.headers.get('Content-Type')).toBe('text/javascript; charset=utf-8')
+  expect(res.headers.get('Cache-Control')).toBe('private, no-store')
+})
+
+test('guarded upload page and its client bundle return 404 without session', async () => {
+  const page = await fetch(`${BASE}/upload`)
+  expect(page.status).toBe(404)
+  expect(await page.text()).toContain('404 - NOT FOUND')
+
+  const script = await fetch(`${BASE}/client/upload.js`)
+  expect(script.status).toBe(404)
+  expect(await script.text()).toContain('404 - NOT FOUND')
+
+  const unknown = await fetch(`${BASE}/client/nope.js`)
+  expect(unknown.status).toBe(404)
+})
+
+test('POST /login sets session cookie and unlocks guarded page and bundle', async () => {
+  const wrong = await fetch(`${BASE}/login`, {
+    method: 'POST',
+    body: new URLSearchParams({username: 'admin', password: 'wrong'}),
+    redirect: 'manual',
+  })
+  expect(wrong.status).toBe(303)
+  expect(wrong.headers.get('location')).toBe('/login?error=1')
+
+  const login = await fetch(`${BASE}/login`, {
+    method: 'POST',
+    body: new URLSearchParams({username: 'admin', password: 'admin'}),
+    redirect: 'manual',
+  })
+  expect(login.status).toBe(303)
+  expect(login.headers.get('location')).toBe('/login')
+  const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0]!
+  expect(cookie).toContain('session=')
+
+  const page = await fetch(`${BASE}/upload`, {headers: {cookie}})
+  expect(page.status).toBe(200)
+  expect(await page.text()).toContain("import Page from '/client/upload.js'")
+
+  const script = await fetch(`${BASE}/client/upload.js`, {headers: {cookie}})
+  expect(script.status).toBe(200)
+  expect(script.headers.get('Content-Type')).toBe(
+    'text/javascript; charset=utf-8'
+  )
+  expect(script.headers.get('Cache-Control')).toBe('private, no-store')
+
+  const loginPage = await fetch(`${BASE}/login`, {headers: {cookie}})
+  expect(loginPage.status).toBe(200)
+  expect(await loginPage.text()).toContain(
+    "import Page from '/client/login.js'"
+  )
 })
