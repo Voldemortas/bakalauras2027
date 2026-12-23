@@ -8,10 +8,17 @@ import {
 } from 'src/routes/common/responses.ts'
 import NotFound from 'src/routes/404/NotFound.tsx'
 import {routes} from 'src/routes/routes.ts'
+import {handleLoginPost} from 'src/routes/login/login.ts'
+
+const rendered = renderRoutes(routes)
 
 const server = Bun.serve({
   routes: {
-    ...renderRoutes(routes),
+    ...rendered,
+    '/login': {
+      ...rendered['/login'],
+      POST: handleLoginPost,
+    },
     '/styles/main.css': {
       GET: () => cssResponse('src/styles/main.css'),
     },

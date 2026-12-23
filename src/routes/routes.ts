@@ -17,4 +17,9 @@ export const routes: Record<string, RouteMethods> = {
       component: 'src/routes/upload/Upload.tsx',
     },
   },
+  '/login': {
+    GET: {
+      component: 'src/routes/login/Login.tsx',
+    },
+  },
 }
