@@ -2,8 +2,7 @@ import {useEffect, useState} from 'react'
 import {updateTransformFromPoints} from './alignment.ts'
 import {useUpload} from './useUpload.tsx'
 
-const MAP_W = 3904
-const MAP_H = 2888
+import {MAP_H, MAP_W} from './mapConstants.ts'
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 10
 const ZOOM_STEP = 0.2
