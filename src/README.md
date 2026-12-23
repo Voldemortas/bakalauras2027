@@ -31,7 +31,8 @@ perduodami per `globalThis.params` skriptą.
   - `importMap.ts` — import žemėlapio HTML fragmentas išoriniams React moduliams.
   - `pageName.ts` — iš komponento kelio išveda kliento modulio pavadinimą.
   - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
-- `routes/login/` — prisijungimo forma, `handleLoginPost` ir RAM sesijos (`auth.ts`).
+- `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout` ir RAM sesijos
+  (`auth.ts`).
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.

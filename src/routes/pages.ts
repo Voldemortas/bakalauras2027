@@ -3,6 +3,7 @@ import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {handleLoginPost} from 'src/routes/login/login.ts'
+import {handleLogout} from 'src/routes/login/logout.ts'
 
 export const routes = defineRoutes({
   '/': renderReact('src/routes/landing/Landing.tsx'),
@@ -15,6 +16,10 @@ export const routes = defineRoutes({
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx'),
     POST: handleLoginPost,
+  },
+  '/logout': {
+    GET: handleLogout,
+    POST: handleLogout,
   },
 })
 

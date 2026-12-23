@@ -71,9 +71,23 @@ describe('pages and routes', () => {
       new Request('http://localhost/login', {method: 'POST', body: form})
     )
     expect(post.status).toBe(303)
-    expect(post.headers.get('location')).toBe('/login')
+    expect(post.headers.get('location')).toBe('/upload')
 
     const get = await call(methods.GET)
     expect(await get.text()).toContain("import Page from '/client/login.js'")
+  })
+
+  test('/logout clears session and redirects to /login', async () => {
+    const methods = routes['/logout'] as Record<string, unknown>
+    const token = createSession('admin')
+    const authed = req(`session=${token}`)
+    expect((await call(routes['/upload'], authed)).status).toBe(200)
+
+    for (const handler of [methods.GET, methods.POST]) {
+      const res = await call(handler, authed)
+      expect(res.status).toBe(303)
+      expect(res.headers.get('location')).toBe('/login')
+      expect((await call(routes['/upload'], authed)).status).toBe(404)
+    }
   })
 })
