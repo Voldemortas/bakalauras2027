@@ -1,19 +1,27 @@
 import {expect, mock, test} from 'bun:test'
-import {assertBuildSuccess, clientScript} from 'src/build.ts'
+import {assertBuildSuccess} from 'src/build.ts'
+import {pageEntries} from 'src/routes/pages.ts'
 
-test('clientScript is the built bundle', () => {
-  expect(clientScript).toContain('createRoot')
-  expect(clientScript).toContain('react-dom/client')
-  expect(clientScript).not.toContain('react.element')
-  expect(clientScript).not.toContain('__CLIENT_INTERNALS')
+const pages = pageEntries
+
+test('build outputs a client module per page', async () => {
+  for (const {component, jsPathname} of pages) {
+    const client = await Bun.file(`out/client/${jsPathname}.js`).text()
+    const exportName = component
+      .split('/')
+      .at(-1)!
+      .replace(/\.tsx$/, '')
+    expect(client).toContain(`${exportName} as default`)
+  }
 })
 
-test('the generated client entry registers every page', async () => {
-  const entry = await Bun.file('out/client-entry.jsx').text()
-  expect(entry).toContain('import Page0 from "src/routes/landing/Landing.tsx"')
-  expect(entry).toContain('import Page1 from "src/routes/example/Example.tsx"')
-  expect(entry).toContain('"landing": Page0')
-  expect(entry).toContain('"example": Page1')
+test('the generated client entries re-export page components', async () => {
+  for (const {component, jsPathname} of pages) {
+    const entry = await Bun.file(`out/entries/${jsPathname}.js`).text()
+    expect(entry).toContain(
+      `export {default} from ${JSON.stringify(component)}`
+    )
+  }
 })
 
 test('assertBuildSuccess throws on a failed build', () => {

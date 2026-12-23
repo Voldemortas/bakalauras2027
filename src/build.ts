@@ -1,46 +1,18 @@
-import {pageName} from 'src/routes/common/pageName.ts'
-import {routes} from 'src/routes/routes.ts'
+import {pageEntries} from 'src/routes/pages.ts'
 
-const entryPath = 'out/client-entry.jsx'
+const pages = pageEntries
 
-const imports: string[] = []
-const pageEntries: string[] = []
+await Bun.write('out/entries/.keep', '')
 
-const components = Array.from(
-  new Set(
-    Object.values(routes).flatMap((methods) =>
-      Object.values(methods).map((route) => route.component)
-    )
+const entrypoints: string[] = []
+for (const {component, jsPathname} of pages) {
+  const entryPath = `out/entries/${jsPathname}.js`
+  await Bun.write(
+    entryPath,
+    `export {default} from ${JSON.stringify(component)}\n`
   )
-)
-
-components.forEach((component, index) => {
-  const alias = `Page${index}`
-  imports.push(`import ${alias} from ${JSON.stringify(component)}`)
-  pageEntries.push(`  ${JSON.stringify(pageName(component))}: ${alias},`)
-})
-
-const importLines = imports.join('\n')
-const pageEntryLines = pageEntries.join('\n')
-
-const clientEntry = `import {createRoot} from 'react-dom/client'
-${importLines}
-
-const pages = {
-${pageEntryLines}
+  entrypoints.push(entryPath)
 }
-
-const {page, ...componentParams} = globalThis.params
-
-const Page = pages[page]
-if (!Page) {
-  throw new Error('Unknown page: ' + page)
-}
-
-createRoot(document.getElementById('root')).render(<Page {...componentParams} />)
-`
-
-await Bun.write(entryPath, clientEntry)
 
 export function assertBuildSuccess(build: {success: boolean; logs: unknown}) {
   if (!build.success) {
@@ -50,9 +22,9 @@ export function assertBuildSuccess(build: {success: boolean; logs: unknown}) {
 }
 
 const build = await Bun.build({
-  entrypoints: [entryPath],
-  outdir: 'out',
-  naming: 'client.js',
+  entrypoints,
+  outdir: 'out/client',
+  naming: '[name].js',
   target: 'browser',
   format: 'esm',
   external: [
@@ -67,5 +39,3 @@ const build = await Bun.build({
 })
 
 assertBuildSuccess(build)
-
-export const clientScript = await Bun.file('out/client.js').text()
