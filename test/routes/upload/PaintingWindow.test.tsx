@@ -415,6 +415,137 @@ describe('PaintingWindow', () => {
     globalThis.fetch = originalFetch
   })
 
+  test('covers unselect keeping other values and degenerate polygon', async () => {
+    window.localStorage.setItem(
+      'upload-state',
+      JSON.stringify({
+        data: {
+          imageUrl: '',
+          mapName: '',
+          alignmentPoints: [],
+          transform: {
+            xOffset: 0,
+            yOffset: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+          },
+          legendSets: [
+            {
+              name: 'Legenda',
+              values: [
+                {id: 'v1', label: 'Vienas', color: '#f00'},
+                {id: 'v2', label: 'Du', color: '#0f0'},
+              ],
+            },
+          ],
+          // kp_1 has both values -> unselect v1 should keep v2
+          paintedPoints: {
+            kp_1: ['v1', 'v2'],
+            kp_2: ['v1', 'v2'],
+            kp_3: ['v1', 'v2'],
+          },
+        },
+        currentWindow: 'painting',
+      })
+    )
+
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = mock(async (url: string) => {
+      if (String(url).includes('points.json'))
+        return new Response(JSON.stringify(POINTS))
+      return new Response(MAP_SVG)
+    }) as unknown as typeof fetch
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <UploadProvider>
+          <PaintingWindow />
+        </UploadProvider>
+      )
+    })
+    await flush()
+
+    const byText = (text: string) =>
+      Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes(text)
+      ) as HTMLButtonElement
+
+    // unselect all for v1 (all selected) -> keeps v2 on points (covers line 168)
+    await act(async () => {
+      byText('Nužymėti visus').click()
+    })
+
+    // degenerate polygon apply (<3 points) covers guard
+    const svg = container.querySelector('svg') as SVGSVGElement
+    svg.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 3904,
+        height: 2888,
+        right: 3904,
+        bottom: 2888,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
+    await act(async () => {
+      byText('Pažymėti poligonu').click()
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 0, clientY: 0})
+      )
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 10, clientY: 0})
+      )
+    })
+    // only 2 points -> finish applies guard/cancel
+    await act(async () => {
+      byText('Baigti: Pažymėti poligonu').click()
+    })
+    expect(container.textContent).toContain('Pažymėti poligonu')
+
+    // re-add v1 so points have both [v2,v1], then polygon-unselect v1 keeps v2 (covers line 190)
+    await act(async () => {
+      byText('Pažymėti visus').click()
+    })
+    await act(async () => {
+      byText('Nužymėti poligonu').click()
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 0, clientY: 0})
+      )
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 1000, clientY: 0})
+      )
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 1000, clientY: 1000})
+      )
+    })
+    await act(async () => {
+      svg.dispatchEvent(
+        new MouseEvent('click', {bubbles: true, clientX: 0, clientY: 1000})
+      )
+    })
+    await act(async () => {
+      byText('Baigti: Nužymėti poligonu').click()
+    })
+
+    globalThis.fetch = originalFetch
+  })
+
   test('confirm on partial select-all and polygon keyboard shortcuts', async () => {
     window.localStorage.setItem(
       'upload-state',

@@ -1,25 +1,14 @@
 import {useEffect, useMemo, useState} from 'react'
+import {MAP_H, MAP_VIEWBOX, MAP_W} from './mapConstants.ts'
+import {
+  buildColorByValueId,
+  buildStripeCombos,
+  useMapData,
+} from './useMapData.ts'
 import {useUpload} from './useUpload.tsx'
 
-type MapPoint = {id: string; x: number; y: number; name: string}
-type RegionPath = {pointId: string; d: string}
 type DrawMode =
   'select-one' | 'unselect-one' | 'select-polygon' | 'unselect-polygon'
-
-const MAP_W = 3904
-const MAP_H = 2888
-const MAP_VIEWBOX = `0 0 ${MAP_W} ${MAP_H}`
-
-function parseMapPaths(svg: string): RegionPath[] {
-  const paths: RegionPath[] = []
-  const re = /<path\s+id="(r_[^"]+)"\s+d="([^"]+)"/g
-  for (const match of svg.matchAll(re)) {
-    const regionId = match[1]!
-    const d = match[2]!
-    paths.push({pointId: regionId.replace(/^r_/, 'kp_'), d})
-  }
-  return paths
-}
 
 function isPointInPolygon(
   point: {x: number; y: number},
@@ -41,10 +30,8 @@ function isPointInPolygon(
 
 export function PaintingWindow() {
   const {data, setData} = useUpload()
-  const [points, setPoints] = useState<MapPoint[]>([])
-  const [regions, setRegions] = useState<RegionPath[]>([])
+  const {points, regions, error} = useMapData()
   const [selectedLegendValueId, setSelectedLegendValueId] = useState('')
-  const [error, setError] = useState('')
   const [mode, setMode] = useState<DrawMode | null>(null)
   const [polygonPoints, setPolygonPoints] = useState<{x: number; y: number}[]>(
     []
@@ -65,31 +52,6 @@ export function PaintingWindow() {
   }, [legendValues, selectedLegendValueId])
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([
-      fetch('/assets/points.json').then((r) => {
-        if (!r.ok) throw new Error('points')
-        return r.json() as Promise<MapPoint[]>
-      }),
-      fetch('/assets/map.svg').then((r) => {
-        if (!r.ok) throw new Error('map')
-        return r.text()
-      }),
-    ])
-      .then(([pts, svg]) => {
-        if (cancelled) return
-        setPoints(pts)
-        setRegions(parseMapPaths(svg))
-      })
-      .catch(() => {
-        if (!cancelled) setError('Nepavyko užkrauti žemėlapio duomenų.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (mode !== 'select-polygon' && mode !== 'unselect-polygon') return
       if (e.key === 'Escape') {
@@ -107,17 +69,14 @@ export function PaintingWindow() {
 
   const selectedValue = legendValues.find((v) => v.id === selectedLegendValueId)
   const colorByValueId = useMemo(
-    () => new Map(legendValues.map((v) => [v.id, v.color])),
+    () => buildColorByValueId(legendValues),
     [legendValues]
   )
 
-  const stripeCombos = useMemo(() => {
-    const combos = new Map<string, string[]>()
-    for (const values of Object.values(data.paintedPoints)) {
-      if (values.length > 1) combos.set(values.join('-'), values)
-    }
-    return [...combos.entries()]
-  }, [data.paintedPoints])
+  const stripeCombos = useMemo(
+    () => buildStripeCombos(data.paintedPoints),
+    [data.paintedPoints]
+  )
 
   const setPointValues = (pointId: string, values: string[]) => {
     const paintedPoints = {...data.paintedPoints}
