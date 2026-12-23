@@ -11,9 +11,21 @@ export type UploadWindow =
 
 // TODO [feat-005]: add "Generating" window (planned).
 
-type LegendSet = {
+export type LegendPoint = {
+  x: number
+  y: number
+}
+
+export type LegendValue = {
+  id: string
+  label: string
+  color: string
+}
+
+export type LegendSet = {
   name: string
-  values: string[]
+  points?: LegendPoint[]
+  values: LegendValue[]
 }
 
 export type AlignmentPoint = {
@@ -33,6 +45,7 @@ export type MapTransform = {
 
 export type UploadData = {
   imageUrl: string
+  mapName: string
   alignmentPoints: AlignmentPoint[]
   transform: MapTransform
   legendSets: LegendSet[]
@@ -52,7 +65,31 @@ type UploadContextValue = {
 
 const STORAGE_KEY = 'upload-state'
 
-export const defaultAlignmentPoints: AlignmentPoint[] = [
+export const DEFAULT_LEGEND_COLORS = [
+  '#e63946',
+  '#f4a261',
+  '#e9c46a',
+  '#2a9d8f',
+  '#264653',
+  '#457b9d',
+  '#8ab17d',
+  '#6d597a',
+  '#b56576',
+  '#ff7b00',
+  '#8338ec',
+  '#3a86ff',
+]
+
+export function createLegendValue(index: number): LegendValue {
+  return {
+    id: crypto.randomUUID(),
+    label: '',
+    color:
+      DEFAULT_LEGEND_COLORS[index % DEFAULT_LEGEND_COLORS.length] ?? '#999999',
+  }
+}
+
+export const DEFAULT_ALIGNMENT_POINTS: AlignmentPoint[] = [
   {
     id: 'lt-lv-sea',
     label: 'Lietuvos – Baltijos jūros – Latvijos sankirta',
@@ -85,7 +122,7 @@ export const defaultAlignmentPoints: AlignmentPoint[] = [
   },
 ]
 
-const defaultTransform: MapTransform = {
+const DEFAULT_TRANSFORM: MapTransform = {
   xOffset: 0,
   yOffset: 0,
   scaleX: 1,
@@ -93,17 +130,18 @@ const defaultTransform: MapTransform = {
   rotation: 0,
 }
 
-const defaultState: UploadState = {
+const DEFAULT_STATE: UploadState = {
   data: {
     imageUrl: '',
-    alignmentPoints: defaultAlignmentPoints,
-    transform: defaultTransform,
+    mapName: '',
+    alignmentPoints: DEFAULT_ALIGNMENT_POINTS,
+    transform: DEFAULT_TRANSFORM,
     legendSets: [],
   },
   currentWindow: 'upload-adjust',
 }
 
-const validWindows = new Set<UploadWindow>([
+const VALID_WINDOWS = new Set<UploadWindow>([
   'upload-adjust',
   'name-legend',
   'painting',
@@ -131,22 +169,56 @@ function isPoint(value: unknown): value is {x: number; y: number} {
   )
 }
 
+function isLegendPoint(value: unknown): value is LegendPoint {
+  return isPoint(value)
+}
+
+function isLegendValue(value: unknown): value is LegendValue {
+  if (!value || typeof value !== 'object') return false
+  const v = value as Partial<LegendValue>
+  return (
+    typeof v.id === 'string' &&
+    typeof v.label === 'string' &&
+    typeof v.color === 'string'
+  )
+}
+
+function isLegendSet(value: unknown): value is LegendSet {
+  if (!value || typeof value !== 'object') return false
+  const set = value as Partial<LegendSet>
+  return (
+    typeof set.name === 'string' &&
+    Array.isArray(set.values) &&
+    set.values.every(isLegendValue) &&
+    (set.points === undefined ||
+      (Array.isArray(set.points) &&
+        set.points.length === 2 &&
+        set.points.every(isLegendPoint)))
+  )
+}
+
 function loadState(): UploadState {
-  if (typeof localStorage === 'undefined') return defaultState
+  if (typeof localStorage === 'undefined') return DEFAULT_STATE
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return defaultState
+    if (!raw) return DEFAULT_STATE
     const parsed = JSON.parse(raw) as Partial<UploadState>
-    const currentWindow = validWindows.has(parsed.currentWindow as UploadWindow)
+    const currentWindow = VALID_WINDOWS.has(
+      parsed.currentWindow as UploadWindow
+    )
       ? (parsed.currentWindow as UploadWindow)
-      : defaultState.currentWindow
+      : DEFAULT_STATE.currentWindow
     return {
       data: {
         imageUrl:
           typeof parsed.data?.imageUrl === 'string'
             ? parsed.data.imageUrl
-            : defaultState.data.imageUrl,
-        alignmentPoints: defaultState.data.alignmentPoints.map((point) => {
+            : DEFAULT_STATE.data.imageUrl,
+        mapName:
+          typeof parsed.data?.mapName === 'string'
+            ? parsed.data.mapName
+            : DEFAULT_STATE.data.mapName,
+        alignmentPoints: DEFAULT_STATE.data.alignmentPoints.map((point) => {
           const saved = Array.isArray(parsed.data?.alignmentPoints)
             ? (parsed.data?.alignmentPoints as Partial<AlignmentPoint>[]).find(
                 (p) => p?.id === point.id
@@ -161,34 +233,34 @@ function loadState(): UploadState {
             ? {
                 xOffset: finiteNumber(
                   (parsed.data.transform as MapTransform).xOffset,
-                  defaultState.data.transform.xOffset
+                  DEFAULT_STATE.data.transform.xOffset
                 ),
                 yOffset: finiteNumber(
                   (parsed.data.transform as MapTransform).yOffset,
-                  defaultState.data.transform.yOffset
+                  DEFAULT_STATE.data.transform.yOffset
                 ),
                 scaleX: nonZeroFiniteNumber(
                   (parsed.data.transform as MapTransform).scaleX,
-                  defaultState.data.transform.scaleX
+                  DEFAULT_STATE.data.transform.scaleX
                 ),
                 scaleY: nonZeroFiniteNumber(
                   (parsed.data.transform as MapTransform).scaleY,
-                  defaultState.data.transform.scaleY
+                  DEFAULT_STATE.data.transform.scaleY
                 ),
                 rotation: finiteNumber(
                   (parsed.data.transform as MapTransform).rotation,
-                  defaultState.data.transform.rotation
+                  DEFAULT_STATE.data.transform.rotation
                 ),
               }
-            : defaultState.data.transform,
+            : DEFAULT_STATE.data.transform,
         legendSets: Array.isArray(parsed.data?.legendSets)
-          ? parsed.data.legendSets
-          : defaultState.data.legendSets,
+          ? parsed.data.legendSets.filter(isLegendSet)
+          : DEFAULT_STATE.data.legendSets,
       },
       currentWindow,
     }
   } catch {
-    return defaultState
+    return DEFAULT_STATE
   }
 }
 

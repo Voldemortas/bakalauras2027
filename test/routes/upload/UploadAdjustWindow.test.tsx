@@ -4,8 +4,6 @@ import {createRoot} from 'react-dom/client'
 import {UploadAdjustWindow} from 'src/routes/upload/UploadAdjustWindow.tsx'
 import {UploadProvider} from 'src/routes/upload/useUpload.tsx'
 
-;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
-
 function setInput(input: HTMLInputElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(
     window.HTMLInputElement.prototype,
@@ -206,6 +204,10 @@ describe('UploadAdjustWindow', () => {
     })
     await act(async () => {
       setInput(getNumberInput('Pasukimas'), '15')
+    })
+
+    await act(async () => {
+      root.unmount()
     })
   })
 })
