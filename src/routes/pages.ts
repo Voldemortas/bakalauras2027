@@ -12,6 +12,7 @@ export const routes = defineRoutes({
   }),
   '/upload': renderReact('src/routes/upload/Upload.tsx', {
     guard: isLoggedIn,
+    css: ['/upload/upload.css'],
   }),
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {

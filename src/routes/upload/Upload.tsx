@@ -23,11 +23,12 @@ function WindowNav() {
   )
 
   return (
-    <nav aria-label="Žingsniai">
-      <ul>
+    <nav className="upload__nav" aria-label="Žingsniai">
+      <ul className="upload__steps">
         {WINDOWS.map((window, index) => (
           <li key={window.id}>
             <button
+              className="upload-button"
               type="button"
               onClick={() => setCurrentWindow(window.id)}
               aria-current={window.id === currentWindow ? 'step' : undefined}
@@ -37,8 +38,9 @@ function WindowNav() {
           </li>
         ))}
       </ul>
-      <div>
+      <div className="upload__pager">
         <button
+          className="upload-button"
           type="button"
           onClick={() => {
             const prev = WINDOWS[currentIndex - 1]
@@ -49,6 +51,7 @@ function WindowNav() {
           Atgal
         </button>
         <button
+          className="upload-button upload-button--primary"
           type="button"
           onClick={() => {
             const next = WINDOWS[currentIndex + 1]
@@ -75,9 +78,11 @@ function UploadWindowView() {
 export default function Upload() {
   return (
     <UploadProvider>
-      <main>
-        <h1>Įkėlimas</h1>
-        <WindowNav />
+      <main className="upload">
+        <div className="upload__bar">
+          <h1 className="upload__title">Įkėlimas</h1>
+          <WindowNav />
+        </div>
         <UploadWindowView />
       </main>
     </UploadProvider>

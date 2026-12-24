@@ -581,7 +581,7 @@ describe('PaintingWindow', () => {
 
     const originalConfirm = window.confirm
     const confirms: boolean[] = []
-    window.confirm = ((msg?: string) => {
+    window.confirm = ((_msg?: string) => {
       confirms.push(true)
       return false
     }) as typeof window.confirm

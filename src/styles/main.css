@@ -47,11 +47,16 @@
   --font-weight-semibold: 600;
   --font-size-body-md: 14px;
   --line-height-body-md: 20px;
+  --font-size-headline-md: 22px;
+  --line-height-headline-md: 28px;
+  --font-size-title-md: 15px;
+  --line-height-title-md: 22px;
   --font-size-label-md: 12px;
   --line-height-label-md: 16px;
 
   --radius-xs: 2px;
   --radius-sm: 4px;
+  --gutter-xs: 4px;
   --gutter-sm: 8px;
   --gutter-md: 16px;
   --gutter-lg: 24px;
@@ -79,6 +84,10 @@ body {
   font-size: var(--font-size-body-md);
   line-height: var(--line-height-body-md);
   -webkit-font-smoothing: antialiased;
+}
+
+main {
+  padding: var(--gutter-lg);
 }
 
 h1,

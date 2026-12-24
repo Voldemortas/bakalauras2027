@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useRef, useState} from 'react'
 import {
   createLegendValue,
   useUpload,
@@ -9,10 +9,6 @@ import {
 export function NameLegendWindow() {
   const {data, setData} = useUpload()
   const [hover, setHover] = useState<LegendPoint | null>(null)
-  const svgBoxRef = useRef<HTMLDivElement>(null)
-  const [valuesMaxHeight, setValuesMaxHeight] = useState<number | undefined>(
-    undefined
-  )
   const activeInputRef = useRef<HTMLInputElement | null>(null)
 
   const SPECIAL_CHARS = [
@@ -67,22 +63,6 @@ export function NameLegendWindow() {
     values: [createLegendValue(0)],
   }
   const points = legendSet.points ?? []
-
-  useEffect(() => {
-    const el = svgBoxRef.current
-    if (!el || typeof ResizeObserver === 'undefined') {
-      setValuesMaxHeight(undefined)
-      return
-    }
-    const ro = new ResizeObserver(() => {
-      const h = el.getBoundingClientRect().height
-      setValuesMaxHeight(h > 0 ? h : undefined)
-    })
-    ro.observe(el)
-    return () => {
-      ro.disconnect()
-    }
-  }, [points.length, data.imageUrl])
 
   const updateLegendSet = (next: LegendSet) => {
     const legendSets = [...data.legendSets]
@@ -140,18 +120,12 @@ export function NameLegendWindow() {
     return {x, y, width, height}
   })()
 
-  const inputStyle = {
-    width: '600px',
-    height: '60px',
-    fontFamily: 'Tahoma, sans-serif',
-    fontSize: '30px',
-  } as const
-
   const charButtons = (
-    <div>
+    <div className="upload-legend__chars">
       {SPECIAL_CHARS.map((char) => (
         <button
           key={char.label + char.title}
+          className="upload-button upload-legend__char"
           type="button"
           title={char.title}
           onMouseDown={(e) => e.preventDefault()}
@@ -160,12 +134,6 @@ export function NameLegendWindow() {
               char.label.startsWith('◌') ? char.label.slice(1) : char.label
             )
           }
-          style={{
-            minWidth: '30px',
-            minHeight: '40px',
-            fontFamily: 'Tahoma, sans-serif',
-            fontSize: '24px',
-          }}
         >
           {char.label}
         </button>
@@ -175,32 +143,22 @@ export function NameLegendWindow() {
 
   const valuesBlock = (
     <>
-      <h3>Legendos reikšmės</h3>
+      <h3 className="upload-subheading">Legendos reikšmės</h3>
       {hasDuplicateLabels ? (
-        <p role="alert">Legendos reikšmės turi būti unikalios.</p>
+        <p className="upload-text upload-text--alert" role="alert">
+          Legendos reikšmės turi būti unikalios.
+        </p>
       ) : null}
-      <ul
-        style={{
-          display: 'flex',
-          flexFlow: 'column wrap',
-          alignContent: 'flex-start',
-          gap: '0.25rem 1rem',
-          maxHeight: valuesMaxHeight,
-          padding: 0,
-          margin: 0,
-          listStyle: 'none',
-        }}
-      >
+      <ul className="upload-legend__values">
         {legendSet.values.map((value) => (
-          <li
-            key={value.id}
-            style={{
-              display: 'flex',
-              gap: '0.25rem',
-              alignItems: 'center',
-              direction: 'ltr',
-            }}
-          >
+          <li key={value.id} className="upload-legend__value">
+            <input
+              className="upload-color"
+              type="color"
+              value={value.color}
+              onChange={(e) => updateValue(value.id, {color: e.target.value})}
+              aria-label={`Spalva: ${value.label || value.id}`}
+            />
             <input
               type="text"
               value={value.label}
@@ -209,21 +167,23 @@ export function NameLegendWindow() {
                 updateValue(value.id, {label: e.target.value})
               }}
               placeholder="Legendos reikšmė"
-              style={inputStyle}
+              className="upload-input upload-input--phonetic upload-legend__value-input"
             />
-            <input
-              type="color"
-              value={value.color}
-              onChange={(e) => updateValue(value.id, {color: e.target.value})}
-              aria-label={`Spalva: ${value.label || value.id}`}
-            />
-            <button type="button" onClick={() => removeValue(value.id)}>
+            <button
+              className="upload-button upload-legend__remove"
+              type="button"
+              onClick={() => removeValue(value.id)}
+            >
               Pašalinti
             </button>
           </li>
         ))}
       </ul>
-      <button type="button" onClick={addValue}>
+      <button
+        className="upload-button upload-button--primary upload-legend__add"
+        type="button"
+        onClick={addValue}
+      >
         Pridėti reikšmę
       </button>
     </>
@@ -237,18 +197,18 @@ export function NameLegendWindow() {
           const width = Math.max(Math.abs(points[1]!.x - points[0]!.x), 0.01)
           const height = Math.max(Math.abs(points[1]!.y - points[0]!.y), 0.01)
           return (
-            <div ref={svgBoxRef}>
-              <button type="button" onClick={resetPoints}>
+            <div>
+              <button
+                className="upload-button"
+                type="button"
+                onClick={resetPoints}
+              >
                 Atstatyti taškus
               </button>
               <svg
+                className="upload-legend__crop"
                 viewBox={`${x} ${y} ${width} ${height}`}
                 preserveAspectRatio="xMidYMid meet"
-                style={{
-                  width: `min(500px, 100%)`,
-                  display: 'block',
-                  border: '1px solid #ccc',
-                }}
               >
                 <defs>
                   <clipPath id="legend-clip">
@@ -271,50 +231,18 @@ export function NameLegendWindow() {
       : null
 
   return (
-    <section aria-label="Pavadinimas ir legenda">
-      <h2>Pavadinimas ir legenda</h2>
+    <section className="upload-panel" aria-label="Pavadinimas ir legenda">
+      <h2 className="upload-heading">Pavadinimas ir legenda</h2>
 
-      {charButtons}
-      <label>
-        Žemėlapio (legendos) pavadinimas
-        <input
-          type="text"
-          value={data.mapName}
-          onChange={(e) => {
-            activeInputRef.current = e.currentTarget
-            setData({...data, mapName: e.target.value})
-          }}
-          style={inputStyle}
-        />
-      </label>
-
-      {points.length === 2 ? (
-        <div
-          style={{
-            display: 'flex',
-            gap: '1rem',
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div>
-            <h3>Legendos sritis</h3>
-            {selectedArea}
-          </div>
-          <div>{valuesBlock}</div>
-        </div>
-      ) : (
-        <>
-          <h3>Legendos sritis</h3>
-          <p>Pažymėk 2 priešingus kampus legendos srityje paveikslėlyje.</p>
+      {points.length === 2 ? null : (
+        <div className="upload-card">
+          <h3 className="upload-subheading">Legendos sritis</h3>
+          <p className="upload-text">
+            Pažymėk 2 priešingus kampus legendos srityje paveikslėlyje.
+          </p>
           {data.imageUrl ? (
             <div
-              style={{
-                position: 'relative',
-                width: 'min(900px, 100%)',
-                border: '1px solid #ccc',
-                cursor: 'crosshair',
-              }}
+              className="upload-legend__source"
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
                 addPoint({
@@ -334,20 +262,15 @@ export function NameLegendWindow() {
             >
               <img
                 src={data.imageUrl}
+                className="upload-legend__image"
                 alt="Legendos šaltinis"
                 style={{width: '100%', display: 'block', userSelect: 'none'}}
                 draggable={false}
               />
               <svg
+                className="upload-legend__overlay"
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  pointerEvents: 'none',
-                }}
               >
                 {previewRect ? (
                   <rect
@@ -361,10 +284,39 @@ export function NameLegendWindow() {
               </svg>
             </div>
           ) : (
-            <p>Nėra paveikslo URL (nustatyk „Įkėlimas ir derinimas“ lange).</p>
+            <p className="upload-text">
+              Nėra paveikslo URL (nustatyk „Įkėlimas ir derinimas“ lange).
+            </p>
           )}
-          {valuesBlock}
-        </>
+        </div>
+      )}
+
+      <div className="upload-card">
+        {charButtons}
+        <label className="upload-label upload-label--stacked">
+          Žemėlapio (legendos) pavadinimas
+          <input
+            type="text"
+            value={data.mapName}
+            onChange={(e) => {
+              activeInputRef.current = e.currentTarget
+              setData({...data, mapName: e.target.value})
+            }}
+            className="upload-input upload-input--phonetic"
+          />
+        </label>
+      </div>
+
+      {points.length === 2 ? (
+        <div className="upload-legend__columns">
+          <div className="upload-card">
+            <h3 className="upload-subheading">Legendos sritis</h3>
+            {selectedArea}
+          </div>
+          <div className="upload-card">{valuesBlock}</div>
+        </div>
+      ) : (
+        <div className="upload-card">{valuesBlock}</div>
       )}
     </section>
   )

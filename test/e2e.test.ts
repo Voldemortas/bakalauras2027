@@ -71,7 +71,7 @@ test('GET /login links and serves its own stylesheet', async () => {
   const css = await fetch(`${BASE}/login/login.css`)
   expect(css.status).toBe(200)
   expect(css.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
-  expect(await css.text()).toContain('.login-card')
+  expect(await css.text()).toContain('.login__card')
 })
 
 test('public client bundle is served without session', async () => {
@@ -117,7 +117,13 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
 
   const page = await fetch(`${BASE}/upload`, {headers: {cookie}})
   expect(page.status).toBe(200)
-  expect(await page.text()).toContain("import Page from '/client/upload.js'")
+  const html = await page.text()
+  expect(html).toContain("import Page from '/client/upload.js'")
+  expect(html).toContain('<link rel="stylesheet" href="/upload/upload.css" />')
+
+  const uploadCss = await fetch(`${BASE}/upload/upload.css`)
+  expect(uploadCss.status).toBe(200)
+  expect(uploadCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
   const script = await fetch(`${BASE}/client/upload.js`, {headers: {cookie}})
   expect(script.status).toBe(200)

@@ -1,18 +1,22 @@
 export default function Login() {
   return (
     <main className="login">
-      <section className="login-card" aria-labelledby="login-heading">
-        <h1 id="login-heading">Prisijungimas</h1>
-        <form method="post" action="/login">
-          <label>
+      <section className="login__card" aria-labelledby="login-heading">
+        <h1 className="login__title" id="login-heading">
+          Prisijungimas
+        </h1>
+        <form className="login__form" method="post" action="/login">
+          <label className="login__label">
             Vartotojo vardas
-            <input name="username" type="text" />
+            <input className="login__input" name="username" type="text" />
           </label>
-          <label>
+          <label className="login__label">
             Slaptažodis
-            <input name="password" type="password" />
+            <input className="login__input" name="password" type="password" />
           </label>
-          <button type="submit">Prisijungti</button>
+          <button className="login__button" type="submit">
+            Prisijungti
+          </button>
         </form>
       </section>
     </main>
