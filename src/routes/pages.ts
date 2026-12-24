@@ -14,7 +14,9 @@ export const routes = defineRoutes({
     guard: isLoggedIn,
   }),
   '/login': {
-    GET: renderReact('src/routes/login/Login.tsx'),
+    GET: renderReact('src/routes/login/Login.tsx', {
+      css: ['/login/login.css'],
+    }),
     POST: handleLoginPost,
   },
   '/logout': {

@@ -15,6 +15,7 @@ export type RenderReactOptions = {
   jsPathname?: string
   guard?: Guard
   params?: object | ((req: Request) => object | Promise<object>)
+  css?: string[]
 }
 
 export function renderStatic(Component: ComponentType): string {
@@ -38,6 +39,7 @@ export function renderReact(
     jsPathname = pageName(component),
     guard = () => true,
     params,
+    css,
   }: RenderReactOptions = {}
 ): PageRouteHandler {
   const script = [
@@ -50,7 +52,7 @@ export function renderReact(
   const handler = async (req: Request): Promise<Response> => {
     if (!(await guard(req))) return renderNotFound()
     const resolved = typeof params === 'function' ? await params(req) : params
-    return htmlResponse(renderHtml({params: resolved, script}))
+    return htmlResponse(renderHtml({params: resolved, script, css}))
   }
 
   const page: PageEntry = {component, jsPathname, guard}

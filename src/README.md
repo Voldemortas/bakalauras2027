@@ -17,7 +17,7 @@ perduodami per `globalThis.params` skriptą.
   nukreipia į esm.sh.
 - `routes/pages.ts` — vienintelis puslapių ir maršrutų šaltinis:
   `routes = defineRoutes({...})`, kuriame puslapis aprašomas per
-  `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?})`, ir `pageEntries`.
+  `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?, css?})`, ir `pageEntries`.
 - `routes/types.ts` — bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
 - `routes/common/` — bendri pagalbiniai moduliai:
   - `html.ts` — `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
@@ -31,8 +31,8 @@ perduodami per `globalThis.params` skriptą.
   - `importMap.ts` — import žemėlapio HTML fragmentas išoriniams React moduliams.
   - `pageName.ts` — iš komponento kelio išveda kliento modulio pavadinimą.
   - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
-- `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout` ir RAM sesijos
-  (`auth.ts`).
+- `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout`,
+  `login.css` ir RAM sesijos (`auth.ts`).
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.

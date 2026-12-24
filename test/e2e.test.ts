@@ -61,6 +61,19 @@ test('GET /styles/main.css returns 200 with css content type', async () => {
   expect(res.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 })
 
+test('GET /login links and serves its own stylesheet', async () => {
+  const page = await fetch(`${BASE}/login`)
+  expect(page.status).toBe(200)
+  expect(await page.text()).toContain(
+    '<link rel="stylesheet" href="/login/login.css" />'
+  )
+
+  const css = await fetch(`${BASE}/login/login.css`)
+  expect(css.status).toBe(200)
+  expect(css.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
+  expect(await css.text()).toContain('.login-card')
+})
+
 test('public client bundle is served without session', async () => {
   const res = await fetch(`${BASE}/client/landing.js`)
   expect(res.status).toBe(200)

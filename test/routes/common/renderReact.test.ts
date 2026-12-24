@@ -61,6 +61,14 @@ describe('renderReact', () => {
     )
   })
 
+  test('includes extra stylesheets from css option', async () => {
+    const handler = renderReact('src/routes/login/Login.tsx', {
+      css: ['/login/login.css'],
+    })
+    const html = await (await handler(new Request('http://localhost/'))).text()
+    expect(html).toContain('<link rel="stylesheet" href="/login/login.css" />')
+  })
+
   test('resolves params callback per request', async () => {
     const handler = renderReact('src/routes/example/Example.tsx', {
       params: async (req) => ({header: req.headers.get('x-name') ?? 'none'}),
