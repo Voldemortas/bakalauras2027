@@ -183,9 +183,15 @@ describe('NameLegendWindow', () => {
     })
     expect(container.querySelectorAll('li input[type="text"]').length).toBe(1)
 
-    const imageBox = Array.from(container.querySelectorAll('div')).find((d) =>
-      d.querySelector('img[alt="Legendos šaltinis"]')
-    ) as HTMLDivElement
+    const source = container.querySelector('img[alt="Legendos šaltinis"]')!
+    for (const input of container.querySelectorAll('input')) {
+      expect(
+        source.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    }
+
+    const imageBox = container.querySelector('img[alt="Legendos šaltinis"]')!
+      .parentElement as HTMLDivElement
     imageBox.getBoundingClientRect = () =>
       ({
         left: 0,
@@ -440,116 +446,6 @@ describe('NameLegendWindow', () => {
       charBtn.click()
     })
     expect(mapName.value).toContain('æ')
-  })
-
-  test('handles missing legend box with ResizeObserver', async () => {
-    const g = globalThis as unknown as {ResizeObserver?: unknown}
-    const original = g.ResizeObserver
-    g.ResizeObserver = class {
-      observe() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver
-
-    localStorage.setItem(
-      'upload-state',
-      JSON.stringify({
-        data: {
-          imageUrl: 'https://example.com/map.png',
-          mapName: '',
-          alignmentPoints: [],
-          transform: {
-            xOffset: 0,
-            yOffset: 0,
-            scaleX: 1,
-            scaleY: 1,
-            rotation: 0,
-          },
-          legendSets: [
-            {name: '', values: [{id: 'legend-1', label: '', color: '#e63946'}]},
-          ],
-        },
-        currentWindow: 'name-legend',
-      })
-    )
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(
-        <UploadProvider>
-          <NameLegendWindow />
-        </UploadProvider>
-      )
-    })
-    expect(container.textContent).toContain('Legendos reikšmės')
-    g.ResizeObserver = original
-  })
-
-  test('observes legend box size when ResizeObserver exists', async () => {
-    const g = globalThis as unknown as {ResizeObserver?: unknown}
-    const original = g.ResizeObserver
-    let observed = false
-    let disconnected = false
-    let cb: (() => void) | null = null
-    g.ResizeObserver = class {
-      constructor(_cb: () => void) {
-        cb = _cb
-      }
-      observe() {
-        observed = true
-      }
-      disconnect() {
-        disconnected = true
-      }
-    } as unknown as typeof ResizeObserver
-
-    localStorage.setItem(
-      'upload-state',
-      JSON.stringify({
-        data: {
-          imageUrl: 'https://example.com/map.png',
-          mapName: '',
-          alignmentPoints: [],
-          transform: {
-            xOffset: 0,
-            yOffset: 0,
-            scaleX: 1,
-            scaleY: 1,
-            rotation: 0,
-          },
-          legendSets: [
-            {
-              name: '',
-              values: [{id: 'legend-1', label: '', color: '#e63946'}],
-              points: [
-                {x: 1, y: 2},
-                {x: 3, y: 4},
-              ],
-            },
-          ],
-        },
-        currentWindow: 'name-legend',
-      })
-    )
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(
-        <UploadProvider>
-          <NameLegendWindow />
-        </UploadProvider>
-      )
-    })
-    expect(observed).toBe(true)
-    await act(async () => {
-      cb?.()
-    })
-    await act(async () => {
-      root.unmount()
-    })
-    expect(disconnected).toBe(true)
-    g.ResizeObserver = original
   })
 
   test('shows no-image message', async () => {

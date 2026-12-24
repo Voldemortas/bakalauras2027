@@ -33,6 +33,7 @@ perduodami per `globalThis.params` skriptą.
   - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
 - `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css` ir RAM sesijos (`auth.ts`).
+- `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.

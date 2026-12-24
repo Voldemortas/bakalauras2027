@@ -18,6 +18,9 @@ const server = Bun.serve({
     '/login/login.css': {
       GET: () => cssResponse('src/routes/login/login.css'),
     },
+    '/upload/upload.css': {
+      GET: () => cssResponse('src/routes/upload/upload.css'),
+    },
     '/client/:file': {
       GET: safe(async (req) => {
         const name = req.params.file?.replace(/\.js$/, '') ?? ''

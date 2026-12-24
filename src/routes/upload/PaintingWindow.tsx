@@ -183,7 +183,9 @@ export function PaintingWindow() {
     const active = mode === m
     return (
       <button
+        className="upload-button"
         type="button"
+        aria-pressed={active}
         onClick={() => {
           if (!active) {
             setMode(m)
@@ -203,18 +205,23 @@ export function PaintingWindow() {
   }
 
   return (
-    <section aria-label="Dažymas">
-      <h2>Dažymas</h2>
-      {error ? <p role="alert">{error}</p> : null}
+    <section className="upload-panel" aria-label="Dažymas">
+      <h2 className="upload-heading">Dažymas</h2>
+      {error ? (
+        <p className="upload-text upload-text--alert" role="alert">
+          {error}
+        </p>
+      ) : null}
       {legendValues.length === 0 ? (
-        <p>
+        <p className="upload-text">
           Pirmiausia pridėk legendos reikšmes „Pavadinimas ir legenda“ lange.
         </p>
       ) : (
-        <>
-          <label>
+        <div className="upload-card upload-paint__toolbar">
+          <label className="upload-label upload-paint__label">
             Legenda
             <select
+              className="upload-select upload-paint__select"
               value={selectedLegendValueId}
               onChange={(e) => setSelectedLegendValueId(e.target.value)}
             >
@@ -225,11 +232,28 @@ export function PaintingWindow() {
               ))}
             </select>
           </label>
-          <div>
-            <button type="button" onClick={() => setAll(true)}>
+          {selectedValue ? (
+            <p
+              className="upload-text upload-paint__active"
+              style={{'--swatch': selectedValue.color} as React.CSSProperties}
+            >
+              Aktyvi reikšmė:{' '}
+              <span>{selectedValue.label || selectedValue.id}</span>
+            </p>
+          ) : null}
+          <div className="upload-paint__modes">
+            <button
+              className="upload-button"
+              type="button"
+              onClick={() => setAll(true)}
+            >
               Pažymėti visus
             </button>
-            <button type="button" onClick={() => setAll(false)}>
+            <button
+              className="upload-button"
+              type="button"
+              onClick={() => setAll(false)}
+            >
               Nužymėti visus
             </button>
             {modeLabel('select-one', 'Pažymėti vieną')}
@@ -237,121 +261,121 @@ export function PaintingWindow() {
             {modeLabel('select-polygon', 'Pažymėti poligonu')}
             {modeLabel('unselect-polygon', 'Nužymėti poligonu')}
           </div>
-        </>
+        </div>
       )}
 
-      <div style={{position: 'relative', width: '100%'}}>
-        {data.imageUrl ? (
-          <img
-            src={data.imageUrl}
-            alt="Originalus žemėlapis"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'fill',
-              opacity: 0.35,
-              pointerEvents: 'none',
-            }}
-          />
-        ) : null}
-        <svg
-          viewBox={MAP_VIEWBOX}
-          style={{
-            position: 'relative',
-            width: '100%',
-            height: 'auto',
-            border: '1px solid #ccc',
-            transformOrigin: '0 0',
-            transform: `translate(${(data.transform.xOffset / MAP_W) * 100}%, ${(data.transform.yOffset / MAP_H) * 100}%) rotate(${data.transform.rotation}deg) scale(${data.transform.scaleX}, ${data.transform.scaleY})`,
-          }}
-          onClick={onSvgClick}
-        >
-          <defs>
-            {stripeCombos.map(([id, values]) => (
-              <pattern
-                key={id}
-                id={`stripe-${id}`}
-                patternUnits="userSpaceOnUse"
-                width={20}
-                height={20}
-                patternTransform="rotate(45)"
-              >
-                {values.map((v, i) => (
-                  <rect
-                    key={`${id}-${v}-${i}`}
-                    x={0}
-                    y={(i * 20) / values.length}
-                    width={20}
-                    height={20 / values.length}
-                    fill={colorByValueId.get(v) ?? '#ccc'}
-                  />
-                ))}
-              </pattern>
-            ))}
-          </defs>
-          {regions.map((region) => {
-            const values = data.paintedPoints[region.pointId] ?? []
-            const fill =
-              values.length === 0
-                ? 'transparent'
-                : values.length === 1
-                  ? (colorByValueId.get(values[0]!) ?? '#ccc')
-                  : `url(#stripe-${values.join('-')})`
-            const isSingleMode =
-              mode === 'select-one' || mode === 'unselect-one'
-            const hovered = isSingleMode && hoveredPointId === region.pointId
-            return (
-              <path
-                key={region.pointId}
-                d={region.d}
-                fill={hovered ? (selectedValue?.color ?? '#ff0') : fill}
-                fillOpacity={values.length > 0 || hovered ? 0.55 : 0}
-                stroke={hovered ? '#000' : '#888'}
-                strokeWidth={hovered ? 3 : 1}
-                style={{
-                  cursor: isSingleMode ? 'pointer' : undefined,
-                  pointerEvents: 'all',
-                }}
-                onMouseOver={() => setHoveredPointId(region.pointId)}
-                onMouseOut={() => setHoveredPointId(null)}
-                onClick={(e) => {
-                  if (mode === 'select-polygon' || mode === 'unselect-polygon')
-                    return
-                  e.stopPropagation()
-                  onRegionClick(region.pointId)
-                }}
-              >
-                <title>{region.pointId}</title>
-              </path>
-            )
-          })}
-          {points.map((point) => (
-            <circle
-              key={point.id}
-              cx={point.x}
-              cy={point.y}
-              r={3}
-              fill="#222"
-            />
-          ))}
-          {polygonPoints.length > 0 ? (
-            <polygon
-              points={polygonPoints.map((p) => `${p.x},${p.y}`).join(' ')}
-              fill={selectedValue?.color ?? '#ff0'}
-              fillOpacity={0.2}
-              stroke={selectedValue?.color ?? '#ff0'}
-              strokeWidth={2}
+      <div className="upload-card">
+        <div className="upload-map">
+          {data.imageUrl ? (
+            <img
+              src={data.imageUrl}
+              alt="Originalus žemėlapis"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'fill',
+                opacity: 0.35,
+                pointerEvents: 'none',
+              }}
             />
           ) : null}
-        </svg>
+          <svg
+            className="upload-map__base"
+            viewBox={MAP_VIEWBOX}
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: 'auto',
+              transformOrigin: '0 0',
+              transform: `translate(${(data.transform.xOffset / MAP_W) * 100}%, ${(data.transform.yOffset / MAP_H) * 100}%) rotate(${data.transform.rotation}deg) scale(${data.transform.scaleX}, ${data.transform.scaleY})`,
+            }}
+            onClick={onSvgClick}
+          >
+            <defs>
+              {stripeCombos.map(([id, values]) => (
+                <pattern
+                  key={id}
+                  id={`stripe-${id}`}
+                  patternUnits="userSpaceOnUse"
+                  width={20}
+                  height={20}
+                  patternTransform="rotate(45)"
+                >
+                  {values.map((v, i) => (
+                    <rect
+                      key={`${id}-${v}-${i}`}
+                      x={0}
+                      y={(i * 20) / values.length}
+                      width={20}
+                      height={20 / values.length}
+                      fill={colorByValueId.get(v) ?? '#ccc'}
+                    />
+                  ))}
+                </pattern>
+              ))}
+            </defs>
+            {regions.map((region) => {
+              const values = data.paintedPoints[region.pointId] ?? []
+              const fill =
+                values.length === 0
+                  ? 'transparent'
+                  : values.length === 1
+                    ? (colorByValueId.get(values[0]!) ?? '#ccc')
+                    : `url(#stripe-${values.join('-')})`
+              const isSingleMode =
+                mode === 'select-one' || mode === 'unselect-one'
+              const hovered = isSingleMode && hoveredPointId === region.pointId
+              return (
+                <path
+                  key={region.pointId}
+                  d={region.d}
+                  fill={hovered ? (selectedValue?.color ?? '#ff0') : fill}
+                  fillOpacity={values.length > 0 || hovered ? 0.55 : 0}
+                  stroke={hovered ? '#000' : '#888'}
+                  strokeWidth={hovered ? 3 : 1}
+                  style={{
+                    cursor: isSingleMode ? 'pointer' : undefined,
+                    pointerEvents: 'all',
+                  }}
+                  onMouseOver={() => setHoveredPointId(region.pointId)}
+                  onMouseOut={() => setHoveredPointId(null)}
+                  onClick={(e) => {
+                    if (
+                      mode === 'select-polygon' ||
+                      mode === 'unselect-polygon'
+                    )
+                      return
+                    e.stopPropagation()
+                    onRegionClick(region.pointId)
+                  }}
+                >
+                  <title>{region.pointId}</title>
+                </path>
+              )
+            })}
+            {points.map((point) => (
+              <circle
+                key={point.id}
+                cx={point.x}
+                cy={point.y}
+                r={3}
+                fill="#222"
+              />
+            ))}
+            {polygonPoints.length > 0 ? (
+              <polygon
+                points={polygonPoints.map((p) => `${p.x},${p.y}`).join(' ')}
+                fill={selectedValue?.color ?? '#ff0'}
+                fillOpacity={0.2}
+                stroke={selectedValue?.color ?? '#ff0'}
+                strokeWidth={2}
+              />
+            ) : null}
+          </svg>
+        </div>
       </div>
-      {selectedValue ? (
-        <p>
-          Aktyvi reikšmė: <span>{selectedValue.label || selectedValue.id}</span>
-        </p>
-      ) : null}
     </section>
   )
 }

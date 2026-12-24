@@ -11,6 +11,7 @@ describe('Landing', () => {
     await act(async () => {
       root.render(<Landing />)
     })
+    expect(container.querySelector('main button')).not.toBeNull()
     expect(container.textContent).toContain('off')
     const button = container.querySelector('button')
     await act(async () => {

@@ -11,6 +11,7 @@ describe('Example', () => {
     await act(async () => {
       root.render(<Example minutes={2} />)
     })
+    expect(container.querySelector('main button')).not.toBeNull()
     expect(container.textContent).toContain('counter: 0')
     expect(container.textContent).toContain('Bye bye')
     const button = container.querySelector('button')
