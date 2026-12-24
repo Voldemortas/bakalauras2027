@@ -16,11 +16,14 @@ export function renderHtml({
   params,
   script,
   body = '',
+  css = [],
 }: {
   params?: object
   script?: string
   body?: string
+  css?: string[]
 } = {}): string {
+  const styles = [cssLink('/styles/main.css'), ...css.map(cssLink)].join('\n  ')
   const scripts = [
     params !== undefined
       ? `<script>globalThis.params = ${safeJson(params)}</script>`
@@ -34,7 +37,7 @@ export function renderHtml({
   <meta charSet="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Bun + React</title>
-  ${cssLink('/styles/main.css')}
+  ${styles}
   ${importMap()}
 </head>
 <body>

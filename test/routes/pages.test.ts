@@ -74,7 +74,9 @@ describe('pages and routes', () => {
     expect(post.headers.get('location')).toBe('/upload')
 
     const get = await call(methods.GET)
-    expect(await get.text()).toContain("import Page from '/client/login.js'")
+    const html = await get.text()
+    expect(html).toContain("import Page from '/client/login.js'")
+    expect(html).toContain('<link rel="stylesheet" href="/login/login.css" />')
   })
 
   test('/logout clears session and redirects to /login', async () => {

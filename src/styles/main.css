@@ -1,3 +1,115 @@
-h1 {
-  color: red;
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+:root {
+  color-scheme: light dark;
+
+  --white: #ffffff;
+  --primary: light-dark(#154212, #a1d494);
+  --on-primary: light-dark(var(--white), #0a3909);
+  --primary-container: light-dark(#2d5a27, #2d5a27);
+  --on-primary-container: light-dark(#9dd090, #9dd090);
+  --secondary: light-dark(#9b4500, #ffb68e);
+  --on-secondary: light-dark(var(--white), #532200);
+  --secondary-container: light-dark(#fd8a42, #ab4c00);
+  --on-secondary-container: light-dark(#682c00, #ffe2d5);
+  --tertiary: light-dark(#60233e, #ffb0cc);
+  --on-tertiary: light-dark(var(--white), #561b35);
+  --tertiary-container: light-dark(#7c3a55, #7c3a55);
+  --on-tertiary-container: light-dark(#ffaac8, #ffaac8);
+  --error: light-dark(#ba1a1a, #ffb4ab);
+  --on-error: light-dark(var(--white), #690005);
+  --error-container: light-dark(#ffdad6, #93000a);
+  --on-error-container: light-dark(#93000a, #ffdad6);
+  --background: light-dark(#f8faf4, #111411);
+  --on-background: light-dark(#191c19, #e1e3dd);
+  --surface: light-dark(#f8faf4, #111411);
+  --surface-dim: light-dark(#d8dbd5, #111411);
+  --surface-bright: light-dark(#f8faf4, #373a36);
+  --surface-container-lowest: light-dark(var(--white), #0c0f0c);
+  --surface-container-low: light-dark(#f2f4ee, #191c19);
+  --surface-container: light-dark(#edefe9, #1d201d);
+  --surface-container-high: light-dark(#e7e9e3, #272b27);
+  --surface-container-highest: light-dark(#e1e3dd, #323632);
+  --on-surface: light-dark(#191c19, #e1e3dd);
+  --surface-variant: light-dark(#dee5d7, #42493e);
+  --on-surface-variant: light-dark(#42493e, #c2c9bb);
+  --outline: light-dark(#72796e, #8c9387);
+  --outline-variant: light-dark(#c2c9bb, #42493e);
+  --inverse-surface: light-dark(#2e312d, #e1e3dd);
+  --inverse-on-surface: light-dark(#eff1eb, #2e312d);
+  --inverse-primary: light-dark(#a1d494, #3b6934);
+
+  --font-display: 'Newsreader', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-size-body-md: 14px;
+  --line-height-body-md: 20px;
+  --font-size-label-md: 12px;
+  --line-height-label-md: 16px;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --hairline: 1px solid var(--outline-variant);
+  --state-change: 100ms ease-out;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--on-surface);
+  -webkit-box-shadow: 0 0 0px 40rem var(--surface) inset;
 }

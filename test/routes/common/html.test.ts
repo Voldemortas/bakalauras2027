@@ -40,6 +40,14 @@ describe('html helpers', () => {
     expect(html).toContain('globalThis.params = {}')
   })
 
+  test('renderHtml includes extra stylesheets without blank lines', () => {
+    const html = renderHtml({css: ['/login/login.css', '/extra.css']})
+    expect(html).toContain(
+      '<link rel="stylesheet" href="/styles/main.css" />\n  <link rel="stylesheet" href="/login/login.css" />\n  <link rel="stylesheet" href="/extra.css" />'
+    )
+    expect(html).not.toContain('\n\n')
+  })
+
   test('renderHtml output has no blank lines', () => {
     const html = renderHtml({params: {page: 'x'}, script: 'y'})
     expect(html).not.toContain('\n\n')
