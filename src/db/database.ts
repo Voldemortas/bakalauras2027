@@ -27,7 +27,11 @@ function migrate(db: Database, migrations: string[]) {
     if (version > migrations.length) {
       throw new Error(`Database version ${version} is newer than the code`)
     }
+    if (version === migrations.length) return
     for (const sql of migrations.slice(version)) db.run(sql)
+    if (db.query('PRAGMA foreign_key_check').get()) {
+      throw new Error('FOREIGN KEY check failed after migrating')
+    }
     db.run(`PRAGMA user_version = ${migrations.length}`)
   }).immediate()
 }
@@ -40,8 +44,9 @@ export async function openDatabase(
   await Bun.$`mkdir -p $(dirname ${path})`
   const db = new Database(path, {create: true})
   try {
-    db.run('PRAGMA foreign_keys = ON')
+    db.run('PRAGMA foreign_keys = OFF')
     migrate(db, migrations)
+    db.run('PRAGMA foreign_keys = ON')
   } catch (error) {
     db.close()
     throw error

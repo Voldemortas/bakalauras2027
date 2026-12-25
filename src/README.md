@@ -57,7 +57,9 @@ Paleidžiant serverį sukuriama (jei jos nėra) ir atnaujinama `out-db/database.
 (kelią galima pakeisti per `Bun.env.dbPath`). Migracijos yra `/migrations` kataloge,
 numeruojamos iš eilės (`001_initial.sql`, `002_….sql`), o pritaikyta versija saugoma
 `PRAGMA user_version`. Visos trūkstamos migracijos vykdomos vienoje transakcijoje, tad
-klaidos atveju duomenų bazė nepasikeičia. Kol kas sesijos ir įkėlimas duomenų bazės
+klaidos atveju duomenų bazė nepasikeičia. Migracijų metu `foreign_keys` išjungiami, kad
+perkuriant lentelę nedingtų susiję įrašai; prieš įrašant pakeitimus visos nuorodos
+patikrinamos su `PRAGMA foreign_key_check`. Kol kas sesijos ir įkėlimas duomenų bazės
 nenaudoja.
 
 ## Komandos
