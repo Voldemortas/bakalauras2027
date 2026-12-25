@@ -3,6 +3,9 @@ import {afterAll, beforeAll, expect, test} from 'bun:test'
 const PORT = 4599
 const BASE = `http://localhost:${PORT}`
 
+const dbDir = (await Bun.$`mktemp -d`.text()).trim()
+const dbPath = `${dbDir}/database.db`
+
 let proc: Bun.Subprocess | undefined
 
 async function waitForServer() {
@@ -20,15 +23,20 @@ async function waitForServer() {
 
 beforeAll(async () => {
   proc = Bun.spawn(['bun', 'src/server.ts'], {
-    env: {...process.env, port: String(PORT)},
+    env: {...process.env, port: String(PORT), dbPath},
     stdout: 'ignore',
     stderr: 'ignore',
   })
   await waitForServer()
 }, 15000)
 
-afterAll(() => {
+afterAll(async () => {
   proc?.kill()
+  await Bun.$`rm -rf ${dbDir}`
+})
+
+test('server start creates the database', async () => {
+  expect(await Bun.file(dbPath).exists()).toBe(true)
 })
 
 test('GET / returns 200 with importmap and the inline client script', async () => {

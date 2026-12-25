@@ -8,7 +8,8 @@ export function clearSessionCookie(): string {
   return `${SESSION_COOKIE}=; Max-Age=0; HttpOnly; Path=/; SameSite=Lax`
 }
 
-type User = {name: string; passwordHash: string; role: string}
+type Role = 'admin' | 'editor'
+type User = {name: string; passwordHash: string; role: Role}
 type Session = {
   tokenHash: string
   username: string
@@ -27,11 +28,11 @@ export const USERS: User[] = [
     role: 'admin',
   },
   {
-    name: 'user',
+    name: 'editor',
     passwordHash:
       // pass
       '$argon2id$v=19$m=65536,t=2,p=1$KexmljgO5M7YZBN4BVbKUVdzn5UwCaVo6wqRomnuP+Q$3+HuiLbFHAsMiE42AQgKXJW/QkfdBxgvg2pci5lGH+8',
-    role: 'user',
+    role: 'editor',
   },
 ]
 
@@ -67,7 +68,7 @@ export function createSession(username: string): string {
 
 export function validateSession(
   token: string
-): {username: string; role: string} | null {
+): {username: string; role: Role} | null {
   const tokenHash = hashToken(token)
   const session = sessions.get(tokenHash)
   if (!session) return null
