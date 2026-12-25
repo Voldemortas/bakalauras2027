@@ -45,7 +45,7 @@ describe('auth sessions', () => {
   })
 
   test('removeSession removes session', () => {
-    const token = createSession('user')
+    const token = createSession('editor')
     expect(validateSession(token)).not.toBeNull()
     removeSession(token)
     expect(validateSession(token)).toBeNull()
@@ -83,10 +83,10 @@ describe('auth sessions', () => {
   })
 
   test('getSessionFromRequest reads cookie and validates', () => {
-    const token = createSession('user')
+    const token = createSession('editor')
     expect(getSessionFromRequest(req(`session=${token}`))).toEqual({
-      username: 'user',
-      role: 'user',
+      username: 'editor',
+      role: 'editor',
     })
     expect(getSessionFromRequest(req())).toBeNull()
     expect(getSessionFromRequest(req('session=bad'))).toBeNull()

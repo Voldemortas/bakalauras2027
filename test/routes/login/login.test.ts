@@ -16,7 +16,7 @@ describe('handleLoginPost', () => {
   })
 
   test('redirects to /upload on valid non-admin credentials', async () => {
-    const res = await handleLoginPost(makeReq('user', 'pass'))
+    const res = await handleLoginPost(makeReq('editor', 'pass'))
     expect(res.status).toBe(303)
     expect(res.headers.get('location')).toBe('/upload')
   })

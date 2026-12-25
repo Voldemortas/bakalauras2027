@@ -38,3 +38,6 @@ coverage.txt
 
 # generated artifacts
 /artifacts
+
+# sqlite database
+/out-db

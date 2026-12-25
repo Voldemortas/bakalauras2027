@@ -16,23 +16,23 @@ describe('pageHelpers', () => {
 
   test('hasRole checks session role', () => {
     const adminToken = createSession('admin')
-    const userToken = createSession('user')
+    const editorToken = createSession('editor')
     expect(hasRole('admin')(req(`session=${adminToken}`))).toBe(true)
-    expect(hasRole('admin')(req(`session=${userToken}`))).toBe(false)
-    expect(hasRole('user')(req(`session=${userToken}`))).toBe(true)
-    expect(hasRole('user')(req())).toBe(false)
+    expect(hasRole('admin')(req(`session=${editorToken}`))).toBe(false)
+    expect(hasRole('editor')(req(`session=${editorToken}`))).toBe(true)
+    expect(hasRole('editor')(req())).toBe(false)
   })
 
   test('all and any compose guards', async () => {
     const adminToken = createSession('admin')
-    const userToken = createSession('user')
+    const editorToken = createSession('editor')
     const adminOnly = all(isLoggedIn, hasRole('admin'))
-    const eitherRole = any(hasRole('admin'), hasRole('user'))
+    const eitherRole = any(hasRole('admin'), hasRole('editor'))
 
     expect(await adminOnly(req(`session=${adminToken}`))).toBe(true)
-    expect(await adminOnly(req(`session=${userToken}`))).toBe(false)
+    expect(await adminOnly(req(`session=${editorToken}`))).toBe(false)
     expect(await adminOnly(req())).toBe(false)
-    expect(await eitherRole(req(`session=${userToken}`))).toBe(true)
+    expect(await eitherRole(req(`session=${editorToken}`))).toBe(true)
     expect(await eitherRole(req())).toBe(false)
     expect(await all()(req())).toBe(true)
     expect(await any()(req())).toBe(false)

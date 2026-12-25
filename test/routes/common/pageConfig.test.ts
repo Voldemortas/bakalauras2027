@@ -82,12 +82,12 @@ describe('pageConfig', () => {
       }),
       '/user': renderReact('src/f/F.tsx', {
         jsPathname: 'f',
-        guard: (r) => r.headers.get('x-role') === 'user',
+        guard: (r) => r.headers.get('x-role') === 'editor',
       }),
     }
     const [entry] = collectPages(routes)
     expect(await entry!.guard(req({'x-role': 'admin'}))).toBe(true)
-    expect(await entry!.guard(req({'x-role': 'user'}))).toBe(true)
+    expect(await entry!.guard(req({'x-role': 'editor'}))).toBe(true)
     expect(await entry!.guard(req({'x-role': 'guest'}))).toBe(false)
   })
 })

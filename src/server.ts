@@ -1,9 +1,12 @@
 import 'src/build.ts'
+import {DATABASE_PATH, openDatabase} from 'src/db/database.ts'
 import {safe} from 'src/routes/common/defineRoutes.ts'
 import type {PageEntry} from 'src/routes/common/pageConfig.ts'
 import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {cssResponse, svgResponse} from 'src/routes/common/responses.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
+
+;(await openDatabase(Bun.env.dbPath || DATABASE_PATH)).close()
 
 const pagesByJsPathname = new Map<string, PageEntry>(
   pageEntries.map((page) => [page.jsPathname, page])

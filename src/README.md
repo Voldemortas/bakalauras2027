@@ -11,6 +11,8 @@ perduodami per `globalThis.params` skriptą.
 
 - `server.ts` — `Bun` serveris: maršrutų prijungimas, `/client/:file` apsauga tuo pačiu
   `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
+- `db/database.ts` — `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
+  `foreign_keys` ir pritaiko trūkstamas migracijas.
 - `build.ts` — pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
@@ -48,6 +50,15 @@ perduodami per `globalThis.params` skriptą.
    failą patikrina to puslapio `guard(req)`; jei jis nepraleidžia, grąžinamas 404.
 3. HTML inline skriptas importuoja tik to puslapio `/client/<jsPathname>.js`, perskaito
    `globalThis.params` ir atvaizduoja komponentą į `#root`.
+
+## Duomenų bazė
+
+Paleidžiant serverį sukuriama (jei jos nėra) ir atnaujinama `out-db/database.db`
+(kelią galima pakeisti per `Bun.env.dbPath`). Migracijos yra `/migrations` kataloge,
+numeruojamos iš eilės (`001_initial.sql`, `002_….sql`), o pritaikyta versija saugoma
+`PRAGMA user_version`. Visos trūkstamos migracijos vykdomos vienoje transakcijoje, tad
+klaidos atveju duomenų bazė nepasikeičia. Kol kas sesijos ir įkėlimas duomenų bazės
+nenaudoja.
 
 ## Komandos
 
