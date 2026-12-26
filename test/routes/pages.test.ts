@@ -1,7 +1,22 @@
-import {describe, expect, test} from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
 import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
-import {createSession} from 'src/routes/login/auth.ts'
+import * as auth from 'src/routes/login/auth.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
+import {mockSessions} from 'test/routes/login/mockSessions.ts'
+
+beforeEach(() => {
+  mockSessions({token: 'admin'})
+})
+
+afterEach(() => mock.restore())
 
 function req(cookie?: string): Request {
   return {headers: new Headers(cookie ? {cookie} : {})} as unknown as Request
@@ -53,8 +68,7 @@ describe('pages and routes', () => {
 
   test('guards upload page', async () => {
     expect((await call(routes['/upload'])).status).toBe(404)
-    const token = createSession('admin')
-    const authed = await call(routes['/upload'], req(`session=${token}`))
+    const authed = await call(routes['/upload'], req('session=token'))
     expect(authed.status).toBe(200)
     expect(await authed.text()).toContain(
       "import Page from '/client/upload.js'"
@@ -62,6 +76,11 @@ describe('pages and routes', () => {
   })
 
   test('login GET renders login page and POST handles login', async () => {
+    spyOn(auth, 'findUser').mockReturnValue({
+      username: 'admin',
+      passwordHash: await Bun.password.hash('admin', 'argon2id'),
+    })
+    const createSession = spyOn(auth, 'createSession').mockReturnValue('token')
     const methods = routes['/login'] as Record<string, unknown>
     const form = new FormData()
     form.set('username', 'admin')
@@ -72,6 +91,7 @@ describe('pages and routes', () => {
     )
     expect(post.status).toBe(303)
     expect(post.headers.get('location')).toBe('/upload')
+    expect(createSession).toHaveBeenCalledWith('admin')
 
     const get = await call(methods.GET)
     const html = await get.text()
@@ -81,8 +101,7 @@ describe('pages and routes', () => {
 
   test('/logout clears session and redirects to /login', async () => {
     const methods = routes['/logout'] as Record<string, unknown>
-    const token = createSession('admin')
-    const authed = req(`session=${token}`)
+    const authed = req('session=token')
     expect((await call(routes['/upload'], authed)).status).toBe(200)
 
     for (const handler of [methods.GET, methods.POST]) {

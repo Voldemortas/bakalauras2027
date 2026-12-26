@@ -1,4 +1,5 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
+import {openDatabase} from 'src/db/database.ts'
 
 const PORT = 4599
 const BASE = `http://localhost:${PORT}`
@@ -28,6 +29,11 @@ beforeAll(async () => {
     stderr: 'ignore',
   })
   await waitForServer()
+  const db = await openDatabase(dbPath)
+  db.query(
+    "INSERT INTO users (username, password_hash, role) VALUES ('admin', ?, 'admin')"
+  ).run(await Bun.password.hash('admin', 'argon2id'))
+  db.close()
 }, 15000)
 
 afterAll(async () => {

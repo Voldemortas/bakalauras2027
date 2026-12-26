@@ -1,20 +1,49 @@
-import {describe, expect, test} from 'bun:test'
+import {afterAll, beforeAll, describe, expect, test} from 'bun:test'
 import {
   clearSessionCookie,
   createSession,
   extendSession,
+  findUser,
   getSessionFromRequest,
   getSessionToken,
+  removeExpiredSessions,
   removeSession,
   sessionCookie,
   validateSession,
 } from 'src/routes/login/auth.ts'
+import {useTestDatabase} from 'test/db/testDatabase.ts'
+
+let database: Awaited<ReturnType<typeof useTestDatabase>>
+
+beforeAll(async () => {
+  database = await useTestDatabase()
+})
+
+afterAll(() => database.cleanup())
 
 function req(cookie?: string): Request {
   return {headers: new Headers(cookie ? {cookie} : {})} as unknown as Request
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+function sessionRows() {
+  return database.db
+    .query<{token_hash: string; expires_at: number}, []>(
+      'SELECT token_hash, expires_at FROM sessions'
+    )
+    .all()
+}
+
 describe('auth sessions', () => {
+  test('findUser returns the stored password hash', async () => {
+    const {username, passwordHash} = findUser('editor')!
+
+    expect(username).toBe('editor')
+    expect(await Bun.password.verify('pass', passwordHash)).toBe(true)
+    expect(findUser('nobody')).toBeNull()
+  })
+
   test('createSession + validateSession returns user info', () => {
     const token = createSession('admin')
     expect(validateSession(token)).toEqual({username: 'admin', role: 'admin'})
@@ -24,24 +53,54 @@ describe('auth sessions', () => {
     expect(validateSession('nope')).toBeNull()
   })
 
-  test('validateSession removes expired session', () => {
+  test('validateSession rejects an expired session without writing', () => {
+    database.db.run('DELETE FROM sessions')
     const token = createSession('admin')
     const realNow = Date.now
     Date.now = () => realNow() + 8 * 24 * 60 * 60 * 1000
     try {
       expect(validateSession(token)).toBeNull()
-      // removed after expiry
-      Date.now = realNow
-      // recreated map entry is gone; validating again still null
-      expect(validateSession(token)).toBeNull()
     } finally {
       Date.now = realNow
     }
+    expect(sessionRows()).toHaveLength(1)
   })
 
-  test('validateSession returns null when user no longer exists', () => {
-    const token = createSession('ghost')
+  test('deleting a user ends their sessions', () => {
+    database.db.run(
+      "INSERT INTO users (username, password_hash, role) VALUES ('gone', 'h', 'editor')"
+    )
+    const token = createSession('gone')
+    database.db.run("DELETE FROM users WHERE username = 'gone'")
+
     expect(validateSession(token)).toBeNull()
+  })
+
+  test('stores only the token hash, valid for a week', () => {
+    database.db.run('DELETE FROM sessions')
+    const before = Date.now()
+    const token = createSession('admin')
+
+    const rows = sessionRows()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.token_hash).toBe(
+      new Bun.CryptoHasher('sha256').update(token).digest('hex')
+    )
+    expect(JSON.stringify(rows)).not.toContain(token)
+    expect(rows[0]!.expires_at - before).toBeGreaterThanOrEqual(WEEK_MS)
+    expect(rows[0]!.expires_at - Date.now()).toBeLessThanOrEqual(WEEK_MS)
+  })
+
+  test.each([
+    ['creating a session', () => createSession('admin'), 1],
+    ['removing expired sessions', () => removeExpiredSessions(), 0],
+  ])('%s deletes expired sessions', (_, act, left) => {
+    database.db.run('DELETE FROM sessions')
+    database.db.run("INSERT INTO sessions VALUES ('old', 'admin', 1)")
+
+    act()
+
+    expect(sessionRows()).toHaveLength(left)
   })
 
   test('removeSession removes session', () => {
@@ -49,6 +108,19 @@ describe('auth sessions', () => {
     expect(validateSession(token)).not.toBeNull()
     removeSession(token)
     expect(validateSession(token)).toBeNull()
+  })
+
+  test('a user can be logged in on several devices', () => {
+    const laptop = createSession('editor')
+    const phone = createSession('editor')
+
+    expect(validateSession(laptop)).not.toBeNull()
+    expect(validateSession(phone)).not.toBeNull()
+
+    removeSession(laptop)
+
+    expect(validateSession(laptop)).toBeNull()
+    expect(validateSession(phone)).not.toBeNull()
   })
 
   test('extendSession extends active session', () => {
