@@ -1,12 +1,16 @@
 import 'src/build.ts'
+import {setDatabase} from 'src/db/connection.ts'
 import {DATABASE_PATH, openDatabase} from 'src/db/database.ts'
 import {safe} from 'src/routes/common/defineRoutes.ts'
 import type {PageEntry} from 'src/routes/common/pageConfig.ts'
 import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {cssResponse, svgResponse} from 'src/routes/common/responses.ts'
+import {removeExpiredSessions} from 'src/routes/login/auth.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
 
-;(await openDatabase(Bun.env.dbPath || DATABASE_PATH)).close()
+const db = await openDatabase(Bun.env.dbPath || DATABASE_PATH)
+setDatabase(db)
+removeExpiredSessions()
 
 const pagesByJsPathname = new Map<string, PageEntry>(
   pageEntries.map((page) => [page.jsPathname, page])

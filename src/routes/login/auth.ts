@@ -1,3 +1,5 @@
+import {getDatabase} from 'src/db/connection.ts'
+
 export const SESSION_COOKIE = 'session'
 
 export function sessionCookie(token: string): string {
@@ -9,34 +11,8 @@ export function clearSessionCookie(): string {
 }
 
 type Role = 'admin' | 'editor'
-type User = {name: string; passwordHash: string; role: Role}
-type Session = {
-  tokenHash: string
-  username: string
-  expiresAt: number
-  createdAt: number
-}
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-export const USERS: User[] = [
-  {
-    name: 'admin',
-    passwordHash:
-      // admin
-      '$argon2id$v=19$m=65536,t=2,p=1$220ATEf9iGRzyV2+HFazWNJluQt5OXw/S5NzxUpRn+o$8E67DVdosYnu7TBnI8oGf+EiXFSkExa+OoBC0pHHOJQ',
-    role: 'admin',
-  },
-  {
-    name: 'editor',
-    passwordHash:
-      // pass
-      '$argon2id$v=19$m=65536,t=2,p=1$KexmljgO5M7YZBN4BVbKUVdzn5UwCaVo6wqRomnuP+Q$3+HuiLbFHAsMiE42AQgKXJW/QkfdBxgvg2pci5lGH+8',
-    role: 'editor',
-  },
-]
-
-const sessions = new Map<string, Session>()
 
 function hashToken(token: string): string {
   return new Bun.CryptoHasher('sha256').update(token).digest('hex')
@@ -54,47 +30,53 @@ function parseCookies(req: Request): Record<string, string> {
   return out
 }
 
+export function findUser(username: string) {
+  return getDatabase()
+    .query<{username: string; passwordHash: string}, [string]>(
+      'SELECT username, password_hash AS passwordHash FROM users WHERE username = ?'
+    )
+    .get(username)
+}
+
+export function removeExpiredSessions(): void {
+  getDatabase()
+    .query('DELETE FROM sessions WHERE expires_at <= ?')
+    .run(Date.now())
+}
+
 export function createSession(username: string): string {
+  removeExpiredSessions()
   const token = crypto.randomUUID()
-  const tokenHash = hashToken(token)
-  sessions.set(tokenHash, {
-    tokenHash,
-    username,
-    createdAt: Date.now(),
-    expiresAt: Date.now() + WEEK_MS,
-  })
+  getDatabase()
+    .query(
+      'INSERT INTO sessions (token_hash, username, expires_at) VALUES (?, ?, ?)'
+    )
+    .run(hashToken(token), username, Date.now() + WEEK_MS)
   return token
 }
 
 export function validateSession(
   token: string
 ): {username: string; role: Role} | null {
-  const tokenHash = hashToken(token)
-  const session = sessions.get(tokenHash)
-  if (!session) return null
-  if (session.expiresAt <= Date.now()) {
-    sessions.delete(tokenHash)
-    return null
-  }
-  const user = USERS.find((u) => u.name === session.username)
-  if (!user) return null
-  return {username: user.name, role: user.role}
+  return getDatabase()
+    .query<{username: string; role: Role}, [string, number]>(
+      'SELECT username, role FROM sessions JOIN users USING (username) WHERE token_hash = ? AND expires_at > ?'
+    )
+    .get(hashToken(token), Date.now())
 }
 
 export function removeSession(token: string): void {
-  sessions.delete(hashToken(token))
+  getDatabase()
+    .query('DELETE FROM sessions WHERE token_hash = ?')
+    .run(hashToken(token))
 }
 
 export function extendSession(token: string): boolean {
-  const tokenHash = hashToken(token)
-  const session = sessions.get(tokenHash)
-  if (!session) return false
-  if (session.expiresAt <= Date.now()) {
-    sessions.delete(tokenHash)
-    return false
-  }
-  session.expiresAt = Date.now() + WEEK_MS
-  return true
+  removeExpiredSessions()
+  const {changes} = getDatabase()
+    .query('UPDATE sessions SET expires_at = ? WHERE token_hash = ?')
+    .run(Date.now() + WEEK_MS, hashToken(token))
+  return changes > 0
 }
 
 export function getSessionToken(req: Request): string | undefined {
