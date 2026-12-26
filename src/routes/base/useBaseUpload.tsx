@@ -8,11 +8,13 @@ import {
 } from 'react'
 import {
   findRegions,
+  findShapes,
   isSvgUrl,
   parseRegex,
   parseSvg,
   type ParsedSvg,
-  type Region,
+  type RegionInfo,
+  type RegionOutline,
   type ViewBox,
 } from './parseBaseSvg.ts'
 import type {CalibrationPoint, Point} from './calibration.ts'
@@ -21,6 +23,8 @@ export const SVG_URL_DELAY_MS = 300
 
 type LoadedSvg = {url: string; svg: ParsedSvg | null; failed: boolean}
 type StoredPoints = {url: string; points: CalibrationPoint[]}
+type StoredNames = {url: string; names: ReadonlyMap<string, string>}
+type ReviewedRegion = RegionInfo & {sourceName: string}
 
 export type SvgStatus =
   | 'empty'
@@ -44,7 +48,10 @@ type BaseUploadContextValue = {
   setPattern: (next: string) => void
   svgStatus: SvgStatus
   isPatternInvalid: boolean
-  regions: Region[]
+  regions: ReviewedRegion[]
+  shapes: RegionOutline[]
+  editedNames: ReadonlyMap<string, string>
+  setRegionName: (code: string, name: string) => void
   viewBox: ViewBox | null
   isPreviewBroken: boolean
   setPreviewBroken: (broken: boolean) => void
@@ -96,6 +103,10 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const [loaded, setLoaded] = useState<LoadedSvg | null>(null)
   const [stored, setStored] = useState<StoredPoints>({url: '', points: []})
   const lastPointId = useRef(0)
+  const [renamed, setRenamed] = useState<StoredNames>({
+    url: '',
+    names: new Map(),
+  })
   const [brokenUrl, setBrokenUrl] = useState('')
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
@@ -124,7 +135,16 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const svgStatus = statusOf(typedUrl, url, loaded)
   const regex = pattern ? parseRegex(pattern) : null
   const svg = svgStatus === 'ready' ? loaded!.svg! : null
-  const regions = svg && regex ? findRegions(svg.paths, regex) : []
+  const editedNames =
+    renamed.url === typedUrl ? renamed.names : new Map<string, string>()
+  const regions = (svg && regex ? findRegions(svg.paths, regex) : []).map(
+    ({code, name}) => ({
+      code,
+      name: editedNames.get(code)?.trim() || name,
+      sourceName: name,
+    })
+  )
+  const shapes = svg && regex ? findShapes(svg.paths, regex) : []
   const points = stored.url === typedUrl ? stored.points : []
 
   const changePoints = (
@@ -147,6 +167,15 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const removePoint = (id: number) =>
     changePoints((all) => all.filter((point) => point.id !== id))
 
+  const setRegionName = (code: string, name: string) =>
+    setRenamed((previous) => ({
+      url: typedUrl,
+      names: new Map(previous.url === typedUrl ? previous.names : []).set(
+        code,
+        name
+      ),
+    }))
+
   return (
     <BaseUploadContext.Provider
       value={{
@@ -161,6 +190,9 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
         svgStatus,
         isPatternInvalid: pattern !== '' && !regex,
         regions,
+        shapes,
+        editedNames,
+        setRegionName,
         viewBox: svg?.viewBox ?? null,
         isPreviewBroken: svg !== null && brokenUrl === typedUrl,
         setPreviewBroken: (broken) => setBrokenUrl(broken ? typedUrl : ''),

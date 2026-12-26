@@ -38,6 +38,7 @@
   --inverse-surface: light-dark(#2e312d, #e1e3dd);
   --inverse-on-surface: light-dark(#eff1eb, #2e312d);
   --inverse-primary: light-dark(#a1d494, #3b6934);
+  --inverse-tertiary: light-dark(#ffb0cc, #60233e);
 
   --font-display: 'Newsreader', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
