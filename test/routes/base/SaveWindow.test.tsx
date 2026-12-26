@@ -56,6 +56,12 @@ const problems = () =>
   )
 const alert = () => container.querySelector('[role="alert"]')?.textContent
 
+function warnsOnLeave() {
+  const event = new Event('beforeunload', {cancelable: true})
+  window.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
 async function chooseSource(name = 'Lietuva') {
   await type(field('SVG nuoroda'), URL_A)
   await act(async () => {
@@ -260,5 +266,41 @@ describe('SaveWindow', () => {
     expect(alert()).toBe(message)
     expect(button('Išsaugoti').disabled).toBe(false)
     expect(window.location.assign).not.toHaveBeenCalled()
+  })
+
+  test('does not warn about leaving an untouched page', () => {
+    expect(warnsOnLeave()).toBe(false)
+  })
+
+  test.each(['SVG nuoroda', 'Pavadinimas', 'Regionų šablonas'])(
+    'warns about leaving once "%s" is filled in',
+    async (label) => {
+      await type(field(label), 'a')
+      expect(warnsOnLeave()).toBe(true)
+
+      await type(field(label), '')
+      expect(warnsOnLeave()).toBe(false)
+    }
+  )
+
+  test('does not warn when leaving after a successful save', async () => {
+    let warned: boolean | undefined
+    spyOn(window.location, 'assign').mockImplementation(() => {
+      warned = warnsOnLeave()
+    })
+    await complete()
+    expect(warnsOnLeave()).toBe(true)
+
+    await click('Išsaugoti')
+
+    expect(warned).toBe(false)
+  })
+
+  test('keeps warning when saving fails', async () => {
+    respond = async () => new Response('', {status: 500})
+    await complete()
+    await click('Išsaugoti')
+
+    expect(warnsOnLeave()).toBe(true)
   })
 })
