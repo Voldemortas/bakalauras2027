@@ -42,7 +42,10 @@ perduodami per `globalThis.params` skriptą.
 - `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
 - `routes/base/` — žemėlapių pagrindų kūrimo puslapis `/base/new` (tik `admin`, kitiems 404).
   Langai perjungiami ta pačia juosta kaip `/upload` (`common/StepBar.tsx`, stiliai
-  `styles/main.css`). Kol kas veikia tik šaltinio langas: SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
+  `styles/main.css`). Kol kas veikia šaltinio, kalibravimo ir
+  peržiūros langai (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
+  pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
+  puslapį neįterpiamas). Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
   serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id.
   Būsena laikoma bendrame kontekste (`useBaseUpload.tsx`), duomenų bazė dar nekeičiama.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
