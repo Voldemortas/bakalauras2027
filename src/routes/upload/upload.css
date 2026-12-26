@@ -79,53 +79,12 @@
   color: var(--error);
 }
 
-.upload__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--gutter-md);
-  padding: 12px var(--gutter-lg);
-  background: var(--surface-container-low);
-  border-bottom: var(--hairline);
-}
-
-.upload__title {
-  padding-right: var(--gutter-md);
-  border-right: var(--hairline);
-  font-size: var(--font-size-headline-md);
-  line-height: var(--line-height-headline-md);
-}
-
-.upload__nav {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gutter-md);
-}
-
-.upload__steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.upload__pager {
-  display: flex;
-  gap: var(--gutter-sm);
-}
-
-.upload-button[aria-current='step'],
 .upload-button--primary {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
 }
 
-.upload-button[aria-current='step']:hover,
 .upload-button--primary:hover:not(:disabled) {
   background: var(--primary-container);
   color: var(--on-primary-container);

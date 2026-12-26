@@ -1,0 +1,52 @@
+import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
+import {CalibrationWindow} from './CalibrationWindow.tsx'
+import {ReviewWindow} from './ReviewWindow.tsx'
+import {SaveWindow} from './SaveWindow.tsx'
+import {SourceWindow} from './SourceWindow.tsx'
+import {
+  BaseUploadProvider,
+  useBaseUpload,
+  type BaseWindow,
+} from './useBaseUpload.tsx'
+
+const WINDOWS: Step<BaseWindow>[] = [
+  {id: 'source', label: 'Šaltinis'},
+  {id: 'calibration', label: 'Kalibravimas'},
+  {id: 'review', label: 'Peržiūra'},
+  {id: 'save', label: 'Išsaugojimas'},
+]
+
+function BaseWindowView() {
+  const {currentWindow} = useBaseUpload()
+
+  if (currentWindow === 'source') return <SourceWindow />
+  if (currentWindow === 'calibration') return <CalibrationWindow />
+  if (currentWindow === 'review') return <ReviewWindow />
+  return <SaveWindow />
+}
+
+function BaseWizard() {
+  const {currentWindow, setCurrentWindow} = useBaseUpload()
+
+  return (
+    <main className="base">
+      <StepBar
+        title="Naujas žemėlapio pagrindas"
+        steps={WINDOWS}
+        current={currentWindow}
+        onSelect={setCurrentWindow}
+      />
+      <div className="base__window">
+        <BaseWindowView />
+      </div>
+    </main>
+  )
+}
+
+export default function BaseNew() {
+  return (
+    <BaseUploadProvider>
+      <BaseWizard />
+    </BaseUploadProvider>
+  )
+}
