@@ -40,6 +40,11 @@ perduodami per `globalThis.params` skriptą.
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
 - `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
+- `routes/base/` — žemėlapių pagrindų kūrimo puslapis `/base/new` (tik `admin`, kitiems 404).
+  Langai perjungiami ta pačia juosta kaip `/upload` (`common/StepBar.tsx`, stiliai
+  `styles/main.css`). Kol kas veikia tik šaltinio langas: SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
+  serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id.
+  Būsena laikoma bendrame kontekste (`useBaseUpload.tsx`), duomenų bazė dar nekeičiama.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.
