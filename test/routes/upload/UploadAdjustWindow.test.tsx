@@ -1,6 +1,15 @@
-import {beforeEach, describe, expect, test} from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
 import {act} from 'react'
-import {createRoot} from 'react-dom/client'
+import {createRoot, type Root} from 'react-dom/client'
+import * as useZoomModule from 'src/routes/common/useZoom.ts'
 import {UploadAdjustWindow} from 'src/routes/upload/UploadAdjustWindow.tsx'
 import {UploadProvider} from 'src/routes/upload/useUpload.tsx'
 
@@ -13,15 +22,75 @@ function setInput(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', {bubbles: true}))
 }
 
+let zoom: ReturnType<typeof useZoomModule.useZoom>
+
+function mockUseZoom() {
+  zoom = {
+    zoom: 1,
+    viewportRef: {current: null},
+    canZoomIn: true,
+    canZoomOut: true,
+    zoomIn: mock(() => {}),
+    zoomOut: mock(() => {}),
+    resetZoom: mock(() => {}),
+  }
+  spyOn(useZoomModule, 'useZoom').mockImplementation(() => zoom)
+}
+
+let roots: Root[] = []
+
+function mount(container: Element) {
+  const root = createRoot(container)
+  roots.push(root)
+  return root
+}
+
 describe('UploadAdjustWindow', () => {
   beforeEach(() => {
     localStorage.clear()
+    mockUseZoom()
+  })
+
+  afterEach(async () => {
+    await act(async () => roots.forEach((root) => root.unmount()))
+    roots = []
+    mock.restore()
+  })
+
+  test('uses the zoom for its map and controls', async () => {
+    zoom.zoom = 2
+    const container = document.createElement('div')
+    const root = mount(container)
+    await act(async () => {
+      root.render(
+        <UploadProvider>
+          <UploadAdjustWindow />
+        </UploadProvider>
+      )
+    })
+    const map = container.querySelector<HTMLImageElement>(
+      'img[alt="Bazinis žemėlapis"]'
+    )!
+
+    for (const text of ['+', '-', '100%']) {
+      await act(async () => {
+        Array.from(container.querySelectorAll('button'))
+          .find((b) => b.textContent === text)!
+          .click()
+      })
+    }
+
+    expect(map.parentElement?.style.width).toBe('200%')
+    expect(zoom.zoomIn).toHaveBeenCalledTimes(1)
+    expect(zoom.zoomOut).toHaveBeenCalledTimes(1)
+    expect(zoom.resetZoom).toHaveBeenCalledTimes(1)
+    expect(zoom.viewportRef.current?.contains(map)).toBe(true)
   })
 
   test('default help open and escape non-escape key', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
-    const root = createRoot(container)
+    const root = mount(container)
 
     await act(async () => {
       root.render(
@@ -45,7 +114,7 @@ describe('UploadAdjustWindow', () => {
 
     const container = document.createElement('div')
     document.body.appendChild(container)
-    const root = createRoot(container)
+    const root = mount(container)
 
     await act(async () => {
       root.render(
@@ -142,26 +211,6 @@ describe('UploadAdjustWindow', () => {
     await act(async () => {
       reset?.click()
     })
-
-    const minus = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent === '-'
-    )
-    const plus = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent === '+'
-    )
-    const hundred = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent === '100%'
-    )
-    await act(async () => {
-      minus?.click()
-    })
-    await act(async () => {
-      plus?.click()
-    })
-    await act(async () => {
-      hundred?.click()
-    })
-    expect(container.textContent).toContain('100%')
 
     const getNumberInput = (label: string) =>
       Array.from(container.querySelectorAll('label'))

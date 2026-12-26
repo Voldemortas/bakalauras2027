@@ -1,6 +1,7 @@
 export type Step<Id extends string> = {
   id: Id
   label: string
+  disabled?: boolean
 }
 
 export function StepBar<Id extends string>({
@@ -29,6 +30,7 @@ export function StepBar<Id extends string>({
                 className="step-bar__button"
                 type="button"
                 onClick={() => onSelect(step.id)}
+                disabled={step.disabled}
                 aria-current={step.id === current ? 'step' : undefined}
               >
                 {index + 1}. {step.label}
@@ -41,7 +43,7 @@ export function StepBar<Id extends string>({
             className="step-bar__button"
             type="button"
             onClick={() => previous && onSelect(previous.id)}
-            disabled={!previous}
+            disabled={!previous || previous.disabled}
           >
             Atgal
           </button>
@@ -49,7 +51,7 @@ export function StepBar<Id extends string>({
             className="step-bar__button step-bar__button--primary"
             type="button"
             onClick={() => next && onSelect(next.id)}
-            disabled={!next}
+            disabled={!next || next.disabled}
           >
             Pirmyn
           </button>

@@ -3,7 +3,7 @@ import {
   findRegions,
   isSvgUrl,
   parseRegex,
-  parseSvgPaths,
+  parseSvg,
 } from 'src/routes/base/parseBaseSvg.ts'
 
 const svg = (body: string) =>
@@ -43,12 +43,11 @@ describe('parseRegex', () => {
   })
 })
 
-describe('parseSvgPaths', () => {
+describe('parseSvg', () => {
   test('returns ids and names of nested paths', () => {
     expect(
-      parseSvgPaths(
-        svg('<g><path id="a" data-name="A"/></g><path/><rect id="r"/>')
-      )
+      parseSvg(svg('<g><path id="a" data-name="A"/></g><path/><rect id="r"/>'))
+        ?.paths
     ).toEqual([
       {id: 'a', name: 'A'},
       {id: '', name: ''},
@@ -56,13 +55,51 @@ describe('parseSvgPaths', () => {
   })
 
   test('rejects anything that is not a well formed svg', () => {
-    expect(parseSvgPaths('not xml')).toBeNull()
-    expect(parseSvgPaths('<html></html>')).toBeNull()
-    expect(parseSvgPaths('<svg><path></svg>')).toBeNull()
-    expect(parseSvgPaths('<svg><path id="a"/></svg>')).toBeNull()
+    expect(parseSvg('not xml')).toBeNull()
+    expect(parseSvg('<html></html>')).toBeNull()
+    expect(parseSvg('<svg><path></svg>')).toBeNull()
+    expect(parseSvg('<svg><path id="a"/></svg>')).toBeNull()
     expect(
-      parseSvgPaths('<svg xmlns="http://example.com"><path id="a"/></svg>')
+      parseSvg('<svg xmlns="http://example.com"><path id="a"/></svg>')
     ).toBeNull()
+  })
+})
+
+describe('parseSvg viewBox', () => {
+  const viewBoxOf = (attributes: string) =>
+    parseSvg(`<svg xmlns="http://www.w3.org/2000/svg" ${attributes}/>`)?.viewBox
+
+  test('reads the viewBox, preferring it over width and height', () => {
+    expect(viewBoxOf('viewBox=" -10, 5 200 100.5 " width="1"')).toEqual({
+      x: -10,
+      y: 5,
+      width: 200,
+      height: 100.5,
+    })
+  })
+
+  test('falls back to unitless or pixel width and height', () => {
+    expect(viewBoxOf('width="300px" height="150"')).toEqual({
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 150,
+    })
+  })
+
+  test('is null when the size cannot be known', () => {
+    for (const attributes of [
+      '',
+      'width="100%" height="100%"',
+      'width="10mm" height="10mm"',
+      'width="10"',
+      'width="0" height="10"',
+      'viewBox="0 0 10"',
+      'viewBox="0 0 -10 10"',
+      'viewBox="a b c d"',
+    ]) {
+      expect(viewBoxOf(attributes)).toBeNull()
+    }
   })
 })
 
