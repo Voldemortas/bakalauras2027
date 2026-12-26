@@ -1,4 +1,12 @@
-import {beforeEach, describe, expect, mock, test} from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  mock,
+  test,
+} from 'bun:test'
 import {act} from 'react'
 import {createRoot} from 'react-dom/client'
 import {PreviewWindow} from 'src/routes/upload/PreviewWindow.tsx'
@@ -20,6 +28,10 @@ async function flush() {
 describe('PreviewWindow', () => {
   beforeEach(() => {
     window.localStorage.clear()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
   })
 
   test('renders preview with legend, stripes and image toggle', async () => {
@@ -114,7 +126,6 @@ describe('PreviewWindow', () => {
     const originalCreateObjectURL = URL.createObjectURL
     const originalRevokeObjectURL = URL.revokeObjectURL
     const originalOpen = window.open
-    const originalSetTimeout = globalThis.setTimeout
     let openedUrl = ''
     let revokedUrl = ''
     URL.createObjectURL = mock(
@@ -127,10 +138,7 @@ describe('PreviewWindow', () => {
       openedUrl = String(url)
       return null
     }) as unknown as typeof window.open
-    globalThis.setTimeout = ((fn: TimerHandler) => {
-      ;(fn as () => void)()
-      return 0 as unknown as ReturnType<typeof setTimeout>
-    }) as unknown as typeof setTimeout
+    jest.useFakeTimers()
 
     const exportBtn = Array.from(container.querySelectorAll('button')).find(
       (b) => b.textContent?.includes('Eksportuoti SVG')
@@ -139,6 +147,8 @@ describe('PreviewWindow', () => {
       exportBtn.click()
     })
     expect(openedUrl).toBe('blob:svg')
+    expect(revokedUrl).toBe('')
+    jest.advanceTimersByTime(1000)
     expect(revokedUrl).toBe('blob:svg')
 
     // export with image hidden (covers showImage false branch)
@@ -152,7 +162,6 @@ describe('PreviewWindow', () => {
     URL.createObjectURL = originalCreateObjectURL
     URL.revokeObjectURL = originalRevokeObjectURL
     window.open = originalOpen
-    globalThis.setTimeout = originalSetTimeout
     globalThis.fetch = originalFetch
   })
 
@@ -248,10 +257,7 @@ describe('PreviewWindow', () => {
       opened = String(url)
       return null
     }) as unknown as typeof window.open
-    globalThis.setTimeout = ((fn: TimerHandler) => {
-      ;(fn as () => void)()
-      return 0 as unknown as ReturnType<typeof setTimeout>
-    }) as unknown as typeof setTimeout
+    jest.useFakeTimers()
 
     const container = document.createElement('div')
     document.body.appendChild(container)

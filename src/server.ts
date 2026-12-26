@@ -29,6 +29,9 @@ const server = Bun.serve({
     '/styles/main.css': {
       GET: () => cssResponse('src/styles/main.css'),
     },
+    '/base/base.css': {
+      GET: () => cssResponse('src/routes/base/base.css'),
+    },
     '/login/login.css': {
       GET: () => cssResponse('src/routes/login/login.css'),
     },
