@@ -1,5 +1,8 @@
-export type SvgPath = {id: string; name: string}
-export type Region = {code: string; name: string}
+export type FillRule = 'nonzero' | 'evenodd'
+type PathGeometry = {d: string; transform: string; fillRule?: FillRule}
+export type SvgPath = PathGeometry & {id: string; name: string}
+export type RegionOutline = PathGeometry & {code: string}
+export type RegionInfo = {code: string; name: string}
 export type ViewBox = {x: number; y: number; width: number; height: number}
 export type ParsedSvg = {paths: SvgPath[]; viewBox: ViewBox | null}
 
@@ -44,6 +47,31 @@ function parseViewBox(svg: Element): ViewBox | null {
   ])
 }
 
+const NOT_DRAWN_IN_PLACE =
+  'defs, clipPath, mask, pattern, symbol, marker, svg svg'
+
+function transformsOf(element: Element): string {
+  const transforms: string[] = []
+  for (
+    let node: Element | null = element;
+    node && node.localName !== 'svg';
+    node = node.parentElement
+  ) {
+    transforms.unshift(node.getAttribute('transform') ?? '')
+  }
+  return transforms.filter(Boolean).join(' ')
+}
+
+function fillRuleOf(element: Element): FillRule | undefined {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const styled = /(?:^|;)\s*fill-rule\s*:\s*([a-z]+)/.exec(
+      node.getAttribute('style') ?? ''
+    )?.[1]
+    const rule = styled ?? node.getAttribute('fill-rule')
+    if (rule === 'nonzero' || rule === 'evenodd') return rule
+  }
+}
+
 export function parseSvg(text: string): ParsedSvg | null {
   const document = new DOMParser().parseFromString(text, 'image/svg+xml')
   if (
@@ -57,15 +85,29 @@ export function parseSvg(text: string): ParsedSvg | null {
     paths: Array.from(document.querySelectorAll('path'), (path) => ({
       id: path.getAttribute('id') ?? '',
       name: path.getAttribute('data-name') ?? '',
+      d: path.closest(NOT_DRAWN_IN_PLACE) ? '' : (path.getAttribute('d') ?? ''),
+      transform: transformsOf(path),
+      fillRule: fillRuleOf(path),
     })),
     viewBox: parseViewBox(document.documentElement),
   }
 }
 
-export function findRegions(paths: SvgPath[], regex: RegExp): Region[] {
+function codeOf(id: string, regex: RegExp) {
+  return id.match(regex)?.[1]
+}
+
+export function findShapes(paths: SvgPath[], regex: RegExp): RegionOutline[] {
+  return paths.flatMap(({id, d, transform, fillRule}) => {
+    const code = codeOf(id, regex)
+    return code && d ? [{code, d, transform, fillRule}] : []
+  })
+}
+
+export function findRegions(paths: SvgPath[], regex: RegExp): RegionInfo[] {
   const names = new Map<string, string>()
   for (const {id, name} of paths) {
-    const code = id.match(regex)?.[1]
+    const code = codeOf(id, regex)
     if (code) names.set(code, names.get(code) || name.trim())
   }
   return Array.from(names, ([code, name]) => ({code, name: name || code}))
