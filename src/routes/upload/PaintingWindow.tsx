@@ -183,7 +183,7 @@ export function PaintingWindow() {
     const active = mode === m
     return (
       <button
-        className="upload-button"
+        className="button"
         type="button"
         aria-pressed={active}
         onClick={() => {
@@ -206,7 +206,7 @@ export function PaintingWindow() {
 
   return (
     <section className="upload-panel" aria-label="Dažymas">
-      <h2 className="upload-heading">Dažymas</h2>
+      <h2 className="heading">Dažymas</h2>
       {error ? (
         <p className="upload-text upload-text--alert" role="alert">
           {error}
@@ -221,7 +221,7 @@ export function PaintingWindow() {
           <label className="upload-label upload-paint__label">
             Legenda
             <select
-              className="upload-select upload-paint__select"
+              className="input upload-paint__select"
               value={selectedLegendValueId}
               onChange={(e) => setSelectedLegendValueId(e.target.value)}
             >
@@ -243,14 +243,14 @@ export function PaintingWindow() {
           ) : null}
           <div className="upload-paint__modes">
             <button
-              className="upload-button"
+              className="button"
               type="button"
               onClick={() => setAll(true)}
             >
               Pažymėti visus
             </button>
             <button
-              className="upload-button"
+              className="button"
               type="button"
               onClick={() => setAll(false)}
             >

@@ -125,7 +125,7 @@ export function NameLegendWindow() {
       {SPECIAL_CHARS.map((char) => (
         <button
           key={char.label + char.title}
-          className="upload-button upload-legend__char"
+          className="button upload-legend__char"
           type="button"
           title={char.title}
           onMouseDown={(e) => e.preventDefault()}
@@ -143,7 +143,7 @@ export function NameLegendWindow() {
 
   const valuesBlock = (
     <>
-      <h3 className="upload-subheading">Legendos reikšmės</h3>
+      <h3 className="subheading">Legendos reikšmės</h3>
       {hasDuplicateLabels ? (
         <p className="upload-text upload-text--alert" role="alert">
           Legendos reikšmės turi būti unikalios.
@@ -167,10 +167,10 @@ export function NameLegendWindow() {
                 updateValue(value.id, {label: e.target.value})
               }}
               placeholder="Legendos reikšmė"
-              className="upload-input upload-input--phonetic upload-legend__value-input"
+              className="input input--phonetic upload-legend__value-input"
             />
             <button
-              className="upload-button upload-legend__remove"
+              className="button upload-legend__remove"
               type="button"
               onClick={() => removeValue(value.id)}
             >
@@ -180,7 +180,7 @@ export function NameLegendWindow() {
         ))}
       </ul>
       <button
-        className="upload-button upload-button--primary upload-legend__add"
+        className="button button--primary upload-legend__add"
         type="button"
         onClick={addValue}
       >
@@ -198,11 +198,7 @@ export function NameLegendWindow() {
           const height = Math.max(Math.abs(points[1]!.y - points[0]!.y), 0.01)
           return (
             <div>
-              <button
-                className="upload-button"
-                type="button"
-                onClick={resetPoints}
-              >
+              <button className="button" type="button" onClick={resetPoints}>
                 Atstatyti taškus
               </button>
               <svg
@@ -232,11 +228,11 @@ export function NameLegendWindow() {
 
   return (
     <section className="upload-panel" aria-label="Pavadinimas ir legenda">
-      <h2 className="upload-heading">Pavadinimas ir legenda</h2>
+      <h2 className="heading">Pavadinimas ir legenda</h2>
 
       {points.length === 2 ? null : (
         <div className="upload-card">
-          <h3 className="upload-subheading">Legendos sritis</h3>
+          <h3 className="subheading">Legendos sritis</h3>
           <p className="upload-text">
             Pažymėk 2 priešingus kampus legendos srityje paveikslėlyje.
           </p>
@@ -302,7 +298,7 @@ export function NameLegendWindow() {
               activeInputRef.current = e.currentTarget
               setData({...data, mapName: e.target.value})
             }}
-            className="upload-input upload-input--phonetic"
+            className="input input--phonetic"
           />
         </label>
       </div>
@@ -310,7 +306,7 @@ export function NameLegendWindow() {
       {points.length === 2 ? (
         <div className="upload-legend__columns">
           <div className="upload-card">
-            <h3 className="upload-subheading">Legendos sritis</h3>
+            <h3 className="subheading">Legendos sritis</h3>
             {selectedArea}
           </div>
           <div className="upload-card">{valuesBlock}</div>

@@ -41,7 +41,7 @@ export function PreviewWindow() {
 
   return (
     <section className="upload-panel" aria-label="Peržiūra">
-      <h2 className="upload-heading">Peržiūra</h2>
+      <h2 className="heading">Peržiūra</h2>
       {error ? (
         <p className="upload-text upload-text--alert" role="alert">
           {error}
@@ -73,7 +73,7 @@ export function PreviewWindow() {
         </label>
         <div>
           <button
-            className="upload-button upload-button--primary"
+            className="button button--primary"
             type="button"
             onClick={() => {
               const legendX = LEGEND_X
