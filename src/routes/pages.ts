@@ -1,3 +1,4 @@
+import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
 import {collectPages} from 'src/routes/common/pageConfig.ts'
@@ -21,6 +22,9 @@ export const routes = defineRoutes({
       css: ['/common/zoom.css', '/base/base.css'],
     }),
     POST: handleBasePost,
+  },
+  '/base/:id': {
+    DELETE: handleBaseDelete,
   },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {
