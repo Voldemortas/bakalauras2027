@@ -1,6 +1,7 @@
 import {describe, expect, test} from 'bun:test'
 import {
   findRegions,
+  findShapes,
   isSvgUrl,
   parseRegex,
   parseSvg,
@@ -49,9 +50,65 @@ describe('parseSvg', () => {
       parseSvg(svg('<g><path id="a" data-name="A"/></g><path/><rect id="r"/>'))
         ?.paths
     ).toEqual([
-      {id: 'a', name: 'A'},
-      {id: '', name: ''},
+      {id: 'a', name: 'A', d: '', transform: ''},
+      {id: '', name: '', d: '', transform: ''},
     ])
+  })
+
+  test('returns the outline of a path with all of its transforms', () => {
+    expect(
+      parseSvg(
+        svg(
+          '<g transform="translate(1 2)"><g><g transform="scale(2)">' +
+            '<path id="a" d="M0 0h1" transform="rotate(3)"/></g></g></g>'
+        )
+      )?.paths[0]
+    ).toEqual({
+      id: 'a',
+      name: '',
+      d: 'M0 0h1',
+      transform: 'translate(1 2) scale(2) rotate(3)',
+    })
+  })
+
+  test('reads the fill rule of a path, also an inherited one', () => {
+    const ruleOf = (body: string) => parseSvg(svg(body))?.paths[0]?.fillRule
+
+    expect(ruleOf('<path fill-rule="evenodd"/>')).toBe('evenodd')
+    expect(ruleOf('<path style="fill:red; fill-rule: evenodd"/>')).toBe(
+      'evenodd'
+    )
+    expect(ruleOf('<g fill-rule="evenodd"><g><path/></g></g>')).toBe('evenodd')
+    expect(
+      ruleOf('<path fill-rule="evenodd" style="fill-rule:nonzero"/>')
+    ).toBe('nonzero')
+    expect(
+      ruleOf('<g fill-rule="evenodd"><path fill-rule="inherit"/></g>')
+    ).toBe('evenodd')
+    expect(ruleOf('<path/>')).toBeUndefined()
+  })
+
+  test('has no outline for paths inside a nested svg', () => {
+    expect(
+      parseSvg(svg('<svg x="5"><g><path id="a" d="M0 0"/></g></svg>'))?.paths[0]
+        ?.d
+    ).toBe('')
+  })
+
+  test('has no outline for paths which are never drawn', () => {
+    for (const tag of [
+      'defs',
+      'clipPath',
+      'mask',
+      'pattern',
+      'symbol',
+      'marker',
+    ]) {
+      expect(
+        parseSvg(svg(`<${tag}><g><path id="a" d="M0 0"/></g></${tag}>`))
+          ?.paths[0]?.d
+      ).toBe('')
+    }
   })
 
   test('rejects anything that is not a well formed svg', () => {
@@ -103,6 +160,34 @@ describe('parseSvg viewBox', () => {
   })
 })
 
+const path = (id: string, name = '', d = '') => ({
+  id,
+  name,
+  d,
+  transform: '',
+})
+
+describe('findShapes', () => {
+  test('returns every drawn path of a region with its code, in svg order', () => {
+    expect(
+      findShapes(
+        [
+          path('kp-1', '', 'M1'),
+          path('river', '', 'M2'),
+          path('kp-2', '', 'M3'),
+          path('kp-1', '', 'M4'),
+          path('kp-3'),
+        ],
+        /kp-(\d+)/
+      )
+    ).toEqual([
+      {code: '1', d: 'M1', transform: ''},
+      {code: '2', d: 'M3', transform: ''},
+      {code: '1', d: 'M4', transform: ''},
+    ])
+  })
+})
+
 describe('findRegions', () => {
   const regex = /kp-region-(\d+\w*)/
 
@@ -110,9 +195,9 @@ describe('findRegions', () => {
     expect(
       findRegions(
         [
-          {id: 'kp-region-1', name: ' Pirmas '},
-          {id: 'kp-region-2a', name: ''},
-          {id: 'river', name: 'Nemunas'},
+          path('kp-region-1', ' Pirmas '),
+          path('kp-region-2a'),
+          path('river', 'Nemunas'),
         ],
         regex
       )
@@ -126,9 +211,9 @@ describe('findRegions', () => {
     expect(
       findRegions(
         [
-          {id: 'kp-region-1', name: ''},
-          {id: 'x-kp-region-1', name: 'Vardas'},
-          {id: 'y-kp-region-1', name: 'Kitas'},
+          path('kp-region-1'),
+          path('x-kp-region-1', 'Vardas'),
+          path('y-kp-region-1', 'Kitas'),
         ],
         regex
       )
@@ -136,7 +221,7 @@ describe('findRegions', () => {
   })
 
   test('ignores matches without a captured code', () => {
-    const paths = [{id: 'kp-region-1', name: ''}]
+    const paths = [path('kp-region-1')]
     expect(findRegions(paths, /kp-region/)).toEqual([])
     expect(findRegions(paths, /kp-(x*)region/)).toEqual([])
   })

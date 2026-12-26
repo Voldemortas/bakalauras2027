@@ -84,3 +84,111 @@
   min-width: 2ch;
   font-family: var(--font-mono);
 }
+
+.base-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+}
+
+.base-review__help-text,
+.base-review__count,
+.base-review__empty {
+  margin: 0;
+}
+
+.base-review__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+}
+
+.base-review__map {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gutter-sm);
+}
+
+.base-review__map .workspace__canvas {
+  width: 100%;
+  min-height: 0;
+  max-height: 45vh;
+}
+
+.base-review__canvas {
+  display: block;
+  margin-inline: auto;
+}
+
+.base-review__region {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.base-review__region--hovered {
+  fill: var(--tertiary);
+  fill-opacity: 0.7;
+}
+
+.base-review__region--selected {
+  fill: var(--on-tertiary-container);
+  fill-opacity: 0.7;
+}
+
+.base-review__code-button {
+  padding: 2px var(--gutter-sm);
+  background: none;
+  color: inherit;
+  border: var(--hairline);
+  border-radius: var(--radius-xs);
+  font: inherit;
+}
+
+.base-review__code-button:hover {
+  background: var(--tertiary);
+  color: var(--inverse-tertiary);
+}
+
+.base-review__code-button[aria-pressed='true'] {
+  background: var(--on-tertiary-container);
+  color: var(--tertiary-container);
+}
+
+.base-review__input {
+  scroll-margin-block: 48px;
+}
+
+.base-review__scroll {
+  max-height: 35vh;
+  overflow-y: auto;
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.base-review__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.base-review__heading,
+.base-review__code,
+.base-review__cell {
+  padding: var(--gutter-xs) var(--gutter-sm);
+  border-bottom: var(--hairline);
+  text-align: left;
+}
+
+.base-review__heading {
+  position: sticky;
+  top: 0;
+  background: var(--surface-container);
+}
+
+.base-review__code {
+  width: 1%;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-regular);
+}
