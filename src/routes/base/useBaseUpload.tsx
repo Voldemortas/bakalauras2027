@@ -117,6 +117,7 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const [isPublished, setPublished] = useState(true)
   const [isSaving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const isSaved = useRef(false)
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
 
@@ -140,6 +141,18 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
     void load()
     return () => controller.abort()
   }, [url])
+
+  const hasUnsavedChanges =
+    svgUrl !== '' || name !== '' || pattern !== '' || !isPublished
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!isSaved.current) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [hasUnsavedChanges])
 
   const svgStatus = statusOf(typedUrl, url, loaded)
   const regex = pattern ? parseRegex(pattern) : null
@@ -210,6 +223,7 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
         errors?: string[]
       }
       if (response.ok && result.id) {
+        isSaved.current = true
         window.location.assign(`/base/${result.id}`)
         return
       }
