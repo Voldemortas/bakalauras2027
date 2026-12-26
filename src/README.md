@@ -13,6 +13,8 @@ perduodami per `globalThis.params` skriptą.
   `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
 - `db/database.ts` — `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
   `foreign_keys` ir pritaiko trūkstamas migracijas.
+- `db/id.ts` — `createBase58Id` (8 simbolių base58) ir `insertWithId`, kuris pasikartojus id
+  bando dar kartą.
 - `db/connection.ts` — `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
   jungtis. Ji laikoma `globalThis`, kad po
   `bun --hot` perkrovimo būtų uždaryta ankstesnė.
@@ -42,12 +44,17 @@ perduodami per `globalThis.params` skriptą.
 - `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
 - `routes/base/` — žemėlapių pagrindų kūrimo puslapis `/base/new` (tik `admin`, kitiems 404).
   Langai perjungiami ta pačia juosta kaip `/upload` (`common/StepBar.tsx`, stiliai
-  `styles/main.css`). Kol kas veikia šaltinio, kalibravimo ir
-  peržiūros langai (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
+  `styles/main.css`). Veikia šaltinio, kalibravimo,
+  peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
-  puslapį neįterpiamas). Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
+  puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
   serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id.
-  Būsena laikoma bendrame kontekste (`useBaseUpload.tsx`), duomenų bazė dar nekeičiama.
+  Būsena laikoma bendrame kontekste (`useBaseUpload.tsx`). Išsaugojimo lange rodoma
+  santrauka ir pasirenkama, ar pagrindas paskelbtas; kol ko nors trūksta, išsaugoti
+  negalima, o saugant langų keisti negalima. `POST /base/new` (`saveBase.ts`, tik `admin`) patikrina duomenis tomis pačiomis
+  taisyklėmis (`baseDraft.ts`) ir vienoje transakcijoje įrašo pagrindą su regionais
+  (`createBase.ts`). Išsaugojus naršyklė nukreipiama į
+  `/base/:id` (peržiūros puslapio dar nėra).
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.
@@ -71,7 +78,7 @@ numeruojamos iš eilės (`001_initial.sql`, `002_….sql`), o pritaikyta versija
 `PRAGMA user_version`. Visos trūkstamos migracijos vykdomos vienoje transakcijoje, tad
 klaidos atveju duomenų bazė nepasikeičia. Migracijų metu `foreign_keys` išjungiami, kad
 perkuriant lentelę nedingtų susiję įrašai; prieš įrašant pakeitimus visos nuorodos
-patikrinamos su `PRAGMA foreign_key_check`. Kol kas įkėlimas duomenų bazės nenaudoja.
+patikrinamos su `PRAGMA foreign_key_check`. Kol kas `/upload` duomenų bazės nenaudoja.
 
 ### Prisijungimas
 

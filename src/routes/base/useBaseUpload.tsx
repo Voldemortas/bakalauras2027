@@ -17,6 +17,7 @@ import {
   type RegionOutline,
   type ViewBox,
 } from './parseBaseSvg.ts'
+import type {BaseDraft} from './baseDraft.ts'
 import type {CalibrationPoint, Point} from './calibration.ts'
 
 export const SVG_URL_DELAY_MS = 300
@@ -59,6 +60,11 @@ type BaseUploadContextValue = {
   addPoint: (point: Point) => number
   setPointLabel: (id: number, label: string) => void
   removePoint: (id: number) => void
+  draft: BaseDraft
+  setPublished: (published: boolean) => void
+  save: () => Promise<void>
+  isSaving: boolean
+  saveError: string
 }
 
 const BaseUploadContext = createContext<BaseUploadContextValue | undefined>(
@@ -108,6 +114,9 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
     names: new Map(),
   })
   const [brokenUrl, setBrokenUrl] = useState('')
+  const [isPublished, setPublished] = useState(true)
+  const [isSaving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
 
@@ -176,6 +185,41 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
       ),
     }))
 
+  const draft: BaseDraft = {
+    name,
+    svgUrl: typedUrl,
+    isPublished,
+    regions: regions.map(({code, name}) => ({code, name})),
+    points: points.map(({label, x, y}) => ({label, x, y})),
+  }
+
+  const draftKey = JSON.stringify(draft)
+  useEffect(() => setSaveError(''), [draftKey])
+
+  const save = async () => {
+    setSaving(true)
+    setSaveError('')
+    try {
+      const response = await fetch('/base/new', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(draft),
+      })
+      const result = (await response.json().catch(() => ({}))) as {
+        id?: string
+        errors?: string[]
+      }
+      if (response.ok && result.id) {
+        window.location.assign(`/base/${result.id}`)
+        return
+      }
+      setSaveError(['Nepavyko išsaugoti.', ...(result.errors ?? [])].join(' '))
+    } catch {
+      setSaveError('Nepavyko išsaugoti.')
+    }
+    setSaving(false)
+  }
+
   return (
     <BaseUploadContext.Provider
       value={{
@@ -200,6 +244,11 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
         addPoint,
         setPointLabel,
         removePoint,
+        draft,
+        setPublished,
+        save,
+        isSaving,
+        saveError,
       }}
     >
       {children}

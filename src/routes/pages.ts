@@ -1,3 +1,4 @@
+import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
 import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
@@ -19,6 +20,7 @@ export const routes = defineRoutes({
       guard: hasRole('admin'),
       css: ['/common/zoom.css', '/base/base.css'],
     }),
+    POST: handleBasePost,
   },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {
