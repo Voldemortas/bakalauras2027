@@ -26,6 +26,7 @@ type LoadedSvg = {url: string; svg: ParsedSvg | null; failed: boolean}
 type StoredPoints = {url: string; points: CalibrationPoint[]}
 type StoredNames = {url: string; names: ReadonlyMap<string, string>}
 type ReviewedRegion = RegionInfo & {sourceName: string}
+export type SavedBase = Omit<BaseDraft, 'isPublished'>
 
 export type SvgStatus =
   | 'empty'
@@ -101,14 +102,28 @@ function statusOf(
   return loaded.svg ? 'ready' : 'invalid-svg'
 }
 
-export function BaseUploadProvider({children}: {children: ReactNode}) {
-  const [currentWindow, setCurrentWindow] = useState<BaseWindow>('source')
-  const [svgUrl, setSvgUrl] = useState('')
+export function BaseUploadProvider({
+  children,
+  saved,
+}: {
+  children: ReactNode
+  saved?: SavedBase
+}) {
+  const [currentWindow, setCurrentWindow] = useState<BaseWindow>(
+    saved ? 'calibration' : 'source'
+  )
+  const [svgUrl, setSvgUrl] = useState(saved?.svgUrl ?? '')
   const [name, setName] = useState('')
   const [pattern, setPattern] = useState('')
   const [loaded, setLoaded] = useState<LoadedSvg | null>(null)
-  const [stored, setStored] = useState<StoredPoints>({url: '', points: []})
-  const lastPointId = useRef(0)
+  const [stored, setStored] = useState<StoredPoints>(() => ({
+    url: saved?.svgUrl ?? '',
+    points: (saved?.points ?? []).map((point, index) => ({
+      ...point,
+      id: index + 1,
+    })),
+  }))
+  const lastPointId = useRef(stored.points.length)
   const [renamed, setRenamed] = useState<StoredNames>({
     url: '',
     names: new Map(),
@@ -143,7 +158,7 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   }, [url])
 
   const hasUnsavedChanges =
-    svgUrl !== '' || name !== '' || pattern !== '' || !isPublished
+    !saved && (svgUrl !== '' || name !== '' || pattern !== '' || !isPublished)
 
   useEffect(() => {
     if (!hasUnsavedChanges) return
@@ -159,13 +174,13 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const svg = svgStatus === 'ready' ? loaded!.svg! : null
   const editedNames =
     renamed.url === typedUrl ? renamed.names : new Map<string, string>()
-  const regions = (svg && regex ? findRegions(svg.paths, regex) : []).map(
-    ({code, name}) => ({
-      code,
-      name: editedNames.get(code)?.trim() || name,
-      sourceName: name,
-    })
-  )
+  const sourceRegions =
+    saved?.regions ?? (svg && regex ? findRegions(svg.paths, regex) : [])
+  const regions = sourceRegions.map(({code, name}) => ({
+    code,
+    name: editedNames.get(code)?.trim() || name,
+    sourceName: name,
+  }))
   const shapes = svg && regex ? findShapes(svg.paths, regex) : []
   const points = stored.url === typedUrl ? stored.points : []
 

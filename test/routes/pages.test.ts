@@ -27,7 +27,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(5)
+    expect(pageEntries).toHaveLength(6)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -53,6 +53,11 @@ describe('pages and routes', () => {
         {
           component: 'src/routes/base/BaseNew.tsx',
           jsPathname: 'basenew',
+          guard: expect.any(Function),
+        },
+        {
+          component: 'src/routes/base/BaseEdit.tsx',
+          jsPathname: 'baseedit',
           guard: expect.any(Function),
         },
       ])

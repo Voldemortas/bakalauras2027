@@ -1,3 +1,4 @@
+import {baseEditParams} from 'src/routes/base/baseEditParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
@@ -22,6 +23,13 @@ export const routes = defineRoutes({
       css: ['/common/zoom.css', '/base/base.css'],
     }),
     POST: handleBasePost,
+  },
+  '/base/:id/edit': {
+    GET: renderReact('src/routes/base/BaseEdit.tsx', {
+      guard: hasRole('admin'),
+      params: baseEditParams,
+      css: ['/common/zoom.css', '/base/base.css'],
+    }),
   },
   '/base/:id': {
     DELETE: handleBaseDelete,
