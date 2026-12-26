@@ -70,32 +70,6 @@
   gap: 10px;
 }
 
-.upload-adjust__zoom {
-  display: flex;
-  align-items: center;
-  gap: var(--gutter-xs);
-  padding: var(--gutter-xs);
-  background: var(--surface-container-lowest);
-  border: var(--hairline);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.upload-adjust__zoom-button {
-  min-width: 32px;
-  height: 32px;
-  border: none;
-  font-family: var(--font-mono);
-}
-
-.upload-adjust__zoom-value {
-  min-width: 48px;
-  text-align: center;
-  color: var(--on-surface-variant);
-  font-size: var(--font-size-label-md);
-}
-
 .upload-adjust__label--wide {
   grid-column: span 2;
 }

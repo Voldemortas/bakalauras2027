@@ -12,12 +12,12 @@ export const routes = defineRoutes({
   }),
   '/upload': renderReact('src/routes/upload/Upload.tsx', {
     guard: isLoggedIn,
-    css: ['/upload/upload.css'],
+    css: ['/common/zoom.css', '/upload/upload.css'],
   }),
   '/base/new': {
     GET: renderReact('src/routes/base/BaseNew.tsx', {
       guard: hasRole('admin'),
-      css: ['/base/base.css'],
+      css: ['/common/zoom.css', '/base/base.css'],
     }),
   },
   '/login': {

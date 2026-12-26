@@ -1,6 +1,8 @@
-import {useState} from 'react'
+import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
+import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {useBaseUpload, type SvgStatus} from './useBaseUpload.tsx'
+import {zoomedSize} from './zoomedSize.ts'
 
 const SVG_ERRORS: Partial<Record<SvgStatus, string>> = {
   'invalid-url': 'Neteisinga nuoroda.',
@@ -20,10 +22,14 @@ export function SourceWindow() {
     svgStatus,
     isPatternInvalid,
     regions,
+    viewBox,
+    isPreviewBroken,
+    setPreviewBroken,
   } = useBaseUpload()
 
-  const [brokenUrl, setBrokenUrl] = useState('')
+  const {viewportRef, ...zoomControls} = useZoom()
   const url = svgUrl.trim()
+  const hasPreview = !['empty', 'typing', 'invalid-url'].includes(svgStatus)
   const svgError = SVG_ERRORS[svgStatus]
   const hasNoMatches =
     svgStatus === 'ready' &&
@@ -35,6 +41,8 @@ export function SourceWindow() {
     <Workspace
       label="Šaltinis"
       title="Šaltinis"
+      controls={hasPreview ? <ZoomControls {...zoomControls} /> : null}
+      canvasRef={viewportRef}
       rail={
         <>
           <details className="workspace__details base-source__hint" open>
@@ -74,7 +82,14 @@ export function SourceWindow() {
             </p>
           ) : null}
 
-          {svgStatus === 'ready' && brokenUrl === url ? (
+          {svgStatus === 'ready' && !viewBox ? (
+            <p className="base-source__error" role="alert">
+              SVG neturi viewBox (arba width ir height pikseliais), todėl jo
+              kalibruoti negalima.
+            </p>
+          ) : null}
+
+          {isPreviewBroken ? (
             <p className="base-source__error" role="alert">
               Naršyklė negali parodyti šio SVG. Patikrink, ar serveris jį
               pateikia kaip image/svg+xml.
@@ -127,14 +142,15 @@ export function SourceWindow() {
         </>
       }
     >
-      {!['empty', 'typing', 'invalid-url'].includes(svgStatus) ? (
+      {hasPreview ? (
         <img
           className="base-source__preview"
           key={url}
           src={url}
+          style={zoomedSize(zoomControls.zoom)}
           alt="SVG peržiūra"
-          onError={() => setBrokenUrl(url)}
-          onLoad={() => setBrokenUrl('')}
+          onError={() => setPreviewBroken(true)}
+          onLoad={() => setPreviewBroken(false)}
         />
       ) : null}
     </Workspace>

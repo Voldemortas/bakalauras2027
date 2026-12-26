@@ -20,27 +20,27 @@ function BaseWindowView() {
   const {currentWindow} = useBaseUpload()
 
   if (currentWindow === 'source') return <SourceWindow />
+  if (currentWindow === 'calibration') return <CalibrationWindow />
   return (
     <div className="base__window">
-      {currentWindow === 'calibration' ? (
-        <CalibrationWindow />
-      ) : currentWindow === 'review' ? (
-        <ReviewWindow />
-      ) : (
-        <SaveWindow />
-      )}
+      {currentWindow === 'review' ? <ReviewWindow /> : <SaveWindow />}
     </div>
   )
 }
 
 function BaseWizard() {
-  const {currentWindow, setCurrentWindow} = useBaseUpload()
+  const {currentWindow, setCurrentWindow, viewBox, isPreviewBroken} =
+    useBaseUpload()
+  const steps = WINDOWS.map((step) => ({
+    ...step,
+    disabled: step.id !== 'source' && (!viewBox || isPreviewBroken),
+  }))
 
   return (
     <main className="base">
       <StepBar
         title="Naujas žemėlapio pagrindas"
-        steps={WINDOWS}
+        steps={steps}
         current={currentWindow}
         onSelect={setCurrentWindow}
       />

@@ -1,14 +1,11 @@
 import {useEffect, useState} from 'react'
+import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
+import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {updateTransformFromPoints} from './alignment.ts'
 import {useUpload} from './useUpload.tsx'
 
 import {MAP_H, MAP_W} from './mapConstants.ts'
-const MIN_ZOOM = 0.2
-const MAX_ZOOM = 10
-const ZOOM_STEP = 0.2
-const DEFAULT_ZOOM = 1
-
 const HELP_OPEN_KEY = 'upload-help-open'
 
 function readHelpOpen(): boolean {
@@ -20,7 +17,8 @@ export function UploadAdjustWindow() {
   const [activePointId, setActivePointId] = useState<string>(
     data.alignmentPoints[0]?.id ?? ''
   )
-  const [zoom, setZoom] = useState(DEFAULT_ZOOM)
+  const {viewportRef, ...zoomControls} = useZoom()
+  const {zoom} = zoomControls
   const [helpOpen, setHelpOpen] = useState<boolean>(readHelpOpen)
 
   useEffect(() => {
@@ -43,34 +41,8 @@ export function UploadAdjustWindow() {
     <Workspace
       label="Įkėlimas ir derinimas"
       title="Įkėlimas ir derinimas"
-      controls={
-        <div className="upload-adjust__zoom">
-          <button
-            className="button upload-adjust__zoom-button"
-            type="button"
-            onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))}
-          >
-            -
-          </button>
-          <button
-            className="button upload-adjust__zoom-button"
-            type="button"
-            onClick={() => setZoom(DEFAULT_ZOOM)}
-          >
-            100%
-          </button>
-          <button
-            className="button upload-adjust__zoom-button"
-            type="button"
-            onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))}
-          >
-            +
-          </button>
-          <span className="upload-adjust__zoom-value">
-            {Math.round(zoom * 100)}%
-          </span>
-        </div>
-      }
+      controls={<ZoomControls {...zoomControls} />}
+      canvasRef={viewportRef}
       rail={
         <>
           <details

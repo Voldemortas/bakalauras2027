@@ -157,6 +157,11 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(uploadCss.status).toBe(200)
   expect(uploadCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
+  expect(html).toContain('<link rel="stylesheet" href="/common/zoom.css" />')
+  const zoomCss = await fetch(`${BASE}/common/zoom.css`)
+  expect(zoomCss.status).toBe(200)
+  expect(zoomCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
+
   const script = await fetch(`${BASE}/client/upload.js`, {headers: {cookie}})
   expect(script.status).toBe(200)
   expect(script.headers.get('Content-Type')).toBe(

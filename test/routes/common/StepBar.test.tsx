@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, mock, test} from 'bun:test'
 import {act} from 'react'
 import {createRoot} from 'react-dom/client'
-import {StepBar} from 'src/routes/common/StepBar.tsx'
+import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 
 const STEPS = [
   {id: 'a', label: 'Pirmas'},
@@ -11,13 +11,17 @@ const STEPS = [
 
 const container = document.createElement('div')
 
-async function render(current: string, onSelect: (id: string) => void) {
+async function render(
+  current: string,
+  onSelect: (id: string) => void,
+  steps: Step<string>[] = STEPS
+) {
   const root = createRoot(container)
   await act(async () => {
     root.render(
       <StepBar
         title="Antraštė"
-        steps={STEPS}
+        steps={steps}
         current={current}
         onSelect={onSelect}
       />
@@ -66,6 +70,21 @@ describe('StepBar', () => {
     const last = await render('c', () => {})
     expect(button('Atgal').disabled).toBe(false)
     expect(button('Pirmyn').disabled).toBe(true)
+    await act(async () => last.unmount())
+  })
+
+  test('cannot open a disabled step', async () => {
+    const steps = STEPS.map((step) => ({...step, disabled: step.id === 'b'}))
+    const onSelect = mock((_id: string) => {})
+
+    const first = await render('a', onSelect, steps)
+    expect(button('2. Antras').disabled).toBe(true)
+    expect(button('Pirmyn').disabled).toBe(true)
+    await act(async () => first.unmount())
+
+    const last = await render('c', onSelect, steps)
+    expect(button('Atgal').disabled).toBe(true)
+    expect(button('3. Trečias').disabled).toBe(false)
     await act(async () => last.unmount())
   })
 })
