@@ -1,4 +1,5 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
+import {draft} from 'test/routes/base/draft.ts'
 
 const PORT = 4599
 const BASE = `http://localhost:${PORT}`
@@ -179,6 +180,16 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(baseScript.status).toBe(200)
   expect((await fetch(`${BASE}/base/new`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/basenew.js`)).status).toBe(404)
+
+  const body = JSON.stringify(draft)
+  const anonymous = await fetch(`${BASE}/base/new`, {method: 'POST', body})
+  expect(anonymous.status).toBe(404)
+  const saved = await fetch(`${BASE}/base/new`, {
+    method: 'POST',
+    headers: {cookie},
+    body,
+  })
+  expect(saved.status).toBe(201)
 
   const loginPage = await fetch(`${BASE}/login`, {headers: {cookie}})
   expect(loginPage.status).toBe(200)

@@ -29,11 +29,12 @@ function BaseWindowView() {
 }
 
 function BaseWizard() {
-  const {currentWindow, setCurrentWindow, viewBox, isPreviewBroken} =
+  const {currentWindow, setCurrentWindow, viewBox, isPreviewBroken, isSaving} =
     useBaseUpload()
   const steps = WINDOWS.map((step) => ({
     ...step,
-    disabled: step.id !== 'source' && (!viewBox || isPreviewBroken),
+    disabled:
+      isSaving || (step.id !== 'source' && (!viewBox || isPreviewBroken)),
   }))
 
   return (
