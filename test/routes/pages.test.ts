@@ -92,6 +92,7 @@ describe('pages and routes', () => {
     const html = await page.text()
     expect(html).toContain("import Page from '/client/basenew.js'")
     expect(html).toContain('<link rel="stylesheet" href="/base/base.css" />')
+    expect(html).toContain('<link rel="stylesheet" href="/common/zoom.css" />')
   })
 
   test('login GET renders login page and POST handles login', async () => {

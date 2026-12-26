@@ -17,10 +17,11 @@ import {
   SVG_URL_DELAY_MS,
   useBaseUpload,
 } from 'src/routes/base/useBaseUpload.tsx'
+import * as useZoomModule from 'src/routes/common/useZoom.ts'
 
 const URL_A = 'https://example.com/a.svg'
 const URL_B = 'https://example.com/b.svg'
-const SVG = `<svg xmlns="http://www.w3.org/2000/svg">
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
   <path id="kp-region-1" data-name="Pirmas"/>
   <path id="kp-region-1"/>
   <path id="kp-region-2"/>
@@ -63,7 +64,23 @@ const alerts = () =>
     (e) => e.textContent
   )
 
+let zoom: ReturnType<typeof useZoomModule.useZoom>
+
+function mockUseZoom() {
+  zoom = {
+    zoom: 1,
+    viewportRef: {current: null},
+    canZoomIn: true,
+    canZoomOut: true,
+    zoomIn: mock(() => {}),
+    zoomOut: mock(() => {}),
+    resetZoom: mock(() => {}),
+  }
+  spyOn(useZoomModule, 'useZoom').mockImplementation(() => zoom)
+}
+
 beforeEach(async () => {
+  mockUseZoom()
   jest.useFakeTimers()
   localStorage.clear()
   container = document.createElement('div')
@@ -89,6 +106,44 @@ describe('SourceWindow', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  test('keeps the fields in the side panel and the preview beside it', async () => {
+    respondWith(() => new Response(SVG))
+    await typeUrl(URL_A)
+
+    expect(container.querySelectorAll('.workspace__rail input')).toHaveLength(3)
+    expect(container.querySelector('.workspace__canvas img')).not.toBeNull()
+  })
+
+  test('sizes the preview by the zoom', async () => {
+    zoom.zoom = 2
+    respondWith(() => new Response(SVG))
+    await typeUrl(URL_A)
+
+    const {width, maxHeight} = container.querySelector('img')!.style
+    expect([width, maxHeight]).toEqual(['200%', '140vh'])
+  })
+
+  test('has zoom controls only while there is a preview', async () => {
+    respondWith(() => new Response(SVG))
+    const button = (text: string) =>
+      Array.from(container.querySelectorAll('button')).find(
+        (b) => b.textContent === text
+      )
+    expect(button('+')).toBeUndefined()
+
+    await typeUrl(URL_A)
+    for (const text of ['+', '-', '100%']) {
+      await act(async () => button(text)!.click())
+    }
+
+    expect(zoom.zoomIn).toHaveBeenCalledTimes(1)
+    expect(zoom.zoomOut).toHaveBeenCalledTimes(1)
+    expect(zoom.resetZoom).toHaveBeenCalledTimes(1)
+    expect(
+      zoom.viewportRef.current?.contains(container.querySelector('img'))
+    ).toBe(true)
+  })
+
   test('describes the expected svg path format', () => {
     const hint = container.querySelector('.base-source__hint')?.textContent
     expect(hint).toContain('<path id="region-12" data-name="Kaunas" />')
@@ -98,7 +153,7 @@ describe('SourceWindow', () => {
 
   test('suggests a pattern which matches the example', () => {
     const placeholder = container.querySelector<HTMLInputElement>(
-      '.base-source__input--code'
+      'input[spellcheck="false"]'
     )!.placeholder
 
     expect('region-12'.match(parseRegex(placeholder)!)?.[1]).toBe('12')
@@ -199,6 +254,25 @@ describe('SourceWindow', () => {
     await typeUrl(URL_A)
     await fire('load')
     expect(alerts()).toEqual([])
+  })
+
+  test('keeps the later steps closed for an svg the browser cannot show', async () => {
+    respondWith(() => new Response(SVG))
+    const disabledSteps = () =>
+      container.querySelectorAll('.step-bar__steps button:disabled').length
+    const fire = (type: string) =>
+      act(async () => {
+        container.querySelector('img')!.dispatchEvent(new Event(type))
+      })
+
+    await typeUrl(URL_A)
+    expect(disabledSteps()).toBe(0)
+
+    await fire('error')
+    expect(disabledSteps()).toBe(3)
+
+    await fire('load')
+    expect(disabledSteps()).toBe(0)
   })
 
   test('shows only the parse error for a broken invalid svg', async () => {

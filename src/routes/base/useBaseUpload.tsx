@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -9,14 +10,17 @@ import {
   findRegions,
   isSvgUrl,
   parseRegex,
-  parseSvgPaths,
+  parseSvg,
+  type ParsedSvg,
   type Region,
-  type SvgPath,
+  type ViewBox,
 } from './parseBaseSvg.ts'
+import type {CalibrationPoint, Point} from './calibration.ts'
 
 export const SVG_URL_DELAY_MS = 300
 
-type LoadedSvg = {url: string; paths: SvgPath[] | null; failed: boolean}
+type LoadedSvg = {url: string; svg: ParsedSvg | null; failed: boolean}
+type StoredPoints = {url: string; points: CalibrationPoint[]}
 
 export type SvgStatus =
   | 'empty'
@@ -41,6 +45,13 @@ type BaseUploadContextValue = {
   svgStatus: SvgStatus
   isPatternInvalid: boolean
   regions: Region[]
+  viewBox: ViewBox | null
+  isPreviewBroken: boolean
+  setPreviewBroken: (broken: boolean) => void
+  points: CalibrationPoint[]
+  addPoint: (point: Point) => number
+  setPointLabel: (id: number, label: string) => void
+  removePoint: (id: number) => void
 }
 
 const BaseUploadContext = createContext<BaseUploadContextValue | undefined>(
@@ -74,7 +85,7 @@ function statusOf(
   if (!isSvgUrl(url)) return 'invalid-url'
   if (loaded?.url !== url) return 'loading'
   if (loaded.failed) return 'failed'
-  return loaded.paths ? 'ready' : 'invalid-svg'
+  return loaded.svg ? 'ready' : 'invalid-svg'
 }
 
 export function BaseUploadProvider({children}: {children: ReactNode}) {
@@ -83,6 +94,9 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
   const [name, setName] = useState('')
   const [pattern, setPattern] = useState('')
   const [loaded, setLoaded] = useState<LoadedSvg | null>(null)
+  const [stored, setStored] = useState<StoredPoints>({url: '', points: []})
+  const lastPointId = useRef(0)
+  const [brokenUrl, setBrokenUrl] = useState('')
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
 
@@ -93,13 +107,13 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
       try {
         const response = await fetch(url, {signal: controller.signal})
         if (!response.ok) throw new Error(response.statusText)
-        const paths = parseSvgPaths(await response.text())
+        const svg = parseSvg(await response.text())
         if (!controller.signal.aborted) {
-          setLoaded({url, paths, failed: false})
+          setLoaded({url, svg, failed: false})
         }
       } catch {
         if (!controller.signal.aborted) {
-          setLoaded({url, paths: null, failed: true})
+          setLoaded({url, svg: null, failed: true})
         }
       }
     }
@@ -109,8 +123,29 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
 
   const svgStatus = statusOf(typedUrl, url, loaded)
   const regex = pattern ? parseRegex(pattern) : null
-  const regions =
-    svgStatus === 'ready' && regex ? findRegions(loaded!.paths!, regex) : []
+  const svg = svgStatus === 'ready' ? loaded!.svg! : null
+  const regions = svg && regex ? findRegions(svg.paths, regex) : []
+  const points = stored.url === typedUrl ? stored.points : []
+
+  const changePoints = (
+    change: (points: CalibrationPoint[]) => CalibrationPoint[]
+  ) =>
+    setStored((previous) => ({
+      url: typedUrl,
+      points: change(previous.url === typedUrl ? previous.points : []),
+    }))
+
+  const addPoint = (point: Point) => {
+    const id = ++lastPointId.current
+    changePoints((all) => [...all, {id, label: '', ...point}])
+    return id
+  }
+  const setPointLabel = (id: number, label: string) =>
+    changePoints((all) =>
+      all.map((point) => (point.id === id ? {...point, label} : point))
+    )
+  const removePoint = (id: number) =>
+    changePoints((all) => all.filter((point) => point.id !== id))
 
   return (
     <BaseUploadContext.Provider
@@ -126,6 +161,13 @@ export function BaseUploadProvider({children}: {children: ReactNode}) {
         svgStatus,
         isPatternInvalid: pattern !== '' && !regex,
         regions,
+        viewBox: svg?.viewBox ?? null,
+        isPreviewBroken: svg !== null && brokenUrl === typedUrl,
+        setPreviewBroken: (broken) => setBrokenUrl(broken ? typedUrl : ''),
+        points,
+        addPoint,
+        setPointLabel,
+        removePoint,
       }}
     >
       {children}
