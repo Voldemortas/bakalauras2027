@@ -27,7 +27,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(4)
+    expect(pageEntries).toHaveLength(5)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -48,6 +48,11 @@ describe('pages and routes', () => {
         {
           component: 'src/routes/login/Login.tsx',
           jsPathname: 'login',
+          guard: expect.any(Function),
+        },
+        {
+          component: 'src/routes/base/BaseNew.tsx',
+          jsPathname: 'basenew',
           guard: expect.any(Function),
         },
       ])
@@ -73,6 +78,20 @@ describe('pages and routes', () => {
     expect(await authed.text()).toContain(
       "import Page from '/client/upload.js'"
     )
+  })
+
+  test('serves the base creation page to admins only', async () => {
+    mockSessions({boss: 'admin', writer: 'editor'})
+    const methods = routes['/base/new'] as Record<string, unknown>
+
+    for (const request of [req(), req('session=writer')]) {
+      expect((await call(methods.GET, request)).status).toBe(404)
+    }
+    const page = await call(methods.GET, req('session=boss'))
+    expect(page.status).toBe(200)
+    const html = await page.text()
+    expect(html).toContain("import Page from '/client/basenew.js'")
+    expect(html).toContain('<link rel="stylesheet" href="/base/base.css" />')
   })
 
   test('login GET renders login page and POST handles login', async () => {

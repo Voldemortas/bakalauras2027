@@ -1,6 +1,6 @@
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
 import {collectPages} from 'src/routes/common/pageConfig.ts'
-import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
+import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
@@ -14,6 +14,12 @@ export const routes = defineRoutes({
     guard: isLoggedIn,
     css: ['/upload/upload.css'],
   }),
+  '/base/new': {
+    GET: renderReact('src/routes/base/BaseNew.tsx', {
+      guard: hasRole('admin'),
+      css: ['/base/base.css'],
+    }),
+  },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {
       css: ['/login/login.css'],
