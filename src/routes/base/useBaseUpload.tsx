@@ -9,6 +9,7 @@ import {
 import {
   findRegions,
   findShapes,
+  findShapesByCodes,
   isSvgUrl,
   parseRegex,
   parseSvg,
@@ -26,7 +27,7 @@ type LoadedSvg = {url: string; svg: ParsedSvg | null; failed: boolean}
 type StoredPoints = {url: string; points: CalibrationPoint[]}
 type StoredNames = {url: string; names: ReadonlyMap<string, string>}
 type ReviewedRegion = RegionInfo & {sourceName: string}
-export type SavedBase = Omit<BaseDraft, 'isPublished'>
+export type SavedBase = {id: string; base: BaseDraft; userMapCount: number}
 
 export type SvgStatus =
   | 'empty'
@@ -61,6 +62,10 @@ type BaseUploadContextValue = {
   addPoint: (point: Point) => number
   setPointLabel: (id: number, label: string) => void
   removePoint: (id: number) => void
+  isEditing: boolean
+  hasPointChanges: boolean
+  restorePoints: () => void
+  isSaved: boolean
   draft: BaseDraft
   setPublished: (published: boolean) => void
   save: () => Promise<void>
@@ -102,6 +107,10 @@ function statusOf(
   return loaded.svg ? 'ready' : 'invalid-svg'
 }
 
+function numbered(points: BaseDraft['points']): CalibrationPoint[] {
+  return points.map((point, index) => ({...point, id: index + 1}))
+}
+
 export function BaseUploadProvider({
   children,
   saved,
@@ -109,19 +118,17 @@ export function BaseUploadProvider({
   children: ReactNode
   saved?: SavedBase
 }) {
+  const [baseline, setBaseline] = useState(saved?.base)
   const [currentWindow, setCurrentWindow] = useState<BaseWindow>(
     saved ? 'calibration' : 'source'
   )
-  const [svgUrl, setSvgUrl] = useState(saved?.svgUrl ?? '')
-  const [name, setName] = useState('')
+  const [svgUrl, setSvgUrl] = useState(saved?.base.svgUrl ?? '')
+  const [name, setName] = useState(saved?.base.name ?? '')
   const [pattern, setPattern] = useState('')
   const [loaded, setLoaded] = useState<LoadedSvg | null>(null)
   const [stored, setStored] = useState<StoredPoints>(() => ({
-    url: saved?.svgUrl ?? '',
-    points: (saved?.points ?? []).map((point, index) => ({
-      ...point,
-      id: index + 1,
-    })),
+    url: saved?.base.svgUrl ?? '',
+    points: numbered(saved?.base.points ?? []),
   }))
   const lastPointId = useRef(stored.points.length)
   const [renamed, setRenamed] = useState<StoredNames>({
@@ -129,10 +136,11 @@ export function BaseUploadProvider({
     names: new Map(),
   })
   const [brokenUrl, setBrokenUrl] = useState('')
-  const [isPublished, setPublished] = useState(true)
+  const [isPublished, setPublished] = useState(saved?.base.isPublished ?? true)
   const [isSaving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const isSaved = useRef(false)
+  const [isSaved, setSaved] = useState(false)
+  const isLeavingSaved = useRef(false)
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
 
@@ -157,31 +165,28 @@ export function BaseUploadProvider({
     return () => controller.abort()
   }, [url])
 
-  const hasUnsavedChanges =
-    !saved && (svgUrl !== '' || name !== '' || pattern !== '' || !isPublished)
-
-  useEffect(() => {
-    if (!hasUnsavedChanges) return
-    const warn = (event: BeforeUnloadEvent) => {
-      if (!isSaved.current) event.preventDefault()
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [hasUnsavedChanges])
-
   const svgStatus = statusOf(typedUrl, url, loaded)
   const regex = pattern ? parseRegex(pattern) : null
   const svg = svgStatus === 'ready' ? loaded!.svg! : null
   const editedNames =
     renamed.url === typedUrl ? renamed.names : new Map<string, string>()
   const sourceRegions =
-    saved?.regions ?? (svg && regex ? findRegions(svg.paths, regex) : [])
+    baseline?.regions ?? (svg && regex ? findRegions(svg.paths, regex) : [])
   const regions = sourceRegions.map(({code, name}) => ({
     code,
     name: editedNames.get(code)?.trim() || name,
     sourceName: name,
   }))
-  const shapes = svg && regex ? findShapes(svg.paths, regex) : []
+  const shapes = !svg
+    ? []
+    : baseline
+      ? findShapesByCodes(
+          svg.paths,
+          baseline.regions.map(({code}) => code)
+        )
+      : regex
+        ? findShapes(svg.paths, regex)
+        : []
   const points = stored.url === typedUrl ? stored.points : []
 
   const changePoints = (
@@ -204,6 +209,14 @@ export function BaseUploadProvider({
   const removePoint = (id: number) =>
     changePoints((all) => all.filter((point) => point.id !== id))
 
+  const restorePoints = () => {
+    const restored = numbered(baseline?.points ?? []).map((point) => ({
+      ...point,
+      id: ++lastPointId.current,
+    }))
+    changePoints(() => restored)
+  }
+
   const setRegionName = (code: string, name: string) =>
     setRenamed((previous) => ({
       url: typedUrl,
@@ -222,14 +235,38 @@ export function BaseUploadProvider({
   }
 
   const draftKey = JSON.stringify(draft)
-  useEffect(() => setSaveError(''), [draftKey])
+  useEffect(() => {
+    setSaveError('')
+    setSaved(false)
+  }, [draftKey])
+
+  const hasPointChanges =
+    baseline !== undefined &&
+    JSON.stringify(draft.points) !== JSON.stringify(baseline.points)
+  const hasUnsavedChanges = baseline
+    ? draftKey !== JSON.stringify(baseline)
+    : svgUrl !== '' || name !== '' || pattern !== '' || !isPublished
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!isLeavingSaved.current) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [hasUnsavedChanges])
 
   const save = async () => {
+    if (saved?.userMapCount && hasPointChanges) {
+      const question = `Pakeisti kalibravimo taškai, o šį pagrindą naudojančių naudotojų žemėlapių yra: ${saved.userMapCount}. Ar tikrai išsaugoti?`
+      if (!window.confirm(question)) return
+    }
+    setSaved(false)
     setSaving(true)
     setSaveError('')
     try {
-      const response = await fetch('/base/new', {
-        method: 'POST',
+      const response = await fetch(saved ? `/base/${saved.id}` : '/base/new', {
+        method: saved ? 'PUT' : 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(draft),
       })
@@ -237,8 +274,14 @@ export function BaseUploadProvider({
         id?: string
         errors?: string[]
       }
+      if (response.ok && saved) {
+        setBaseline(draft)
+        setSaved(true)
+        setSaving(false)
+        return
+      }
       if (response.ok && result.id) {
-        isSaved.current = true
+        isLeavingSaved.current = true
         window.location.assign(`/base/${result.id}`)
         return
       }
@@ -273,6 +316,10 @@ export function BaseUploadProvider({
         addPoint,
         setPointLabel,
         removePoint,
+        isEditing: saved !== undefined,
+        hasPointChanges,
+        restorePoints,
+        isSaved,
         draft,
         setPublished,
         save,

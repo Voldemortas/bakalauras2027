@@ -40,12 +40,21 @@ describe('GET /base/:id/edit', () => {
   test('passes the saved base to the page', async () => {
     const id = createBase(draft)
     createBase({...draft, name: 'Latvija'})
+    database.db
+      .query(
+        `INSERT INTO user_maps (id, name, map_base, map_photo_url, transform, alignment_points, edited_at)
+         VALUES ('map', 'Map', ?, 'photo.png', '{}', '[]', 0)`
+      )
+      .run(id)
 
     const response = await get(id, 'admin')
 
     expect(response.status).toBe(200)
-    const {isPublished, ...base} = draft
-    expect(await paramsOf(response.clone())).toEqual({base})
+    expect(await paramsOf(response.clone())).toEqual({
+      id,
+      base: draft,
+      userMapCount: 1,
+    })
     const html = await response.text()
     expect(html).toContain("import Page from '/client/baseedit.js'")
     expect(html).toContain('<link rel="stylesheet" href="/base/base.css" />')

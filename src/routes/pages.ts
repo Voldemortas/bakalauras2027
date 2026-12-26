@@ -1,6 +1,7 @@
 import {baseEditParams} from 'src/routes/base/baseEditParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
+import {handleBasePut} from 'src/routes/base/updateBase.ts'
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
 import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
@@ -32,6 +33,7 @@ export const routes = defineRoutes({
     }),
   },
   '/base/:id': {
+    PUT: handleBasePut,
     DELETE: handleBaseDelete,
   },
   '/login': {

@@ -5,6 +5,7 @@ import {
   isSvgUrl,
   parseRegex,
   parseSvg,
+  findShapesByCodes,
 } from 'src/routes/base/parseBaseSvg.ts'
 
 const svg = (body: string) =>
@@ -224,5 +225,41 @@ describe('findRegions', () => {
     const paths = [path('kp-region-1')]
     expect(findRegions(paths, /kp-region/)).toEqual([])
     expect(findRegions(paths, /kp-(x*)region/)).toEqual([])
+  })
+})
+
+describe('findShapesByCodes', () => {
+  const path = (id: string) => ({id, name: '', d: 'M0 0z', transform: ''})
+  const codes = (ids: string[], wanted: string[]) =>
+    findShapesByCodes(ids.map(path), wanted).map(({code}) => code)
+
+  test('matches path ids which carry a saved code', () => {
+    expect(codes(['region-12', 'region-7'], ['12', '7'])).toEqual(['12', '7'])
+    expect(codes(['12region', '7region'], ['12', '7'])).toEqual(['12', '7'])
+  })
+
+  test('takes only the ids which start like most regions do', () => {
+    const ids = ['path1', 'river-3', 'region-1', 'region-3']
+    expect(codes(ids, ['1', '3'])).toEqual(['1', '3'])
+    expect(codes(['region-5-2', 'region-2-1'], ['2', '5'])).toEqual(['5', '2'])
+    expect(codes(['r-AL', 'r-KA', 'CORAL'], ['AL', 'KA'])).toEqual(['AL', 'KA'])
+  })
+
+  test('matches ids which start differently for every region', () => {
+    const ids = ['Vilnius_VL', 'Kaunas_KA', 'Alytus_AL']
+    expect(codes(ids, ['VL', 'KA', 'AL'])).toEqual(['VL', 'KA', 'AL'])
+  })
+
+  test('does not match a part of a longer code', () => {
+    expect(codes(['r-12', 'r-1', 'r-112'], ['1', '12'])).toEqual(['12', '1'])
+  })
+
+  test('prefers the longest code and takes codes literally', () => {
+    expect(codes(['r-12a', 'r-12'], ['12', '12a'])).toEqual(['12a', '12'])
+    expect(codes(['x-pk_6.1', 'x-pk_601'], ['pk_6.1'])).toEqual(['pk_6.1'])
+  })
+
+  test('skips paths which are not drawn', () => {
+    expect(findShapesByCodes([{...path('r-1'), d: ''}], ['1'])).toEqual([])
   })
 })

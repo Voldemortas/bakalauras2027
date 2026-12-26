@@ -1,11 +1,35 @@
+import type {ReactNode} from 'react'
 import {baseProblems} from './baseDraft.ts'
 import {useBaseUpload} from './useBaseUpload.tsx'
 
 export function SaveWindow() {
-  const {draft, setPublished, save, isSaving, saveError} = useBaseUpload()
+  const {
+    draft,
+    setName,
+    setPublished,
+    save,
+    isEditing,
+    isSaving,
+    isSaved,
+    saveError,
+  } = useBaseUpload()
   const problems = baseProblems(draft)
-  const summary = [
-    ['Pavadinimas', draft.name.trim() || '–'],
+  const summary: [string, ReactNode][] = [
+    [
+      'Pavadinimas',
+      isEditing ? (
+        <input
+          className="input"
+          type="text"
+          aria-label="Pavadinimas"
+          value={draft.name}
+          disabled={isSaving}
+          onChange={(e) => setName(e.target.value)}
+        />
+      ) : (
+        draft.name.trim() || '–'
+      ),
+    ],
     ['SVG nuoroda', draft.svgUrl],
     ['Regionų', draft.regions.length],
     ['Kalibravimo taškų', draft.points.length],
@@ -41,6 +65,11 @@ export function SaveWindow() {
       {saveError ? (
         <p className="base-save__error" role="alert">
           {saveError}
+        </p>
+      ) : null}
+      {isSaved ? (
+        <p className="base-save__success" role="status">
+          Išsaugota.
         </p>
       ) : null}
       <button

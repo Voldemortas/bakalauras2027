@@ -55,9 +55,15 @@ perduodami per `globalThis.params` skriptą.
   taisyklėmis (`baseDraft.ts`) ir vienoje transakcijoje įrašo pagrindą su regionais
   (`createBase.ts`). Išsaugojus naršyklė nukreipiama į
   `/base/:id` (peržiūros puslapio dar nėra).
-  `/base/:id/edit` (`BaseEdit.tsx`, tik `admin`, nežinomam id – 404) kol kas tik parodo
-  išsaugotus taškus ir regionų pavadinimus (`baseEditParams.ts`); pakeitimai
-  neišsaugomi.
+  `/base/:id/edit` (`BaseEdit.tsx`, tik `admin`, nežinomam id – 404) naudoja tuos pačius
+  langus ir būseną, o išsaugotus duomenis gauna per `params` (`baseEditParams.ts`).
+  Regex nesaugomas, todėl regionų kontūrai randami pagal išsaugotus kodus `path` id:
+  pirmiausia imami id, kurių pradžia iki kodo sutampa su daugumos regionų, o kiti –
+  tik tiems kodams, kurių taip nerasta.
+  Išsaugotus taškus galima atkurti; keičiant taškus
+  pagrindo, kurį naudoja naudotojų žemėlapiai, paprašoma patvirtinimo.
+  `PUT /base/:id` (`updateBase.ts`, tik `admin`) pakeičia pavadinimą, taškus,
+  paskelbimą ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.

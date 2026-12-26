@@ -93,6 +93,43 @@ export function parseSvg(text: string): ParsedSvg | null {
   }
 }
 
+function codePattern(code: string): RegExp {
+  const literal = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const longer = /\d$/.test(code) ? '(?!\\d)' : '(?!\\p{L})'
+  return new RegExp(`${literal}${longer}`, 'gu')
+}
+
+export function findShapesByCodes(
+  paths: SvgPath[],
+  codes: string[]
+): RegionOutline[] {
+  const patterns = [...codes]
+    .sort((a, b) => b.length - a.length)
+    .map((code) => ({code, pattern: codePattern(code)}))
+  const matches = paths.map((path) =>
+    patterns.flatMap(({code, pattern}) =>
+      Array.from(path.id.matchAll(pattern), ({index}) => ({
+        code,
+        prefix: path.id.slice(0, index),
+      }))
+    )
+  )
+  const codesByPrefix = new Map<string, Set<string>>()
+  for (const {code, prefix} of matches.flat()) {
+    const found = codesByPrefix.get(prefix) ?? new Set()
+    codesByPrefix.set(prefix, found.add(code))
+  }
+  const [common] = [...codesByPrefix].sort(([, a], [, b]) => b.size - a.size)
+  return paths.flatMap(({d, transform, fillRule}, index) => {
+    const found = matches[index]!
+    const code = (
+      found.find(({prefix}) => prefix === common?.[0]) ??
+      found.find(({code}) => !common?.[1].has(code))
+    )?.code
+    return code && d ? [{code, d, transform, fillRule}] : []
+  })
+}
+
 function codeOf(id: string, regex: RegExp) {
   return id.match(regex)?.[1]
 }
