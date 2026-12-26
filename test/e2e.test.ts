@@ -1,11 +1,18 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
-import {openDatabase} from 'src/db/database.ts'
 
 const PORT = 4599
 const BASE = `http://localhost:${PORT}`
 
 const dbDir = (await Bun.$`mktemp -d`.text()).trim()
 const dbPath = `${dbDir}/database.db`
+
+const serverEnv = {
+  ...process.env,
+  port: String(PORT),
+  dbPath,
+  ADMIN_USERNAME: 'admin',
+  ADMIN_PASSWORD: 'admin',
+}
 
 let proc: Bun.Subprocess | undefined
 
@@ -24,16 +31,11 @@ async function waitForServer() {
 
 beforeAll(async () => {
   proc = Bun.spawn(['bun', 'src/server.ts'], {
-    env: {...process.env, port: String(PORT), dbPath},
+    env: serverEnv,
     stdout: 'ignore',
     stderr: 'ignore',
   })
   await waitForServer()
-  const db = await openDatabase(dbPath)
-  db.query(
-    "INSERT INTO users (username, password_hash, role) VALUES ('admin', ?, 'admin')"
-  ).run(await Bun.password.hash('admin', 'argon2id'))
-  db.close()
 }, 15000)
 
 afterAll(async () => {
@@ -43,6 +45,22 @@ afterAll(async () => {
 
 test('server start creates the database', async () => {
   expect(await Bun.file(dbPath).exists()).toBe(true)
+})
+
+test('server does not start without an admin or admin variables', async () => {
+  const failing = Bun.spawn(['bun', 'src/server.ts'], {
+    env: {
+      ...serverEnv,
+      port: String(PORT + 1),
+      dbPath: `${dbDir}/no-admin.db`,
+      ADMIN_PASSWORD: '',
+    },
+    stdout: 'ignore',
+    stderr: 'pipe',
+  })
+
+  expect(await failing.exited).toBe(1)
+  expect(await new Response(failing.stderr).text()).toContain('.env')
 })
 
 test('GET / returns 200 with importmap and the inline client script', async () => {

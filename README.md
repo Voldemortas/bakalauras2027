@@ -46,6 +46,31 @@ duomenis laisvai.
 Projektas yra vystomas iteracijomis pagal [planą](https://github.com/users/Voldemortas/projects/5/views/1) ir kiekviena
 užduotis yra padaroma savo branch'e, tada sumerg'inama į masterį
 
+### Paleidimas
+
+Prieš pirmą kartą paleidžiant serverį, projekto šakniniame `.env` faile reikia nurodyti
+pirmojo administratoriaus duomenis:
+
+```
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=pakeisk-mane
+```
+
+Slaptažodį rašykite viengubose kabutėse ir prieš kiekvieną `$` ženklą rašykite `\`, pvz.,
+`ADMIN_PASSWORD='Pa\$word#1'`. Be kabučių viskas nuo `#` atmetama, o be `\` `Bun` tai, kas
+eina po `$`, palaikys kintamuoju. Slaptažodyje negali būti `'` ženklo ir jis negali baigtis
+`\`.
+
+Tada:
+
+```
+bun install
+bun run dev
+```
+
+Administratorius sukuriamas tik tada, kai duomenų bazėje nėra nė vieno, todėl vėliau šių
+kintamųjų nebereikia.
+
 ### Failų struktūra
 
 ```
