@@ -234,6 +234,11 @@
   gap: var(--gutter-sm);
 }
 
+.base-save__success {
+  margin: 0;
+  color: var(--primary);
+}
+
 .base-save__problems,
 .base-save__error {
   margin: 0;

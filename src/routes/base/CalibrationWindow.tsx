@@ -9,8 +9,17 @@ import {zoomedSize} from './zoomedSize.ts'
 const MARKER_SCALE = 0.007
 
 export function CalibrationWindow() {
-  const {svgUrl, viewBox, points, addPoint, setPointLabel, removePoint} =
-    useBaseUpload()
+  const {
+    svgUrl,
+    viewBox,
+    points,
+    addPoint,
+    setPointLabel,
+    removePoint,
+    isEditing,
+    hasPointChanges,
+    restorePoints,
+  } = useBaseUpload()
   const [addedId, setAddedId] = useState<number | null>(null)
   const inputs = useRef(new Map<number, HTMLInputElement>())
 
@@ -87,6 +96,16 @@ export function CalibrationWindow() {
           <p className="workspace__hint" role="status">
             {calibrationProblems(points).join(' ') || 'Taškų pakanka.'}
           </p>
+          {isEditing ? (
+            <button
+              className="button"
+              type="button"
+              onClick={restorePoints}
+              disabled={!hasPointChanges}
+            >
+              Atkurti taškus
+            </button>
+          ) : null}
         </>
       }
     >
