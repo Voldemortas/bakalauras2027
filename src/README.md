@@ -13,6 +13,9 @@ perduodami per `globalThis.params` skriptą.
   `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
 - `db/database.ts` — `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
   `foreign_keys` ir pritaiko trūkstamas migracijas.
+- `db/connection.ts` — `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
+  jungtis. Ji laikoma `globalThis`, kad po
+  `bun --hot` perkrovimo būtų uždaryta ankstesnė.
 - `build.ts` — pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
@@ -34,7 +37,8 @@ perduodami per `globalThis.params` skriptą.
   - `pageName.ts` — iš komponento kelio išveda kliento modulio pavadinimą.
   - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
 - `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout`,
-  `login.css` ir RAM sesijos (`auth.ts`).
+  `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
+  sukūrimas (`admin.ts`).
 - `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
@@ -59,8 +63,18 @@ numeruojamos iš eilės (`001_initial.sql`, `002_….sql`), o pritaikyta versija
 `PRAGMA user_version`. Visos trūkstamos migracijos vykdomos vienoje transakcijoje, tad
 klaidos atveju duomenų bazė nepasikeičia. Migracijų metu `foreign_keys` išjungiami, kad
 perkuriant lentelę nedingtų susiję įrašai; prieš įrašant pakeitimus visos nuorodos
-patikrinamos su `PRAGMA foreign_key_check`. Kol kas sesijos ir įkėlimas duomenų bazės
-nenaudoja.
+patikrinamos su `PRAGMA foreign_key_check`. Kol kas įkėlimas duomenų bazės nenaudoja.
+
+### Prisijungimas
+
+Naudotojai ir sesijos saugomi duomenų bazėje. Sesija galioja savaitę, saugoma tik jos
+žetono maiša, o pasibaigusios sesijos nebegalioja ir ištrinamos prisijungiant bei
+paleidžiant serverį. Jei paleidžiant serverį nėra nė vieno
+`admin` naudotojo, jis sukuriamas iš `.env` kintamųjų `ADMIN_USERNAME` ir
+`ADMIN_PASSWORD` (slaptažodis išsaugomas tik kaip argon2id hash; `.env` faile jis
+rašomas viengubose kabutėse, o `$` jame – kaip `\$`; jame negali būti `'` ir jis negali
+baigtis `\`). Jei kurio nors trūksta arba vardą jau užėmė ne administratorius, serveris
+nepasileidžia. Kai administratorius jau yra, šie kintamieji ignoruojami.
 
 ## Komandos
 

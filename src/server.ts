@@ -5,10 +5,17 @@ import {safe} from 'src/routes/common/defineRoutes.ts'
 import type {PageEntry} from 'src/routes/common/pageConfig.ts'
 import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {cssResponse, svgResponse} from 'src/routes/common/responses.ts'
+import {ensureAdmin} from 'src/routes/login/admin.ts'
 import {removeExpiredSessions} from 'src/routes/login/auth.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
 
 const db = await openDatabase(Bun.env.dbPath || DATABASE_PATH)
+try {
+  await ensureAdmin(db, Bun.env)
+} catch (error) {
+  console.error((error as Error).message)
+  process.exit(1)
+}
 setDatabase(db)
 removeExpiredSessions()
 
