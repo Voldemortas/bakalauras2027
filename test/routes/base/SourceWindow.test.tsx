@@ -89,6 +89,14 @@ describe('SourceWindow', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  test('keeps the fields in the side panel and the preview beside it', async () => {
+    respondWith(() => new Response(SVG))
+    await typeUrl(URL_A)
+
+    expect(container.querySelectorAll('.workspace__rail input')).toHaveLength(3)
+    expect(container.querySelector('.workspace__canvas img')).not.toBeNull()
+  })
+
   test('describes the expected svg path format', () => {
     const hint = container.querySelector('.base-source__hint')?.textContent
     expect(hint).toContain('<path id="region-12" data-name="Kaunas" />')
@@ -98,7 +106,7 @@ describe('SourceWindow', () => {
 
   test('suggests a pattern which matches the example', () => {
     const placeholder = container.querySelector<HTMLInputElement>(
-      '.base-source__input--code'
+      'input[spellcheck="false"]'
     )!.placeholder
 
     expect('region-12'.match(parseRegex(placeholder)!)?.[1]).toBe('12')

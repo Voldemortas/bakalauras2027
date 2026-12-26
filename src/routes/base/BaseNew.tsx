@@ -20,9 +20,17 @@ function BaseWindowView() {
   const {currentWindow} = useBaseUpload()
 
   if (currentWindow === 'source') return <SourceWindow />
-  if (currentWindow === 'calibration') return <CalibrationWindow />
-  if (currentWindow === 'review') return <ReviewWindow />
-  return <SaveWindow />
+  return (
+    <div className="base__window">
+      {currentWindow === 'calibration' ? (
+        <CalibrationWindow />
+      ) : currentWindow === 'review' ? (
+        <ReviewWindow />
+      ) : (
+        <SaveWindow />
+      )}
+    </div>
+  )
 }
 
 function BaseWizard() {
@@ -36,9 +44,7 @@ function BaseWizard() {
         current={currentWindow}
         onSelect={setCurrentWindow}
       />
-      <div className="base__window">
-        <BaseWindowView />
-      </div>
+      <BaseWindowView />
     </main>
   )
 }

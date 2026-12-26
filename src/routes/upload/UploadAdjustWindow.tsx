@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react'
+import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {updateTransformFromPoints} from './alignment.ts'
 import {useUpload} from './useUpload.tsx'
 
@@ -39,310 +40,321 @@ export function UploadAdjustWindow() {
   )
 
   return (
-    <section className="upload-adjust" aria-label="Įkėlimas ir derinimas">
-      <div className="upload-adjust__rail">
-        <details
-          className="upload-adjust__details"
-          open={helpOpen}
-          onToggle={(e) =>
-            setHelpOpen((e.currentTarget as HTMLDetailsElement).open)
-          }
-        >
-          <summary className="upload-adjust__summary">Pagalba</summary>
-          <p className="upload-text upload-adjust__hint">
-            Pirmiausia apžiūrėk žemėlapį. Jei matai neatitikimų, pasirink tašką
-            sąraše ir spustelk atitinkamą vietą uždėtame žemėlapyje.
-          </p>
-          <ol className="upload-adjust__help">
-            {data.alignmentPoints.map((point) => (
-              <li key={point.id}>{point.label}</li>
-            ))}
-          </ol>
-          {/* TODO: pridėti pagalbinį paveikslėlį su pažymėtais taškais */}
-        </details>
-
-        <label className="upload-adjust__label">
-          Žemėlapio paveikslo URL
-          <input
-            className="upload-input"
-            type="url"
-            value={data.imageUrl}
-            onChange={(e) => setData({...data, imageUrl: e.target.value})}
-            placeholder="https://..."
-          />
-        </label>
-
-        <div className="upload-adjust__points-header">
-          <h3 className="upload-subheading">Atraminių taškų žymėjimas</h3>
+    <Workspace
+      label="Įkėlimas ir derinimas"
+      title="Įkėlimas ir derinimas"
+      controls={
+        <div className="upload-adjust__zoom">
           <button
-            className="upload-button"
+            className="button upload-adjust__zoom-button"
             type="button"
-            onClick={() => {
-              setData({
-                ...data,
-                alignmentPoints: data.alignmentPoints.map((point) => ({
-                  ...point,
-                  overlay: {x: point.base.x, y: point.base.y},
-                })),
-                transform: {
-                  xOffset: 0,
-                  yOffset: 0,
-                  scaleX: 1,
-                  scaleY: 1,
-                  rotation: 0,
-                },
-              })
-              setActivePointId('')
-            }}
+            onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))}
           >
-            Atstatyti taškus
+            -
           </button>
-        </div>
-        <p className="upload-text upload-adjust__hint">
-          Pasirink tašką, tada spustelk atitinkamą vietą ant uždėto žemėlapio.
-        </p>
-
-        <ul className="upload-adjust__points">
-          {data.alignmentPoints.map((point) => (
-            <li
-              key={point.id}
-              className={
-                point.id === activePointId
-                  ? 'upload-adjust__point upload-adjust__point--active'
-                  : 'upload-adjust__point'
-              }
-            >
-              <button
-                className={
-                  point.id === activePointId
-                    ? 'upload-button upload-adjust__point-name upload-adjust__point-name--active'
-                    : 'upload-button upload-adjust__point-name'
-                }
-                type="button"
-                onClick={() =>
-                  setActivePointId((id) => (id === point.id ? '' : point.id))
-                }
-                aria-current={point.id === activePointId ? 'true' : undefined}
-              >
-                {point.id === activePointId ? '▶ ' : ''}
-                {point.label}
-              </button>
-              {point.overlay ? '' : ' → nepažymėta'}
-              <button
-                className="upload-button upload-adjust__point-reset"
-                type="button"
-                onClick={() => {
-                  const alignmentPoints = data.alignmentPoints.map((p) =>
-                    p.id === point.id
-                      ? {...p, overlay: {x: p.base.x, y: p.base.y}}
-                      : p
-                  )
-                  setData({
-                    ...data,
-                    alignmentPoints,
-                    transform: updateTransformFromPoints(
-                      alignmentPoints,
-                      data.transform
-                    ),
-                  })
-                  if (activePointId === point.id) setActivePointId('')
-                }}
-              >
-                Atstatyti
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <details className="upload-adjust__details">
-          <summary className="upload-adjust__summary">
-            Transformacijos reikšmės (rankinis nustatymas)
-          </summary>
-          <div className="upload-adjust__fields">
-            <label className="upload-adjust__label">
-              X poslinkis
-              <input
-                className="upload-input"
-                type="number"
-                value={data.transform.xOffset}
-                onChange={(e) => {
-                  const raw = e.target.value
-                  if (raw === '') return
-                  const n = Number(raw)
-                  if (!Number.isFinite(n)) return
-                  setData({...data, transform: {...data.transform, xOffset: n}})
-                }}
-              />
-            </label>
-            <label className="upload-adjust__label">
-              Y poslinkis
-              <input
-                className="upload-input"
-                type="number"
-                value={data.transform.yOffset}
-                onChange={(e) => {
-                  const raw = e.target.value
-                  if (raw === '') return
-                  const n = Number(raw)
-                  if (!Number.isFinite(n)) return
-                  setData({...data, transform: {...data.transform, yOffset: n}})
-                }}
-              />
-            </label>
-            <label className="upload-adjust__label">
-              X mastelis
-              <input
-                className="upload-input"
-                type="number"
-                step="0.01"
-                value={data.transform.scaleX}
-                onChange={(e) => {
-                  const raw = e.target.value
-                  if (raw === '') return
-                  const n = Number(raw)
-                  if (!Number.isFinite(n) || n === 0) return
-                  setData({...data, transform: {...data.transform, scaleX: n}})
-                }}
-              />
-            </label>
-            <label className="upload-adjust__label">
-              Y mastelis
-              <input
-                className="upload-input"
-                type="number"
-                step="0.01"
-                value={data.transform.scaleY}
-                onChange={(e) => {
-                  const raw = e.target.value
-                  if (raw === '') return
-                  const n = Number(raw)
-                  if (!Number.isFinite(n) || n === 0) return
-                  setData({...data, transform: {...data.transform, scaleY: n}})
-                }}
-              />
-            </label>
-            <label className="upload-adjust__label upload-adjust__label--wide">
-              Pasukimas (°)
-              <input
-                className="upload-input"
-                type="number"
-                step="0.1"
-                value={data.transform.rotation}
-                onChange={(e) => {
-                  const raw = e.target.value
-                  if (raw === '') return
-                  const n = Number(raw)
-                  if (!Number.isFinite(n)) return
-                  setData({
-                    ...data,
-                    transform: {...data.transform, rotation: n},
-                  })
-                }}
-              />
-            </label>
-          </div>
-        </details>
-      </div>
-
-      <div className="upload-adjust__viewport">
-        <div className="upload-adjust__viewport-header">
-          <h2 className="upload-heading">Įkėlimas ir derinimas</h2>
-          <div className="upload-adjust__zoom">
-            <button
-              className="upload-button upload-adjust__zoom-button"
-              type="button"
-              onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))}
-            >
-              -
-            </button>
-            <button
-              className="upload-button upload-adjust__zoom-button"
-              type="button"
-              onClick={() => setZoom(DEFAULT_ZOOM)}
-            >
-              100%
-            </button>
-            <button
-              className="upload-button upload-adjust__zoom-button"
-              type="button"
-              onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))}
-            >
-              +
-            </button>
-            <span className="upload-adjust__zoom-value">
-              {Math.round(zoom * 100)}%
-            </span>
-          </div>
-        </div>
-        <div className="upload-adjust__canvas">
-          <div
-            style={{
-              position: 'relative',
-              width: `${zoom * 100}%`,
-              transformOrigin: '0 0',
-            }}
+          <button
+            className="button upload-adjust__zoom-button"
+            type="button"
+            onClick={() => setZoom(DEFAULT_ZOOM)}
           >
-            <img
-              src="/assets/base.svg"
-              alt="Bazinis žemėlapis"
-              style={{
-                width: '100%',
-                display: 'block',
-                transformOrigin: '0 0',
-                transform: `translate(${(data.transform.xOffset / MAP_W) * 100}%, ${(data.transform.yOffset / MAP_H) * 100}%) rotate(${data.transform.rotation}deg) scale(${data.transform.scaleX}, ${data.transform.scaleY})`,
-              }}
+            100%
+          </button>
+          <button
+            className="button upload-adjust__zoom-button"
+            type="button"
+            onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))}
+          >
+            +
+          </button>
+          <span className="upload-adjust__zoom-value">
+            {Math.round(zoom * 100)}%
+          </span>
+        </div>
+      }
+      rail={
+        <>
+          <details
+            className="workspace__details"
+            open={helpOpen}
+            onToggle={(e) =>
+              setHelpOpen((e.currentTarget as HTMLDetailsElement).open)
+            }
+          >
+            <summary className="workspace__summary">Pagalba</summary>
+            <p className="upload-text workspace__hint">
+              Pirmiausia apžiūrėk žemėlapį. Jei matai neatitikimų, pasirink
+              tašką sąraše ir spustelk atitinkamą vietą uždėtame žemėlapyje.
+            </p>
+            <ol className="upload-adjust__help">
+              {data.alignmentPoints.map((point) => (
+                <li key={point.id}>{point.label}</li>
+              ))}
+            </ol>
+            {/* TODO: pridėti pagalbinį paveikslėlį su pažymėtais taškais */}
+          </details>
+
+          <label className="workspace__label">
+            Žemėlapio paveikslo URL
+            <input
+              className="input"
+              type="url"
+              value={data.imageUrl}
+              onChange={(e) => setData({...data, imageUrl: e.target.value})}
+              placeholder="https://..."
             />
-            {data.imageUrl ? (
-              <img
-                src={data.imageUrl}
-                alt="Uždedamas žemėlapis"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  opacity: 0.5,
-                  cursor: activePoint ? 'crosshair' : 'default',
-                }}
-                onClick={(e) => {
-                  if (!activePoint) return
-                  const rect = e.currentTarget.getBoundingClientRect()
-                  const x = ((e.clientX - rect.left) / rect.width) * MAP_W
-                  const y = ((e.clientY - rect.top) / rect.height) * MAP_H
-                  const alignmentPoints = data.alignmentPoints.map((point) =>
-                    point.id === activePoint.id
-                      ? {...point, overlay: {x, y}}
-                      : point
-                  )
-                  setData({
-                    ...data,
-                    alignmentPoints,
-                    transform: updateTransformFromPoints(
-                      alignmentPoints,
-                      data.transform
-                    ),
-                  })
-                }}
-              />
-            ) : null}
+          </label>
+
+          <div className="workspace__header">
+            <h3 className="subheading">Atraminių taškų žymėjimas</h3>
+            <button
+              className="button"
+              type="button"
+              onClick={() => {
+                setData({
+                  ...data,
+                  alignmentPoints: data.alignmentPoints.map((point) => ({
+                    ...point,
+                    overlay: {x: point.base.x, y: point.base.y},
+                  })),
+                  transform: {
+                    xOffset: 0,
+                    yOffset: 0,
+                    scaleX: 1,
+                    scaleY: 1,
+                    rotation: 0,
+                  },
+                })
+                setActivePointId('')
+              }}
+            >
+              Atstatyti taškus
+            </button>
+          </div>
+          <p className="upload-text workspace__hint">
+            Pasirink tašką, tada spustelk atitinkamą vietą ant uždėto žemėlapio.
+          </p>
+
+          <ul className="point-list">
             {data.alignmentPoints.map((point) => (
-              <span
+              <li
                 key={point.id}
                 className={
                   point.id === activePointId
-                    ? 'upload-adjust__marker upload-adjust__marker--active'
-                    : 'upload-adjust__marker'
+                    ? 'point-list__item point-list__item--active'
+                    : 'point-list__item'
                 }
-                title={point.label}
-                style={{
-                  left: `${(point.overlay.x / MAP_W) * 100}%`,
-                  top: `${(point.overlay.y / MAP_H) * 100}%`,
-                }}
-              />
+              >
+                <button
+                  className={
+                    point.id === activePointId
+                      ? 'button upload-adjust__point-name upload-adjust__point-name--active'
+                      : 'button upload-adjust__point-name'
+                  }
+                  type="button"
+                  onClick={() =>
+                    setActivePointId((id) => (id === point.id ? '' : point.id))
+                  }
+                  aria-current={point.id === activePointId ? 'true' : undefined}
+                >
+                  {point.id === activePointId ? '▶ ' : ''}
+                  {point.label}
+                </button>
+                {point.overlay ? '' : ' → nepažymėta'}
+                <button
+                  className="button point-list__action"
+                  type="button"
+                  onClick={() => {
+                    const alignmentPoints = data.alignmentPoints.map((p) =>
+                      p.id === point.id
+                        ? {...p, overlay: {x: p.base.x, y: p.base.y}}
+                        : p
+                    )
+                    setData({
+                      ...data,
+                      alignmentPoints,
+                      transform: updateTransformFromPoints(
+                        alignmentPoints,
+                        data.transform
+                      ),
+                    })
+                    if (activePointId === point.id) setActivePointId('')
+                  }}
+                >
+                  Atstatyti
+                </button>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+
+          <details className="workspace__details">
+            <summary className="workspace__summary">
+              Transformacijos reikšmės (rankinis nustatymas)
+            </summary>
+            <div className="upload-adjust__fields">
+              <label className="workspace__label">
+                X poslinkis
+                <input
+                  className="input"
+                  type="number"
+                  value={data.transform.xOffset}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    if (raw === '') return
+                    const n = Number(raw)
+                    if (!Number.isFinite(n)) return
+                    setData({
+                      ...data,
+                      transform: {...data.transform, xOffset: n},
+                    })
+                  }}
+                />
+              </label>
+              <label className="workspace__label">
+                Y poslinkis
+                <input
+                  className="input"
+                  type="number"
+                  value={data.transform.yOffset}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    if (raw === '') return
+                    const n = Number(raw)
+                    if (!Number.isFinite(n)) return
+                    setData({
+                      ...data,
+                      transform: {...data.transform, yOffset: n},
+                    })
+                  }}
+                />
+              </label>
+              <label className="workspace__label">
+                X mastelis
+                <input
+                  className="input"
+                  type="number"
+                  step="0.01"
+                  value={data.transform.scaleX}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    if (raw === '') return
+                    const n = Number(raw)
+                    if (!Number.isFinite(n) || n === 0) return
+                    setData({
+                      ...data,
+                      transform: {...data.transform, scaleX: n},
+                    })
+                  }}
+                />
+              </label>
+              <label className="workspace__label">
+                Y mastelis
+                <input
+                  className="input"
+                  type="number"
+                  step="0.01"
+                  value={data.transform.scaleY}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    if (raw === '') return
+                    const n = Number(raw)
+                    if (!Number.isFinite(n) || n === 0) return
+                    setData({
+                      ...data,
+                      transform: {...data.transform, scaleY: n},
+                    })
+                  }}
+                />
+              </label>
+              <label className="workspace__label upload-adjust__label--wide">
+                Pasukimas (°)
+                <input
+                  className="input"
+                  type="number"
+                  step="0.1"
+                  value={data.transform.rotation}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    if (raw === '') return
+                    const n = Number(raw)
+                    if (!Number.isFinite(n)) return
+                    setData({
+                      ...data,
+                      transform: {...data.transform, rotation: n},
+                    })
+                  }}
+                />
+              </label>
+            </div>
+          </details>
+        </>
+      }
+    >
+      <div
+        style={{
+          position: 'relative',
+          width: `${zoom * 100}%`,
+          transformOrigin: '0 0',
+        }}
+      >
+        <img
+          src="/assets/base.svg"
+          alt="Bazinis žemėlapis"
+          style={{
+            width: '100%',
+            display: 'block',
+            transformOrigin: '0 0',
+            transform: `translate(${(data.transform.xOffset / MAP_W) * 100}%, ${(data.transform.yOffset / MAP_H) * 100}%) rotate(${data.transform.rotation}deg) scale(${data.transform.scaleX}, ${data.transform.scaleY})`,
+          }}
+        />
+        {data.imageUrl ? (
+          <img
+            src={data.imageUrl}
+            alt="Uždedamas žemėlapis"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              opacity: 0.5,
+              cursor: activePoint ? 'crosshair' : 'default',
+            }}
+            onClick={(e) => {
+              if (!activePoint) return
+              const rect = e.currentTarget.getBoundingClientRect()
+              const x = ((e.clientX - rect.left) / rect.width) * MAP_W
+              const y = ((e.clientY - rect.top) / rect.height) * MAP_H
+              const alignmentPoints = data.alignmentPoints.map((point) =>
+                point.id === activePoint.id
+                  ? {...point, overlay: {x, y}}
+                  : point
+              )
+              setData({
+                ...data,
+                alignmentPoints,
+                transform: updateTransformFromPoints(
+                  alignmentPoints,
+                  data.transform
+                ),
+              })
+            }}
+          />
+        ) : null}
+        {data.alignmentPoints.map((point) => (
+          <span
+            key={point.id}
+            className={
+              point.id === activePointId
+                ? 'upload-adjust__marker upload-adjust__marker--active'
+                : 'upload-adjust__marker'
+            }
+            title={point.label}
+            style={{
+              left: `${(point.overlay.x / MAP_W) * 100}%`,
+              top: `${(point.overlay.y / MAP_H) * 100}%`,
+            }}
+          />
+        ))}
       </div>
-    </section>
+    </Workspace>
   )
 }
