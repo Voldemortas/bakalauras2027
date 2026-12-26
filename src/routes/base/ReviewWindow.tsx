@@ -52,31 +52,33 @@ export function ReviewWindow() {
       <p className="base-review__count" role="status">
         Rasta regionų: {regions.length}
       </p>
-      {regions.length && viewBox ? (
+      {regions.length ? (
         <div className="base-review__content">
-          <div className="base-review__map">
-            <ZoomControls {...zoomControls} />
-            <div className="workspace__canvas" ref={viewportRef}>
-              <svg
-                className="base-review__canvas"
-                viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-                style={zoomedSize(zoomControls.zoom, MAP_HEIGHT_VH)}
-              >
-                <image href={svgUrl.trim()} {...viewBox} />
-                {shapes.map(({code, d, transform, fillRule}, index) => (
-                  <path
-                    key={index}
-                    className={regionClass(code)}
-                    d={d}
-                    transform={transform || undefined}
-                    fillRule={fillRule}
-                    onClick={() => selectOnMap(code)}
-                    {...hover(code)}
-                  />
-                ))}
-              </svg>
+          {viewBox ? (
+            <div className="base-review__map">
+              <ZoomControls {...zoomControls} />
+              <div className="workspace__canvas" ref={viewportRef}>
+                <svg
+                  className="base-review__canvas"
+                  viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+                  style={zoomedSize(zoomControls.zoom, MAP_HEIGHT_VH)}
+                >
+                  <image href={svgUrl.trim()} {...viewBox} />
+                  {shapes.map(({code, d, transform, fillRule}, index) => (
+                    <path
+                      key={index}
+                      className={regionClass(code)}
+                      d={d}
+                      transform={transform || undefined}
+                      fillRule={fillRule}
+                      onClick={() => selectOnMap(code)}
+                      {...hover(code)}
+                    />
+                  ))}
+                </svg>
+              </div>
             </div>
-          </div>
+          ) : null}
           <div className="base-review__scroll">
             <table className="base-review__table">
               <thead>

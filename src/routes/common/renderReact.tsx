@@ -14,7 +14,7 @@ import {htmlResponse} from 'src/routes/common/responses.ts'
 export type RenderReactOptions = {
   jsPathname?: string
   guard?: Guard
-  params?: object | ((req: Request) => object | Promise<object>)
+  params?: object | ((req: Request) => object | null | Promise<object | null>)
   css?: string[]
 }
 
@@ -50,8 +50,13 @@ export function renderReact(
   ].join('\n')
 
   const handler = async (req: Request): Promise<Response> => {
-    if (!(await guard(req))) return renderNotFound()
+    if (!(await guard(req))) {
+      return renderNotFound()
+    }
     const resolved = typeof params === 'function' ? await params(req) : params
+    if (resolved === null) {
+      return renderNotFound()
+    }
     return htmlResponse(renderHtml({params: resolved, script, css}))
   }
 

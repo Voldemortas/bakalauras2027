@@ -55,6 +55,9 @@ perduodami per `globalThis.params` skriptą.
   taisyklėmis (`baseDraft.ts`) ir vienoje transakcijoje įrašo pagrindą su regionais
   (`createBase.ts`). Išsaugojus naršyklė nukreipiama į
   `/base/:id` (peržiūros puslapio dar nėra).
+  `/base/:id/edit` (`BaseEdit.tsx`, tik `admin`, nežinomam id – 404) kol kas tik parodo
+  išsaugotus taškus ir regionų pavadinimus (`baseEditParams.ts`); pakeitimai
+  neišsaugomi.
 - `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` — 404 puslapio komponentas.
