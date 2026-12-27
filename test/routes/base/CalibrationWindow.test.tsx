@@ -11,7 +11,7 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseNew from 'src/routes/base/BaseNew.tsx'
-import {SVG_URL_DELAY_MS} from 'src/routes/base/useBaseUpload.tsx'
+import {SVG_URL_DELAY_MS} from 'src/routes/base/useBaseForm.tsx'
 import * as useZoomModule from 'src/routes/common/useZoom.ts'
 
 const URL_A = 'https://example.com/a.svg'
@@ -67,7 +67,7 @@ const inputs = () =>
     container.querySelectorAll<HTMLInputElement>('.point-list__item input')
   )
 const markers = () =>
-  Array.from(container.querySelectorAll('.base-calibration__marker'), (m) => [
+  Array.from(container.querySelectorAll('.base-marker'), (m) => [
     m.querySelector('circle')?.getAttribute('cx'),
     m.querySelector('circle')?.getAttribute('cy'),
     m.querySelector('text')?.textContent,
@@ -226,7 +226,7 @@ describe('CalibrationWindow', () => {
 
     await act(async () => {
       container
-        .querySelector('.base-calibration__marker circle')!
+        .querySelector('.base-marker circle')!
         .dispatchEvent(new MouseEvent('click', {bubbles: true}))
     })
 

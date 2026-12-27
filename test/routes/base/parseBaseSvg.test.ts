@@ -1,11 +1,11 @@
 import {describe, expect, test} from 'bun:test'
 import {
   findRegions,
-  findShapes,
+  findOutlinesByRegex,
   isSvgUrl,
   parseRegex,
   parseSvg,
-  findShapesByCodes,
+  findOutlinesByCodes,
 } from 'src/routes/base/parseBaseSvg.ts'
 
 const svg = (body: string) =>
@@ -168,10 +168,10 @@ const path = (id: string, name = '', d = '') => ({
   transform: '',
 })
 
-describe('findShapes', () => {
+describe('findOutlinesByRegex', () => {
   test('returns every drawn path of a region with its code, in svg order', () => {
     expect(
-      findShapes(
+      findOutlinesByRegex(
         [
           path('kp-1', '', 'M1'),
           path('river', '', 'M2'),
@@ -228,10 +228,10 @@ describe('findRegions', () => {
   })
 })
 
-describe('findShapesByCodes', () => {
+describe('findOutlinesByCodes', () => {
   const path = (id: string) => ({id, name: '', d: 'M0 0z', transform: ''})
   const codes = (ids: string[], wanted: string[]) =>
-    findShapesByCodes(ids.map(path), wanted).map(({code}) => code)
+    findOutlinesByCodes(ids.map(path), wanted).map(({code}) => code)
 
   test('matches path ids which carry a saved code', () => {
     expect(codes(['region-12', 'region-7'], ['12', '7'])).toEqual(['12', '7'])
@@ -260,6 +260,6 @@ describe('findShapesByCodes', () => {
   })
 
   test('skips paths which are not drawn', () => {
-    expect(findShapesByCodes([{...path('r-1'), d: ''}], ['1'])).toEqual([])
+    expect(findOutlinesByCodes([{...path('r-1'), d: ''}], ['1'])).toEqual([])
   })
 })

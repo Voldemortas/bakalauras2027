@@ -1,36 +1,32 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
-import {ReviewWindow} from './ReviewWindow.tsx'
+import {RegionsWindow} from './RegionsWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
 import {SourceWindow} from './SourceWindow.tsx'
-import {
-  BaseUploadProvider,
-  useBaseUpload,
-  type BaseWindow,
-} from './useBaseUpload.tsx'
+import {BaseFormProvider, useBaseForm, type BaseWindow} from './useBaseForm.tsx'
 
 const WINDOWS: Step<BaseWindow>[] = [
   {id: 'source', label: 'Šaltinis'},
   {id: 'calibration', label: 'Kalibravimas'},
-  {id: 'review', label: 'Peržiūra'},
+  {id: 'regions', label: 'Peržiūra'},
   {id: 'save', label: 'Išsaugojimas'},
 ]
 
 function BaseWindowView() {
-  const {currentWindow} = useBaseUpload()
+  const {currentWindow} = useBaseForm()
 
   if (currentWindow === 'source') return <SourceWindow />
   if (currentWindow === 'calibration') return <CalibrationWindow />
   return (
     <div className="base__window">
-      {currentWindow === 'review' ? <ReviewWindow /> : <SaveWindow />}
+      {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
     </div>
   )
 }
 
 function BaseWizard() {
   const {currentWindow, setCurrentWindow, viewBox, isPreviewBroken, isSaving} =
-    useBaseUpload()
+    useBaseForm()
   const steps = WINDOWS.map((step) => ({
     ...step,
     disabled:
@@ -52,8 +48,8 @@ function BaseWizard() {
 
 export default function BaseNew() {
   return (
-    <BaseUploadProvider>
+    <BaseFormProvider>
       <BaseWizard />
-    </BaseUploadProvider>
+    </BaseFormProvider>
   )
 }

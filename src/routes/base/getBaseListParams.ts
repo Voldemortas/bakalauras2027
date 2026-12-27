@@ -1,6 +1,6 @@
 import {getDatabase} from 'src/db/connection.ts'
 
-export type ListedBase = {
+export type BaseListItem = {
   id: string
   name: string
   regionCount: number
@@ -8,9 +8,9 @@ export type ListedBase = {
   isPublished: boolean
 }
 
-type BaseRow = Omit<ListedBase, 'isPublished'> & {isPublished: number}
+type BaseRow = Omit<BaseListItem, 'isPublished'> & {isPublished: number}
 
-export function getBaseListParams(): {bases: ListedBase[]} {
+export function getBaseListParams(): {bases: BaseListItem[]} {
   const rows = getDatabase()
     .query<BaseRow, []>(
       `SELECT id, name, is_published AS isPublished,

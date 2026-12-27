@@ -1,14 +1,14 @@
 import {useRef, useState} from 'react'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import {useBaseUpload} from './useBaseUpload.tsx'
+import {useBaseForm} from './useBaseForm.tsx'
 import {zoomedSize} from './zoomedSize.ts'
 
 const MAP_HEIGHT_VH = 40
 
-export function ReviewWindow() {
+export function RegionsWindow() {
   const {svgUrl, viewBox, regions, shapes, editedNames, setRegionName} =
-    useBaseUpload()
+    useBaseForm()
   const [hoveredCode, setHoveredCode] = useState('')
   const [selectedCode, setSelectedCode] = useState('')
   const inputs = useRef(new Map<string, HTMLInputElement>())
@@ -21,12 +21,12 @@ export function ReviewWindow() {
 
   const regionClass = (code: string) => {
     if (code === selectedCode) {
-      return 'base-review__region base-review__region--selected'
+      return 'base-regions__region base-regions__region--selected'
     }
     if (code === hoveredCode) {
-      return 'base-review__region base-review__region--hovered'
+      return 'base-regions__region base-regions__region--hovered'
     }
-    return 'base-review__region'
+    return 'base-regions__region'
   }
 
   const selectOnMap = (code: string) => {
@@ -37,11 +37,11 @@ export function ReviewWindow() {
   }
 
   return (
-    <section className="base-review" aria-label="Peržiūra">
+    <section className="base-regions" aria-label="Peržiūra">
       <h2 className="heading">Peržiūra</h2>
       <details className="workspace__details" open>
         <summary className="workspace__summary">Pagalba</summary>
-        <p className="base-review__help-text">
+        <p className="base-regions__help-text">
           Patikrink, ar rasti visi regionai ir ar teisingi jų pavadinimai.
           Spustelk regioną žemėlapyje, kad galėtum keisti jo pavadinimą, arba
           kodą sąraše, kad pamatytum, kur regionas yra. Regionas, ant kurio
@@ -49,17 +49,17 @@ export function ReviewWindow() {
           rausvai.
         </p>
       </details>
-      <p className="base-review__count" role="status">
+      <p className="base-regions__count" role="status">
         Rasta regionų: {regions.length}
       </p>
       {regions.length ? (
-        <div className="base-review__content">
+        <div className="base-regions__content">
           {viewBox ? (
-            <div className="base-review__map">
+            <div className="base-regions__map">
               <ZoomControls {...zoomControls} />
               <div className="workspace__canvas" ref={viewportRef}>
                 <svg
-                  className="base-review__canvas"
+                  className="base-regions__canvas"
                   viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
                   style={zoomedSize(zoomControls.zoom, MAP_HEIGHT_VH)}
                 >
@@ -79,14 +79,14 @@ export function ReviewWindow() {
               </div>
             </div>
           ) : null}
-          <div className="base-review__scroll">
-            <table className="base-review__table">
+          <div className="base-regions__scroll">
+            <table className="base-regions__table">
               <thead>
                 <tr>
-                  <th className="base-review__heading" scope="col">
+                  <th className="base-regions__heading" scope="col">
                     Kodas
                   </th>
-                  <th className="base-review__heading" scope="col">
+                  <th className="base-regions__heading" scope="col">
                     Pavadinimas
                   </th>
                 </tr>
@@ -94,9 +94,9 @@ export function ReviewWindow() {
               <tbody>
                 {regions.map(({code, sourceName}) => (
                   <tr key={code}>
-                    <th className="base-review__code" scope="row">
+                    <th className="base-regions__code" scope="row">
                       <button
-                        className="base-review__code-button"
+                        className="base-regions__code-button"
                         type="button"
                         aria-pressed={code === selectedCode}
                         onClick={() => setSelectedCode(code)}
@@ -105,13 +105,13 @@ export function ReviewWindow() {
                         {code}
                       </button>
                     </th>
-                    <td className="base-review__cell">
+                    <td className="base-regions__cell">
                       <input
                         ref={(input) => {
                           if (input) inputs.current.set(code, input)
                           return () => void inputs.current.delete(code)
                         }}
-                        className="input base-review__input"
+                        className="input base-regions__input"
                         type="text"
                         aria-label={`Regiono ${code} pavadinimas`}
                         placeholder={sourceName}
@@ -126,7 +126,7 @@ export function ReviewWindow() {
           </div>
         </div>
       ) : (
-        <p className="base-review__empty">
+        <p className="base-regions__empty">
           Pakeisk regionų šabloną šaltinio lange.
         </p>
       )}

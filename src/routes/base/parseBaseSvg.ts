@@ -99,7 +99,7 @@ function codePattern(code: string): RegExp {
   return new RegExp(`${literal}${longer}`, 'gu')
 }
 
-export function findShapesByCodes(
+export function findOutlinesByCodes(
   paths: SvgPath[],
   codes: string[]
 ): RegionOutline[] {
@@ -134,7 +134,10 @@ function codeOf(id: string, regex: RegExp) {
   return id.match(regex)?.[1]
 }
 
-export function findShapes(paths: SvgPath[], regex: RegExp): RegionOutline[] {
+export function findOutlinesByRegex(
+  paths: SvgPath[],
+  regex: RegExp
+): RegionOutline[] {
   return paths.flatMap(({id, d, transform, fillRule}) => {
     const code = codeOf(id, regex)
     return code && d ? [{code, d, transform, fillRule}] : []

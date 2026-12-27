@@ -11,7 +11,7 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseNew from 'src/routes/base/BaseNew.tsx'
-import {SVG_URL_DELAY_MS} from 'src/routes/base/useBaseUpload.tsx'
+import {SVG_URL_DELAY_MS} from 'src/routes/base/useBaseForm.tsx'
 
 const URL_A = 'https://example.com/a.svg'
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">

@@ -13,10 +13,7 @@ import {createRoot, type Root} from 'react-dom/client'
 import {renderToStaticMarkup} from 'react-dom/server'
 import BaseNew from 'src/routes/base/BaseNew.tsx'
 import {parseRegex} from 'src/routes/base/parseBaseSvg.ts'
-import {
-  SVG_URL_DELAY_MS,
-  useBaseUpload,
-} from 'src/routes/base/useBaseUpload.tsx'
+import {SVG_URL_DELAY_MS, useBaseForm} from 'src/routes/base/useBaseForm.tsx'
 import * as useZoomModule from 'src/routes/common/useZoom.ts'
 
 const URL_A = 'https://example.com/a.svg'
@@ -145,7 +142,7 @@ describe('SourceWindow', () => {
   })
 
   test('describes the expected svg path format', () => {
-    const hint = container.querySelector('.base-source__hint')?.textContent
+    const hint = container.querySelector('.base-source__help')?.textContent
     expect(hint).toContain('<path id="region-12" data-name="Kaunas" />')
     expect(hint).toContain('data-name')
     expect(hint).toContain('turi regiono kodą')
@@ -331,13 +328,13 @@ describe('SourceWindow', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 
-  test('useBaseUpload throws outside provider', () => {
+  test('useBaseForm throws outside provider', () => {
     function Bad() {
-      useBaseUpload()
+      useBaseForm()
       return null
     }
     expect(() => renderToStaticMarkup(<Bad />)).toThrow(
-      'useBaseUpload must be used within BaseUploadProvider'
+      'useBaseForm must be used within BaseFormProvider'
     )
   })
 })

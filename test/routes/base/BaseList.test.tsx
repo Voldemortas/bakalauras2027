@@ -10,9 +10,9 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseList from 'src/routes/base/BaseList.tsx'
-import type {ListedBase} from 'src/routes/base/getBaseListParams.ts'
+import type {BaseListItem} from 'src/routes/base/getBaseListParams.ts'
 
-const bases: ListedBase[] = [
+const bases: BaseListItem[] = [
   {
     id: 'abc12345',
     name: 'Lietuva',
@@ -32,7 +32,7 @@ const bases: ListedBase[] = [
 let container: HTMLDivElement
 let root: Root
 
-const render = (listed: ListedBase[]) =>
+const render = (listed: BaseListItem[]) =>
   act(async () => root.render(<BaseList bases={listed} />))
 const rows = () => Array.from(container.querySelectorAll('tbody tr'))
 const cells = (row: Element) =>

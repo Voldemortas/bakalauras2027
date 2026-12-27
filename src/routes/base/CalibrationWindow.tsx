@@ -4,7 +4,7 @@ import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {calibrationProblems, toViewBoxPoint} from './calibration.ts'
 import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
-import {useBaseUpload} from './useBaseUpload.tsx'
+import {useBaseForm} from './useBaseForm.tsx'
 import {zoomedSize} from './zoomedSize.ts'
 
 export function CalibrationWindow() {
@@ -18,7 +18,7 @@ export function CalibrationWindow() {
     isEditing,
     hasPointChanges,
     restorePoints,
-  } = useBaseUpload()
+  } = useBaseForm()
   const [addedId, setAddedId] = useState<number | null>(null)
   const inputs = useRef(new Map<number, HTMLInputElement>())
 
@@ -27,7 +27,7 @@ export function CalibrationWindow() {
 
   if (!viewBox) return null
 
-  const setPoint = (event: MouseEvent<SVGSVGElement>) => {
+  const addPointAtClick = (event: MouseEvent<SVGSVGElement>) => {
     if (event.detail > 1) return
     const point = toViewBoxPoint(
       {x: event.clientX, y: event.clientY},
@@ -112,7 +112,7 @@ export function CalibrationWindow() {
         className="base-calibration__canvas"
         viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
         style={zoomedSize(zoom)}
-        onClick={setPoint}
+        onClick={addPointAtClick}
         onMouseDown={(e) => e.preventDefault()}
       >
         <image href={svgUrl.trim()} {...viewBox} />

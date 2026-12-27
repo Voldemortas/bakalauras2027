@@ -8,24 +8,23 @@ import {
 } from 'react'
 import {
   findRegions,
-  findShapes,
-  findShapesByCodes,
+  findOutlinesByRegex,
+  findOutlinesByCodes,
   isSvgUrl,
   parseRegex,
   type RegionInfo,
   type RegionOutline,
   type ViewBox,
 } from './parseBaseSvg.ts'
-import type {BaseDraft} from './baseDraft.ts'
+import type {BaseDraft, BaseRecord} from './baseDraft.ts'
 import type {CalibrationPoint, Point} from './calibration.ts'
 import {useLoadSvg, type LoadedSvg} from './useLoadSvg.ts'
 
 export const SVG_URL_DELAY_MS = 300
 
-type StoredPoints = {url: string; points: CalibrationPoint[]}
-type StoredNames = {url: string; names: ReadonlyMap<string, string>}
+type PointsForUrl = {url: string; points: CalibrationPoint[]}
+type NamesForUrl = {url: string; names: ReadonlyMap<string, string>}
 type ReviewedRegion = RegionInfo & {sourceName: string}
-export type SavedBase = {id: string; base: BaseDraft; userMapCount: number}
 
 export type SvgStatus =
   | 'empty'
@@ -36,9 +35,9 @@ export type SvgStatus =
   | 'invalid-svg'
   | 'ready'
 
-export type BaseWindow = 'source' | 'calibration' | 'review' | 'save'
+export type BaseWindow = 'source' | 'calibration' | 'regions' | 'save'
 
-type BaseUploadContextValue = {
+type BaseFormContextValue = {
   currentWindow: BaseWindow
   setCurrentWindow: (next: BaseWindow) => void
   svgUrl: string
@@ -71,14 +70,14 @@ type BaseUploadContextValue = {
   saveError: string
 }
 
-const BaseUploadContext = createContext<BaseUploadContextValue | undefined>(
+const BaseFormContext = createContext<BaseFormContextValue | undefined>(
   undefined
 )
 
-export function useBaseUpload() {
-  const value = useContext(BaseUploadContext)
+export function useBaseForm() {
+  const value = useContext(BaseFormContext)
   if (!value) {
-    throw new Error('useBaseUpload must be used within BaseUploadProvider')
+    throw new Error('useBaseForm must be used within BaseFormProvider')
   }
   return value
 }
@@ -105,16 +104,16 @@ function statusOf(
   return loaded.svg ? 'ready' : 'invalid-svg'
 }
 
-function numbered(points: BaseDraft['points']): CalibrationPoint[] {
+function withIds(points: BaseDraft['points']): CalibrationPoint[] {
   return points.map((point, index) => ({...point, id: index + 1}))
 }
 
-export function BaseUploadProvider({
+export function BaseFormProvider({
   children,
   saved,
 }: {
   children: ReactNode
-  saved?: SavedBase
+  saved?: BaseRecord
 }) {
   const [baseline, setBaseline] = useState(saved?.base)
   const [currentWindow, setCurrentWindow] = useState<BaseWindow>(
@@ -123,12 +122,12 @@ export function BaseUploadProvider({
   const [svgUrl, setSvgUrl] = useState(saved?.base.svgUrl ?? '')
   const [name, setName] = useState(saved?.base.name ?? '')
   const [pattern, setPattern] = useState('')
-  const [stored, setStored] = useState<StoredPoints>(() => ({
+  const [pointsForUrl, setPointsForUrl] = useState<PointsForUrl>(() => ({
     url: saved?.base.svgUrl ?? '',
-    points: numbered(saved?.base.points ?? []),
+    points: withIds(saved?.base.points ?? []),
   }))
-  const lastPointId = useRef(stored.points.length)
-  const [renamed, setRenamed] = useState<StoredNames>({
+  const lastPointId = useRef(pointsForUrl.points.length)
+  const [namesForUrl, setNamesForUrl] = useState<NamesForUrl>({
     url: '',
     names: new Map(),
   })
@@ -146,7 +145,7 @@ export function BaseUploadProvider({
   const regex = pattern ? parseRegex(pattern) : null
   const svg = svgStatus === 'ready' ? loaded!.svg! : null
   const editedNames =
-    renamed.url === typedUrl ? renamed.names : new Map<string, string>()
+    namesForUrl.url === typedUrl ? namesForUrl.names : new Map<string, string>()
   const sourceRegions =
     baseline?.regions ?? (svg && regex ? findRegions(svg.paths, regex) : [])
   const regions = sourceRegions.map(({code, name}) => ({
@@ -157,19 +156,19 @@ export function BaseUploadProvider({
   const shapes = !svg
     ? []
     : baseline
-      ? findShapesByCodes(
+      ? findOutlinesByCodes(
           svg.paths,
           baseline.regions.map(({code}) => code)
         )
       : regex
-        ? findShapes(svg.paths, regex)
+        ? findOutlinesByRegex(svg.paths, regex)
         : []
-  const points = stored.url === typedUrl ? stored.points : []
+  const points = pointsForUrl.url === typedUrl ? pointsForUrl.points : []
 
   const changePoints = (
     change: (points: CalibrationPoint[]) => CalibrationPoint[]
   ) =>
-    setStored((previous) => ({
+    setPointsForUrl((previous) => ({
       url: typedUrl,
       points: change(previous.url === typedUrl ? previous.points : []),
     }))
@@ -187,7 +186,7 @@ export function BaseUploadProvider({
     changePoints((all) => all.filter((point) => point.id !== id))
 
   const restorePoints = () => {
-    const restored = numbered(baseline?.points ?? []).map((point) => ({
+    const restored = withIds(baseline?.points ?? []).map((point) => ({
       ...point,
       id: ++lastPointId.current,
     }))
@@ -195,7 +194,7 @@ export function BaseUploadProvider({
   }
 
   const setRegionName = (code: string, name: string) =>
-    setRenamed((previous) => ({
+    setNamesForUrl((previous) => ({
       url: typedUrl,
       names: new Map(previous.url === typedUrl ? previous.names : []).set(
         code,
@@ -270,7 +269,7 @@ export function BaseUploadProvider({
   }
 
   return (
-    <BaseUploadContext.Provider
+    <BaseFormContext.Provider
       value={{
         currentWindow,
         setCurrentWindow,
@@ -305,6 +304,6 @@ export function BaseUploadProvider({
       }}
     >
       {children}
-    </BaseUploadContext.Provider>
+    </BaseFormContext.Provider>
   )
 }

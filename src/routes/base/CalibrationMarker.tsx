@@ -22,15 +22,10 @@ export function CalibrationMarker({
   children?: ReactNode
 }) {
   return (
-    <g className="base-calibration__marker" onClick={onClick}>
+    <g className="base-marker" onClick={onClick}>
       <title>{label}</title>
       <circle cx={x} cy={y} r={radius} strokeWidth={radius / 5} />
-      <text
-        className="base-calibration__number"
-        x={x}
-        y={y}
-        fontSize={radius * 1.4}
-      >
+      <text className="base-marker__number" x={x} y={y} fontSize={radius * 1.4}>
         {number}
       </text>
       {children}

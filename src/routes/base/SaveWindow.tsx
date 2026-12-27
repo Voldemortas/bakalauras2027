@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react'
 import {baseProblems} from './baseDraft.ts'
-import {useBaseUpload} from './useBaseUpload.tsx'
+import {useBaseForm} from './useBaseForm.tsx'
 
 export function SaveWindow() {
   const {
@@ -12,7 +12,7 @@ export function SaveWindow() {
     isSaving,
     isSaved,
     saveError,
-  } = useBaseUpload()
+  } = useBaseForm()
   const problems = baseProblems(draft)
   const summary: [string, ReactNode][] = [
     [

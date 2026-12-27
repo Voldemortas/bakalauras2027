@@ -61,7 +61,7 @@ describe('BaseEdit', () => {
     expect(values('.point-list__item input')).toEqual(['A', 'B', 'C'])
 
     await click('2. Peržiūra')
-    expect(values('.base-review__input')).toEqual(['Nida', 'Juodkrantė'])
+    expect(values('.base-regions__input')).toEqual(['Nida', 'Juodkrantė'])
   })
 
   test('offers no way to change the svg, the regex or region codes', async () => {
@@ -76,7 +76,7 @@ describe('BaseEdit', () => {
     expect(fields()).toEqual([1, 2].map((n) => `Regiono ${n} pavadinimas`))
     expect(
       Array.from(
-        container.querySelectorAll('.base-review__code'),
+        container.querySelectorAll('.base-regions__code'),
         (cell) => cell.textContent
       )
     ).toEqual(['1', '2'])
@@ -93,11 +93,11 @@ describe('BaseEdit', () => {
     })
     await click('2. Peržiūra')
 
-    expect(values('.base-review__input')).toEqual(['Nida', 'Juodkrantė'])
+    expect(values('.base-regions__input')).toEqual(['Nida', 'Juodkrantė'])
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(
       'Nepavyko įkelti SVG.'
     )
-    expect(container.querySelector('.base-review__map')).toBeNull()
+    expect(container.querySelector('.base-regions__map')).toBeNull()
     expect(container.textContent).not.toContain('šabloną')
   })
 

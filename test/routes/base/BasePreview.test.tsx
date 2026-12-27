@@ -84,7 +84,7 @@ describe('BasePreview', () => {
       ['3.5', '4'],
       ['5', '6'],
     ])
-    expect(text('.base-calibration__number')).toEqual(['1', '2', '3'])
+    expect(text('.base-marker__number')).toEqual(['1', '2', '3'])
     expect(text('.base-preview__label')).toEqual(['A', 'B', 'C'])
   })
 

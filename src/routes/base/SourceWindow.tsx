@@ -1,7 +1,7 @@
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import {useBaseUpload, type SvgStatus} from './useBaseUpload.tsx'
+import {useBaseForm, type SvgStatus} from './useBaseForm.tsx'
 import {zoomedSize} from './zoomedSize.ts'
 
 const SVG_ERRORS: Partial<Record<SvgStatus, string>> = {
@@ -25,7 +25,7 @@ export function SourceWindow() {
     viewBox,
     isPreviewBroken,
     setPreviewBroken,
-  } = useBaseUpload()
+  } = useBaseForm()
 
   const {viewportRef, ...zoomControls} = useZoom()
   const url = svgUrl.trim()
@@ -45,9 +45,9 @@ export function SourceWindow() {
       canvasRef={viewportRef}
       rail={
         <>
-          <details className="workspace__details base-source__hint" open>
+          <details className="workspace__details base-source__help" open>
             <summary className="workspace__summary">Pagalba</summary>
-            <p className="base-source__hint-text">
+            <p className="base-source__help-text">
               Kiekvienas regionas SVG faile turi būti <code>path</code>{' '}
               elementas, kurio <code>id</code> turi regiono kodą, pavyzdžiui:
             </p>

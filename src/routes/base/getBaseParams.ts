@@ -1,6 +1,6 @@
 import {getDatabase} from 'src/db/connection.ts'
 import type {BunRequest} from 'src/routes/types.ts'
-import type {SavedBase} from './useBaseUpload.tsx'
+import type {BaseRecord} from './baseDraft.ts'
 
 type BaseRow = {
   name: string
@@ -10,7 +10,7 @@ type BaseRow = {
   user_map_count: number
 }
 
-export function baseEditParams(req: Request): SavedBase | null {
+export function getBaseParams(req: Request): BaseRecord | null {
   const db = getDatabase()
   const id = (req as BunRequest).params.id!
   const row = db

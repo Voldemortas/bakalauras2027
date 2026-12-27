@@ -30,6 +30,8 @@ function isPoint(value: unknown): value is BaseDraft['points'][number] {
   )
 }
 
+export type BaseRecord = {id: string; base: BaseDraft; userMapCount: number}
+
 export function parseBaseDraft(value: unknown): BaseDraft | null {
   if (!isObject(value)) return null
   const {name, svgUrl, isPublished, regions, points} = value

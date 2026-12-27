@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import type {ListedBase} from './getBaseListParams.ts'
+import type {BaseListItem} from './getBaseListParams.ts'
 import {DeleteBaseButton} from './DeleteBaseButton.tsx'
 
 const HEADINGS = [
@@ -10,10 +10,10 @@ const HEADINGS = [
   'Veiksmai',
 ]
 
-export default function BaseList({bases}: {bases: ListedBase[]}) {
+export default function BaseList({bases}: {bases: BaseListItem[]}) {
   const [listed, setListed] = useState(bases)
 
-  const forget = (deletedId: string) =>
+  const removeFromList = (deletedId: string) =>
     setListed((current) => current.filter(({id}) => id !== deletedId))
 
   return (
@@ -65,7 +65,7 @@ export default function BaseList({bases}: {bases: ListedBase[]}) {
                         id={base.id}
                         name={base.name}
                         userMapCount={base.userMapCount}
-                        onDeleted={() => forget(base.id)}
+                        onDeleted={() => removeFromList(base.id)}
                       />
                     </div>
                   </td>

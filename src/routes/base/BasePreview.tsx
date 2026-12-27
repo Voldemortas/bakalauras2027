@@ -3,7 +3,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {BaseDraft} from './baseDraft.ts'
 import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
 import {DeleteBaseButton} from './DeleteBaseButton.tsx'
-import type {SavedBase} from './useBaseUpload.tsx'
+import type {BaseRecord} from './baseDraft.ts'
 import {useLoadSvg} from './useLoadSvg.ts'
 import {zoomedSize} from './zoomedSize.ts'
 
@@ -65,7 +65,7 @@ function BaseMap({svgUrl, points}: Pick<BaseDraft, 'svgUrl' | 'points'>) {
   )
 }
 
-export default function BasePreview({id, base, userMapCount}: SavedBase) {
+export default function BasePreview({id, base, userMapCount}: BaseRecord) {
   const {name, svgUrl, isPublished, regions, points} = base
 
   return (

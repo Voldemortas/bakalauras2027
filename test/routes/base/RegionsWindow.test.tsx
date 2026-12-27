@@ -11,11 +11,8 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseNew from 'src/routes/base/BaseNew.tsx'
-import {
-  SVG_URL_DELAY_MS,
-  useBaseUpload,
-} from 'src/routes/base/useBaseUpload.tsx'
-import * as reviewModule from 'src/routes/base/ReviewWindow.tsx'
+import {SVG_URL_DELAY_MS, useBaseForm} from 'src/routes/base/useBaseForm.tsx'
+import * as regionsModule from 'src/routes/base/RegionsWindow.tsx'
 
 const URL_A = 'https://example.com/a.svg'
 const URL_B = 'https://example.com/b.svg'
@@ -28,10 +25,10 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
 
 let container: HTMLDivElement
 let root: Root
-let regions: ReturnType<typeof useBaseUpload>['regions']
+let regions: ReturnType<typeof useBaseForm>['regions']
 
 function RegionsProbe() {
-  regions = useBaseUpload().regions
+  regions = useBaseForm().regions
   return null
 }
 
@@ -58,7 +55,7 @@ const field = (label: string) =>
     .find((l) => l.textContent?.includes(label))!
     .querySelector('input')!
 
-async function review(url = URL_A, pattern = 'kp-(\\d+)') {
+async function openRegions(url = URL_A, pattern = 'kp-(\\d+)') {
   await click('1. Šaltinis')
   await type(field('SVG nuoroda'), url)
   await act(async () => {
@@ -83,10 +80,10 @@ beforeEach(async () => {
   jest.useFakeTimers()
   spyOn(globalThis, 'fetch').mockImplementation((() =>
     Promise.resolve(new Response(SVG))) as unknown as typeof fetch)
-  const ReviewWindow = reviewModule.ReviewWindow
-  spyOn(reviewModule, 'ReviewWindow').mockImplementation(() => (
+  const RegionsWindow = regionsModule.RegionsWindow
+  spyOn(regionsModule, 'RegionsWindow').mockImplementation(() => (
     <>
-      <ReviewWindow />
+      <RegionsWindow />
       <RegionsProbe />
     </>
   ))
@@ -105,16 +102,16 @@ afterEach(async () => {
   jest.useRealTimers()
 })
 
-describe('ReviewWindow', () => {
+describe('RegionsWindow', () => {
   test('shows how many regions were found', async () => {
-    await review()
+    await openRegions()
 
     expect(container.querySelector('h2')?.textContent).toBe('Peržiūra')
     expect(status()).toBe('Rasta regionų: 2')
   })
 
   test('lists the code and name of each region in a scrollable table', async () => {
-    await review()
+    await openRegions()
 
     expect(
       Array.from(container.querySelectorAll('thead th'), (h) => h.textContent)
@@ -123,11 +120,13 @@ describe('ReviewWindow', () => {
       ['1', 'Nida'],
       ['2', '2'],
     ])
-    expect(container.querySelector('.base-review__scroll table')).not.toBeNull()
+    expect(
+      container.querySelector('.base-regions__scroll table')
+    ).not.toBeNull()
   })
 
   test('says so when there are no regions, without a table', async () => {
-    await review(URL_A, 'nothing-(\\d+)')
+    await openRegions(URL_A, 'nothing-(\\d+)')
 
     expect(status()).toBe('Rasta regionų: 0')
     expect(container.textContent).toContain('Pakeisk regionų šabloną')
@@ -135,7 +134,7 @@ describe('ReviewWindow', () => {
   })
 
   test('edits any name and keeps it between windows', async () => {
-    await review()
+    await openRegions()
     await type(nameInput('2'), 'Juodkrantė ')
 
     await click('Atgal')
@@ -152,7 +151,7 @@ describe('ReviewWindow', () => {
   })
 
   test('falls back to the name from the svg when a name is cleared', async () => {
-    await review()
+    await openRegions()
     await type(nameInput('1'), '')
 
     expect(nameInput('1').value).toBe('')
@@ -161,17 +160,17 @@ describe('ReviewWindow', () => {
   })
 
   test('drops the edits only once another svg gets its own', async () => {
-    await review()
+    await openRegions()
     await type(nameInput('1'), 'Kitas')
 
-    await review(URL_B)
+    await openRegions(URL_B)
     expect(nameInput('1').value).toBe('Nida')
-    await review(URL_A)
+    await openRegions(URL_A)
     expect(nameInput('1').value).toBe('Kitas')
 
-    await review(URL_B)
+    await openRegions(URL_B)
     await type(nameInput('2'), 'Antras')
-    await review(URL_A)
+    await openRegions(URL_A)
     expect(rows()).toEqual([
       ['1', 'Nida'],
       ['2', '2'],
@@ -182,7 +181,7 @@ describe('ReviewWindow', () => {
     Array.from(container.querySelectorAll<SVGPathElement>('svg path'))
   const painted = () =>
     shapes().map((shape) =>
-      (shape.getAttribute('class') ?? '').replace('base-review__region', '')
+      (shape.getAttribute('class') ?? '').replace('base-regions__region', '')
     )
   const codeButton = (code: string) =>
     Array.from(
@@ -194,7 +193,7 @@ describe('ReviewWindow', () => {
     })
 
   test('explains the page in the main area, without a side panel', async () => {
-    await review()
+    await openRegions()
     const help = container.querySelector<HTMLDetailsElement>('details')!
 
     expect(help.open).toBe(true)
@@ -206,8 +205,8 @@ describe('ReviewWindow', () => {
   })
 
   test('draws the regions over the svg', async () => {
-    await review()
-    const map = container.querySelector('.base-review__canvas')!
+    await openRegions()
+    const map = container.querySelector('.base-regions__canvas')!
 
     expect(map.getAttribute('viewBox')).toBe('0 0 10 10')
     expect(map.querySelector('image')?.getAttribute('href')).toBe(URL_A)
@@ -222,7 +221,7 @@ describe('ReviewWindow', () => {
   })
 
   test('keeps enclaves open by using the fill rule of the svg', async () => {
-    await review()
+    await openRegions()
 
     expect(shapes().map((s) => s.getAttribute('fill-rule'))).toEqual([
       null,
@@ -232,7 +231,7 @@ describe('ReviewWindow', () => {
   })
 
   test('scrolls to the name only as far as needed', async () => {
-    await review()
+    await openRegions()
     const input = nameInput('2')
     const focus = spyOn(input, 'focus')
     const scroll = spyOn(input, 'scrollIntoView')
@@ -244,29 +243,29 @@ describe('ReviewWindow', () => {
   })
 
   test('zooms the map', async () => {
-    await review()
+    await openRegions()
     await act(async () => {
       container
         .querySelector<HTMLButtonElement>('[aria-label="Artinti"]')!
         .click()
     })
 
-    const map = container.querySelector<SVGSVGElement>('.base-review__canvas')!
+    const map = container.querySelector<SVGSVGElement>('.base-regions__canvas')!
     expect(map.style.width).toBe('120%')
     expect(map.style.maxHeight).toBe('48vh')
   })
 
   test('focuses the name and paints the clicked region red', async () => {
-    await review()
+    await openRegions()
     await mouse(shapes()[2]!, 'click')
 
     expect(document.activeElement).toBe(nameInput('2'))
-    expect(painted()).toEqual(['', '', ' base-review__region--selected'])
+    expect(painted()).toEqual(['', '', ' base-regions__region--selected'])
   })
 
   test('paints a region pink while its code or shape is hovered', async () => {
-    await review()
-    const hovered = ' base-review__region--hovered'
+    await openRegions()
+    const hovered = ' base-regions__region--hovered'
 
     for (const target of [codeButton('1'), shapes()[1]!]) {
       await mouse(target, 'mouseover')
@@ -277,10 +276,10 @@ describe('ReviewWindow', () => {
   })
 
   test('paints a region red by clicking its code, also while hovered', async () => {
-    await review()
+    await openRegions()
     await mouse(codeButton('1'), 'mouseover')
     await mouse(codeButton('1'), 'click')
-    const selected = ' base-review__region--selected'
+    const selected = ' base-regions__region--selected'
 
     expect(painted()).toEqual([selected, selected, ''])
     expect(codeButton('1').getAttribute('aria-pressed')).toBe('true')

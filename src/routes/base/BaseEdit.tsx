@@ -1,22 +1,18 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
-import {ReviewWindow} from './ReviewWindow.tsx'
+import {RegionsWindow} from './RegionsWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
-import {
-  BaseUploadProvider,
-  useBaseUpload,
-  type BaseWindow,
-  type SavedBase,
-} from './useBaseUpload.tsx'
+import {BaseFormProvider, useBaseForm, type BaseWindow} from './useBaseForm.tsx'
+import type {BaseRecord} from './baseDraft.ts'
 
 const WINDOWS: Step<BaseWindow>[] = [
   {id: 'calibration', label: 'Kalibravimas'},
-  {id: 'review', label: 'Peržiūra'},
+  {id: 'regions', label: 'Peržiūra'},
   {id: 'save', label: 'Išsaugojimas'},
 ]
 
 function BaseEditor({title}: {title: string}) {
-  const {currentWindow, setCurrentWindow, svgStatus, isSaving} = useBaseUpload()
+  const {currentWindow, setCurrentWindow, svgStatus, isSaving} = useBaseForm()
   const steps = WINDOWS.map((step) => ({...step, disabled: isSaving}))
 
   return (
@@ -28,7 +24,7 @@ function BaseEditor({title}: {title: string}) {
         onSelect={setCurrentWindow}
       />
       {svgStatus === 'failed' || svgStatus === 'invalid-svg' ? (
-        <p className="base-source__error" role="alert">
+        <p className="base__error" role="alert">
           Nepavyko įkelti SVG.
         </p>
       ) : null}
@@ -36,17 +32,17 @@ function BaseEditor({title}: {title: string}) {
         <CalibrationWindow />
       ) : (
         <div className="base__window">
-          {currentWindow === 'review' ? <ReviewWindow /> : <SaveWindow />}
+          {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
         </div>
       )}
     </main>
   )
 }
 
-export default function BaseEdit(saved: SavedBase) {
+export default function BaseEdit(saved: BaseRecord) {
   return (
-    <BaseUploadProvider saved={saved}>
+    <BaseFormProvider saved={saved}>
       <BaseEditor title={`Redaguojama: ${saved.base.name}`} />
-    </BaseUploadProvider>
+    </BaseFormProvider>
   )
 }
