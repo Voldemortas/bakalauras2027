@@ -1,4 +1,5 @@
 import {baseEditParams} from 'src/routes/base/baseEditParams.ts'
+import {getBaseListParams} from 'src/routes/base/getBaseListParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {handleBasePut} from 'src/routes/base/updateBase.ts'
@@ -18,6 +19,13 @@ export const routes = defineRoutes({
     guard: isLoggedIn,
     css: ['/common/zoom.css', '/upload/upload.css'],
   }),
+  '/base': {
+    GET: renderReact('src/routes/base/BaseList.tsx', {
+      guard: hasRole('admin'),
+      params: getBaseListParams,
+      css: ['/base/base.css'],
+    }),
+  },
   '/base/new': {
     GET: renderReact('src/routes/base/BaseNew.tsx', {
       guard: hasRole('admin'),

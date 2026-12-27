@@ -9,66 +9,65 @@ perduodami per `globalThis.params` skriptą.
 
 ## Struktūra
 
-- `server.ts` — `Bun` serveris: maršrutų prijungimas, `/client/:file` apsauga tuo pačiu
+- `server.ts` - `Bun` serveris: maršrutų prijungimas, `/client/:file` apsauga tuo pačiu
   `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
-- `db/database.ts` — `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
+- `db/database.ts` - `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
   `foreign_keys` ir pritaiko trūkstamas migracijas.
-- `db/id.ts` — `createBase58Id` (8 simbolių base58) ir `insertWithId`, kuris pasikartojus id
+- `db/id.ts` - `createBase58Id` (8 simbolių base58) ir `insertWithId`, kuris pasikartojus id
   bando dar kartą.
-- `db/connection.ts` — `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
+- `db/connection.ts` - `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
   jungtis. Ji laikoma `globalThis`, kad po
   `bun --hot` perkrovimo būtų uždaryta ankstesnė.
-- `build.ts` — pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
+- `build.ts` - pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
   nukreipia į esm.sh.
-- `routes/pages.ts` — vienintelis puslapių ir maršrutų šaltinis:
+- `routes/pages.ts` - vienintelis puslapių ir maršrutų šaltinis:
   `routes = defineRoutes({...})`, kuriame puslapis aprašomas per
   `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?, css?})`, ir `pageEntries`.
-- `routes/types.ts` — bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
-- `routes/common/` — bendri pagalbiniai moduliai:
-  - `html.ts` — `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
+- `routes/types.ts` - bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
+- `routes/common/` - bendri pagalbiniai moduliai:
+  - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
     `cssLink`, `inlineScript`.
-  - `renderReact.tsx` — `renderReact`, `renderNotFound`, `renderInternalServerError`,
+  - `renderReact.tsx` - `renderReact`, `renderNotFound`, `renderInternalServerError`,
     `renderStatic`.
-  - `pageConfig.ts` — `Guard`, `PageEntry`, `isPageRouteHandler`, `collectPages`.
-  - `pageHelpers.ts` — `isLoggedIn`, `hasRole`, `all`, `any`.
-  - `responses.ts` — `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`,
+  - `pageConfig.ts` - `Guard`, `PageEntry`, `isPageRouteHandler`, `collectPages`.
+  - `pageHelpers.ts` - `isLoggedIn`, `hasRole`, `all`, `any`.
+  - `responses.ts` - `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`,
     `svgResponse`.
-  - `importMap.ts` — import žemėlapio HTML fragmentas išoriniams React moduliams.
-  - `pageName.ts` — iš komponento kelio išveda kliento modulio pavadinimą.
-  - `defineRoutes.ts` — maršrutų handlerių klaidų apdorojimas (500 puslapis).
-- `routes/login/` — prisijungimo forma, `handleLoginPost`, `handleLogout`,
+  - `importMap.ts` - import žemėlapio HTML fragmentas išoriniams React moduliams.
+  - `pageName.ts` - iš komponento kelio išveda kliento modulio pavadinimą.
+  - `defineRoutes.ts` - maršrutų handlerių klaidų apdorojimas (500 puslapis).
+- `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
-- `routes/upload/` — žemėlapio įkėlimo vedlys ir `upload.css`.
-- `routes/base/` — žemėlapių pagrindų kūrimo puslapis `/base/new` (tik `admin`, kitiems 404).
-  Langai perjungiami ta pačia juosta kaip `/upload` (`common/StepBar.tsx`, stiliai
-  `styles/main.css`). Veikia šaltinio, kalibravimo,
+- `routes/upload/` - žemėlapio įkėlimo vedlys ir `upload.css`.
+- `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
+  `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
+  paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
+  Kūrimo puslapio `/base/new` langai perjungiami ta pačia juosta kaip `/upload`. Veikia šaltinio, kalibravimo,
   peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
   puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
   serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id.
-  Būsena laikoma bendrame kontekste (`useBaseUpload.tsx`). Išsaugojimo lange rodoma
+  Būsena laikoma bendrame kontekste. Išsaugojimo lange rodoma
   santrauka ir pasirenkama, ar pagrindas paskelbtas; kol ko nors trūksta, išsaugoti
-  negalima, o saugant langų keisti negalima. `POST /base/new` (`saveBase.ts`, tik `admin`) patikrina duomenis tomis pačiomis
-  taisyklėmis (`baseDraft.ts`) ir vienoje transakcijoje įrašo pagrindą su regionais
-  (`createBase.ts`). Išsaugojus naršyklė nukreipiama į
-  `/base/:id` (peržiūros puslapio dar nėra).
-  `/base/:id/edit` (`BaseEdit.tsx`, tik `admin`, nežinomam id – 404) naudoja tuos pačius
-  langus ir būseną, o išsaugotus duomenis gauna per `params` (`baseEditParams.ts`).
+  negalima, o saugant langų keisti negalima. `POST /base/new` patikrina duomenis tomis pačiomis
+  taisyklėmis ir vienoje transakcijoje įrašo pagrindą su regionais. Išsaugojus naršyklė nukreipiama į
+  `/base/:id`.
+  `/base/:id/edit` naudoja tuos pačius
+  langus ir būseną, o išsaugotus duomenis gauna per `params`.
   Regex nesaugomas, todėl regionų kontūrai randami pagal išsaugotus kodus `path` id:
   pirmiausia imami id, kurių pradžia iki kodo sutampa su daugumos regionų, o kiti –
   tik tiems kodams, kurių taip nerasta.
   Išsaugotus taškus galima atkurti; keičiant taškus
   pagrindo, kurį naudoja naudotojų žemėlapiai, paprašoma patvirtinimo.
-  `PUT /base/:id` (`updateBase.ts`, tik `admin`) pakeičia pavadinimą, taškus,
-  paskelbimą ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
-- `routes/landing/Landing.tsx` — pagrindinio puslapio (`/`) komponentas.
-- `routes/example/Example.tsx` — pavyzdinio puslapio (`/example`) komponentas.
-- `routes/404/NotFound.tsx` — 404 puslapio komponentas.
-- `routes/500/InternalServerError.tsx` — 500 puslapio komponentas.
-- `styles/main.css` — bendri stiliai, pasiekiami adresu `/styles/main.css`.
+  `PUT /base/:id` pakeičia pavadinimą, taškus, paskelbimą ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
+- `routes/landing/Landing.tsx` - pagrindinio puslapio (`/`) komponentas.
+- `routes/example/Example.tsx` - pavyzdinio puslapio (`/example`) komponentas.
+- `routes/404/NotFound.tsx` - 404 puslapio komponentas.
+- `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
+- `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.
 
 ## Duomenų srautas
 
@@ -102,8 +101,8 @@ nepasileidžia. Kai administratorius jau yra, šie kintamieji ignoruojami.
 
 ## Komandos
 
-- `bun check` — tipų patikra.
-- `bun test` — testai (`/test` katalogas atspindi `src` struktūrą).
-- `bun test --coverage` — padengimo ataskaita.
-- `bun src/server.ts` arba `bun --hot src/server.ts` — serveris (portas iš `Bun.env.port`,
+- `bun check` - tipų patikra.
+- `bun test` - testai (`/test` katalogas atspindi `src` struktūrą).
+- `bun test --coverage` - padengimo ataskaita.
+- `bun src/server.ts` arba `bun --hot src/server.ts` - serveris (portas iš `Bun.env.port`,
   numatytasis `3000`).
