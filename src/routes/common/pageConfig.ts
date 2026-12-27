@@ -6,6 +6,7 @@ export type PageEntry = {
   component: string
   jsPathname: string
   guard: Guard
+  css: string[]
 }
 
 export type PageRouteHandler = ((req: Request) => Promise<Response>) & {
@@ -21,7 +22,7 @@ export function collectPages(routes: Routes): PageEntry[] {
 
   const visit = (value: unknown) => {
     if (isPageRouteHandler(value)) {
-      const {component, jsPathname, guard} = value.page
+      const {component, jsPathname, guard, css} = value.page
       const existing = byName.get(jsPathname)
       if (!existing) {
         byName.set(jsPathname, value.page)
@@ -30,13 +31,15 @@ export function collectPages(routes: Routes): PageEntry[] {
       if (existing.component !== component) {
         throw new Error(`Duplicate jsPathname: ${jsPathname}`)
       }
-      if (existing.guard !== guard) {
-        const first = existing.guard
-        byName.set(jsPathname, {
-          ...value.page,
-          guard: async (req) => (await first(req)) || (await guard(req)),
-        })
-      }
+      const first = existing.guard
+      byName.set(jsPathname, {
+        ...existing,
+        guard:
+          first === guard
+            ? guard
+            : async (req) => (await first(req)) || (await guard(req)),
+        css: [...new Set([...existing.css, ...css])],
+      })
       return
     }
     if (value instanceof Response || typeof value === 'function') return

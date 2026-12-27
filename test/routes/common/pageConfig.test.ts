@@ -23,7 +23,7 @@ describe('pageConfig', () => {
     const routes: Routes = {'/': handler}
     expect(handler.page.guard).toBe(guard)
     expect(collectPages(routes)).toEqual([
-      {component: 'src/b/B.tsx', jsPathname: 'custom-js', guard},
+      {component: 'src/b/B.tsx', jsPathname: 'custom-js', guard, css: []},
     ])
     expect(collectPages({})).toEqual([])
   })
@@ -47,6 +47,7 @@ describe('pageConfig', () => {
       component: 'src/b/B.tsx',
       jsPathname: 'custom-js',
       guard,
+      css: [],
     })
   })
 
@@ -58,6 +59,14 @@ describe('pageConfig', () => {
     expect(() => collectPages(routes)).toThrow(
       'Duplicate jsPathname: shared-js'
     )
+  })
+
+  test('collectPages keeps the stylesheets of every route sharing a bundle', () => {
+    const [entry] = collectPages({
+      '/one': renderReact('src/g/G.tsx', {css: ['a.css', 'b.css']}),
+      '/two': renderReact('src/g/G.tsx', {css: ['b.css', 'c.css']}),
+    })
+    expect(entry!.css).toEqual(['a.css', 'b.css', 'c.css'])
   })
 
   test('collectPages combines guards for a shared bundle with OR', async () => {

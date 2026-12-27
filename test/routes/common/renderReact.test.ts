@@ -15,6 +15,7 @@ describe('renderReact', () => {
     })
     expect(handler.page.component).toBe('src/routes/landing/Landing.tsx')
     expect(handler.page.jsPathname).toBe('landing')
+    expect(handler.page.css).toEqual([])
     expect(handler.page.guard(new Request('http://localhost/'))).toBe(true)
     const res = await handler(new Request('http://localhost/'))
     expect(res.status).toBe(200)
@@ -63,7 +64,7 @@ describe('renderReact', () => {
 
   test('includes extra stylesheets from css option', async () => {
     const handler = renderReact('src/routes/login/Login.tsx', {
-      css: ['/login/login.css'],
+      css: ['src/routes/login/login.css'],
     })
     const html = await (await handler(new Request('http://localhost/'))).text()
     expect(html).toContain('<link rel="stylesheet" href="/login/login.css" />')

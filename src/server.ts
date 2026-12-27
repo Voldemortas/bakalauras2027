@@ -4,7 +4,8 @@ import {DATABASE_PATH, openDatabase} from 'src/db/database.ts'
 import {safe} from 'src/routes/common/defineRoutes.ts'
 import type {PageEntry} from 'src/routes/common/pageConfig.ts'
 import {renderNotFound} from 'src/routes/common/renderReact.tsx'
-import {cssResponse, svgResponse} from 'src/routes/common/responses.ts'
+import {svgResponse} from 'src/routes/common/responses.ts'
+import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {ensureAdmin} from 'src/routes/login/admin.ts'
 import {removeExpiredSessions} from 'src/routes/login/auth.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
@@ -26,21 +27,7 @@ const pagesByJsPathname = new Map<string, PageEntry>(
 const server = Bun.serve({
   routes: {
     ...routes,
-    '/styles/main.css': {
-      GET: () => cssResponse('src/styles/main.css'),
-    },
-    '/common/zoom.css': {
-      GET: () => cssResponse('src/routes/common/zoom.css'),
-    },
-    '/base/base.css': {
-      GET: () => cssResponse('src/routes/base/base.css'),
-    },
-    '/login/login.css': {
-      GET: () => cssResponse('src/routes/login/login.css'),
-    },
-    '/upload/upload.css': {
-      GET: () => cssResponse('src/routes/upload/upload.css'),
-    },
+    ...stylesheetRoutes(pageEntries),
     '/client/:file': {
       GET: safe(async (req) => {
         const name = req.params.file?.replace(/\.js$/, '') ?? ''
