@@ -181,6 +181,15 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/base/new`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/basenew.js`)).status).toBe(404)
 
+  const listPage = await fetch(`${BASE}/base`, {headers: {cookie}})
+  expect(listPage.status).toBe(200)
+  const listScript = await fetch(`${BASE}/client/baselist.js`, {
+    headers: {cookie},
+  })
+  expect(listScript.status).toBe(200)
+  expect((await fetch(`${BASE}/base`)).status).toBe(404)
+  expect((await fetch(`${BASE}/client/baselist.js`)).status).toBe(404)
+
   const body = JSON.stringify(draft)
   const anonymous = await fetch(`${BASE}/base/new`, {method: 'POST', body})
   expect(anonymous.status).toBe(404)

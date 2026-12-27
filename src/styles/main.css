@@ -273,6 +273,17 @@ input:-webkit-autofill:focus {
   color: var(--on-primary-container);
 }
 
+.button--danger {
+  background: var(--error);
+  color: var(--on-error);
+  border-color: var(--error);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
 .workspace {
   flex: 1;
   display: grid;
