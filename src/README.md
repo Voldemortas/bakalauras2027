@@ -45,6 +45,11 @@ perduodami per `globalThis.params` skriptą.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
   `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
+  Peržiūroje `/base/:id` rodomas pavadinimas, SVG nuoroda, ar paskelbtas, SVG su
+  sunumeruotais kalibravimo taškais ir jų aprašymais (aprašymai dar išvardijami sąraše po
+  žemėlapiu; SVG atsisiunčiamas naršyklėje, kad
+  būtų žinomas jo `viewBox`), regionų skaičius ir lentelė su kodais bei pavadinimais.
+  Iš jos galima redaguoti, ištrinti (grįžtama į sąrašą) arba grįžti į sąrašą.
   Kūrimo puslapio `/base/new` langai perjungiami ta pačia juosta kaip `/upload`. Veikia šaltinio, kalibravimo,
   peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į

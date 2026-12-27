@@ -12,18 +12,16 @@ import {
   findShapesByCodes,
   isSvgUrl,
   parseRegex,
-  parseSvg,
-  type ParsedSvg,
   type RegionInfo,
   type RegionOutline,
   type ViewBox,
 } from './parseBaseSvg.ts'
 import type {BaseDraft} from './baseDraft.ts'
 import type {CalibrationPoint, Point} from './calibration.ts'
+import {useLoadSvg, type LoadedSvg} from './useLoadSvg.ts'
 
 export const SVG_URL_DELAY_MS = 300
 
-type LoadedSvg = {url: string; svg: ParsedSvg | null; failed: boolean}
 type StoredPoints = {url: string; points: CalibrationPoint[]}
 type StoredNames = {url: string; names: ReadonlyMap<string, string>}
 type ReviewedRegion = RegionInfo & {sourceName: string}
@@ -125,7 +123,6 @@ export function BaseUploadProvider({
   const [svgUrl, setSvgUrl] = useState(saved?.base.svgUrl ?? '')
   const [name, setName] = useState(saved?.base.name ?? '')
   const [pattern, setPattern] = useState('')
-  const [loaded, setLoaded] = useState<LoadedSvg | null>(null)
   const [stored, setStored] = useState<StoredPoints>(() => ({
     url: saved?.base.svgUrl ?? '',
     points: numbered(saved?.base.points ?? []),
@@ -143,27 +140,7 @@ export function BaseUploadProvider({
   const isLeavingSaved = useRef(false)
   const typedUrl = svgUrl.trim()
   const url = useDebounced(typedUrl, SVG_URL_DELAY_MS)
-
-  useEffect(() => {
-    if (!isSvgUrl(url)) return
-    const controller = new AbortController()
-    const load = async () => {
-      try {
-        const response = await fetch(url, {signal: controller.signal})
-        if (!response.ok) throw new Error(response.statusText)
-        const svg = parseSvg(await response.text())
-        if (!controller.signal.aborted) {
-          setLoaded({url, svg, failed: false})
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setLoaded({url, svg: null, failed: true})
-        }
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [url])
+  const loaded = useLoadSvg(url)
 
   const svgStatus = statusOf(typedUrl, url, loaded)
   const regex = pattern ? parseRegex(pattern) : null

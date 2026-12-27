@@ -41,6 +41,11 @@ export const routes = defineRoutes({
     }),
   },
   '/base/:id': {
+    GET: renderReact('src/routes/base/BasePreview.tsx', {
+      guard: hasRole('admin'),
+      params: baseEditParams,
+      css: ['/common/zoom.css', '/base/base.css'],
+    }),
     PUT: handleBasePut,
     DELETE: handleBaseDelete,
   },

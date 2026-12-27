@@ -3,10 +3,9 @@ import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {calibrationProblems, toViewBoxPoint} from './calibration.ts'
+import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
 import {useBaseUpload} from './useBaseUpload.tsx'
 import {zoomedSize} from './zoomedSize.ts'
-
-const MARKER_SCALE = 0.007
 
 export function CalibrationWindow() {
   const {
@@ -43,7 +42,7 @@ export function CalibrationWindow() {
     inputs.current.get(id)?.focus()
   }
 
-  const radius = (Math.max(viewBox.width, viewBox.height) * MARKER_SCALE) / zoom
+  const radius = markerRadius(viewBox, zoom)
 
   return (
     <Workspace
@@ -118,27 +117,13 @@ export function CalibrationWindow() {
       >
         <image href={svgUrl.trim()} {...viewBox} />
         {points.map((point, index) => (
-          <g
+          <CalibrationMarker
             key={point.id}
-            className="base-calibration__marker"
+            point={point}
+            number={index + 1}
+            radius={radius}
             onClick={(e) => focusPoint(e, point.id)}
-          >
-            <title>{point.label}</title>
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r={radius}
-              strokeWidth={radius / 5}
-            />
-            <text
-              className="base-calibration__number"
-              x={point.x}
-              y={point.y}
-              fontSize={radius * 1.4}
-            >
-              {index + 1}
-            </text>
-          </g>
+          />
         ))}
       </svg>
     </Workspace>
