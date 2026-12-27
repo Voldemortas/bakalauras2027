@@ -1,0 +1,608 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
+import {act} from 'react'
+import {createRoot, type Root} from 'react-dom/client'
+import MapNew, {MapWizard} from 'src/routes/map/MapNew.tsx'
+import type {MapBase} from 'src/routes/map/mapDraft.ts'
+import {
+  MapDraftProvider,
+  useMapDraft,
+  type MapDraft,
+} from 'src/routes/map/useMapDraft.tsx'
+
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/>
+</svg>`
+
+const base: MapBase = {
+  id: 'base0001',
+  name: 'Lietuva',
+  svgUrl: 'https://example.com/a.svg',
+  points: [
+    {label: 'A', x: 0, y: 0},
+    {label: 'B', x: 100, y: 0},
+    {label: 'C', x: 0, y: 100},
+  ],
+  regions: [
+    {id: 'reg00001', code: '1', name: 'Nida'},
+    {id: 'reg00002', code: '2', name: 'Juodkrantė'},
+  ],
+}
+const other: MapBase = {
+  ...base,
+  id: 'base0002',
+  name: 'Latvija',
+  svgUrl: 'https://example.com/b.svg',
+}
+
+let container: HTMLDivElement
+let root: Root
+let posted: unknown[]
+let saveResponse: () => Response
+
+beforeEach(() => {
+  posted = []
+  saveResponse = () => Response.json({id: 'map00001'}, {status: 201})
+  spyOn(globalThis, 'fetch').mockImplementation((async (
+    url: string,
+    init?: RequestInit
+  ) => {
+    if (init?.method !== 'POST') return new Response(SVG)
+    posted.push(JSON.parse(init.body as string))
+    return saveResponse()
+  }) as unknown as typeof fetch)
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  mock.restore()
+})
+
+let current: MapDraft
+
+function Probe() {
+  current = useMapDraft().draft
+  return null
+}
+
+const render = async (bases = [base, other]) => {
+  await act(async () =>
+    root.render(
+      <MapDraftProvider bases={bases}>
+        <MapWizard />
+        <Probe />
+      </MapDraftProvider>
+    )
+  )
+  await settle()
+}
+
+const settle = () => act(async () => Bun.sleep(5))
+
+const button = (text: string) =>
+  Array.from(container.querySelectorAll('button')).find((b) =>
+    b.textContent?.includes(text)
+  )!
+
+const click = (target: string | Element, init: MouseEventInit = {}) =>
+  act(async () => {
+    const element = typeof target === 'string' ? button(target) : target
+    element.dispatchEvent(new MouseEvent('click', {bubbles: true, ...init}))
+  })
+
+const type = async (selector: string, value: string) => {
+  const element = container.querySelector(selector) as HTMLInputElement
+  const prototype = Object.getPrototypeOf(element)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(
+      element,
+      value
+    )
+    element.dispatchEvent(new Event('input', {bubbles: true}))
+    element.dispatchEvent(new Event('change', {bubbles: true}))
+  })
+}
+
+const pickBase = async (id = base.id) => {
+  await type('select[aria-label="Pagrindas"]', id)
+  await settle()
+}
+
+const rect = (left: number, top: number, size: number) => () =>
+  ({left, top, width: size, height: size}) as DOMRect
+
+const svg = () => {
+  const element = container.querySelector('.map-canvas__svg') as SVGSVGElement
+  element.getBoundingClientRect = rect(0, 0, 100)
+  return element
+}
+
+const regions = () =>
+  Array.from(container.querySelectorAll<SVGPathElement>('path[data-region]'))
+
+const paintFirst = async () => {
+  await click('Dažymas')
+  await click('Pažymėti vieną')
+  await click(regions()[0]!)
+}
+
+describe('MapNew without bases', () => {
+  test('has no progression', async () => {
+    await render([])
+
+    expect(container.textContent).toContain('Pagrindų dar nėra.')
+    const steps =
+      container.querySelectorAll<HTMLButtonElement>('.step-bar__button')
+    expect(Array.from(steps).every((step) => step.disabled)).toBe(true)
+  })
+
+  test('useMapDraft needs its provider', () => {
+    expect(() => useMapDraft()).toThrow()
+  })
+})
+
+describe('MapNew', () => {
+  test('cannot continue until a base is picked', async () => {
+    await render()
+    expect(button('Pirmyn').disabled).toBe(true)
+
+    await pickBase()
+
+    expect(button('Pirmyn').disabled).toBe(false)
+    expect(container.querySelector('image')?.getAttribute('href')).toBe(
+      base.svgUrl
+    )
+  })
+
+  test('says when the base svg cannot be loaded', async () => {
+    spyOn(globalThis, 'fetch').mockImplementation(
+      (async () => new Response('', {status: 404})) as unknown as typeof fetch
+    )
+    await render()
+    await pickBase()
+
+    expect(container.textContent).toContain('Nepavyko įkelti SVG.')
+    expect(button('Pirmyn').disabled).toBe(true)
+  })
+
+  test('aligns the base to the photo by its calibration points', async () => {
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+
+    for (const [label, x, y] of [
+      ['A', 10, 20],
+      ['B', 60, 20],
+      ['C', 10, 70],
+    ] as const) {
+      const point = Array.from(
+        container.querySelectorAll('.map-adjust__point-name')
+      ).find((element) => element.textContent === label)!
+      if (!point.hasAttribute('aria-current')) await click(point)
+      await click(svg(), {clientX: x, clientY: y})
+    }
+
+    expect(current.transform).toEqual({
+      xOffset: 10,
+      yOffset: 20,
+      scaleX: 0.5,
+      scaleY: 0.5,
+      rotation: 0,
+    })
+
+    await click('Atstatyti taškus')
+    expect(current.transform.scaleX).toBe(1)
+  })
+
+  test('resets one point and accepts manual transform values', async () => {
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click(svg(), {clientX: 10, clientY: 20})
+
+    await click(container.querySelector('.point-list__action')!)
+    expect(current.alignmentPoints[0]!.overlay).toEqual({x: 0, y: 0})
+
+    const field = 'input[name="rotation"]'
+    await type(field, '5')
+    expect(current.transform.rotation).toBe(5)
+    await type('input[name="scaleX"]', '0')
+    await type(field, '')
+    expect(current.transform.scaleX).not.toBe(0)
+    expect(current.transform.rotation).toBe(5)
+  })
+
+  test('starts empty on every load and stores nothing', async () => {
+    localStorage.clear()
+    const load = async () => {
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await act(async () => root.render(<MapNew bases={[base]} />))
+    }
+    await load()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+
+    await load()
+
+    expect(
+      (container.querySelector('input[type="url"]') as HTMLInputElement).value
+    ).toBe('')
+    expect((container.querySelector('select') as HTMLSelectElement).value).toBe(
+      ''
+    )
+    expect(localStorage.length).toBe(0)
+  })
+
+  test('asks before a base change loses painting', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+    await render()
+    await pickBase()
+    await paintFirst()
+    await click('1. Įkėlimas')
+
+    await pickBase(other.id)
+    expect(current.baseId).toBe(base.id)
+
+    confirm.mockReturnValue(true)
+    await pickBase(other.id)
+    expect(current).toMatchObject({baseId: other.id, painted: {}})
+  })
+
+  test('edits legend values and the legend area', async () => {
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pirmyn')
+
+    await type('.map-legend__value-input', 'Vienas')
+    await click('Pridėti reikšmę')
+    expect(current.legends).toHaveLength(2)
+    await type('input[type="color"]', '#123456')
+    expect(current.legends[0]!.color).toBe('#123456')
+
+    expect(container.querySelector('button[title="long"]')).toBeNull()
+
+    const source = container.querySelector('.map-legend__source') as HTMLElement
+    source.getBoundingClientRect = rect(0, 0, 100)
+    await click(source, {clientX: 10, clientY: 10})
+    await act(async () => {
+      source.dispatchEvent(
+        new MouseEvent('mousemove', {bubbles: true, clientX: 30, clientY: 30})
+      )
+    })
+    expect(container.querySelector('.map-legend__overlay rect')).not.toBeNull()
+    await click(source, {clientX: 30, clientY: 40})
+    expect(current.legendArea).toHaveLength(2)
+
+    await click('Atstatyti taškus')
+    expect(current.legendArea).toEqual([])
+  })
+
+  test('paints and unpaints regions', async () => {
+    await render()
+    await pickBase()
+    await paintFirst()
+    const legend = current.legends[0]!
+    expect(current.painted).toEqual({reg00001: [legend.id]})
+
+    await click('Baigti')
+    await click('Nužymėti vieną')
+    await click(regions()[0]!)
+    expect(current.painted).toEqual({})
+
+    await click('Pažymėti visus')
+    expect(Object.keys(current.painted)).toHaveLength(2)
+    await click('Nužymėti visus')
+    expect(current.painted).toEqual({})
+  })
+
+  test('asks before changing a partial selection', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+    await render()
+    await pickBase()
+    await paintFirst()
+
+    await click('Pažymėti visus')
+
+    expect(confirm).toHaveBeenCalled()
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+  })
+
+  test('zooms the painting and still paints by polygon', async () => {
+    await render()
+    await pickBase()
+    await click('Dažymas')
+    const zoomIn = container.querySelector('[aria-label="Artinti"]')!
+
+    await click(zoomIn)
+
+    expect(
+      container.querySelector('.workspace__canvas .map-canvas__svg')
+    ).not.toBeNull()
+    expect(svg().style.width).toBe('120%')
+
+    const canvas = svg()
+    canvas.getBoundingClientRect = rect(-10, -10, 120)
+    regions()[0]!.getBoundingClientRect = rect(-10, -10, 12)
+    regions()[1]!.getBoundingClientRect = rect(50, 50, 12)
+    await click('Pažymėti poligonu')
+    for (const [x, y] of [
+      [-8, -8],
+      [14, -8],
+      [14, 14],
+      [-8, 14],
+    ] as const) {
+      await click(canvas, {clientX: x, clientY: y})
+    }
+    await click('Baigti')
+
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+  })
+
+  test.each(['Dažymas', 'Peržiūra'])(
+    'shows the whole base under the regions in %s',
+    async (step) => {
+      await render()
+      await pickBase()
+      await type('input[type="url"]', 'https://example.com/p.png')
+      await click(step)
+
+      const layers = Array.from(
+        container.querySelectorAll('.map-canvas__svg image'),
+        (image) => image.getAttribute('href')
+      )
+      expect(layers).toEqual([base.svgUrl, 'https://example.com/p.png'])
+      expect(
+        container
+          .querySelector('.map-canvas__svg g image')
+          ?.parentElement?.getAttribute('transform')
+      ).toContain('translate(0 0)')
+    }
+  )
+
+  test('paints and unpaints by polygon', async () => {
+    await render()
+    await pickBase()
+    await click('Dažymas')
+    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
+    const corner = [
+      [1, 1],
+      [20, 1],
+      [20, 20],
+      [1, 20],
+    ] as const
+
+    const draw = async () => {
+      for (const [x, y] of corner) {
+        await click(svg(), {clientX: x, clientY: y})
+      }
+      await click('Baigti')
+    }
+
+    await click('Pažymėti poligonu')
+    await draw()
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+
+    await click('Nužymėti poligonu')
+    await draw()
+    expect(current.painted).toEqual({})
+
+    await click('Pažymėti poligonu')
+    await click(svg(), {clientX: 1, clientY: 1})
+    await act(async () => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', {key: 'z', ctrlKey: true})
+      )
+    })
+    expect(container.querySelector('polygon')).toBeNull()
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+    })
+    expect(button('Baigti')).toBeUndefined()
+  })
+
+  test('gives new legend values the palette colours in order', async () => {
+    await render()
+    await pickBase()
+    await click('Pirmyn')
+
+    for (let i = 0; i < 14; i++) await click('Pridėti reikšmę')
+
+    const colors = current.legends.map((legend) => legend.color)
+    expect(colors).toEqual([
+      '#a51d2d',
+      '#c64600',
+      '#e5a50a',
+      '#26a269',
+      '#1a5fb4',
+      '#613583',
+      '#63452c',
+      '#f66151',
+      '#ffbe6f',
+      '#f9f06b',
+      '#8ff0a4',
+      '#99c1f1',
+      '#dc8add',
+      '#cdab8f',
+      '#a51d2d',
+    ])
+  })
+
+  test('forgets the paint of a removed legend value', async () => {
+    await render()
+    await pickBase()
+    await paintFirst()
+    await click('Pavadinimas ir legenda')
+
+    await click('Pašalinti')
+
+    expect(current).toMatchObject({legends: [], painted: {}})
+    await click('Dažymas')
+    expect(container.textContent).toContain('Pirmiausia pridėk legendos')
+  })
+
+  test('previews the painting and exports it', async () => {
+    const open = spyOn(window, 'open').mockReturnValue(null)
+    const created: Blob[] = []
+    spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      created.push(blob as Blob)
+      return 'blob:x'
+    })
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pavadinimas ir legenda')
+    await click('Pridėti reikšmę')
+    await paintFirst()
+    await type('select', current.legends[1]!.id)
+    await click(regions()[0]!)
+    await click('Peržiūra')
+
+    expect(container.textContent).toContain('1 / 2')
+    expect(container.querySelector('pattern')).not.toBeNull()
+    await click('Eksportuoti SVG')
+
+    expect(open).toHaveBeenCalledWith('blob:x', '_blank')
+    const exported = await created[0]!.text()
+    expect(exported).toContain('<svg')
+    expect(exported).toContain('https://example.com/p.png')
+
+    await click(container.querySelector('input[type="checkbox"]')!)
+    expect(
+      Array.from(container.querySelectorAll('image'), (image) =>
+        image.getAttribute('href')
+      )
+    ).toEqual([base.svgUrl])
+  })
+
+  test('saves the map and opens its page', async () => {
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Tarmės')
+    await type('.map-legend__value-input', 'Vienas')
+    await paintFirst()
+    await click('Išsaugojimas')
+    await click(container.querySelector('input[type="checkbox"]')!)
+
+    await click('Išsaugoti')
+
+    expect(posted).toEqual([
+      {
+        name: 'Tarmės',
+        baseId: base.id,
+        photoUrl: 'https://example.com/p.png',
+        isPublished: false,
+        transform: {
+          xOffset: 0,
+          yOffset: 0,
+          scaleX: 1,
+          scaleY: 1,
+          rotation: 0,
+        },
+        alignmentPoints: base.points.map(({label, x, y}) => ({
+          label,
+          base: {x, y},
+          overlay: {x, y},
+        })),
+        legendArea: null,
+        legends: [{label: 'Vienas', color: '#a51d2d', regions: ['reg00001']}],
+      },
+    ])
+    expect(assign).toHaveBeenCalledWith('/map/map00001')
+    expect(button('Saugoma…').disabled).toBe(true)
+  })
+
+  test('does not save an incomplete map', async () => {
+    await render()
+    await pickBase()
+    await click('Išsaugojimas')
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(container.textContent).toContain('Įrašyk pavadinimą.')
+  })
+
+  test.each([
+    [
+      () => Response.json({errors: ['Blogai.']}, {status: 400}),
+      'Nepavyko išsaugoti. Blogai.',
+    ],
+    [
+      () => new Response('', {status: 404}),
+      'Nepavyko išsaugoti. Baigėsi prisijungimo sesija – prisijunk kitoje kortelėje ir bandyk dar kartą.',
+    ],
+    [
+      () => new Response('', {status: 500}),
+      'Nepavyko išsaugoti. Serverio klaida (500).',
+    ],
+    [
+      () => {
+        throw new TypeError('offline')
+      },
+      'Nepavyko išsaugoti. Nepavyko pasiekti serverio.',
+    ],
+  ])('keeps the draft when saving fails %#', async (respond, message) => {
+    saveResponse = respond
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Tarmės')
+    await type('.map-legend__value-input', 'Vienas')
+    await click('Išsaugojimas')
+
+    await click('Išsaugoti')
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      message
+    )
+    expect(current.name).toBe('Tarmės')
+  })
+
+  const leaves = () => {
+    const event = new Event('beforeunload', {cancelable: true})
+    window.dispatchEvent(event)
+    return !event.defaultPrevented
+  }
+
+  test('warns before leaving only when there is a draft to lose', async () => {
+    await render()
+    expect(leaves()).toBe(true)
+
+    await pickBase()
+    expect(leaves()).toBe(false)
+  })
+
+  test('does not warn when leaving after a save', async () => {
+    let couldLeave = false
+    spyOn(window.location, 'assign').mockImplementation(() => {
+      couldLeave = leaves()
+    })
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Tarmės')
+    await type('.map-legend__value-input', 'Vienas')
+    await click('Išsaugojimas')
+
+    await click('Išsaugoti')
+
+    expect(couldLeave).toBe(true)
+  })
+})

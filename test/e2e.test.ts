@@ -1,5 +1,6 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
 import {draft} from 'test/routes/base/draft.ts'
+import {map} from 'test/routes/map/map.ts'
 
 const PORT = 4599
 const BASE = `http://localhost:${PORT}`
@@ -114,12 +115,12 @@ test('public client bundle is served without session', async () => {
   expect(res.headers.get('Cache-Control')).toBe('private, no-store')
 })
 
-test('guarded upload page and its client bundle return 404 without session', async () => {
-  const page = await fetch(`${BASE}/upload`)
+test('guarded map page and its client bundle return 404 without session', async () => {
+  const page = await fetch(`${BASE}/map/new`)
   expect(page.status).toBe(404)
   expect(await page.text()).toContain('404 - NOT FOUND')
 
-  const script = await fetch(`${BASE}/client/upload.js`)
+  const script = await fetch(`${BASE}/client/mapnew.js`)
   expect(script.status).toBe(404)
   expect(await script.text()).toContain('404 - NOT FOUND')
 
@@ -142,30 +143,30 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     redirect: 'manual',
   })
   expect(login.status).toBe(303)
-  expect(login.headers.get('location')).toBe('/upload')
+  expect(login.headers.get('location')).toBe('/')
   const setCookie = login.headers.get('set-cookie') ?? ''
   expect(setCookie).toContain('HttpOnly')
   const cookie = setCookie.split(';')[0]!
   expect(cookie).toContain('session=')
 
-  const page = await fetch(`${BASE}/upload`, {headers: {cookie}})
+  const page = await fetch(`${BASE}/map/new`, {headers: {cookie}})
   expect(page.status).toBe(200)
   const html = await page.text()
-  expect(html).toContain("import Page from '/client/upload.js'")
-  expect(html).toContain('<link rel="stylesheet" href="/upload/upload.css" />')
+  expect(html).toContain("import Page from '/client/mapnew.js'")
+  expect(html).toContain('<link rel="stylesheet" href="/map/map.css" />')
 
-  const uploadCss = await fetch(`${BASE}/upload/upload.css`, {
+  const mapCss = await fetch(`${BASE}/map/map.css`, {
     headers: {cookie},
   })
-  expect(uploadCss.status).toBe(200)
-  expect(uploadCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
+  expect(mapCss.status).toBe(200)
+  expect(mapCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
   expect(html).toContain('<link rel="stylesheet" href="/common/zoom.css" />')
   const zoomCss = await fetch(`${BASE}/common/zoom.css`, {headers: {cookie}})
   expect(zoomCss.status).toBe(200)
   expect(zoomCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
-  const script = await fetch(`${BASE}/client/upload.js`, {headers: {cookie}})
+  const script = await fetch(`${BASE}/client/mapnew.js`, {headers: {cookie}})
   expect(script.status).toBe(200)
   expect(script.headers.get('Content-Type')).toBe(
     'text/javascript; charset=utf-8'
@@ -211,6 +212,23 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(previewScript.status).toBe(200)
   expect((await fetch(`${BASE}/base/${id}`)).status).toBe(404)
 
+  const mapBody = JSON.stringify({
+    ...map,
+    baseId: id,
+    legends: [{label: 'A', color: '#000000', regions: []}],
+  })
+  const anonymousMap = await fetch(`${BASE}/map/new`, {
+    method: 'POST',
+    body: mapBody,
+  })
+  expect(anonymousMap.status).toBe(404)
+  const savedMap = await fetch(`${BASE}/map/new`, {
+    method: 'POST',
+    headers: {cookie},
+    body: mapBody,
+  })
+  expect(savedMap.status).toBe(201)
+
   const loginPage = await fetch(`${BASE}/login`, {headers: {cookie}})
   expect(loginPage.status).toBe(200)
   expect(await loginPage.text()).toContain(
@@ -225,9 +243,9 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(logout.headers.get('location')).toBe('/login')
   expect(logout.headers.get('set-cookie')).toContain('Max-Age=0')
 
-  const afterLogout = await fetch(`${BASE}/upload`, {headers: {cookie}})
+  const afterLogout = await fetch(`${BASE}/map/new`, {headers: {cookie}})
   expect(afterLogout.status).toBe(404)
-  const afterLogoutScript = await fetch(`${BASE}/client/upload.js`, {
+  const afterLogoutScript = await fetch(`${BASE}/client/mapnew.js`, {
     headers: {cookie},
   })
   expect(afterLogoutScript.status).toBe(404)
@@ -236,7 +254,7 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
 test('a trailing slash address is redirected with 301', async () => {
   for (const [from, to] of [
     ['/example/', '/example'],
-    ['/upload/', '/upload'],
+    ['/map/new/', '/map/new'],
     ['/base/', '/base'],
     ['/base/new/', '/base/new'],
     ['/base/abc/', '/base/abc'],
@@ -258,8 +276,8 @@ test('an unknown address without a trailing slash is not redirected', async () =
 
 test('the trailing slash redirect keeps the query string', async () => {
   for (const [from, to] of [
-    ['/upload/?a=1', '/upload?a=1'],
-    ['/upload/?next=/', '/upload?next=/'],
+    ['/map/new/?a=1', '/map/new?a=1'],
+    ['/map/new/?next=/', '/map/new?next=/'],
   ]) {
     const res = await fetch(`${BASE}${from}`, {redirect: 'manual'})
     expect(res.status).toBe(301)
@@ -277,7 +295,7 @@ test('stylesheets follow the guards of the pages using them', async () => {
     ['/styles/main.css', 200],
     ['/login/login.css', 200],
     ['/common/zoom.css', 404],
-    ['/upload/upload.css', 404],
+    ['/map/map.css', 404],
     ['/base/base.css', 404],
   ] as const) {
     expect((await fetch(`${BASE}${href}`)).status).toBe(expected)

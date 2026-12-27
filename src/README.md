@@ -39,15 +39,25 @@ perduodami per `globalThis.params` skriptą.
     funkcija, gaunanti užklausą; jai grąžinus `null`, atsakoma 404.
   - `pageConfig.ts` - `Guard`, `PageEntry`, `isPageRouteHandler`, `collectPages`.
   - `pageHelpers.ts` - `isLoggedIn`, `hasRole`, `all`, `any`.
-  - `responses.ts` - `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`,
-    `svgResponse`.
+  - `responses.ts` - `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`.
   - `importMap.ts` - import žemėlapio HTML fragmentas išoriniams React moduliams.
   - `pageName.ts` - iš komponento kelio išveda kliento modulio pavadinimą.
   - `defineRoutes.ts` - maršrutų handlerių klaidų apdorojimas (500 puslapis).
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
-- `routes/upload/` - žemėlapio įkėlimo vedlys ir `upload.css`.
+- `routes/map/` - naudotojų žemėlapiai (prisijungusiems `admin` ir `editor`, kitiems 404).
+  `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
+  pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
+  kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
+  įrašomas pavadinimas ir legenda, regionai nudažomi legendos reikšmėmis, peržiūrima
+  (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
+  perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
+  Dažant ir peržiūrint po regionais rodomas visas pagrindo SVG; dažyti galima tik regionus.
+  Specialiųjų rašmenų mygtukai (`SpecialCharButtons.tsx`) kol kas nerodomi.
+  `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
+  reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id` (šio puslapio dar
+  nėra).
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
   `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
@@ -56,7 +66,7 @@ perduodami per `globalThis.params` skriptą.
   žemėlapiu; SVG atsisiunčiamas naršyklėje, kad
   būtų žinomas jo `viewBox`), regionų skaičius ir lentelė su kodais bei pavadinimais.
   Iš jos galima redaguoti, ištrinti (grįžtama į sąrašą) arba grįžti į sąrašą.
-  Kūrimo puslapio `/base/new` langai perjungiami ta pačia juosta kaip `/upload`. Veikia šaltinio, kalibravimo,
+  Kūrimo puslapio `/base/new` langai perjungiami ta pačia juosta kaip `/map/new`. Veikia šaltinio, kalibravimo,
   peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
   puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
@@ -97,7 +107,7 @@ numeruojamos iš eilės (`001_initial.sql`, `002_….sql`), o pritaikyta versija
 `PRAGMA user_version`. Visos trūkstamos migracijos vykdomos vienoje transakcijoje, tad
 klaidos atveju duomenų bazė nepasikeičia. Migracijų metu `foreign_keys` išjungiami, kad
 perkuriant lentelę nedingtų susiję įrašai; prieš įrašant pakeitimus visos nuorodos
-patikrinamos su `PRAGMA foreign_key_check`. Kol kas `/upload` duomenų bazės nenaudoja.
+patikrinamos su `PRAGMA foreign_key_check`.
 
 ### Prisijungimas
 
