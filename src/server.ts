@@ -72,7 +72,12 @@ const server = Bun.serve({
     },
   },
 
-  fetch() {
+  fetch(req: Request) {
+    const url = new URL(req.url)
+    if (url.pathname !== '/' && url.pathname.endsWith('/')) {
+      url.pathname = url.pathname.replace(/\/+$/, '') || '/'
+      return Response.redirect(url.href, 301)
+    }
     return renderNotFound()
   },
 

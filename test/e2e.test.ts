@@ -230,3 +230,42 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(afterLogoutScript.status).toBe(404)
 })
+
+test('a trailing slash address is redirected with 301', async () => {
+  for (const [from, to] of [
+    ['/example/', '/example'],
+    ['/upload/', '/upload'],
+    ['/base/', '/base'],
+    ['/base/new/', '/base/new'],
+    ['/base/abc/', '/base/abc'],
+    ['/base/abc/edit/', '/base/abc/edit'],
+    ['/login/', '/login'],
+    ['/login///', '/login'],
+  ]) {
+    const res = await fetch(`${BASE}${from}`, {redirect: 'manual'})
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe(`${BASE}${to}`)
+  }
+})
+
+test('an unknown address without a trailing slash is not redirected', async () => {
+  const res = await fetch(`${BASE}/nope`, {redirect: 'manual'})
+  expect(res.status).toBe(404)
+  expect(res.headers.get('location')).toBeNull()
+})
+
+test('the trailing slash redirect keeps the query string', async () => {
+  for (const [from, to] of [
+    ['/upload/?a=1', '/upload?a=1'],
+    ['/upload/?next=/', '/upload?next=/'],
+  ]) {
+    const res = await fetch(`${BASE}${from}`, {redirect: 'manual'})
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe(`${BASE}${to}`)
+  }
+})
+
+test('a slash at the end of the query string does not redirect', async () => {
+  const res = await fetch(`${BASE}/nope?x=/`, {redirect: 'manual'})
+  expect(res.status).toBe(404)
+})
