@@ -9,8 +9,7 @@ perduodami per `globalThis.params` skriptą.
 
 ## Struktūra
 
-- `server.ts` - `Bun` serveris: maršrutų prijungimas, `/client/:file` apsauga tuo pačiu
-  `guard`, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
+- `server.ts` - `Bun` serveris: maršrutų prijungimas, 404 atsakymas ir portas iš `Bun.env.port` (numatytasis `3000`).
 - `db/database.ts` - `openDatabase`: atidaro `bun:sqlite` duomenų bazę, įjungia
   `foreign_keys` ir pritaiko trūkstamas migracijas.
 - `db/id.ts` - `createBase58Id` (8 simbolių base58) ir `insertWithId`, kuris pasikartojus id
@@ -22,7 +21,8 @@ perduodami per `globalThis.params` skriptą.
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
   nukreipia į esm.sh.
-- `routes/pages.ts` - vienintelis puslapių ir maršrutų šaltinis:
+- `routes/pages.ts` - vienintelis puslapių ir maršrutų (taip pat stilių ir
+  `/client/:file`) šaltinis:
   `routes = defineRoutes({...})`, kuriame puslapis aprašomas per
   `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?, css?})`, ir `pageEntries`.
 - `routes/types.ts` - bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
@@ -31,6 +31,7 @@ perduodami per `globalThis.params` skriptą.
   - `stylesheets.ts` - `stylesheetRoutes`: kiekvienas stilių failas aprašomas tik
     `pages.ts` ir išduodamas, jei praleidžia bent vieno jį naudojančio puslapio `guard`
     (kitaip 404). `main.css` pasiekiamas visiems.
+  - `clientBundle.ts` - `/client/:file` atsakymas, saugomas to puslapio `guard`.
   - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
     `cssLink`, `inlineScript`.
   - `renderReact.tsx` - `renderReact`, `renderNotFound`, `renderInternalServerError`,
@@ -83,7 +84,7 @@ perduodami per `globalThis.params` skriptą.
 
 1. `src/build.ts` perskaito `pageEntries`, sugeneruoja `out/entries/<jsPathname>.js`
    ir sukuria `out/client/<jsPathname>.js`.
-2. `src/server.ts` perduoda `routes` tiesiai `Bun.serve`, o `/client/:file` prieš išduodamas
+2. `src/server.ts` perduoda `routes` tiesiai `Bun.serve`; `/client/:file` prieš išduodamas
    failą patikrina to puslapio `guard(req)`; jei jis nepraleidžia, grąžinamas 404.
 3. HTML inline skriptas importuoja tik to puslapio `/client/<jsPathname>.js`, perskaito
    `globalThis.params` ir atvaizduoja komponentą į `#root`.
