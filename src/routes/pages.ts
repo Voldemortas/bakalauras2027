@@ -3,17 +3,20 @@ import {getBaseListParams} from 'src/routes/base/getBaseListParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {handleBasePut} from 'src/routes/base/updateBase.ts'
+import {clientBundle} from 'src/routes/common/clientBundle.ts'
 import {defineRoutes} from 'src/routes/common/defineRoutes.ts'
 import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
+import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
+import type {Routes} from 'src/routes/types.ts'
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
 const BASE_CSS = 'src/routes/base/base.css'
 
-export const routes = defineRoutes({
+const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx'),
   '/example': renderReact('src/routes/example/Example.tsx', {
     params: () => ({minutes: new Date().getMinutes()}),
@@ -62,6 +65,14 @@ export const routes = defineRoutes({
     GET: handleLogout,
     POST: handleLogout,
   },
-})
+}
 
-export const pageEntries = collectPages(routes)
+export const pageEntries = collectPages(appRoutes)
+
+export const routes = defineRoutes({
+  ...appRoutes,
+  ...stylesheetRoutes(pageEntries),
+  '/client/:file': {
+    GET: clientBundle(pageEntries),
+  },
+})

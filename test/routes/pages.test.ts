@@ -82,6 +82,19 @@ describe('pages and routes', () => {
     )
   })
 
+  test('routes include stylesheets and client bundles', () => {
+    expect(Object.keys(routes)).toEqual(
+      expect.arrayContaining([
+        '/styles/main.css',
+        '/common/zoom.css',
+        '/base/base.css',
+        '/login/login.css',
+        '/upload/upload.css',
+        '/client/:file',
+      ])
+    )
+  })
+
   test('serves public landing and dynamic example pages', async () => {
     const landing = await call(routes['/'])
     expect(landing.status).toBe(200)
