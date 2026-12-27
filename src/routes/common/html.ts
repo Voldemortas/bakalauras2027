@@ -1,4 +1,5 @@
 import {importMap} from 'src/routes/common/importMap.ts'
+import {cssHref, MAIN_CSS} from 'src/routes/common/cssHref.ts'
 
 function safeJson(params: object): string {
   return JSON.stringify(params).replace(/</g, '\\u003c')
@@ -23,7 +24,7 @@ export function renderHtml({
   body?: string
   css?: string[]
 } = {}): string {
-  const styles = [cssLink('/styles/main.css'), ...css.map(cssLink)].join('\n  ')
+  const styles = [cssLink(cssHref(MAIN_CSS)), ...css.map(cssLink)].join('\n  ')
   const scripts = [
     params !== undefined
       ? `<script>globalThis.params = ${safeJson(params)}</script>`

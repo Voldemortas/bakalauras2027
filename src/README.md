@@ -27,6 +27,10 @@ perduodami per `globalThis.params` skriptą.
   `renderReact('src/.../Page.tsx', {jsPathname?, guard?, params?, css?})`, ir `pageEntries`.
 - `routes/types.ts` - bendri maršrutų tipai (`RouteHandler`, `RouteValue`, `Routes`).
 - `routes/common/` - bendri pagalbiniai moduliai:
+  - `cssHref.ts` - `cssHref` (failo kelias → adresas) ir `MAIN_CSS`.
+  - `stylesheets.ts` - `stylesheetRoutes`: kiekvienas stilių failas aprašomas tik
+    `pages.ts` ir išduodamas, jei praleidžia bent vieno jį naudojančio puslapio `guard`
+    (kitaip 404). `main.css` pasiekiamas visiems.
   - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
     `cssLink`, `inlineScript`.
   - `renderReact.tsx` - `renderReact`, `renderNotFound`, `renderInternalServerError`,

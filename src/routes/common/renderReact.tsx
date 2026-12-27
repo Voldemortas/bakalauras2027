@@ -10,6 +10,7 @@ import type {
 } from 'src/routes/common/pageConfig.ts'
 import {pageName} from 'src/routes/common/pageName.ts'
 import {htmlResponse} from 'src/routes/common/responses.ts'
+import {cssHref} from 'src/routes/common/cssHref.ts'
 
 export type RenderReactOptions = {
   jsPathname?: string
@@ -39,7 +40,7 @@ export function renderReact(
     jsPathname = pageName(component),
     guard = () => true,
     params,
-    css,
+    css = [],
   }: RenderReactOptions = {}
 ): PageRouteHandler {
   const script = [
@@ -57,9 +58,11 @@ export function renderReact(
     if (resolved === null) {
       return renderNotFound()
     }
-    return htmlResponse(renderHtml({params: resolved, script, css}))
+    return htmlResponse(
+      renderHtml({params: resolved, script, css: css.map(cssHref)})
+    )
   }
 
-  const page: PageEntry = {component, jsPathname, guard}
+  const page: PageEntry = {component, jsPathname, guard, css}
   return Object.assign(handler, {page})
 }

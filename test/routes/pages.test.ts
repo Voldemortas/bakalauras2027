@@ -34,41 +34,49 @@ describe('pages and routes', () => {
           component: 'src/routes/landing/Landing.tsx',
           jsPathname: 'landing',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/example/Example.tsx',
           jsPathname: 'example',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/upload/Upload.tsx',
           jsPathname: 'upload',
           guard: isLoggedIn,
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/login/Login.tsx',
           jsPathname: 'login',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/base/BaseList.tsx',
           jsPathname: 'baselist',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/base/BaseNew.tsx',
           jsPathname: 'basenew',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/base/BasePreview.tsx',
           jsPathname: 'basepreview',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/base/BaseEdit.tsx',
           jsPathname: 'baseedit',
           guard: expect.any(Function),
+          css: expect.any(Array),
         },
       ])
     )

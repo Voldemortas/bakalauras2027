@@ -154,12 +154,14 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(html).toContain("import Page from '/client/upload.js'")
   expect(html).toContain('<link rel="stylesheet" href="/upload/upload.css" />')
 
-  const uploadCss = await fetch(`${BASE}/upload/upload.css`)
+  const uploadCss = await fetch(`${BASE}/upload/upload.css`, {
+    headers: {cookie},
+  })
   expect(uploadCss.status).toBe(200)
   expect(uploadCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
   expect(html).toContain('<link rel="stylesheet" href="/common/zoom.css" />')
-  const zoomCss = await fetch(`${BASE}/common/zoom.css`)
+  const zoomCss = await fetch(`${BASE}/common/zoom.css`, {headers: {cookie}})
   expect(zoomCss.status).toBe(200)
   expect(zoomCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
 
@@ -172,7 +174,7 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
 
   const basePage = await fetch(`${BASE}/base/new`, {headers: {cookie}})
   expect(basePage.status).toBe(200)
-  const baseCss = await fetch(`${BASE}/base/base.css`)
+  const baseCss = await fetch(`${BASE}/base/base.css`, {headers: {cookie}})
   expect(baseCss.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
   const baseScript = await fetch(`${BASE}/client/basenew.js`, {
     headers: {cookie},
@@ -268,4 +270,16 @@ test('the trailing slash redirect keeps the query string', async () => {
 test('a slash at the end of the query string does not redirect', async () => {
   const res = await fetch(`${BASE}/nope?x=/`, {redirect: 'manual'})
   expect(res.status).toBe(404)
+})
+
+test('stylesheets follow the guards of the pages using them', async () => {
+  for (const [href, expected] of [
+    ['/styles/main.css', 200],
+    ['/login/login.css', 200],
+    ['/common/zoom.css', 404],
+    ['/upload/upload.css', 404],
+    ['/base/base.css', 404],
+  ] as const) {
+    expect((await fetch(`${BASE}${href}`)).status).toBe(expected)
+  }
 })

@@ -10,6 +10,9 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 
+const ZOOM_CSS = 'src/routes/common/zoom.css'
+const BASE_CSS = 'src/routes/base/base.css'
+
 export const routes = defineRoutes({
   '/': renderReact('src/routes/landing/Landing.tsx'),
   '/example': renderReact('src/routes/example/Example.tsx', {
@@ -17,19 +20,19 @@ export const routes = defineRoutes({
   }),
   '/upload': renderReact('src/routes/upload/Upload.tsx', {
     guard: isLoggedIn,
-    css: ['/common/zoom.css', '/upload/upload.css'],
+    css: [ZOOM_CSS, 'src/routes/upload/upload.css'],
   }),
   '/base': {
     GET: renderReact('src/routes/base/BaseList.tsx', {
       guard: hasRole('admin'),
       params: getBaseListParams,
-      css: ['/base/base.css'],
+      css: [BASE_CSS],
     }),
   },
   '/base/new': {
     GET: renderReact('src/routes/base/BaseNew.tsx', {
       guard: hasRole('admin'),
-      css: ['/common/zoom.css', '/base/base.css'],
+      css: [ZOOM_CSS, BASE_CSS],
     }),
     POST: handleBasePost,
   },
@@ -37,21 +40,21 @@ export const routes = defineRoutes({
     GET: renderReact('src/routes/base/BaseEdit.tsx', {
       guard: hasRole('admin'),
       params: getBaseParams,
-      css: ['/common/zoom.css', '/base/base.css'],
+      css: [ZOOM_CSS, BASE_CSS],
     }),
   },
   '/base/:id': {
     GET: renderReact('src/routes/base/BasePreview.tsx', {
       guard: hasRole('admin'),
       params: getBaseParams,
-      css: ['/common/zoom.css', '/base/base.css'],
+      css: [ZOOM_CSS, BASE_CSS],
     }),
     PUT: handleBasePut,
     DELETE: handleBaseDelete,
   },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {
-      css: ['/login/login.css'],
+      css: ['src/routes/login/login.css'],
     }),
     POST: handleLoginPost,
   },
