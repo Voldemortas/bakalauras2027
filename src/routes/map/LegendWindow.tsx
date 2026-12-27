@@ -1,113 +1,47 @@
-import {useRef, useState} from 'react'
-import {
-  createLegendValue,
-  useUpload,
-  type LegendPoint,
-  type LegendSet,
-} from './useUpload.tsx'
+import {useState} from 'react'
+import type {Point} from 'src/routes/base/calibration.ts'
+import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
 
-export function NameLegendWindow() {
-  const {data, setData} = useUpload()
-  const [hover, setHover] = useState<LegendPoint | null>(null)
-  const activeInputRef = useRef<HTMLInputElement | null>(null)
-
-  const SPECIAL_CHARS = [
-    {label: '·', title: 'long'},
-    {label: '.', title: 'short'},
-    {label: "'", title: 'palatalised'},
-    {label: '’', title: 'reduced'},
-    {label: 'α', title: 'reduced a'},
-    {label: 'æ', title: 'æ'},
-    {label: 'ə', title: 'reduced ephetentic e'},
-    {label: 'э', title: 'backened e'},
-    {label: 'ɜ', title: 'backened ė'},
-    {label: 'ι', title: 'reduced very open i'},
-    {label: 'ы', title: 'backened i'},
-    {label: 'ɔ', title: 'less labialised lax o'},
-    {label: 'ν', title: 'reduced very open u'},
-    {label: '◌̀', title: 'gravis'},
-    {label: '◌́', title: 'acute'},
-    {label: '◌̃', title: 'circumflex'},
-    {label: '◌̂', title: 'broken'},
-    {label: '◌ᷤ', title: 's'},
-    {label: '◌ᷦ', title: 'z'},
-    {label: '◌ͦ', title: 'oa'},
-    {label: '◌̣', title: ''},
-    {label: '◌̤', title: ''},
-    {label: '◌̱', title: ''},
-  ]
-
-  const insertChar = (char: string) => {
-    const focused =
-      document.activeElement instanceof HTMLInputElement
-        ? document.activeElement
-        : null
-    const input = focused ?? activeInputRef.current
-    if (!input) return
-    const start = input.selectionStart ?? input.value.length
-    const end = input.selectionEnd ?? input.value.length
-    const next = input.value.slice(0, start) + char + input.value.slice(end)
-    const setter = Object.getOwnPropertyDescriptor(
-      window.HTMLInputElement.prototype,
-      'value'
-    )?.set
-    setter?.call(input, next)
-    input.dispatchEvent(new Event('input', {bubbles: true}))
-    const pos = start + char.length
-    input.focus()
-    input.setSelectionRange(pos, pos)
-  }
-
-  const legendSet: LegendSet = data.legendSets[0] ?? {
-    name: '',
-    values: [createLegendValue(0)],
-  }
-  const points = legendSet.points ?? []
-
-  const updateLegendSet = (next: LegendSet) => {
-    const legendSets = [...data.legendSets]
-    legendSets[0] = next
-    setData({...data, legendSets})
-  }
+export function LegendWindow() {
+  const {draft, update} = useMapDraft()
+  const [hover, setHover] = useState<Point | null>(null)
+  const {legends, legendArea: points, photoUrl} = draft
 
   const addValue = () => {
-    updateLegendSet({
-      ...legendSet,
-      values: [...legendSet.values, createLegendValue(legendSet.values.length)],
-    })
+    update({legends: [...legends, createLegendValue(legends.length)]})
   }
 
   const removeValue = (id: string) => {
-    updateLegendSet({
-      ...legendSet,
-      values: legendSet.values.filter((value) => value.id !== id),
-    })
+    const painted = Object.fromEntries(
+      Object.entries(draft.painted).flatMap(([region, values]) => {
+        const kept = values.filter((value) => value !== id)
+        return kept.length ? [[region, kept]] : []
+      })
+    )
+    update({legends: legends.filter((value) => value.id !== id), painted})
   }
 
   const updateValue = (
     id: string,
     patch: Partial<{label: string; color: string}>
   ) => {
-    updateLegendSet({
-      ...legendSet,
-      values: legendSet.values.map((value) =>
+    update({
+      legends: legends.map((value) =>
         value.id === id ? {...value, ...patch} : value
       ),
     })
   }
 
-  const labels = legendSet.values
-    .map((value) => value.label.trim())
-    .filter(Boolean)
+  const labels = legends.map((value) => value.label.trim()).filter(Boolean)
   const hasDuplicateLabels = new Set(labels).size !== labels.length
 
-  const addPoint = (point: LegendPoint) => {
-    updateLegendSet({...legendSet, points: [...points, point]})
+  const addPoint = (point: Point) => {
+    update({legendArea: [...points, point]})
     if (points.length === 1) setHover(null)
   }
 
   const resetPoints = () => {
-    updateLegendSet({...legendSet, points: []})
+    update({legendArea: []})
     setHover(null)
   }
 
@@ -120,40 +54,19 @@ export function NameLegendWindow() {
     return {x, y, width, height}
   })()
 
-  const charButtons = (
-    <div className="upload-legend__chars">
-      {SPECIAL_CHARS.map((char) => (
-        <button
-          key={char.label + char.title}
-          className="button upload-legend__char"
-          type="button"
-          title={char.title}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() =>
-            insertChar(
-              char.label.startsWith('◌') ? char.label.slice(1) : char.label
-            )
-          }
-        >
-          {char.label}
-        </button>
-      ))}
-    </div>
-  )
-
   const valuesBlock = (
     <>
       <h3 className="subheading">Legendos reikšmės</h3>
       {hasDuplicateLabels ? (
-        <p className="upload-text upload-text--alert" role="alert">
+        <p className="map-text map-text--alert" role="alert">
           Legendos reikšmės turi būti unikalios.
         </p>
       ) : null}
-      <ul className="upload-legend__values">
-        {legendSet.values.map((value) => (
-          <li key={value.id} className="upload-legend__value">
+      <ul className="map-legend__values">
+        {legends.map((value) => (
+          <li key={value.id} className="map-legend__value">
             <input
-              className="upload-color"
+              className="map-color"
               type="color"
               value={value.color}
               onChange={(e) => updateValue(value.id, {color: e.target.value})}
@@ -163,14 +76,13 @@ export function NameLegendWindow() {
               type="text"
               value={value.label}
               onChange={(e) => {
-                activeInputRef.current = e.currentTarget
                 updateValue(value.id, {label: e.target.value})
               }}
               placeholder="Legendos reikšmė"
-              className="input input--phonetic upload-legend__value-input"
+              className="input input--phonetic map-legend__value-input"
             />
             <button
-              className="button upload-legend__remove"
+              className="button map-legend__remove"
               type="button"
               onClick={() => removeValue(value.id)}
             >
@@ -180,7 +92,7 @@ export function NameLegendWindow() {
         ))}
       </ul>
       <button
-        className="button button--primary upload-legend__add"
+        className="button button--primary map-legend__add"
         type="button"
         onClick={addValue}
       >
@@ -202,7 +114,7 @@ export function NameLegendWindow() {
                 Atstatyti taškus
               </button>
               <svg
-                className="upload-legend__crop"
+                className="map-legend__crop"
                 viewBox={`${x} ${y} ${width} ${height}`}
                 preserveAspectRatio="xMidYMid meet"
               >
@@ -212,7 +124,7 @@ export function NameLegendWindow() {
                   </clipPath>
                 </defs>
                 <image
-                  href={data.imageUrl}
+                  href={photoUrl}
                   x={0}
                   y={0}
                   width={100}
@@ -227,18 +139,18 @@ export function NameLegendWindow() {
       : null
 
   return (
-    <section className="upload-panel" aria-label="Pavadinimas ir legenda">
+    <section className="map-panel" aria-label="Pavadinimas ir legenda">
       <h2 className="heading">Pavadinimas ir legenda</h2>
 
       {points.length === 2 ? null : (
-        <div className="upload-card">
+        <div className="map-card">
           <h3 className="subheading">Legendos sritis</h3>
-          <p className="upload-text">
+          <p className="map-text">
             Pažymėk 2 priešingus kampus legendos srityje paveikslėlyje.
           </p>
-          {data.imageUrl ? (
+          {photoUrl ? (
             <div
-              className="upload-legend__source"
+              className="map-legend__source"
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
                 addPoint({
@@ -257,14 +169,14 @@ export function NameLegendWindow() {
               onMouseLeave={() => setHover(null)}
             >
               <img
-                src={data.imageUrl}
-                className="upload-legend__image"
+                src={photoUrl}
+                className="map-legend__image"
                 alt="Legendos šaltinis"
                 style={{width: '100%', display: 'block', userSelect: 'none'}}
                 draggable={false}
               />
               <svg
-                className="upload-legend__overlay"
+                className="map-legend__overlay"
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
@@ -280,39 +192,38 @@ export function NameLegendWindow() {
               </svg>
             </div>
           ) : (
-            <p className="upload-text">
+            <p className="map-text">
               Nėra paveikslo URL (nustatyk „Įkėlimas ir derinimas“ lange).
             </p>
           )}
         </div>
       )}
 
-      <div className="upload-card">
-        {charButtons}
-        <label className="upload-label upload-label--stacked">
+      <div className="map-card">
+        {/* TODO: bring back <SpecialCharButtons /> from SpecialCharButtons.tsx */}
+        <label className="map-label map-label--stacked">
           Žemėlapio (legendos) pavadinimas
           <input
             type="text"
-            value={data.mapName}
+            value={draft.name}
             onChange={(e) => {
-              activeInputRef.current = e.currentTarget
-              setData({...data, mapName: e.target.value})
+              update({name: e.target.value})
             }}
-            className="input input--phonetic"
+            className="input input--phonetic map-legend__name"
           />
         </label>
       </div>
 
       {points.length === 2 ? (
-        <div className="upload-legend__columns">
-          <div className="upload-card">
+        <div className="map-legend__columns">
+          <div className="map-card">
             <h3 className="subheading">Legendos sritis</h3>
             {selectedArea}
           </div>
-          <div className="upload-card">{valuesBlock}</div>
+          <div className="map-card">{valuesBlock}</div>
         </div>
       ) : (
-        <div className="upload-card">{valuesBlock}</div>
+        <div className="map-card">{valuesBlock}</div>
       )}
     </section>
   )

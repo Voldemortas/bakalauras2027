@@ -1,0 +1,258 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import type {Point} from 'src/routes/base/calibration.ts'
+import {
+  findOutlinesByCodes,
+  type RegionOutline,
+  type ViewBox,
+} from 'src/routes/base/parseBaseSvg.ts'
+import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
+import {
+  DEFAULT_TRANSFORM,
+  type AlignmentPoint,
+  type MapBase,
+  type MapPayload,
+  type MapTransform,
+} from './mapDraft.ts'
+
+export type MapWindow = 'adjust' | 'legend' | 'painting' | 'preview' | 'save'
+
+export type LegendValue = {id: string; label: string; color: string}
+
+export type PaintedRegions = Record<string, string[]>
+
+export type MapDraft = {
+  currentWindow: MapWindow
+  baseId: string
+  name: string
+  photoUrl: string
+  isPublished: boolean
+  transform: MapTransform
+  alignmentPoints: AlignmentPoint[]
+  legendArea: Point[]
+  legends: LegendValue[]
+  painted: PaintedRegions
+}
+
+export type MapRegionOutline = RegionOutline & {id: string; name: string}
+
+type MapDraftContextValue = {
+  bases: MapBase[]
+  base: MapBase | undefined
+  viewBox: ViewBox | null
+  hasSvgFailed: boolean
+  outlines: MapRegionOutline[]
+  draft: MapDraft
+  update: (patch: Partial<MapDraft>) => void
+  selectBase: (id: string) => void
+  payload: MapPayload
+  save: () => Promise<void>
+  isSaving: boolean
+  saveError: string
+}
+
+const LEGEND_COLORS = [
+  '#a51d2d',
+  '#c64600',
+  '#e5a50a',
+  '#26a269',
+  '#1a5fb4',
+  '#613583',
+  '#63452c',
+  '#f66151',
+  '#ffbe6f',
+  '#f9f06b',
+  '#8ff0a4',
+  '#99c1f1',
+  '#dc8add',
+  '#cdab8f',
+]
+
+export function createLegendValue(index: number): LegendValue {
+  return {
+    id: crypto.randomUUID(),
+    label: '',
+    color: LEGEND_COLORS[index % LEGEND_COLORS.length]!,
+  }
+}
+
+export function alignmentOf(base: MapBase | undefined): AlignmentPoint[] {
+  return (base?.points ?? []).map(({label, x, y}) => ({
+    label,
+    base: {x, y},
+    overlay: {x, y},
+  }))
+}
+
+function emptyDraft(): MapDraft {
+  return {
+    currentWindow: 'adjust',
+    baseId: '',
+    name: '',
+    photoUrl: '',
+    isPublished: true,
+    transform: DEFAULT_TRANSFORM,
+    alignmentPoints: [],
+    legendArea: [],
+    legends: [createLegendValue(0)],
+    painted: {},
+  }
+}
+
+function toPayload(draft: MapDraft): MapPayload {
+  const {name, baseId, photoUrl, isPublished, transform} = draft
+  const {alignmentPoints, legendArea, legends, painted} = draft
+  return {
+    name,
+    baseId,
+    photoUrl,
+    isPublished,
+    transform,
+    alignmentPoints,
+    legendArea: legendArea.length === 2 ? legendArea : null,
+    legends: legends.map(({id, label, color}) => ({
+      label,
+      color,
+      regions: Object.keys(painted).filter((region) =>
+        painted[region]!.includes(id)
+      ),
+    })),
+  }
+}
+
+const MapDraftContext = createContext<MapDraftContextValue | undefined>(
+  undefined
+)
+
+export function useMapDraft() {
+  const value = useContext(MapDraftContext)
+  if (!value) {
+    throw new Error('useMapDraft must be used within MapDraftProvider')
+  }
+  return value
+}
+
+export function MapDraftProvider({
+  bases,
+  children,
+}: {
+  bases: MapBase[]
+  children: ReactNode
+}) {
+  const [initialDraft] = useState(emptyDraft)
+  const [draft, setDraft] = useState(initialDraft)
+  const isLeavingSaved = useRef(false)
+  const [isSaving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const base = bases.find(({id}) => id === draft.baseId)
+  const loaded = useLoadSvg(base?.svgUrl ?? '')
+  const current = loaded && loaded.url === base?.svgUrl ? loaded : null
+  const svg = current?.svg
+  const viewBox = svg?.viewBox ?? null
+
+  const outlines = useMemo(() => {
+    if (!svg || !base) return []
+    const byCode = new Map(base.regions.map((region) => [region.code, region]))
+    return findOutlinesByCodes(svg.paths, [...byCode.keys()]).map((outline) => {
+      const {id, name} = byCode.get(outline.code)!
+      return {...outline, id, name}
+    })
+  }, [svg, base])
+
+  const update = (patch: Partial<MapDraft>) => {
+    setSaveError('')
+    setDraft((previous) => ({...previous, ...patch}))
+  }
+
+  const selectBase = (id: string) => {
+    if (
+      Object.keys(draft.painted).length &&
+      !window.confirm('Pakeitus pagrindą dažymas bus prarastas. Ar tęsti?')
+    ) {
+      return
+    }
+    update({
+      baseId: id,
+      alignmentPoints: alignmentOf(bases.find((option) => option.id === id)),
+      transform: DEFAULT_TRANSFORM,
+      painted: {},
+    })
+  }
+
+  const hasUnsavedChanges =
+    JSON.stringify({...draft, currentWindow: initialDraft.currentWindow}) !==
+    JSON.stringify(initialDraft)
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!isLeavingSaved.current) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [hasUnsavedChanges])
+
+  const payload = toPayload(draft)
+
+  const save = async () => {
+    setSaving(true)
+    setSaveError('')
+    const fail = (...reasons: string[]) => {
+      setSaveError(['Nepavyko išsaugoti.', ...reasons].join(' '))
+      setSaving(false)
+    }
+    let response: Response
+    try {
+      response = await fetch('/map/new', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      })
+    } catch {
+      return fail('Nepavyko pasiekti serverio.')
+    }
+    const result = (await response.json().catch(() => ({}))) as {
+      id?: string
+      errors?: string[]
+    }
+    if (response.ok && result.id) {
+      isLeavingSaved.current = true
+      window.location.assign(`/map/${result.id}`)
+      return
+    }
+    if (response.status === 404) {
+      return fail(
+        'Baigėsi prisijungimo sesija – prisijunk kitoje kortelėje ir bandyk dar kartą.'
+      )
+    }
+    fail(...(result.errors ?? [`Serverio klaida (${response.status}).`]))
+  }
+
+  return (
+    <MapDraftContext.Provider
+      value={{
+        bases,
+        base,
+        viewBox,
+        hasSvgFailed: current !== null && !viewBox,
+        outlines,
+        draft,
+        update,
+        selectBase,
+        payload,
+        save,
+        isSaving,
+        saveError,
+      }}
+    >
+      {children}
+    </MapDraftContext.Provider>
+  )
+}

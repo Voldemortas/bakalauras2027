@@ -1,12 +1,10 @@
-import type {AlignmentPoint, MapTransform} from './useUpload.tsx'
+import type {AlignmentPoint, MapTransform} from './mapDraft.ts'
 
 export function updateTransformFromPoints(
   alignmentPoints: AlignmentPoint[],
   fallback: MapTransform
 ): MapTransform {
-  const pairs = alignmentPoints.filter(
-    (p): p is AlignmentPoint & {overlay: {x: number; y: number}} => !!p.overlay
-  )
+  const pairs = alignmentPoints
   if (pairs.length < 2) return fallback
 
   // Least-squares affine fit: overlay = A * base + t

@@ -40,7 +40,7 @@ describe('renderReact', () => {
 
   test('accepts custom jsPathname and guard', async () => {
     const guard = (req: Request) => req.headers.has('x-allow')
-    const handler = renderReact('src/routes/upload/Upload.tsx', {
+    const handler = renderReact('src/routes/map/MapNew.tsx', {
       jsPathname: 'secret-bundle',
       guard,
     })

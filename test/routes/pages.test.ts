@@ -10,13 +10,20 @@ import {
 import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import * as auth from 'src/routes/login/auth.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
+import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {mockSessions} from 'test/routes/login/mockSessions.ts'
 
-beforeEach(() => {
+let database: Awaited<ReturnType<typeof useTestDatabase>>
+
+beforeEach(async () => {
+  database = await useTestDatabase()
   mockSessions({token: 'admin'})
 })
 
-afterEach(() => mock.restore())
+afterEach(async () => {
+  mock.restore()
+  await database.cleanup()
+})
 
 function req(cookie?: string): Request {
   return {headers: new Headers(cookie ? {cookie} : {})} as unknown as Request
@@ -43,8 +50,8 @@ describe('pages and routes', () => {
           css: expect.any(Array),
         },
         {
-          component: 'src/routes/upload/Upload.tsx',
-          jsPathname: 'upload',
+          component: 'src/routes/map/MapNew.tsx',
+          jsPathname: 'mapnew',
           guard: isLoggedIn,
           css: expect.any(Array),
         },
@@ -89,7 +96,7 @@ describe('pages and routes', () => {
         '/common/zoom.css',
         '/base/base.css',
         '/login/login.css',
-        '/upload/upload.css',
+        '/map/map.css',
         '/client/:file',
       ])
     )
@@ -107,12 +114,15 @@ describe('pages and routes', () => {
     expect(await example.text()).toContain('globalThis.params = {"minutes":')
   })
 
-  test('guards upload page', async () => {
-    expect((await call(routes['/upload'])).status).toBe(404)
-    const authed = await call(routes['/upload'], req('session=token'))
+  test('serves the map creation page to signed in users only', async () => {
+    mockSessions({writer: 'editor'})
+    const {GET} = routes['/map/new'] as Record<string, unknown>
+
+    expect((await call(GET)).status).toBe(404)
+    const authed = await call(GET, req('session=writer'))
     expect(authed.status).toBe(200)
     expect(await authed.text()).toContain(
-      "import Page from '/client/upload.js'"
+      "import Page from '/client/mapnew.js'"
     )
   })
 
@@ -146,7 +156,7 @@ describe('pages and routes', () => {
       new Request('http://localhost/login', {method: 'POST', body: form})
     )
     expect(post.status).toBe(303)
-    expect(post.headers.get('location')).toBe('/upload')
+    expect(post.headers.get('location')).toBe('/')
     expect(createSession).toHaveBeenCalledWith('admin')
 
     const get = await call(methods.GET)
@@ -158,13 +168,14 @@ describe('pages and routes', () => {
   test('/logout clears session and redirects to /login', async () => {
     const methods = routes['/logout'] as Record<string, unknown>
     const authed = req('session=token')
-    expect((await call(routes['/upload'], authed)).status).toBe(200)
+    const logoutGuarded = (routes['/map/new'] as Record<string, unknown>).GET
+    expect((await call(logoutGuarded, authed)).status).toBe(200)
 
     for (const handler of [methods.GET, methods.POST]) {
       const res = await call(handler, authed)
       expect(res.status).toBe(303)
       expect(res.headers.get('location')).toBe('/login')
-      expect((await call(routes['/upload'], authed)).status).toBe(404)
+      expect((await call(logoutGuarded, authed)).status).toBe(404)
     }
   })
 })
