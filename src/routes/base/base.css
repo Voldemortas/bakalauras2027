@@ -159,7 +159,8 @@
   scroll-margin-block: 48px;
 }
 
-.base-review__scroll {
+.base-review__scroll,
+.base-preview__scroll {
   max-height: 35vh;
   overflow-y: auto;
   background: var(--surface-container-lowest);
@@ -167,30 +168,127 @@
   border-radius: var(--radius-sm);
 }
 
-.base-review__table {
+.base-review__table,
+.base-preview__table {
   width: 100%;
   border-collapse: collapse;
 }
 
 .base-review__heading,
 .base-review__code,
-.base-review__cell {
+.base-review__cell,
+.base-preview__heading,
+.base-preview__code,
+.base-preview__cell {
   padding: var(--gutter-xs) var(--gutter-sm);
   border-bottom: var(--hairline);
   text-align: left;
 }
 
-.base-review__heading {
+.base-review__heading,
+.base-preview__heading {
   position: sticky;
   top: 0;
   background: var(--surface-container);
 }
 
-.base-review__code {
+.base-review__code,
+.base-preview__code {
   width: 1%;
   white-space: nowrap;
   font-family: var(--font-mono);
   font-weight: var(--font-weight-regular);
+}
+
+.base-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.base-preview__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-md);
+}
+
+.base-preview__title,
+.base-preview__value {
+  overflow-wrap: anywhere;
+}
+
+.base-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
+.base-preview__link:hover {
+  text-decoration: none;
+}
+
+.base-preview__summary,
+.base-preview__status,
+.base-preview__error,
+.base-preview__count {
+  margin: 0;
+}
+
+.base-preview__error {
+  color: var(--error);
+}
+
+.base-preview__row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--gutter-sm);
+  padding: var(--gutter-xs) 0;
+}
+
+.base-preview__term {
+  font-weight: var(--font-weight-semibold);
+}
+
+.base-preview__value {
+  margin: 0;
+}
+
+.base-preview__points {
+  margin: 0;
+  padding-left: var(--gutter-lg);
+  overflow-wrap: anywhere;
+}
+
+.base-preview__map {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gutter-sm);
+}
+
+.base-preview__map .workspace__canvas {
+  width: 100%;
+  max-height: 80vh;
+}
+
+.base-preview__canvas {
+  display: block;
+  margin-inline: auto;
+}
+
+.base-preview__label {
+  fill: black;
+  fill-opacity: 1;
+  stroke: var(--white);
+  stroke-opacity: 1;
+  paint-order: stroke;
+  dominant-baseline: central;
 }
 
 .base-save {
