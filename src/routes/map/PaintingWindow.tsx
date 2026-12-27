@@ -1,0 +1,258 @@
+import {useEffect, useRef, useState, type MouseEvent} from 'react'
+import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
+import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
+import {useZoom} from 'src/routes/common/useZoom.ts'
+import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
+import {
+  colorsOf,
+  fillOf,
+  BaseImage,
+  Photo,
+  Stripes,
+  transformAttribute,
+  viewBoxAttribute,
+} from './svgHelpers.tsx'
+import {useMapDraft} from './useMapDraft.tsx'
+
+type DrawMode =
+  'select-one' | 'unselect-one' | 'select-polygon' | 'unselect-polygon'
+
+function isPointInPolygon(point: Point, polygon: Point[]) {
+  let inside = false
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i]!.x
+    const yi = polygon[i]!.y
+    const xj = polygon[j]!.x
+    const yj = polygon[j]!.y
+    const intersects =
+      yi > point.y !== yj > point.y &&
+      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi + Number.EPSILON) + xi
+    if (intersects) inside = !inside
+  }
+  return inside
+}
+
+function centerOf(elements: Element[]): Point {
+  const rects = elements.map((element) => element.getBoundingClientRect())
+  const left = Math.min(...rects.map((r) => r.left))
+  const top = Math.min(...rects.map((r) => r.top))
+  const right = Math.max(...rects.map((r) => r.left + r.width))
+  const bottom = Math.max(...rects.map((r) => r.top + r.height))
+  return {x: (left + right) / 2, y: (top + bottom) / 2}
+}
+
+export function PaintingWindow() {
+  const {draft, update, base, viewBox, outlines} = useMapDraft()
+  const [selectedId, setSelectedId] = useState('')
+  const [mode, setMode] = useState<DrawMode | null>(null)
+  const [polygon, setPolygon] = useState<Point[]>([])
+  const [hoveredId, setHoveredId] = useState('')
+  const svgRef = useRef<SVGSVGElement>(null)
+  const {viewportRef, ...zoomControls} = useZoom()
+  const {legends, painted, photoUrl, transform} = draft
+  const selected = legends.find((v) => v.id === selectedId) ?? legends[0]
+  const colors = colorsOf(legends)
+  const regionIds = [...new Set(outlines.map((outline) => outline.id))]
+  const isPolygonMode = mode === 'select-polygon' || mode === 'unselect-polygon'
+  const isSingleMode = mode === 'select-one' || mode === 'unselect-one'
+
+  useEffect(() => {
+    if (!isPolygonMode) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPolygon([])
+        setMode(null)
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        setPolygon((previous) => previous.slice(0, -1))
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isPolygonMode])
+
+  const paint = (ids: string[], on: boolean) => {
+    if (!selected) return
+    const next = {...painted}
+    for (const id of ids) {
+      const others = (next[id] ?? []).filter((value) => value !== selected.id)
+      if (on) next[id] = [...others, selected.id]
+      else if (others.length) next[id] = others
+      else delete next[id]
+    }
+    update({painted: next})
+  }
+
+  const setAll = (on: boolean) => {
+    const count = regionIds.filter((id) =>
+      painted[id]?.includes(selected!.id)
+    ).length
+    if (count > 0 && count < regionIds.length) {
+      const question = `Dalis regionų jau pažymėta šia legenda. ${on ? 'Pažymėti' : 'Nužymėti'} visus?`
+      if (!window.confirm(question)) return
+    }
+    paint(regionIds, on)
+  }
+
+  const toViewBox = (client: Point) =>
+    toViewBoxPoint(client, svgRef.current!.getBoundingClientRect(), viewBox!)
+
+  const applyPolygon = () => {
+    if (polygon.length >= 3) {
+      const inside = regionIds.filter((id) => {
+        const paths = svgRef.current!.querySelectorAll(`[data-region="${id}"]`)
+        const center = toViewBox(centerOf([...paths]))
+        return center !== null && isPointInPolygon(center, polygon)
+      })
+      paint(inside, mode === 'select-polygon')
+    }
+    setPolygon([])
+    setMode(null)
+  }
+
+  const onSvgClick = (event: MouseEvent) => {
+    if (!isPolygonMode) return
+    const point = toViewBox({x: event.clientX, y: event.clientY})
+    if (point) setPolygon((previous) => [...previous, point])
+  }
+
+  const modeButton = (target: DrawMode, label: string) => {
+    const isActive = mode === target
+    return (
+      <button
+        className="button"
+        type="button"
+        aria-pressed={isActive}
+        onClick={() => {
+          if (isActive && isPolygonMode) return applyPolygon()
+          setMode(isActive ? null : target)
+          setPolygon([])
+        }}
+      >
+        {isActive ? `Baigti: ${label}` : label}
+      </button>
+    )
+  }
+
+  if (!base || !viewBox) return null
+
+  return (
+    <section className="map-panel" aria-label="Dažymas">
+      <h2 className="heading">Dažymas</h2>
+      {!selected ? (
+        <p className="map-text">
+          Pirmiausia pridėk legendos reikšmes „Pavadinimas ir legenda“ lange.
+        </p>
+      ) : (
+        <div className="map-card map-paint__toolbar">
+          <label className="map-label map-paint__label">
+            Legenda
+            <select
+              className="input map-paint__select"
+              value={selected.id}
+              onChange={(e) => setSelectedId(e.target.value)}
+            >
+              {legends.map((value, index) => (
+                <option key={value.id} value={value.id}>
+                  {value.label || `Reikšmė ${index + 1}`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p
+            className="map-text map-paint__active"
+            style={{'--swatch': selected.color} as React.CSSProperties}
+          >
+            Aktyvi reikšmė: <span>{selected.label}</span>
+          </p>
+          <div className="map-paint__modes">
+            <button
+              className="button"
+              type="button"
+              onClick={() => setAll(true)}
+            >
+              Pažymėti visus
+            </button>
+            <button
+              className="button"
+              type="button"
+              onClick={() => setAll(false)}
+            >
+              Nužymėti visus
+            </button>
+            {modeButton('select-one', 'Pažymėti vieną')}
+            {modeButton('unselect-one', 'Nužymėti vieną')}
+            {modeButton('select-polygon', 'Pažymėti poligonu')}
+            {modeButton('unselect-polygon', 'Nužymėti poligonu')}
+          </div>
+        </div>
+      )}
+
+      <div className="map-card">
+        <ZoomControls {...zoomControls} />
+        <div className="workspace__canvas" ref={viewportRef}>
+          <svg
+            ref={svgRef}
+            className="map-canvas__svg"
+            viewBox={viewBoxAttribute(viewBox)}
+            style={zoomedSize(zoomControls.zoom)}
+            onClick={onSvgClick}
+          >
+            <BaseImage
+              url={base.svgUrl}
+              viewBox={viewBox}
+              transform={transform}
+            />
+            <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
+            <Stripes painted={painted} colors={colors} viewBox={viewBox} />
+            <g transform={transformAttribute(transform)}>
+              {outlines.map((region, index) => {
+                const values = painted[region.id] ?? []
+                const isHovered = isSingleMode && hoveredId === region.id
+                return (
+                  <path
+                    key={index}
+                    data-region={region.id}
+                    className={
+                      isSingleMode
+                        ? 'map-paint__region map-paint__region--clickable'
+                        : 'map-paint__region'
+                    }
+                    d={region.d}
+                    transform={region.transform || undefined}
+                    fillRule={region.fillRule}
+                    fill={isHovered ? selected?.color : fillOf(values, colors)}
+                    fillOpacity={values.length || isHovered ? 0.55 : 0}
+                    stroke={isHovered ? '#000' : '#888'}
+                    strokeWidth={isHovered ? 3 : 1}
+                    vectorEffect="non-scaling-stroke"
+                    onMouseEnter={() => setHoveredId(region.id)}
+                    onMouseLeave={() => setHoveredId('')}
+                    onClick={() => {
+                      if (isSingleMode) {
+                        paint([region.id], mode === 'select-one')
+                      }
+                    }}
+                  >
+                    <title>{region.name}</title>
+                  </path>
+                )
+              })}
+            </g>
+            {polygon.length ? (
+              <polygon
+                points={polygon.map((p) => `${p.x},${p.y}`).join(' ')}
+                fill={selected?.color}
+                fillOpacity={0.2}
+                stroke={selected?.color}
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+              />
+            ) : null}
+          </svg>
+        </div>
+      </div>
+    </section>
+  )
+}

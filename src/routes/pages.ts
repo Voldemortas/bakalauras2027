@@ -11,6 +11,8 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
+import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
+import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
@@ -21,10 +23,14 @@ const appRoutes: Routes = {
   '/example': renderReact('src/routes/example/Example.tsx', {
     params: () => ({minutes: new Date().getMinutes()}),
   }),
-  '/upload': renderReact('src/routes/upload/Upload.tsx', {
-    guard: isLoggedIn,
-    css: [ZOOM_CSS, 'src/routes/upload/upload.css'],
-  }),
+  '/map/new': {
+    GET: renderReact('src/routes/map/MapNew.tsx', {
+      guard: isLoggedIn,
+      params: getMapNewParams,
+      css: [ZOOM_CSS, 'src/routes/map/map.css'],
+    }),
+    POST: handleMapPost,
+  },
   '/base': {
     GET: renderReact('src/routes/base/BaseList.tsx', {
       guard: hasRole('admin'),

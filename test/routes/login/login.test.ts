@@ -43,16 +43,16 @@ function makeReq(username?: string, password?: string) {
 }
 
 describe('handleLoginPost', () => {
-  test('redirects to /upload on valid credentials', async () => {
+  test('redirects to / on valid credentials', async () => {
     const res = await handleLoginPost(makeReq('admin', 'admin'))
     expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('/upload')
+    expect(res.headers.get('location')).toBe('/')
   })
 
-  test('redirects to /upload on valid non-admin credentials', async () => {
+  test('redirects to / on valid non-admin credentials', async () => {
     const res = await handleLoginPost(makeReq('editor', 'pass'))
     expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('/upload')
+    expect(res.headers.get('location')).toBe('/')
   })
 
   test('creates a session and sets its cookie', async () => {
