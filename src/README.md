@@ -30,7 +30,8 @@ perduodami per `globalThis.params` skriptą.
   - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
     `cssLink`, `inlineScript`.
   - `renderReact.tsx` - `renderReact`, `renderNotFound`, `renderInternalServerError`,
-    `renderStatic`.
+    `renderStatic`. `renderReact` parinktis `params` gali būti objektas arba (ir asinchroninė)
+    funkcija, gaunanti užklausą; jai grąžinus `null`, atsakoma 404.
   - `pageConfig.ts` - `Guard`, `PageEntry`, `isPageRouteHandler`, `collectPages`.
   - `pageHelpers.ts` - `isLoggedIn`, `hasRole`, `all`, `any`.
   - `responses.ts` - `htmlResponse`, `cssResponse`, `jsResponse`, `fileResponse`,
@@ -54,7 +55,7 @@ perduodami per `globalThis.params` skriptą.
   peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
   puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
-  serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id.
+  serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id: regiono kodas yra visa regex atitikta id dalis.
   Būsena laikoma bendrame kontekste. Išsaugojimo lange rodoma
   santrauka ir pasirenkama, ar pagrindas paskelbtas; kol ko nors trūksta, išsaugoti
   negalima, o saugant langų keisti negalima. `POST /base/new` patikrina duomenis tomis pačiomis

@@ -1,4 +1,4 @@
-import {calibrationProblems, type Point} from './calibration.ts'
+import {calibrationProblems, type LabeledPoint} from './calibration.ts'
 import {isSvgUrl, type RegionInfo} from './parseBaseSvg.ts'
 
 export type BaseDraft = {
@@ -6,8 +6,10 @@ export type BaseDraft = {
   svgUrl: string
   isPublished: boolean
   regions: RegionInfo[]
-  points: (Point & {label: string})[]
+  points: LabeledPoint[]
 }
+
+export type BaseRecord = {id: string; base: BaseDraft; userMapCount: number}
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -21,7 +23,7 @@ function isRegion(value: unknown): value is RegionInfo {
   )
 }
 
-function isPoint(value: unknown): value is BaseDraft['points'][number] {
+function isPoint(value: unknown): value is LabeledPoint {
   return (
     isObject(value) &&
     typeof value.label === 'string' &&
@@ -29,8 +31,6 @@ function isPoint(value: unknown): value is BaseDraft['points'][number] {
     Number.isFinite(value.y)
   )
 }
-
-export type BaseRecord = {id: string; base: BaseDraft; userMapCount: number}
 
 export function parseBaseDraft(value: unknown): BaseDraft | null {
   if (!isObject(value)) return null

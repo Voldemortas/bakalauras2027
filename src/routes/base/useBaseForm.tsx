@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -24,7 +25,7 @@ export const SVG_URL_DELAY_MS = 300
 
 type PointsForUrl = {url: string; points: CalibrationPoint[]}
 type NamesForUrl = {url: string; names: ReadonlyMap<string, string>}
-type ReviewedRegion = RegionInfo & {sourceName: string}
+type EditableRegion = RegionInfo & {sourceName: string}
 
 export type SvgStatus =
   | 'empty'
@@ -48,8 +49,8 @@ type BaseFormContextValue = {
   setPattern: (next: string) => void
   svgStatus: SvgStatus
   isPatternInvalid: boolean
-  regions: ReviewedRegion[]
-  shapes: RegionOutline[]
+  regions: EditableRegion[]
+  outlines: RegionOutline[]
   editedNames: ReadonlyMap<string, string>
   setRegionName: (code: string, name: string) => void
   viewBox: ViewBox | null
@@ -110,21 +111,21 @@ function withIds(points: BaseDraft['points']): CalibrationPoint[] {
 
 export function BaseFormProvider({
   children,
-  saved,
+  record,
 }: {
   children: ReactNode
-  saved?: BaseRecord
+  record?: BaseRecord
 }) {
-  const [baseline, setBaseline] = useState(saved?.base)
+  const [baseline, setBaseline] = useState(record?.base)
   const [currentWindow, setCurrentWindow] = useState<BaseWindow>(
-    saved ? 'calibration' : 'source'
+    record ? 'calibration' : 'source'
   )
-  const [svgUrl, setSvgUrl] = useState(saved?.base.svgUrl ?? '')
-  const [name, setName] = useState(saved?.base.name ?? '')
+  const [svgUrl, setSvgUrl] = useState(record?.base.svgUrl ?? '')
+  const [name, setName] = useState(record?.base.name ?? '')
   const [pattern, setPattern] = useState('')
   const [pointsForUrl, setPointsForUrl] = useState<PointsForUrl>(() => ({
-    url: saved?.base.svgUrl ?? '',
-    points: withIds(saved?.base.points ?? []),
+    url: record?.base.svgUrl ?? '',
+    points: withIds(record?.base.points ?? []),
   }))
   const lastPointId = useRef(pointsForUrl.points.length)
   const [namesForUrl, setNamesForUrl] = useState<NamesForUrl>({
@@ -132,7 +133,7 @@ export function BaseFormProvider({
     names: new Map(),
   })
   const [brokenUrl, setBrokenUrl] = useState('')
-  const [isPublished, setPublished] = useState(saved?.base.isPublished ?? true)
+  const [isPublished, setPublished] = useState(record?.base.isPublished ?? true)
   const [isSaving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [isSaved, setSaved] = useState(false)
@@ -142,7 +143,7 @@ export function BaseFormProvider({
   const loaded = useLoadSvg(url)
 
   const svgStatus = statusOf(typedUrl, url, loaded)
-  const regex = pattern ? parseRegex(pattern) : null
+  const regex = useMemo(() => (pattern ? parseRegex(pattern) : null), [pattern])
   const svg = svgStatus === 'ready' ? loaded!.svg! : null
   const editedNames =
     namesForUrl.url === typedUrl ? namesForUrl.names : new Map<string, string>()
@@ -153,16 +154,17 @@ export function BaseFormProvider({
     name: editedNames.get(code)?.trim() || name,
     sourceName: name,
   }))
-  const shapes = !svg
-    ? []
-    : baseline
-      ? findOutlinesByCodes(
-          svg.paths,
-          baseline.regions.map(({code}) => code)
-        )
-      : regex
-        ? findOutlinesByRegex(svg.paths, regex)
-        : []
+  const savedRegions = baseline?.regions
+  const outlines = useMemo(() => {
+    if (!svg) return []
+    if (savedRegions) {
+      return findOutlinesByCodes(
+        svg.paths,
+        savedRegions.map(({code}) => code)
+      )
+    }
+    return regex ? findOutlinesByRegex(svg.paths, regex) : []
+  }, [svg, savedRegions, regex])
   const points = pointsForUrl.url === typedUrl ? pointsForUrl.points : []
 
   const changePoints = (
@@ -233,24 +235,27 @@ export function BaseFormProvider({
   }, [hasUnsavedChanges])
 
   const save = async () => {
-    if (saved?.userMapCount && hasPointChanges) {
-      const question = `Pakeisti kalibravimo taškai, o šį pagrindą naudojančių naudotojų žemėlapių yra: ${saved.userMapCount}. Ar tikrai išsaugoti?`
+    if (record?.userMapCount && hasPointChanges) {
+      const question = `Pakeisti kalibravimo taškai, o šį pagrindą naudojančių naudotojų žemėlapių yra: ${record.userMapCount}. Ar tikrai išsaugoti?`
       if (!window.confirm(question)) return
     }
     setSaved(false)
     setSaving(true)
     setSaveError('')
     try {
-      const response = await fetch(saved ? `/base/${saved.id}` : '/base/new', {
-        method: saved ? 'PUT' : 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(draft),
-      })
+      const response = await fetch(
+        record ? `/base/${record.id}` : '/base/new',
+        {
+          method: record ? 'PUT' : 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(draft),
+        }
+      )
       const result = (await response.json().catch(() => ({}))) as {
         id?: string
         errors?: string[]
       }
-      if (response.ok && saved) {
+      if (response.ok && record) {
         setBaseline(draft)
         setSaved(true)
         setSaving(false)
@@ -282,7 +287,7 @@ export function BaseFormProvider({
         svgStatus,
         isPatternInvalid: pattern !== '' && !regex,
         regions,
-        shapes,
+        outlines,
         editedNames,
         setRegionName,
         viewBox: svg?.viewBox ?? null,
@@ -292,7 +297,7 @@ export function BaseFormProvider({
         addPoint,
         setPointLabel,
         removePoint,
-        isEditing: saved !== undefined,
+        isEditing: record !== undefined,
         hasPointChanges,
         restorePoints,
         isSaved,

@@ -179,7 +179,7 @@ describe('findOutlinesByRegex', () => {
           path('kp-1', '', 'M4'),
           path('kp-3'),
         ],
-        /kp-(\d+)/
+        /(?<=kp-)\d+/
       )
     ).toEqual([
       {code: '1', d: 'M1', transform: ''},
@@ -190,9 +190,9 @@ describe('findOutlinesByRegex', () => {
 })
 
 describe('findRegions', () => {
-  const regex = /kp-region-(\d+\w*)/
+  const regex = /(?<=kp-region-)\d+\w*/
 
-  test('uses the first group as the code and data-name as the name', () => {
+  test('uses the whole match as the code and data-name as the name', () => {
     expect(
       findRegions(
         [
@@ -221,10 +221,17 @@ describe('findRegions', () => {
     ).toEqual([{code: '1', name: 'Vardas'}])
   })
 
-  test('ignores matches without a captured code', () => {
+  test('takes the whole match, whether or not the regex has groups', () => {
     const paths = [path('kp-region-1')]
-    expect(findRegions(paths, /kp-region/)).toEqual([])
-    expect(findRegions(paths, /kp-(x*)region/)).toEqual([])
+    for (const source of [/region-\d+/, /region-(\d+)/]) {
+      expect(findRegions(paths, source)).toEqual([
+        {code: 'region-1', name: 'region-1'},
+      ])
+    }
+  })
+
+  test('ignores empty matches', () => {
+    expect(findRegions([path('kp-region-1')], /x*/)).toEqual([])
   })
 })
 

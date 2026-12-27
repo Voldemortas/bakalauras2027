@@ -1,10 +1,9 @@
 import {afterEach, beforeEach, describe, expect, test} from 'bun:test'
 import type {BaseDraft} from 'src/routes/base/baseDraft.ts'
 import {createBase} from 'src/routes/base/createBase.ts'
-import {createSession} from 'src/routes/login/auth.ts'
-import {routes} from 'src/routes/pages.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {draft} from 'test/routes/base/draft.ts'
+import {request, send} from 'test/routes/base/helpers.ts'
 
 let database: Awaited<ReturnType<typeof useTestDatabase>>
 let id: string
@@ -24,17 +23,12 @@ const rows = (table: string) =>
 const snapshot = () => [rows('map_bases'), rows('regions')]
 
 function put(baseId: string, body: unknown, username?: string) {
-  const cookie = username ? `session=${createSession(username)}` : ''
-  const request = {
-    headers: new Map([['cookie', cookie]]),
-    params: {id: baseId},
-    json: async () => (typeof body === 'string' ? JSON.parse(body) : body),
-  }
-  const methods = routes['/base/:id'] as Record<
-    string,
-    (req: unknown) => Promise<Response>
-  >
-  return methods.PUT!(request)
+  const json = async () => (typeof body === 'string' ? JSON.parse(body) : body)
+  return send(
+    '/base/:id',
+    'PUT',
+    request(username, {params: {id: baseId}, json})
+  )
 }
 
 const changed: BaseDraft = {

@@ -68,7 +68,7 @@ async function chooseSource(name = 'Lietuva') {
     jest.advanceTimersByTime(SVG_URL_DELAY_MS)
   })
   await type(field('Pavadinimas'), name)
-  await type(field('Regionų šablonas'), 'kp-(\\d+)')
+  await type(field('Regionų šablonas'), '(?<=kp-)\\d+')
 }
 
 async function calibrate() {
@@ -152,7 +152,7 @@ describe('SaveWindow', () => {
 
   test('disables saving and says what is missing', async () => {
     await chooseSource('')
-    await type(field('Regionų šablonas'), 'none-(\\d+)')
+    await type(field('Regionų šablonas'), 'none-\\d+')
     await click('4. Išsaugojimas')
 
     expect(summary()[0]).toEqual(['Pavadinimas', '–'])

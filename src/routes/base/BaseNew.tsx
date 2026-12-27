@@ -18,7 +18,7 @@ function BaseWindowView() {
   if (currentWindow === 'source') return <SourceWindow />
   if (currentWindow === 'calibration') return <CalibrationWindow />
   return (
-    <div className="base__window">
+    <div className="base__window container">
       {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
     </div>
   )

@@ -24,7 +24,11 @@ function updateBase(
   })()
 }
 
-function isSameSource(id: string, {svgUrl, regions}: BaseDraft, saved: string) {
+function isSameSource(
+  id: string,
+  {svgUrl, regions}: BaseDraft,
+  savedUrl: string
+) {
   const codes = getDatabase()
     .query<{code: string}, [string]>(
       'SELECT code FROM regions WHERE map_base = ?'
@@ -33,7 +37,7 @@ function isSameSource(id: string, {svgUrl, regions}: BaseDraft, saved: string) {
     .map(({code}) => code)
   const sent = new Set(regions.map(({code}) => code))
   return (
-    svgUrl === saved &&
+    svgUrl === savedUrl &&
     regions.length === codes.length &&
     codes.every((code) => sent.has(code))
   )

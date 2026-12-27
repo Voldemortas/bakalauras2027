@@ -56,14 +56,14 @@ export function SaveWindow() {
         Paskelbtas
       </label>
       {problems.length ? (
-        <ul className="base-save__problems">
+        <ul className="base-save__problems error-message">
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}
         </ul>
       ) : null}
       {saveError ? (
-        <p className="base-save__error" role="alert">
+        <p className="error-message" role="alert">
           {saveError}
         </p>
       ) : null}

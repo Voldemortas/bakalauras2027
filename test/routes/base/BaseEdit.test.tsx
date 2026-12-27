@@ -10,6 +10,7 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseEdit from 'src/routes/base/BaseEdit.tsx'
+import * as baseSvg from 'src/routes/base/parseBaseSvg.ts'
 import {draft} from 'test/routes/base/draft.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>`
@@ -158,6 +159,15 @@ describe('BaseEdit saving', () => {
   const points = () => values('.point-list__item input')
   const removeFirstPoint = () =>
     act(async () => byLabel('Šalinti 1 tašką').click())
+
+  test('does not search the svg for regions again while typing', async () => {
+    await click('2. Peržiūra')
+    const search = spyOn(baseSvg, 'findOutlinesByCodes')
+
+    await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
+
+    expect(search).not.toHaveBeenCalled()
+  })
 
   async function save() {
     await click('3. Išsaugojimas')

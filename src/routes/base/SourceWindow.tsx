@@ -56,7 +56,7 @@ export function SourceWindow() {
             </code>
             <ul className="base-source__rules">
               <li>
-                kodą iš <code>id</code> ištraukia pirmoji šablono grupė;
+                kodu tampa visa <code>id</code> dalis, kurią atitinka šablonas;
               </li>
               <li>
                 pavadinimas imamas iš <code>data-name</code>, o jei jo nėra –
@@ -77,20 +77,20 @@ export function SourceWindow() {
             />
           </label>
           {svgError ? (
-            <p className="base-source__error" role="alert">
+            <p className="error-message" role="alert">
               {svgError}
             </p>
           ) : null}
 
           {svgStatus === 'ready' && !viewBox ? (
-            <p className="base-source__error" role="alert">
+            <p className="error-message" role="alert">
               SVG neturi viewBox (arba width ir height pikseliais), todėl jo
               kalibruoti negalima.
             </p>
           ) : null}
 
           {isPreviewBroken ? (
-            <p className="base-source__error" role="alert">
+            <p className="error-message" role="alert">
               Naršyklė negali parodyti šio SVG. Patikrink, ar serveris jį
               pateikia kaip image/svg+xml.
             </p>
@@ -119,19 +119,18 @@ export function SourceWindow() {
               type="text"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
-              placeholder="/region-(\d+\w*)/"
+              placeholder="/\d+\w*/"
               spellCheck={false}
             />
           </label>
           {isPatternInvalid ? (
-            <p className="base-source__error" role="alert">
+            <p className="error-message" role="alert">
               Neteisingas regex.
             </p>
           ) : null}
           {hasNoMatches ? (
-            <p className="base-source__error" role="alert">
-              Šablonas neatitiko nė vieno regiono. Pirmoji grupė turi būti
-              regiono kodas.
+            <p className="error-message" role="alert">
+              Šablonas neatitiko nė vieno regiono.
             </p>
           ) : null}
 

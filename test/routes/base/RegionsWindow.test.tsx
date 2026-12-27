@@ -12,6 +12,7 @@ import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import BaseNew from 'src/routes/base/BaseNew.tsx'
 import {SVG_URL_DELAY_MS, useBaseForm} from 'src/routes/base/useBaseForm.tsx'
+import * as baseSvg from 'src/routes/base/parseBaseSvg.ts'
 import * as regionsModule from 'src/routes/base/RegionsWindow.tsx'
 
 const URL_A = 'https://example.com/a.svg'
@@ -55,7 +56,7 @@ const field = (label: string) =>
     .find((l) => l.textContent?.includes(label))!
     .querySelector('input')!
 
-async function openRegions(url = URL_A, pattern = 'kp-(\\d+)') {
+async function openRegions(url = URL_A, pattern = '(?<=kp-)\\d+') {
   await click('1. Šaltinis')
   await type(field('SVG nuoroda'), url)
   await act(async () => {
@@ -126,7 +127,7 @@ describe('RegionsWindow', () => {
   })
 
   test('says so when there are no regions, without a table', async () => {
-    await openRegions(URL_A, 'nothing-(\\d+)')
+    await openRegions(URL_A, 'nothing-\\d+')
 
     expect(status()).toBe('Rasta regionų: 0')
     expect(container.textContent).toContain('Pakeisk regionų šabloną')
@@ -177,11 +178,11 @@ describe('RegionsWindow', () => {
     ])
   })
 
-  const shapes = () =>
+  const outlines = () =>
     Array.from(container.querySelectorAll<SVGPathElement>('svg path'))
   const painted = () =>
-    shapes().map((shape) =>
-      (shape.getAttribute('class') ?? '').replace('base-regions__region', '')
+    outlines().map((outline) =>
+      (outline.getAttribute('class') ?? '').replace('base-regions__region', '')
     )
   const codeButton = (code: string) =>
     Array.from(
@@ -211,7 +212,7 @@ describe('RegionsWindow', () => {
     expect(map.getAttribute('viewBox')).toBe('0 0 10 10')
     expect(map.querySelector('image')?.getAttribute('href')).toBe(URL_A)
     expect(
-      shapes().map((s) => [s.getAttribute('d'), s.getAttribute('transform')])
+      outlines().map((s) => [s.getAttribute('d'), s.getAttribute('transform')])
     ).toEqual([
       ['M0 0h1v1z', null],
       ['M1 1h1v1z', 'translate(2 0)'],
@@ -223,7 +224,7 @@ describe('RegionsWindow', () => {
   test('keeps enclaves open by using the fill rule of the svg', async () => {
     await openRegions()
 
-    expect(shapes().map((s) => s.getAttribute('fill-rule'))).toEqual([
+    expect(outlines().map((s) => s.getAttribute('fill-rule'))).toEqual([
       null,
       null,
       'evenodd',
@@ -236,10 +237,19 @@ describe('RegionsWindow', () => {
     const focus = spyOn(input, 'focus')
     const scroll = spyOn(input, 'scrollIntoView')
 
-    await mouse(shapes()[2]!, 'click')
+    await mouse(outlines()[2]!, 'click')
 
     expect(focus).toHaveBeenCalledWith({preventScroll: true})
     expect(scroll).toHaveBeenCalledWith({block: 'nearest'})
+  })
+
+  test('does not search the svg for regions again while typing', async () => {
+    await openRegions()
+    const search = spyOn(baseSvg, 'findOutlinesByRegex')
+
+    await type(nameInput('2'), 'Antras')
+
+    expect(search).not.toHaveBeenCalled()
   })
 
   test('zooms the map', async () => {
@@ -255,19 +265,19 @@ describe('RegionsWindow', () => {
     expect(map.style.maxHeight).toBe('48vh')
   })
 
-  test('focuses the name and paints the clicked region red', async () => {
+  test('focuses the name and selects the clicked region', async () => {
     await openRegions()
-    await mouse(shapes()[2]!, 'click')
+    await mouse(outlines()[2]!, 'click')
 
     expect(document.activeElement).toBe(nameInput('2'))
     expect(painted()).toEqual(['', '', ' base-regions__region--selected'])
   })
 
-  test('paints a region pink while its code or shape is hovered', async () => {
+  test('highlights a region while its code or outline is hovered', async () => {
     await openRegions()
     const hovered = ' base-regions__region--hovered'
 
-    for (const target of [codeButton('1'), shapes()[1]!]) {
+    for (const target of [codeButton('1'), outlines()[1]!]) {
       await mouse(target, 'mouseover')
       expect(painted()).toEqual([hovered, hovered, ''])
       await mouse(target, 'mouseout')
@@ -275,7 +285,7 @@ describe('RegionsWindow', () => {
     }
   })
 
-  test('paints a region red by clicking its code, also while hovered', async () => {
+  test('selects a region by clicking its code, also while hovered', async () => {
     await openRegions()
     await mouse(codeButton('1'), 'mouseover')
     await mouse(codeButton('1'), 'click')

@@ -1,9 +1,9 @@
 import {afterEach, beforeEach, describe, expect, test} from 'bun:test'
 import {createBase} from 'src/routes/base/createBase.ts'
-import {createSession} from 'src/routes/login/auth.ts'
-import {pageEntries, routes} from 'src/routes/pages.ts'
+import {pageEntries} from 'src/routes/pages.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {draft} from 'test/routes/base/draft.ts'
+import {addUserMap, paramsOf, request, send} from 'test/routes/base/helpers.ts'
 
 let database: Awaited<ReturnType<typeof useTestDatabase>>
 
@@ -15,23 +15,7 @@ afterEach(async () => {
   await database.cleanup()
 })
 
-function request(username?: string) {
-  const cookie = username ? `session=${createSession(username)}` : ''
-  return {headers: new Map([['cookie', cookie]])} as unknown as Request
-}
-
-function get(username?: string): Promise<Response> {
-  const methods = routes['/base'] as Record<
-    string,
-    (req: Request) => Promise<Response>
-  >
-  return methods.GET!(request(username))
-}
-
-async function paramsOf(response: Response) {
-  const html = await response.text()
-  return JSON.parse(/globalThis\.params = (.*)<\/script>/.exec(html)![1]!)
-}
+const get = (username?: string) => send('/base', 'GET', request(username))
 
 describe('GET /base', () => {
   test('passes every base to the page, sorted by name', async () => {
@@ -42,12 +26,8 @@ describe('GET /base', () => {
       regions: [{code: '1', name: 'Plungė'}],
     })
     const lietuva = createBase(draft)
-    const insert = database.db.query(
-      `INSERT INTO user_maps (id, name, map_base, map_photo_url, transform, alignment_points, edited_at)
-       VALUES (?, 'Map', ?, 'photo.png', '{}', '[]', 0)`
-    )
-    insert.run('first', lietuva)
-    insert.run('second', lietuva)
+    addUserMap(database.db, 'first', lietuva)
+    addUserMap(database.db, 'second', lietuva)
 
     const response = await get('admin')
 

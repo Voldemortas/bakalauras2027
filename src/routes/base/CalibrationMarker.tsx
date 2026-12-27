@@ -1,5 +1,5 @@
 import type {MouseEvent, ReactNode} from 'react'
-import type {Point} from './calibration.ts'
+import type {LabeledPoint} from './calibration.ts'
 import type {ViewBox} from './parseBaseSvg.ts'
 
 const MARKER_SCALE = 0.007
@@ -15,7 +15,7 @@ export function CalibrationMarker({
   onClick,
   children,
 }: {
-  point: Point & {label: string}
+  point: LabeledPoint
   number: number
   radius: number
   onClick?: (event: MouseEvent) => void

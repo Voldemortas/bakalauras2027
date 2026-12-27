@@ -119,19 +119,21 @@ export function findOutlinesByCodes(
     const found = codesByPrefix.get(prefix) ?? new Set()
     codesByPrefix.set(prefix, found.add(code))
   }
-  const [common] = [...codesByPrefix].sort(([, a], [, b]) => b.size - a.size)
+  const [mostCommon] = [...codesByPrefix].sort(
+    ([, a], [, b]) => b.size - a.size
+  )
+  const [commonPrefix, codesUnderPrefix] = mostCommon ?? []
   return paths.flatMap(({d, transform, fillRule}, index) => {
     const found = matches[index]!
-    const code = (
-      found.find(({prefix}) => prefix === common?.[0]) ??
-      found.find(({code}) => !common?.[1].has(code))
-    )?.code
-    return code && d ? [{code, d, transform, fillRule}] : []
+    const match =
+      found.find(({prefix}) => prefix === commonPrefix) ??
+      found.find(({code}) => !codesUnderPrefix?.has(code))
+    return match && d ? [{code: match.code, d, transform, fillRule}] : []
   })
 }
 
 function codeOf(id: string, regex: RegExp) {
-  return id.match(regex)?.[1]
+  return id.match(regex)?.[0]
 }
 
 export function findOutlinesByRegex(

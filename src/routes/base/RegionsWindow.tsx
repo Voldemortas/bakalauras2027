@@ -7,7 +7,7 @@ import {zoomedSize} from './zoomedSize.ts'
 const MAP_HEIGHT_VH = 40
 
 export function RegionsWindow() {
-  const {svgUrl, viewBox, regions, shapes, editedNames, setRegionName} =
+  const {svgUrl, viewBox, regions, outlines, editedNames, setRegionName} =
     useBaseForm()
   const [hoveredCode, setHoveredCode] = useState('')
   const [selectedCode, setSelectedCode] = useState('')
@@ -64,7 +64,7 @@ export function RegionsWindow() {
                   style={zoomedSize(zoomControls.zoom, MAP_HEIGHT_VH)}
                 >
                   <image href={svgUrl.trim()} {...viewBox} />
-                  {shapes.map(({code, d, transform, fillRule}, index) => (
+                  {outlines.map(({code, d, transform, fillRule}, index) => (
                     <path
                       key={index}
                       className={regionClass(code)}

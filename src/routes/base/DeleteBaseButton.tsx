@@ -43,7 +43,7 @@ export function DeleteBaseButton({
         {isDeleting ? 'Trinama…' : 'Ištrinti'}
       </button>
       {hasFailed ? (
-        <p className="base-delete__error" role="alert">
+        <p className="error-message" role="alert">
           Nepavyko ištrinti.
         </p>
       ) : null}

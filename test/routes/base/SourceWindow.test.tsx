@@ -142,10 +142,11 @@ describe('SourceWindow', () => {
   })
 
   test('describes the expected svg path format', () => {
-    const hint = container.querySelector('.base-source__help')?.textContent
-    expect(hint).toContain('<path id="region-12" data-name="Kaunas" />')
-    expect(hint).toContain('data-name')
-    expect(hint).toContain('turi regiono kodą')
+    const help = container.querySelector('.base-source__help')?.textContent
+    expect(help).toContain('<path id="region-12" data-name="Kaunas" />')
+    expect(help).toContain('data-name')
+    expect(help).toContain('turi regiono kodą')
+    expect(help).not.toContain('grupė')
   })
 
   test('suggests a pattern which matches the example', () => {
@@ -153,7 +154,8 @@ describe('SourceWindow', () => {
       'input[spellcheck="false"]'
     )!.placeholder
 
-    expect('region-12'.match(parseRegex(placeholder)!)?.[1]).toBe('12')
+    expect(placeholder).not.toContain('(')
+    expect('region-12'.match(parseRegex(placeholder)!)?.[0]).toBe('12')
   })
 
   test('waits for typing to stop before using the url', async () => {
@@ -185,7 +187,7 @@ describe('SourceWindow', () => {
     respondWith(() => new Response(SVG))
     await typeUrl(URL_A)
     await type('Pavadinimas', 'Tarmės')
-    await typeRegex('/kp-region-(\\d+\\w*)/')
+    await typeRegex('/(?<=kp-region-)\\d+\\w*/')
 
     expect(container.querySelector('img')?.getAttribute('src')).toBe(URL_A)
     expect(container.textContent).toContain('Rasta regionų: 2')
@@ -196,7 +198,7 @@ describe('SourceWindow', () => {
   test('reads an svg from a data url', async () => {
     const url = `data:image/svg+xml,${encodeURIComponent(SVG)}`
     await typeUrl(url)
-    await typeRegex('kp-region-(\\d+)')
+    await typeRegex('(?<=kp-region-)\\d+')
     jest.useRealTimers()
     await act(async () => {
       await Bun.sleep(0)
@@ -287,7 +289,7 @@ describe('SourceWindow', () => {
     expect(alerts()).toEqual(['Neteisingas regex.'])
 
     await typeUrl(URL_A)
-    await typeRegex('nothing-(\\d+)')
+    await typeRegex('nothing-\\d+')
     expect(alerts()[0]).toContain('Šablonas neatitiko nė vieno regiono')
     expect(container.textContent).not.toContain('Rasta regionų')
   })
@@ -299,7 +301,7 @@ describe('SourceWindow', () => {
     await typeUrl(URL_A)
     expect(container.textContent).toContain('Siunčiama')
     await typeUrl(URL_B)
-    await typeRegex('kp-region-(\\d+)')
+    await typeRegex('(?<=kp-region-)\\d+')
     await act(async () => slow.resolve(new Response('<html></html>')))
 
     expect(alerts()).toEqual([])
@@ -309,7 +311,7 @@ describe('SourceWindow', () => {
   test('moves between the windows and keeps the source', async () => {
     const fetchSpy = respondWith(() => new Response(SVG))
     await typeUrl(URL_A)
-    await typeRegex('kp-region-(\\d+)')
+    await typeRegex('(?<=kp-region-)\\d+')
 
     const click = (text: string) =>
       act(async () => {

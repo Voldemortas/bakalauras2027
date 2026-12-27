@@ -108,6 +108,25 @@ a:hover {
   text-decoration: underline;
 }
 
+a.button {
+  display: inline-block;
+}
+
+a.button:hover {
+  text-decoration: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.error-message {
+  margin: 0;
+  color: var(--error);
+}
+
 button,
 input {
   font: inherit;

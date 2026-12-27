@@ -1,7 +1,8 @@
 import type {ViewBox} from './parseBaseSvg.ts'
 
 export type Point = {x: number; y: number}
-export type CalibrationPoint = Point & {id: number; label: string}
+export type LabeledPoint = Point & {label: string}
+export type CalibrationPoint = LabeledPoint & {id: number}
 type Rect = {left: number; top: number; width: number; height: number}
 
 export const MIN_CALIBRATION_POINTS = 3

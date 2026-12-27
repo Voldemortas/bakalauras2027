@@ -1,9 +1,8 @@
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import type {BaseDraft} from './baseDraft.ts'
+import type {BaseDraft, BaseRecord} from './baseDraft.ts'
 import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
 import {DeleteBaseButton} from './DeleteBaseButton.tsx'
-import type {BaseRecord} from './baseDraft.ts'
 import {useLoadSvg} from './useLoadSvg.ts'
 import {zoomedSize} from './zoomedSize.ts'
 
@@ -18,7 +17,7 @@ function BaseMap({svgUrl, points}: Pick<BaseDraft, 'svgUrl' | 'points'>) {
   const viewBox = loaded.svg?.viewBox
   if (!viewBox) {
     return (
-      <p className="base-preview__error" role="alert">
+      <p className="error-message" role="alert">
         Nepavyko įkelti SVG.
       </p>
     )
@@ -69,14 +68,14 @@ export default function BasePreview({id, base, userMapCount}: BaseRecord) {
   const {name, svgUrl, isPublished, regions, points} = base
 
   return (
-    <main className="base-preview">
+    <main className="base-preview container">
       <div className="base-preview__header">
         <h1 className="heading base-preview__title">{name}</h1>
         <div className="base-preview__actions">
-          <a className="button base-preview__link" href="/base">
+          <a className="button" href="/base">
             Grįžti į sąrašą
           </a>
-          <a className="button base-preview__link" href={`/base/${id}/edit`}>
+          <a className="button" href={`/base/${id}/edit`}>
             Redaguoti
           </a>
           <DeleteBaseButton

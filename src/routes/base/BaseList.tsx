@@ -17,10 +17,10 @@ export default function BaseList({bases}: {bases: BaseListItem[]}) {
     setListed((current) => current.filter(({id}) => id !== deletedId))
 
   return (
-    <main className="base-list">
+    <main className="base-list container">
       <div className="base-list__header">
         <h1 className="heading">Žemėlapių pagrindai</h1>
-        <a className="button button--primary base-list__link" href="/base/new">
+        <a className="button button--primary" href="/base/new">
           Naujas pagrindas
         </a>
       </div>
@@ -49,16 +49,10 @@ export default function BaseList({bases}: {bases: BaseListItem[]}) {
                   </td>
                   <td className="base-list__cell">
                     <div className="base-list__actions">
-                      <a
-                        className="button base-list__link"
-                        href={`/base/${base.id}`}
-                      >
+                      <a className="button" href={`/base/${base.id}`}>
                         Peržiūrėti
                       </a>
-                      <a
-                        className="button base-list__link"
-                        href={`/base/${base.id}/edit`}
-                      >
+                      <a className="button" href={`/base/${base.id}/edit`}>
                         Redaguoti
                       </a>
                       <DeleteBaseButton

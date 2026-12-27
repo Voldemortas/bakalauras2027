@@ -24,14 +24,14 @@ function BaseEditor({title}: {title: string}) {
         onSelect={setCurrentWindow}
       />
       {svgStatus === 'failed' || svgStatus === 'invalid-svg' ? (
-        <p className="base__error" role="alert">
+        <p className="error-message" role="alert">
           Nepavyko įkelti SVG.
         </p>
       ) : null}
       {currentWindow === 'calibration' ? (
         <CalibrationWindow />
       ) : (
-        <div className="base__window">
+        <div className="base__window container">
           {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
         </div>
       )}
@@ -39,10 +39,10 @@ function BaseEditor({title}: {title: string}) {
   )
 }
 
-export default function BaseEdit(saved: BaseRecord) {
+export default function BaseEdit(record: BaseRecord) {
   return (
-    <BaseFormProvider saved={saved}>
-      <BaseEditor title={`Redaguojama: ${saved.base.name}`} />
+    <BaseFormProvider record={record}>
+      <BaseEditor title={`Redaguojama: ${record.base.name}`} />
     </BaseFormProvider>
   )
 }
