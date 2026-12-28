@@ -72,7 +72,7 @@ export default function BasePreview({id, base, userMapCount}: BaseRecord) {
       <div className="base-preview__header">
         <h1 className="heading base-preview__title">{name}</h1>
         <div className="base-preview__actions">
-          <a className="button" href="/base">
+          <a className="button" href="/base/list">
             Grįžti į sąrašą
           </a>
           <a className="button" href={`/base/${id}/edit`}>
@@ -82,7 +82,7 @@ export default function BasePreview({id, base, userMapCount}: BaseRecord) {
             id={id}
             name={name}
             userMapCount={userMapCount}
-            onDeleted={() => window.location.assign('/base')}
+            onDeleted={() => window.location.assign('/base/list')}
           />
         </div>
       </div>

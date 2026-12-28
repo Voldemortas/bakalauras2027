@@ -67,7 +67,7 @@ perduodami per `globalThis.params` skriptą.
   `DELETE /map/:id` ištrina žemėlapį kartu su legendos reikšmėmis ir jų regionais. Ištrinti bet
   kurį žemėlapį gali tiek `admin`, tiek `editor`; sąraše `/map/list` ištrynimą reikia patvirtinti.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
-  `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
+  `/base/list` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
   Peržiūroje `/base/:id` rodomas pavadinimas, SVG nuoroda, ar paskelbtas, SVG su
   sunumeruotais kalibravimo taškais ir jų aprašymais (aprašymai dar išvardijami sąraše po

@@ -184,13 +184,13 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/base/new`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/basenew.js`)).status).toBe(404)
 
-  const listPage = await fetch(`${BASE}/base`, {headers: {cookie}})
+  const listPage = await fetch(`${BASE}/base/list`, {headers: {cookie}})
   expect(listPage.status).toBe(200)
   const listScript = await fetch(`${BASE}/client/baselist.js`, {
     headers: {cookie},
   })
   expect(listScript.status).toBe(200)
-  expect((await fetch(`${BASE}/base`)).status).toBe(404)
+  expect((await fetch(`${BASE}/base/list`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/baselist.js`)).status).toBe(404)
 
   const mapList = await fetch(`${BASE}/map/list`, {headers: {cookie}})
@@ -289,7 +289,7 @@ test('a trailing slash address is redirected with 301', async () => {
     ['/map/new/', '/map/new'],
     ['/map/list/', '/map/list'],
     ['/map/abc/edit/', '/map/abc/edit'],
-    ['/base/', '/base'],
+    ['/base/list/', '/base/list'],
     ['/base/new/', '/base/new'],
     ['/base/abc/', '/base/abc'],
     ['/base/abc/edit/', '/base/abc/edit'],

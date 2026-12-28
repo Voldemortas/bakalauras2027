@@ -55,7 +55,7 @@ const appRoutes: Routes = {
     PUT: handleMapPut,
     DELETE: handleMapDelete,
   },
-  '/base': {
+  '/base/list': {
     GET: renderReact('src/routes/base/BaseList.tsx', {
       guard: hasRole('admin'),
       params: getBaseListParams,
