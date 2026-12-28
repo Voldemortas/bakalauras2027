@@ -3,10 +3,15 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {BaseDraft, BaseRecord} from './baseDraft.ts'
 import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
 import {DeleteBaseButton} from './DeleteBaseButton.tsx'
+import {areaRect} from './legendArea.ts'
 import {useLoadSvg} from './useLoadSvg.ts'
 import {zoomedSize} from './zoomedSize.ts'
 
-function BaseMap({svgUrl, points}: Pick<BaseDraft, 'svgUrl' | 'points'>) {
+function BaseMap({
+  svgUrl,
+  points,
+  legendArea,
+}: Pick<BaseDraft, 'svgUrl' | 'points' | 'legendArea'>) {
   const loaded = useLoadSvg(svgUrl)
   const {viewportRef, ...zoomControls} = useZoom()
   const {zoom} = zoomControls
@@ -36,6 +41,11 @@ function BaseMap({svgUrl, points}: Pick<BaseDraft, 'svgUrl' | 'points'>) {
           style={zoomedSize(zoom)}
         >
           <image href={svgUrl} {...viewBox} />
+          <rect
+            className="base-preview__area"
+            {...areaRect(legendArea, viewBox)}
+            vectorEffect="non-scaling-stroke"
+          />
           {points.map((point, index) => {
             const isRight = point.x > middle
             return (
@@ -66,6 +76,7 @@ function BaseMap({svgUrl, points}: Pick<BaseDraft, 'svgUrl' | 'points'>) {
 
 export default function BasePreview({id, base, userMapCount}: BaseRecord) {
   const {name, svgUrl, isPublished, regions, points} = base
+  const {legendArea, specialCharacters} = base
 
   return (
     <main className="base-preview container">
@@ -97,8 +108,12 @@ export default function BasePreview({id, base, userMapCount}: BaseRecord) {
           <dt className="base-preview__term">Paskelbtas</dt>
           <dd className="base-preview__value">{isPublished ? 'Taip' : 'Ne'}</dd>
         </div>
+        <div className="base-preview__row">
+          <dt className="base-preview__term">Specialieji rašmenys</dt>
+          <dd className="base-preview__value">{specialCharacters || '–'}</dd>
+        </div>
       </dl>
-      <BaseMap svgUrl={svgUrl} points={points} />
+      <BaseMap svgUrl={svgUrl} points={points} legendArea={legendArea} />
       <h2 className="subheading">Kalibravimo taškai</h2>
       <ol className="base-preview__points">
         {points.map((point, index) => (

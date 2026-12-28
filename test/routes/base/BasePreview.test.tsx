@@ -60,7 +60,7 @@ describe('BasePreview', () => {
 
     expect(text('h1')).toEqual(['Lietuva'])
     expect(link(draft.svgUrl)).toBe(draft.svgUrl)
-    expect(text('.base-preview__value')).toEqual([draft.svgUrl, 'Taip'])
+    expect(text('.base-preview__value')).toEqual([draft.svgUrl, 'Taip', '–'])
 
     await render({...draft, isPublished: false})
 

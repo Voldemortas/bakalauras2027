@@ -268,7 +268,7 @@ describe('SourceWindow', () => {
     expect(disabledSteps()).toBe(0)
 
     await fire('error')
-    expect(disabledSteps()).toBe(3)
+    expect(disabledSteps()).toBe(4)
 
     await fire('load')
     expect(disabledSteps()).toBe(0)
@@ -320,7 +320,12 @@ describe('SourceWindow', () => {
           ?.click()
       })
 
-    for (const title of ['Kalibravimas', 'Peržiūra', 'Išsaugojimas']) {
+    for (const title of [
+      'Kalibravimas',
+      'Peržiūra',
+      'Legenda',
+      'Išsaugojimas',
+    ]) {
       await click('Pirmyn')
       expect(container.querySelector('h2')?.textContent).toBe(title)
     }

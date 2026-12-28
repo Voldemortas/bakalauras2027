@@ -33,6 +33,8 @@ export function SaveWindow() {
     ['SVG nuoroda', draft.svgUrl],
     ['Regionų', draft.regions.length],
     ['Kalibravimo taškų', draft.points.length],
+    ['Legendos sritis', draft.legendArea ? 'Pažymėta' : 'Visas žemėlapis'],
+    ['Specialieji rašmenys', draft.specialCharacters.trim() || '–'],
   ]
 
   return (

@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
+import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
 import {BaseFormProvider, useBaseForm, type BaseWindow} from './useBaseForm.tsx'
@@ -8,6 +9,7 @@ import type {BaseRecord} from './baseDraft.ts'
 const WINDOWS: Step<BaseWindow>[] = [
   {id: 'calibration', label: 'Kalibravimas'},
   {id: 'regions', label: 'Peržiūra'},
+  {id: 'legend', label: 'Legenda'},
   {id: 'save', label: 'Išsaugojimas'},
 ]
 
@@ -30,6 +32,8 @@ function BaseEditor({title}: {title: string}) {
       ) : null}
       {currentWindow === 'calibration' ? (
         <CalibrationWindow />
+      ) : currentWindow === 'legend' ? (
+        <LegendAreaWindow />
       ) : (
         <div className="base__window container">
           {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}

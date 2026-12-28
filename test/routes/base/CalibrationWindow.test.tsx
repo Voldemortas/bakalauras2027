@@ -116,7 +116,12 @@ describe('CalibrationWindow', () => {
     Array.from(container.querySelectorAll('.step-bar__steps button'), (b) =>
       (b as HTMLButtonElement).disabled ? b.textContent : null
     ).filter(Boolean)
-  const LATER_STEPS = ['2. Kalibravimas', '3. Peržiūra', '4. Išsaugojimas']
+  const LATER_STEPS = [
+    '2. Kalibravimas',
+    '3. Peržiūra',
+    '4. Legenda',
+    '5. Išsaugojimas',
+  ]
 
   test('cannot be left forwards without an svg', async () => {
     expect(disabledSteps()).toEqual(LATER_STEPS)
