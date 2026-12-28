@@ -309,6 +309,65 @@ describe('MapNew', () => {
     ).toEqual(['◌̀', 'æ'])
   })
 
+  const loadPhoto = (
+    naturalWidth: number,
+    naturalHeight: number,
+    selector = '.map-legend__probe'
+  ) =>
+    act(async () => {
+      const probe = container.querySelector(selector)!
+      Object.defineProperties(probe, {
+        naturalWidth: {value: naturalWidth, configurable: true},
+        naturalHeight: {value: naturalHeight, configurable: true},
+      })
+      probe.dispatchEvent(new Event('load'))
+    })
+
+  test.each([
+    [400, 200, 'map-legend__rows', '40 20 80 60'],
+    [200, 400, 'map-legend__columns', '20 40 40 120'],
+  ])(
+    'lays out a %d by %d photo legend by the shape of its area',
+    async (width, height, layout, viewBox) => {
+      await render()
+      await pickBase()
+      await type('input[type="url"]', 'https://example.com/p.png')
+      await click('Pirmyn')
+      const source = container.querySelector(
+        '.map-legend__source'
+      ) as HTMLElement
+      source.getBoundingClientRect = rect(0, 0, 100)
+      await click(source, {clientX: 10, clientY: 10})
+      await click(source, {clientX: 30, clientY: 40})
+
+      await loadPhoto(width, height)
+
+      const crop = container.querySelector('.map-legend__crop')!
+      expect(crop.getAttribute('viewBox')).toBe(viewBox)
+      expect(crop.closest(`.${layout}`)).not.toBeNull()
+      expect(crop.querySelector('image')?.getAttribute('width')).toBe(
+        String(width)
+      )
+    }
+  )
+
+  test('keeps a nearly square area in columns, sized before selection', async () => {
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Pirmyn')
+    await loadPhoto(3904, 2888, '.map-legend__image')
+    const source = container.querySelector('.map-legend__source') as HTMLElement
+    source.getBoundingClientRect = rect(0, 0, 100)
+
+    await click(source, {clientX: 1, clientY: 59})
+    await click(source, {clientX: 27, clientY: 94})
+
+    const crop = container.querySelector('.map-legend__crop')!
+    expect(crop.closest('.map-legend__columns')).not.toBeNull()
+    expect(crop.querySelector('image')?.getAttribute('width')).toBe('3904')
+  })
+
   test('paints and unpaints regions', async () => {
     await render()
     await pickBase()

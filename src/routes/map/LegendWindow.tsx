@@ -1,13 +1,23 @@
-import {useRef, useState} from 'react'
+import {useRef, useState, type SyntheticEvent} from 'react'
 import type {Point} from 'src/routes/base/calibration.ts'
 import {SpecialCharButtons} from './SpecialCharButtons.tsx'
 import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
+
+const WIDE_RATIO = 1.2
 
 export function LegendWindow() {
   const {draft, update, base} = useMapDraft()
   const nameRef = useRef<HTMLInputElement>(null)
   const [hover, setHover] = useState<Point | null>(null)
   const {legends, legendArea: points, photoUrl} = draft
+  const [photo, setPhoto] = useState({url: '', width: 100, height: 100})
+  const size = photo.url === photoUrl ? photo : {width: 100, height: 100}
+
+  const measure = (event: SyntheticEvent<HTMLImageElement>) => {
+    const {naturalWidth, naturalHeight} = event.currentTarget
+    if (!naturalWidth || !naturalHeight) return
+    setPhoto({url: photoUrl, width: naturalWidth, height: naturalHeight})
+  }
 
   const addValue = () => {
     update({legends: [...legends, createLegendValue(legends)]})
@@ -103,42 +113,58 @@ export function LegendWindow() {
     </>
   )
 
-  const selectedArea =
-    points.length === 2
-      ? (() => {
-          const x = Math.min(points[0]!.x, points[1]!.x)
-          const y = Math.min(points[0]!.y, points[1]!.y)
-          const width = Math.max(Math.abs(points[1]!.x - points[0]!.x), 0.01)
-          const height = Math.max(Math.abs(points[1]!.y - points[0]!.y), 0.01)
-          return (
-            <div>
-              <button className="button" type="button" onClick={resetPoints}>
-                Atstatyti taškus
-              </button>
-              <svg
-                className="map-legend__crop"
-                viewBox={`${x} ${y} ${width} ${height}`}
-                preserveAspectRatio="xMidYMid meet"
-              >
-                <defs>
-                  <clipPath id="legend-clip">
-                    <rect x={x} y={y} width={width} height={height} />
-                  </clipPath>
-                </defs>
-                <image
-                  href={photoUrl}
-                  x={0}
-                  y={0}
-                  width={100}
-                  height={100}
-                  preserveAspectRatio="none"
-                  clipPath="url(#legend-clip)"
-                />
-              </svg>
-            </div>
-          )
-        })()
-      : null
+  const crop = (() => {
+    if (points.length !== 2) return null
+    const [first, second] = points as [Point, Point]
+    const scaleX = size.width / 100
+    const scaleY = size.height / 100
+    return {
+      x: Math.min(first.x, second.x) * scaleX,
+      y: Math.min(first.y, second.y) * scaleY,
+      width: Math.max(Math.abs(second.x - first.x) * scaleX, 0.01),
+      height: Math.max(Math.abs(second.y - first.y) * scaleY, 0.01),
+    }
+  })()
+  const isWide = crop !== null && crop.width > crop.height * WIDE_RATIO
+
+  const selectedArea = crop ? (
+    <div>
+      <button className="button" type="button" onClick={resetPoints}>
+        Atstatyti taškus
+      </button>
+      <img
+        className="map-legend__probe"
+        src={photoUrl}
+        alt=""
+        hidden
+        onLoad={measure}
+      />
+      <svg
+        className={
+          isWide
+            ? 'map-legend__crop map-legend__crop--wide'
+            : 'map-legend__crop'
+        }
+        viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <clipPath id="legend-clip">
+            <rect {...crop} />
+          </clipPath>
+        </defs>
+        <image
+          href={photoUrl}
+          x={0}
+          y={0}
+          width={size.width}
+          height={size.height}
+          preserveAspectRatio="none"
+          clipPath="url(#legend-clip)"
+        />
+      </svg>
+    </div>
+  ) : null
 
   return (
     <section className="map-panel" aria-label="Pavadinimas ir legenda">
@@ -173,6 +199,7 @@ export function LegendWindow() {
               <img
                 src={photoUrl}
                 className="map-legend__image"
+                onLoad={measure}
                 alt="Legendos šaltinis"
                 style={{width: '100%', display: 'block', userSelect: 'none'}}
                 draggable={false}
@@ -220,8 +247,8 @@ export function LegendWindow() {
         </label>
       </div>
 
-      {points.length === 2 ? (
-        <div className="map-legend__columns">
+      {crop ? (
+        <div className={isWide ? 'map-legend__rows' : 'map-legend__columns'}>
           <div className="map-card">
             <h3 className="subheading">Legendos sritis</h3>
             {selectedArea}
