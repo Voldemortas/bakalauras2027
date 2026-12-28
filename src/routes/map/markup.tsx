@@ -23,3 +23,14 @@ export function renderMarkup(text: string): ReactNode {
     </>
   )
 }
+
+export function plainText(text: string): string {
+  const match = MARKED.exec(text)
+  if (!match) return text
+  const [marked, , inner] = match
+  return (
+    text.slice(0, match.index) +
+    plainText(inner!) +
+    plainText(text.slice(match.index + marked.length))
+  )
+}

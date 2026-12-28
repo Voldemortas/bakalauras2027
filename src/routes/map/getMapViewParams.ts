@@ -1,4 +1,5 @@
 import {getSessionFromRequest} from 'src/routes/login/auth.ts'
+import type {BunRequest} from 'src/routes/types.ts'
 import {getMapEditParams} from './getMapEditParams.ts'
 import type {MapBase, MapRecord} from './mapDraft.ts'
 
@@ -22,4 +23,12 @@ export function getMapViewParams(req: Request): MapViewRecord | null {
     map: {name, mapCode, tags, photoUrl, transform, legends},
     base: {svgUrl, regions},
   }
+}
+
+export function handleMapData(req: BunRequest): Response {
+  const record = getMapViewParams(req)
+  if (!record) return new Response(null, {status: 404})
+  return Response.json(record, {
+    headers: {'Cache-Control': 'private, no-store'},
+  })
 }

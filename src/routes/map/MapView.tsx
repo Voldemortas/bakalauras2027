@@ -19,7 +19,15 @@ const LAYERS: {layer: Layer; label: string}[] = [
   {layer: 'photo', label: 'Originali nuotrauka'},
 ]
 
-export default function MapView({map, base}: MapViewRecord) {
+export default function MapView(record: MapViewRecord) {
+  return (
+    <main className="container">
+      <MapViewer {...record} />
+    </main>
+  )
+}
+
+export function MapViewer({map, base}: MapViewRecord) {
   const loaded = useLoadSvg(base.svgUrl)
   const {viewportRef, ...zoomControls} = useZoom()
   const {zoom} = zoomControls
@@ -120,7 +128,7 @@ export default function MapView({map, base}: MapViewRecord) {
   }
 
   return (
-    <main className="map-viewer container">
+    <div className="map-viewer">
       <header>
         {map.mapCode || map.tags.length ? (
           <p className="map-viewer__breadcrumb">
@@ -239,6 +247,6 @@ export default function MapView({map, base}: MapViewRecord) {
           </section>
         </aside>
       </div>
-    </main>
+    </div>
   )
 }

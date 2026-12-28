@@ -1,6 +1,10 @@
 import {afterEach, beforeEach, expect, mock, test} from 'bun:test'
 import {createMap} from 'src/routes/map/createMap.ts'
-import {getMapViewParams} from 'src/routes/map/getMapViewParams.ts'
+import {
+  getMapViewParams,
+  handleMapData,
+} from 'src/routes/map/getMapViewParams.ts'
+import type {BunRequest} from 'src/routes/types.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {mockSessions} from 'test/routes/login/mockSessions.ts'
 import {map} from './map.ts'
@@ -67,4 +71,18 @@ test('hides an unpublished map from those not signed in', () => {
 
   expect(params(id)).toBeNull()
   expect(params(id, 'writer')).not.toBeNull()
+})
+
+test('serves the view of a map as JSON, hiding it like the page', async () => {
+  const id = createMap({...map, isPublished: false}, 'rasa')
+  const data = (session?: string) =>
+    handleMapData({
+      params: {id},
+      headers: new Headers(session ? {cookie: `session=${session}`} : {}),
+    } as unknown as BunRequest)
+
+  expect(data().status).toBe(404)
+  const response = data('writer')
+  expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+  expect(await response.json()).toEqual(params(id, 'writer')!)
 })

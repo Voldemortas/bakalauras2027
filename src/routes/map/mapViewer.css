@@ -225,3 +225,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .map-viewer__viewport .map-canvas__svg {
+    background: #323632;
+    border-color: #42493e;
+  }
+
+  .map-viewer__viewport .map-canvas__outline {
+    stroke: var(--white);
+  }
+}
