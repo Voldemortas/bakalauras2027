@@ -1,73 +1,75 @@
 import type {RefObject} from 'react'
+import {
+  displayedChar,
+  insertedChar,
+  splitChars,
+} from 'src/routes/base/specialChars.ts'
+import {renderMarkup} from './markup.tsx'
 
-const SPECIAL_CHARS = [
-  {label: '·', title: 'long'},
-  {label: '.', title: 'short'},
-  {label: "'", title: 'palatalised'},
-  {label: '’', title: 'reduced'},
-  {label: 'α', title: 'reduced a'},
-  {label: 'æ', title: 'æ'},
-  {label: 'ə', title: 'reduced ephetentic e'},
-  {label: 'э', title: 'backened e'},
-  {label: 'ɜ', title: 'backened ė'},
-  {label: 'ι', title: 'reduced very open i'},
-  {label: 'ы', title: 'backened i'},
-  {label: 'ɔ', title: 'less labialised lax o'},
-  {label: 'ν', title: 'reduced very open u'},
-  {label: '◌̀', title: 'gravis'},
-  {label: '◌́', title: 'acute'},
-  {label: '◌̃', title: 'circumflex'},
-  {label: '◌̂', title: 'broken'},
-  {label: '◌ᷤ', title: 's'},
-  {label: '◌ᷦ', title: 'z'},
-  {label: '◌ͦ', title: 'oa'},
-  {label: '◌̣', title: ''},
-  {label: '◌̤', title: ''},
-  {label: '◌̱', title: ''},
+const FORMATS = [
+  {marker: '**', name: 'Pusjuodis', sample: 'B'},
+  {marker: '//', name: 'Kursyvas', sample: 'I'},
+  {marker: '__', name: 'Pabrauktas', sample: 'U'},
+  {marker: '^^', name: 'Viršutinis indeksas', sample: '2', base: 'x'},
+  {marker: ',,', name: 'Apatinis indeksas', sample: '2', base: 'x'},
 ]
 
 export function SpecialCharButtons({
+  chars,
   fallbackRef,
 }: {
+  chars: string
   fallbackRef: RefObject<HTMLInputElement | null>
 }) {
-  const insertChar = (char: string) => {
+  const insert = (before: string, after?: string) => {
     const focused =
-      document.activeElement instanceof HTMLInputElement
+      document.activeElement instanceof HTMLInputElement &&
+      document.activeElement.type === 'text'
         ? document.activeElement
         : null
     const input = focused ?? fallbackRef.current
     if (!input) return
     const start = input.selectionStart ?? input.value.length
     const end = input.selectionEnd ?? input.value.length
-    const next = input.value.slice(0, start) + char + input.value.slice(end)
+    const selected = after === undefined ? '' : input.value.slice(start, end)
+    const inserted = before + selected + (after ?? '')
+    const next = input.value.slice(0, start) + inserted + input.value.slice(end)
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       'value'
     )?.set
     setter?.call(input, next)
     input.dispatchEvent(new Event('input', {bubbles: true}))
-    const pos = start + char.length
+    const pos = start + (after && !selected ? before.length : inserted.length)
     input.focus()
     input.setSelectionRange(pos, pos)
   }
 
   return (
     <div className="map-legend__chars">
-      {SPECIAL_CHARS.map((char) => (
+      {FORMATS.map(({marker, name, sample, base}) => (
         <button
-          key={char.label + char.title}
+          key={marker}
+          className="button map-legend__format"
+          type="button"
+          aria-label={name}
+          title={`${name}: ${marker}tekstas${marker}`}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => insert(marker, marker)}
+        >
+          {base}
+          {renderMarkup(marker + sample + marker)}
+        </button>
+      ))}
+      {[...new Set(splitChars(chars))].map((char) => (
+        <button
+          key={char}
           className="button map-legend__char"
           type="button"
-          title={char.title}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() =>
-            insertChar(
-              char.label.startsWith('◌') ? char.label.slice(1) : char.label
-            )
-          }
+          onClick={() => insert(insertedChar(char))}
         >
-          {char.label}
+          {renderMarkup(displayedChar(char))}
         </button>
       ))}
     </div>

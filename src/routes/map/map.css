@@ -108,7 +108,8 @@
   gap: 6px;
 }
 
-.map-legend__char {
+.map-legend__char,
+.map-legend__format {
   min-width: 36px;
   min-height: 40px;
   padding: 0 var(--gutter-sm);
@@ -118,7 +119,8 @@
   line-height: 1;
 }
 
-.map-legend__char:hover {
+.map-legend__char:hover,
+.map-legend__format:hover {
   border-color: var(--primary);
 }
 

@@ -15,7 +15,10 @@ beforeEach(async () => {
     root.render(
       <>
         <input ref={fallbackRef} defaultValue="ab" />
-        <SpecialCharButtons fallbackRef={fallbackRef} />
+        <SpecialCharButtons
+          chars={'· ◌\u0301 ^^ss^^'}
+          fallbackRef={fallbackRef}
+        />
       </>
     )
   )
@@ -26,9 +29,11 @@ afterEach(async () => {
   container.remove()
 })
 
-const press = (title: string) =>
+const press = (label: string) =>
   act(async () =>
-    container.querySelector<HTMLButtonElement>(`[title="${title}"]`)!.click()
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent === label)!
+      .click()
   )
 
 test('inserts at the cursor of the focused input', async () => {
@@ -36,9 +41,9 @@ test('inserts at the cursor of the focused input', async () => {
   input.focus()
   input.setSelectionRange(1, 1)
 
-  await press('long')
+  await press('·')
 
-  expect(input.value).toBe('a\u0387b')
+  expect(input.value).toBe('a·b')
 })
 
 test('falls back to the given input and drops the placeholder circle', async () => {
@@ -46,7 +51,54 @@ test('falls back to the given input and drops the placeholder circle', async () 
   input.blur()
   input.setSelectionRange(2, 2)
 
-  await press('acute')
+  await press('◌\u0301')
 
   expect(input.value).toBe('ab\u0301')
+})
+
+const format = (name: string) =>
+  act(async () =>
+    container
+      .querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!
+      .click()
+  )
+
+test.each([
+  ['Pusjuodis', '**'],
+  ['Kursyvas', '//'],
+  ['Pabrauktas', '__'],
+  ['Viršutinis indeksas', '^^'],
+  ['Apatinis indeksas', ',,'],
+])('%s wraps the selection', async (name, marker) => {
+  const input = fallbackRef.current!
+  input.focus()
+  input.setSelectionRange(1, 2)
+
+  await format(name)
+
+  expect(input.value).toBe(`a${marker}b${marker}`)
+  expect(input.selectionStart).toBe(6)
+})
+
+test('leaves the cursor between the markers without a selection', async () => {
+  const input = fallbackRef.current!
+  input.focus()
+  input.setSelectionRange(1, 1)
+
+  await format('Apatinis indeksas')
+
+  expect(input.value).toBe('a,,,,b')
+  expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3])
+})
+
+test('shows a formatted character entry and inserts its markup', async () => {
+  const button = Array.from(container.querySelectorAll('button')).find(
+    (b) => b.innerHTML === '<sup>ss</sup>'
+  )!
+  const input = fallbackRef.current!
+  input.setSelectionRange(2, 2)
+
+  await act(async () => button.click())
+
+  expect(input.value).toBe('ab^^ss^^')
 })

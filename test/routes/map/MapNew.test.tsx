@@ -274,7 +274,7 @@ describe('MapNew', () => {
     await type('input[type="color"]', '#123456')
     expect(current.legends[0]!.color).toBe('#123456')
 
-    expect(container.querySelector('button[title="long"]')).toBeNull()
+    expect(container.querySelector('.map-legend__char')).toBeNull()
 
     const source = container.querySelector('.map-legend__source') as HTMLElement
     source.getBoundingClientRect = rect(0, 0, 100)
@@ -290,6 +290,23 @@ describe('MapNew', () => {
 
     await click('Atstatyti taškus')
     expect(current.legendArea).toEqual([])
+  })
+
+  test('offers the special characters of the base', async () => {
+    await render([{...base, specialCharacters: '◌̀ æ'}])
+    await pickBase()
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'a')
+
+    await click(container.querySelector('.map-legend__char')!)
+
+    expect(current.name).toBe('a\u0300')
+    expect(
+      Array.from(
+        container.querySelectorAll('.map-legend__char'),
+        (char) => char.textContent
+      )
+    ).toEqual(['◌̀', 'æ'])
   })
 
   test('paints and unpaints regions', async () => {
