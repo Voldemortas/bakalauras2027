@@ -1,0 +1,70 @@
+import {afterEach, beforeEach, expect, mock, test} from 'bun:test'
+import {createMap} from 'src/routes/map/createMap.ts'
+import {getMapViewParams} from 'src/routes/map/getMapViewParams.ts'
+import {useTestDatabase} from 'test/db/testDatabase.ts'
+import {mockSessions} from 'test/routes/login/mockSessions.ts'
+import {map} from './map.ts'
+import {seedBase} from './seedBase.ts'
+
+let database: Awaited<ReturnType<typeof useTestDatabase>>
+
+beforeEach(async () => {
+  database = await useTestDatabase()
+  seedBase(database.db)
+  database.db
+    .query(
+      "INSERT INTO users (username, password_hash, role) VALUES ('rasa', 'x', 'editor')"
+    )
+    .run()
+  mockSessions({writer: 'editor'})
+})
+
+afterEach(async () => {
+  mock.restore()
+  await database.cleanup()
+})
+
+const params = (id: string, session?: string) =>
+  getMapViewParams({
+    params: {id},
+    headers: new Headers(session ? {cookie: `session=${session}`} : {}),
+  } as unknown as Request)
+
+test('is null for an unknown map', () => {
+  expect(params('nope', 'writer')).toBeNull()
+})
+
+test('sends the code and tags of a published map to anyone', () => {
+  const id = createMap(
+    {...map, mapCode: 'LKA-I-014', tags: ['Fonetika', 'Dvibalsiai']},
+    'rasa'
+  )
+
+  expect(params(id)).toMatchObject({
+    map: {
+      name: 'Tarmės',
+      mapCode: 'LKA-I-014',
+      tags: ['Fonetika', 'Dvibalsiai'],
+      photoUrl: map.photoUrl,
+      transform: map.transform,
+      legends: [{label: 'Vienas'}, {label: 'Du'}],
+    },
+    base: {
+      svgUrl: 'https://example.com/a.svg',
+      regions: [{id: 'reg00001'}, {id: 'reg00002'}],
+    },
+  })
+})
+
+test('does not send the sources', () => {
+  const id = createMap({...map, source: 'Atlasas'}, 'rasa')
+
+  expect(JSON.stringify(params(id, 'writer'))).not.toContain('Atlasas')
+})
+
+test('hides an unpublished map from those not signed in', () => {
+  const id = createMap({...map, isPublished: false}, 'rasa')
+
+  expect(params(id)).toBeNull()
+  expect(params(id, 'writer')).not.toBeNull()
+})

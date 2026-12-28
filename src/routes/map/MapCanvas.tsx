@@ -27,6 +27,9 @@ type MapCanvasProps = {
   legends: LegendValue[]
   legendArea: LegendArea
   style?: CSSProperties
+  isLegendHidden?: boolean
+  selectedRegion?: string
+  onRegionClick?: (regionId: string) => void
 }
 
 export function MapCanvas({
@@ -41,8 +44,12 @@ export function MapCanvas({
   legends,
   legendArea,
   style,
+  isLegendHidden,
+  selectedRegion,
+  onRegionClick,
 }: MapCanvasProps) {
   const colors = colorsOf(legends)
+  const selected = outlines.filter(({id}) => id === selectedRegion)
 
   return (
     <svg
@@ -63,6 +70,13 @@ export function MapCanvas({
           return (
             <path
               key={index}
+              className={
+                onRegionClick
+                  ? 'map-paint__region map-paint__region--clickable'
+                  : undefined
+              }
+              aria-current={region.id === selectedRegion || undefined}
+              onClick={onRegionClick && (() => onRegionClick(region.id))}
               d={region.d}
               transform={region.transform || undefined}
               fillRule={region.fillRule}
@@ -75,13 +89,28 @@ export function MapCanvas({
             </path>
           )
         })}
+        {selected.map((region, index) => (
+          <path
+            key={`outline-${index}`}
+            className="map-canvas__outline"
+            d={region.d}
+            transform={region.transform || undefined}
+            fill="none"
+            stroke="#191c19"
+            strokeWidth={3}
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        ))}
       </g>
-      <MapLegend
-        title={title}
-        legends={legends}
-        area={legendArea}
-        viewBox={viewBox}
-      />
+      {isLegendHidden ? null : (
+        <MapLegend
+          title={title}
+          legends={legends}
+          area={legendArea}
+          viewBox={viewBox}
+        />
+      )}
     </svg>
   )
 }

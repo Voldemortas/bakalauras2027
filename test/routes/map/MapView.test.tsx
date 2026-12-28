@@ -1,0 +1,289 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
+import {act} from 'react'
+import {createRoot, type Root} from 'react-dom/client'
+import MapView from 'src/routes/map/MapView.tsx'
+import type {MapViewRecord} from 'src/routes/map/getMapViewParams.ts'
+
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/><path id="r_3" d="M80 80h10v10z"/>
+</svg>`
+const SVG_URL = 'https://example.com/a.svg'
+const PHOTO_URL = 'https://example.com/p.png'
+
+const record: MapViewRecord = {
+  map: {
+    name: '**Tarmės**',
+    mapCode: 'LKA-I-014',
+    tags: ['Fonetika', 'Dvibalsiai'],
+    photoUrl: PHOTO_URL,
+    transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
+    legends: [
+      {
+        id: 'leg00001',
+        label: '**Vienas**',
+        color: '#ff0000',
+        regions: ['reg00001', 'reg00002'],
+      },
+      {id: 'leg00002', label: 'Du', color: '#00ff00', regions: ['reg00002']},
+    ],
+  },
+  base: {
+    svgUrl: SVG_URL,
+    regions: [
+      {id: 'reg00001', code: 'r_1', name: 'Nida'},
+      {id: 'reg00002', code: 'r_2', name: 'Juodkrantė'},
+      {id: 'reg00003', code: 'r_3', name: 'Preila'},
+    ],
+  },
+}
+
+let container: HTMLDivElement
+let root: Root
+let loadSvg: () => Promise<Response>
+
+const render = async (map: Partial<MapViewRecord['map']> = {}) => {
+  await act(async () =>
+    root.render(<MapView {...record} map={{...record.map, ...map}} />)
+  )
+  await act(async () => Bun.sleep(5))
+}
+const one = (selector: string) => container.querySelector(selector)
+const text = (selector: string) =>
+  Array.from(container.querySelectorAll(selector), (node) => node.textContent)
+const button = (label: string) =>
+  Array.from(container.querySelectorAll('button')).find(
+    (b) => b.textContent === label || b.getAttribute('aria-label') === label
+  )!
+const click = (element: Element, init: MouseEventInit = {}) =>
+  act(async () => {
+    element.dispatchEvent(new MouseEvent('click', {bubbles: true, ...init}))
+  })
+const region = (name: string) =>
+  Array.from(container.querySelectorAll('.map-canvas__svg g > path')).find(
+    (path) => path.querySelector('title')?.textContent === name
+  )!
+const images = () =>
+  Array.from(container.querySelectorAll('image'), (image) =>
+    image.getAttribute('href')
+  )
+
+beforeEach(() => {
+  loadSvg = async () => new Response(SVG)
+  spyOn(globalThis, 'fetch').mockImplementation((async () =>
+    loadSvg()) as unknown as typeof fetch)
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  mock.restore()
+})
+
+describe('MapView', () => {
+  test('heads the map with its code, tags and name', async () => {
+    await render()
+
+    expect(one('.map-viewer__code')?.textContent).toBe('LKA-I-014')
+    expect(one('.map-viewer__tags')?.textContent).toBe('Fonetika · Dvibalsiai')
+    expect(one('h1 strong')?.textContent).toBe('Tarmės')
+  })
+
+  test('leaves out a missing code and tags', async () => {
+    await render({mapCode: '', tags: []})
+
+    expect(one('.map-viewer__breadcrumb')).toBeNull()
+  })
+
+  test('draws the generated map without the photo or an inner legend', async () => {
+    await render()
+
+    expect(images()).toEqual([SVG_URL])
+    expect(one('foreignObject')).toBeNull()
+    expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
+    expect(button('Sugeneruotas').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  const isPressed = (label: string) =>
+    button(label).getAttribute('aria-pressed') === 'true'
+
+  test('switches between the generated map and the original photo', async () => {
+    await render()
+
+    await click(button('Originali nuotrauka'))
+    await click(button('Sugeneruotas'))
+
+    expect(images()).toEqual([PHOTO_URL])
+    expect(container.querySelectorAll('.map-canvas__svg path')).toHaveLength(0)
+    expect(isPressed('Originali nuotrauka')).toBe(true)
+    expect(isPressed('Sugeneruotas')).toBe(false)
+
+    await click(button('Sugeneruotas'))
+    await click(button('Originali nuotrauka'))
+
+    expect(images()).toEqual([SVG_URL])
+  })
+
+  test('places the photo alone exactly as in the overlay', async () => {
+    await render()
+    const placement = () => {
+      const svg = one('.map-canvas__svg')!
+      const photo = svg.querySelector(`image[href="${PHOTO_URL}"]`)!
+      return [
+        svg.getAttribute('viewBox'),
+        ...[
+          'x',
+          'y',
+          'width',
+          'height',
+          'preserveAspectRatio',
+          'transform',
+        ].map((name) => photo.getAttribute(name)),
+      ]
+    }
+
+    await click(button('Originali nuotrauka'))
+    const overlaid = placement()
+    await click(button('Sugeneruotas'))
+
+    expect(placement()).toEqual(overlaid)
+    expect(one(`image[href="${PHOTO_URL}"]`)?.getAttribute('opacity')).toBe('1')
+  })
+
+  test('overlays both when both are selected', async () => {
+    await render()
+
+    await click(button('Originali nuotrauka'))
+
+    expect(isPressed('Sugeneruotas')).toBe(true)
+    expect(isPressed('Originali nuotrauka')).toBe(true)
+    expect(images()).toEqual([SVG_URL, PHOTO_URL])
+    expect(one('.map-viewer__photo')).toBeNull()
+    expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
+  })
+
+  test('keeps at least one view selected', async () => {
+    await render()
+
+    await click(button('Sugeneruotas'))
+
+    expect(isPressed('Sugeneruotas')).toBe(true)
+    expect(one('.map-canvas__svg')).not.toBeNull()
+  })
+
+  test('zooms both views', async () => {
+    await render()
+    const width = (selector: string) =>
+      container.querySelector<HTMLElement>(selector)!.style.width
+
+    await click(button('Artinti'))
+    expect(width('.map-canvas__svg')).toBe('120%')
+    expect(one('.zoom__value')?.textContent).toBe('120%')
+    await click(button('Originali nuotrauka'))
+    await click(button('Sugeneruotas'))
+    expect(width('.map-canvas__svg')).toBe('120%')
+    await click(button('Tolinti'))
+    await click(button('Tolinti'))
+    expect(width('.map-canvas__svg')).toBe('80%')
+    await click(button('Atstatyti mastelį'))
+    expect(width('.map-canvas__svg')).toBe('100%')
+  })
+
+  test('counts the regions of every legend value', async () => {
+    await render()
+
+    expect(text('.map-viewer__legend-label')).toEqual(['Vienas', 'Du'])
+    expect(text('.map-viewer__count')).toEqual(['2', '1'])
+  })
+
+  test('asks to pick a point', async () => {
+    await render()
+
+    expect(one('.map-viewer__point')?.textContent).toContain(
+      'Spustelk punktą žemėlapyje.'
+    )
+  })
+
+  test('shows the values of the picked point', async () => {
+    await render()
+
+    await click(region('Juodkrantė'))
+
+    expect(one('.map-viewer__point-code')?.textContent).toBe('r_2')
+    expect(one('.map-viewer__point-name')?.textContent).toBe('Juodkrantė')
+    expect(one('.map-viewer__point')?.textContent).toContain('Reikšmės:')
+    expect(text('.map-viewer__value')).toEqual(['Vienas', 'Du'])
+    expect(region('Juodkrantė').getAttribute('aria-current')).toBe('true')
+
+    await click(region('Preila'))
+
+    expect(text('.map-viewer__value')).toEqual(['—'])
+    expect(region('Juodkrantė').getAttribute('aria-current')).toBeNull()
+  })
+
+  test('only outlines the picked point on the map, above its neighbours', async () => {
+    await render()
+
+    await click(region('Nida'))
+
+    const outline = one('.map-canvas__outline')!
+    expect(outline.getAttribute('d')).toBe(region('Nida').getAttribute('d'))
+    expect(outline.getAttribute('fill')).toBe('none')
+    expect(outline.parentElement!.lastElementChild).toBe(outline)
+    expect(one('.map-canvas__svg circle')).toBeNull()
+    expect(one('foreignObject')).toBeNull()
+  })
+
+  test('deselects the point when it is clicked again', async () => {
+    await render()
+
+    await click(region('Nida'))
+    await click(region('Nida'))
+
+    expect(one('.map-viewer__point-name')).toBeNull()
+    expect(one('.map-canvas__outline')).toBeNull()
+    expect(region('Nida').getAttribute('aria-current')).toBeNull()
+  })
+
+  test('deselects the point from the panel, also over the photo', async () => {
+    await render()
+    expect(button('Atžymėti')).toBeUndefined()
+
+    await click(region('Nida'))
+    await click(button('Originali nuotrauka'))
+    await click(button('Sugeneruotas'))
+    await click(button('Atžymėti'))
+
+    expect(one('.map-viewer__point-name')).toBeNull()
+    await click(button('Sugeneruotas'))
+    expect(one('.map-canvas__outline')).toBeNull()
+  })
+
+  test('says that the svg is loading', async () => {
+    loadSvg = () => new Promise(() => {})
+    await render()
+
+    expect(container.textContent).toContain('Įkeliama…')
+    expect(one('.map-canvas__svg')).toBeNull()
+  })
+
+  test('still offers the photo when the svg cannot be shown', async () => {
+    loadSvg = async () => new Response('', {status: 404})
+    await render()
+
+    expect(one('[role="alert"]')?.textContent).toBe('Nepavyko įkelti SVG.')
+    await click(button('Originali nuotrauka'))
+    await click(button('Sugeneruotas'))
+    expect(one('.map-viewer__photo')).not.toBeNull()
+  })
+})
