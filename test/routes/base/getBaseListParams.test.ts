@@ -15,9 +15,9 @@ afterEach(async () => {
   await database.cleanup()
 })
 
-const get = (username?: string) => send('/base', 'GET', request(username))
+const get = (username?: string) => send('/base/list', 'GET', request(username))
 
-describe('GET /base', () => {
+describe('GET /base/list', () => {
   test('passes every base to the page, sorted by name', async () => {
     const zemaitija = createBase({
       ...draft,

@@ -143,7 +143,7 @@ describe('BasePreview', () => {
     await render()
 
     expect(link('Redaguoti')).toBe('/base/abc12345/edit')
-    expect(link('Grįžti į sąrašą')).toBe('/base')
+    expect(link('Grįžti į sąrašą')).toBe('/base/list')
   })
 
   test('returns to the list after deleting the base', async () => {
@@ -159,6 +159,6 @@ describe('BasePreview', () => {
 
     expect(confirm.mock.calls[0]![0]).toContain('žemėlapių: 3.')
     expect(requests.at(-1)).toEqual({url: '/base/abc12345', method: 'DELETE'})
-    expect(assign).toHaveBeenCalledWith('/base')
+    expect(assign).toHaveBeenCalledWith('/base/list')
   })
 })
