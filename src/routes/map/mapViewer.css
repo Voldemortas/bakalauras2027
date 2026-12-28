@@ -1,0 +1,203 @@
+.map-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+}
+
+.map-viewer__breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter-sm);
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+}
+
+.map-viewer__code {
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-semibold);
+}
+
+.map-viewer__code + .map-viewer__tags::before {
+  content: '/';
+  margin-right: var(--gutter-sm);
+  color: var(--outline-variant);
+}
+
+.map-viewer__title {
+  overflow-wrap: anywhere;
+}
+
+.map-viewer__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--gutter-md);
+  padding: var(--gutter-md);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.map-viewer__stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.map-viewer__viewport {
+  color-scheme: light;
+  flex: 1;
+  min-width: 0;
+  max-height: 80vh;
+  overflow: auto;
+  padding: var(--gutter-md);
+}
+
+.map-viewer__viewport .map-canvas__svg,
+.map-viewer__photo {
+  display: block;
+  margin-inline: auto;
+}
+
+.map-viewer__photo {
+  object-fit: contain;
+}
+
+.map-viewer__status,
+.map-viewer__hint {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.map-viewer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+  padding: var(--gutter-sm) var(--gutter-sm) 0;
+}
+
+.map-viewer__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter-xs);
+  padding: var(--gutter-xs);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.map-viewer__mode {
+  padding: var(--gutter-xs) var(--gutter-sm);
+  background: none;
+  color: var(--on-surface);
+  border: none;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.map-viewer__mode[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.map-viewer__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  min-width: 0;
+}
+
+.map-viewer__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  padding: var(--gutter-md);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.map-viewer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-viewer__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
+.map-viewer__swatch {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+
+.map-viewer__legend-label,
+.map-viewer__value,
+.map-viewer__point-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.map-viewer__count {
+  margin-left: auto;
+  color: var(--on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label-md);
+}
+
+.map-viewer__deselect {
+  align-self: flex-start;
+}
+
+.map-viewer__point-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
+.map-viewer__caption {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  text-transform: uppercase;
+}
+
+.map-viewer__point-code {
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label-md);
+}
+
+.map-viewer__point-name,
+.map-viewer__values-title {
+  margin: 0;
+}
+
+.map-viewer__values-title {
+  padding-top: var(--gutter-sm);
+  border-top: var(--hairline);
+}
+
+@media (max-width: 1024px) {
+  .map-viewer__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

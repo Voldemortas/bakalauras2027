@@ -17,6 +17,7 @@ import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
 import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
+import {getMapViewParams} from 'src/routes/map/getMapViewParams.ts'
 import {handleMapPut} from 'src/routes/map/updateMap.ts'
 import type {Routes} from 'src/routes/types.ts'
 
@@ -24,6 +25,7 @@ const ZOOM_CSS = 'src/routes/common/zoom.css'
 const BASE_CSS = 'src/routes/base/base.css'
 const LIST_CSS = 'src/routes/common/list.css'
 const MAP_CSS = 'src/routes/map/map.css'
+const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
 
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx'),
@@ -50,6 +52,12 @@ const appRoutes: Routes = {
       guard: isLoggedIn,
       params: getMapEditPageParams,
       css: [ZOOM_CSS, MAP_CSS],
+    }),
+  },
+  '/map/:id/view': {
+    GET: renderReact('src/routes/map/MapView.tsx', {
+      params: getMapViewParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
   },
   '/map/:id': {
