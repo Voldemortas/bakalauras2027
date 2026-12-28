@@ -11,4 +11,6 @@ export const draft = {
     {label: 'B', x: 3.5, y: 4},
     {label: 'C', x: 5, y: 6},
   ],
+  legendArea: null,
+  specialCharacters: '',
 }

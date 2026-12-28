@@ -7,6 +7,8 @@ type BaseRow = {
   svg_url: string
   calibration_points: string
   is_published: number
+  legend_area: string | null
+  special_characters: string
   user_map_count: number
 }
 
@@ -15,7 +17,8 @@ export function getBaseParams(req: Request): BaseRecord | null {
   const id = (req as BunRequest).params.id!
   const row = db
     .query<BaseRow, [string]>(
-      `SELECT name, svg_url, calibration_points, is_published,
+      `SELECT name, svg_url, calibration_points, is_published, legend_area,
+        special_characters,
         (SELECT COUNT(*) FROM user_maps WHERE map_base = map_bases.id) AS user_map_count
       FROM map_bases WHERE id = ?`
     )
@@ -37,6 +40,8 @@ export function getBaseParams(req: Request): BaseRecord | null {
       isPublished: Boolean(row.is_published),
       regions,
       points: JSON.parse(row.calibration_points),
+      legendArea: row.legend_area ? JSON.parse(row.legend_area) : null,
+      specialCharacters: row.special_characters,
     },
   }
 }

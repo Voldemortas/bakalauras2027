@@ -3,12 +3,21 @@ import {createBase58Id, insertWithId} from 'src/db/id.ts'
 import type {BaseDraft} from './baseDraft.ts'
 
 export function createBase(
-  {name, svgUrl, isPublished, regions, points}: BaseDraft,
+  {
+    name,
+    svgUrl,
+    isPublished,
+    regions,
+    points,
+    legendArea,
+    specialCharacters,
+  }: BaseDraft,
   generateId = createBase58Id
 ): string {
   const db = getDatabase()
   const insertBase = db.query(
-    'INSERT INTO map_bases (id, name, svg_url, calibration_points, is_published) VALUES (?, ?, ?, ?, ?)'
+    `INSERT INTO map_bases (id, name, svg_url, calibration_points, is_published,
+      legend_area, special_characters) VALUES (?, ?, ?, ?, ?, ?, ?)`
   )
   const insertRegion = db.query(
     'INSERT INTO regions (id, name, code, map_base) VALUES (?, ?, ?, ?)'
@@ -22,7 +31,9 @@ export function createBase(
           name,
           svgUrl,
           JSON.stringify(points),
-          Number(isPublished)
+          Number(isPublished),
+          legendArea && JSON.stringify(legendArea),
+          specialCharacters
         ),
       generateId
     )

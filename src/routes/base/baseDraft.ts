@@ -1,5 +1,11 @@
-import {calibrationProblems, type LabeledPoint} from './calibration.ts'
+import {
+  calibrationProblems,
+  type LabeledPoint,
+  type Point,
+} from './calibration.ts'
+import {areaRect, type LegendArea} from './legendArea.ts'
 import {isSvgUrl, type RegionInfo} from './parseBaseSvg.ts'
+import {splitChars} from './specialChars.ts'
 
 export type BaseDraft = {
   name: string
@@ -7,6 +13,8 @@ export type BaseDraft = {
   isPublished: boolean
   regions: RegionInfo[]
   points: LabeledPoint[]
+  legendArea: LegendArea
+  specialCharacters: string
 }
 
 export type BaseRecord = {id: string; base: BaseDraft; userMapCount: number}
@@ -23,18 +31,31 @@ function isRegion(value: unknown): value is RegionInfo {
   )
 }
 
-function isPoint(value: unknown): value is LabeledPoint {
+function isPoint(value: unknown): value is Point {
+  return isObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y)
+}
+
+function isLabeledPoint(value: unknown): value is LabeledPoint {
+  return isPoint(value) && 'label' in value && typeof value.label === 'string'
+}
+
+function isLegendArea(value: unknown): value is LegendArea {
   return (
-    isObject(value) &&
-    typeof value.label === 'string' &&
-    Number.isFinite(value.x) &&
-    Number.isFinite(value.y)
+    value === null ||
+    (Array.isArray(value) && value.length === 2 && value.every(isPoint))
   )
+}
+
+function isFlat(area: LegendArea) {
+  if (!area) return false
+  const {width, height} = areaRect(area, {x: 0, y: 0, width: 0, height: 0})
+  return !width || !height
 }
 
 export function parseBaseDraft(value: unknown): BaseDraft | null {
   if (!isObject(value)) return null
   const {name, svgUrl, isPublished, regions, points} = value
+  const {legendArea, specialCharacters} = value
   if (
     typeof name !== 'string' ||
     typeof svgUrl !== 'string' ||
@@ -42,7 +63,9 @@ export function parseBaseDraft(value: unknown): BaseDraft | null {
     !Array.isArray(regions) ||
     !regions.every(isRegion) ||
     !Array.isArray(points) ||
-    !points.every(isPoint)
+    !points.every(isLabeledPoint) ||
+    !isLegendArea(legendArea) ||
+    typeof specialCharacters !== 'string'
   ) {
     return null
   }
@@ -55,6 +78,8 @@ export function parseBaseDraft(value: unknown): BaseDraft | null {
       name: name.trim(),
     })),
     points: points.map(({label, x, y}) => ({label: label.trim(), x, y})),
+    legendArea: legendArea && legendArea.map(({x, y}) => ({x, y})),
+    specialCharacters: splitChars(specialCharacters).join(' '),
   }
 }
 
@@ -63,6 +88,7 @@ export function baseProblems({
   svgUrl,
   regions,
   points,
+  legendArea,
 }: BaseDraft): string[] {
   const hasBlankRegion = regions.some(
     (region) => !region.code.trim() || !region.name.trim()
@@ -76,5 +102,6 @@ export function baseProblems({
     ...(hasBlankRegion ? ['Yra regionų be kodo ar pavadinimo.'] : []),
     ...(hasRepeatedCode ? ['Regionų kodai kartojasi.'] : []),
     ...calibrationProblems(points),
+    ...(isFlat(legendArea) ? ['Legendos sritis per maža.'] : []),
   ]
 }
