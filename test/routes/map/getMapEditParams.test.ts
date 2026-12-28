@@ -40,6 +40,8 @@ test('returns the saved map with its legends in order and its base', () => {
       name: 'Lietuva',
       svgUrl: 'https://example.com/a.svg',
       points: POINTS,
+      legendArea: null,
+      specialCharacters: '',
       regions: [
         {id: 'reg00001', code: '1', name: 'Regionas 1'},
         {id: 'reg00002', code: '2', name: 'Regionas 2'},

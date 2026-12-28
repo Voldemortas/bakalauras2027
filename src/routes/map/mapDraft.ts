@@ -1,4 +1,5 @@
 import type {Point} from 'src/routes/base/calibration.ts'
+import type {LegendArea} from 'src/routes/base/legendArea.ts'
 import {isSvgUrl, type RegionInfo} from 'src/routes/base/parseBaseSvg.ts'
 
 export type AlignmentPoint = {label: string; base: Point; overlay: Point}
@@ -32,6 +33,8 @@ export type MapBase = {
   svgUrl: string
   points: (Point & {label: string})[]
   regions: MapRegion[]
+  legendArea: LegendArea
+  specialCharacters: string
 }
 
 export type MapRecord = {

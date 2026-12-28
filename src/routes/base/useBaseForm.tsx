@@ -19,11 +19,13 @@ import {
 } from './parseBaseSvg.ts'
 import type {BaseDraft, BaseRecord} from './baseDraft.ts'
 import type {CalibrationPoint, Point} from './calibration.ts'
+import type {LegendArea} from './legendArea.ts'
 import {useLoadSvg, type LoadedSvg} from './useLoadSvg.ts'
 
 export const SVG_URL_DELAY_MS = 300
 
 type PointsForUrl = {url: string; points: CalibrationPoint[]}
+type AreaForUrl = {url: string; area: LegendArea}
 type NamesForUrl = {url: string; names: ReadonlyMap<string, string>}
 type EditableRegion = RegionInfo & {sourceName: string}
 
@@ -36,7 +38,8 @@ export type SvgStatus =
   | 'invalid-svg'
   | 'ready'
 
-export type BaseWindow = 'source' | 'calibration' | 'regions' | 'save'
+export type BaseWindow =
+  'source' | 'calibration' | 'regions' | 'legend' | 'save'
 
 type BaseFormContextValue = {
   currentWindow: BaseWindow
@@ -64,6 +67,10 @@ type BaseFormContextValue = {
   hasPointChanges: boolean
   restorePoints: () => void
   isSaved: boolean
+  legendArea: LegendArea
+  setLegendArea: (next: LegendArea) => void
+  specialCharacters: string
+  setSpecialCharacters: (next: string) => void
   draft: BaseDraft
   setPublished: (published: boolean) => void
   save: () => Promise<void>
@@ -132,6 +139,13 @@ export function BaseFormProvider({
     url: '',
     names: new Map(),
   })
+  const [areaForUrl, setAreaForUrl] = useState<AreaForUrl>({
+    url: record?.base.svgUrl ?? '',
+    area: record?.base.legendArea ?? null,
+  })
+  const [specialCharacters, setSpecialCharacters] = useState(
+    record?.base.specialCharacters ?? ''
+  )
   const [brokenUrl, setBrokenUrl] = useState('')
   const [isPublished, setPublished] = useState(record?.base.isPublished ?? true)
   const [isSaving, setSaving] = useState(false)
@@ -166,6 +180,8 @@ export function BaseFormProvider({
     return regex ? findOutlinesByRegex(svg.paths, regex) : []
   }, [svg, savedRegions, regex])
   const points = pointsForUrl.url === typedUrl ? pointsForUrl.points : []
+
+  const legendArea = areaForUrl.url === typedUrl ? areaForUrl.area : null
 
   const changePoints = (
     change: (points: CalibrationPoint[]) => CalibrationPoint[]
@@ -210,6 +226,8 @@ export function BaseFormProvider({
     isPublished,
     regions: regions.map(({code, name}) => ({code, name})),
     points: points.map(({label, x, y}) => ({label, x, y})),
+    legendArea,
+    specialCharacters,
   }
 
   const draftKey = JSON.stringify(draft)
@@ -301,6 +319,10 @@ export function BaseFormProvider({
         hasPointChanges,
         restorePoints,
         isSaved,
+        legendArea,
+        setLegendArea: (area) => setAreaForUrl({url: typedUrl, area}),
+        specialCharacters,
+        setSpecialCharacters,
         draft,
         setPublished,
         save,

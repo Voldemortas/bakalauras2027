@@ -25,6 +25,8 @@ const base: MapBase = {
     {id: 'reg00001', code: '1', name: 'Nida'},
     {id: 'reg00002', code: '2', name: 'Juodkrantė'},
   ],
+  legendArea: null,
+  specialCharacters: '',
 }
 
 const saved: MapRecord['map'] = {

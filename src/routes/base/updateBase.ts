@@ -10,7 +10,7 @@ function rejected(errors: string[]): Response {
 
 function updateBase(
   id: string,
-  {name, isPublished, regions, points}: BaseDraft
+  {name, isPublished, regions, points, legendArea, specialCharacters}: BaseDraft
 ) {
   const db = getDatabase()
   const rename = db.query(
@@ -18,8 +18,16 @@ function updateBase(
   )
   db.transaction(() => {
     db.query(
-      'UPDATE map_bases SET name = ?, calibration_points = ?, is_published = ? WHERE id = ?'
-    ).run(name, JSON.stringify(points), Number(isPublished), id)
+      `UPDATE map_bases SET name = ?, calibration_points = ?, is_published = ?,
+        legend_area = ?, special_characters = ? WHERE id = ?`
+    ).run(
+      name,
+      JSON.stringify(points),
+      Number(isPublished),
+      legendArea && JSON.stringify(legendArea),
+      specialCharacters,
+      id
+    )
     for (const region of regions) rename.run(region.name, id, region.code)
   })()
 }

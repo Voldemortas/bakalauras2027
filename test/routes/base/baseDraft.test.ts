@@ -68,3 +68,46 @@ describe('baseProblems', () => {
     ])
   })
 })
+
+describe('legend area and special characters', () => {
+  const legendArea = [
+    {x: 1, y: 2},
+    {x: 3, y: 4},
+  ]
+
+  test('keeps the area and separates the characters with single spaces', () => {
+    expect(
+      parseBaseDraft({
+        ...draft,
+        legendArea,
+        specialCharacters: '  ◌̀ \n æ  ',
+      })
+    ).toMatchObject({legendArea, specialCharacters: '◌̀ æ'})
+  })
+
+  test.each([
+    {legendArea: undefined},
+    {legendArea: [{x: 1, y: 1}]},
+    {
+      legendArea: [
+        {x: 1, y: 1},
+        {x: '2', y: 2},
+      ],
+    },
+    {specialCharacters: ['a']},
+  ])('rejects malformed data %#', (patch) => {
+    expect(parseBaseDraft({...draft, ...patch})).toBeNull()
+  })
+
+  test('rejects an area without width or height', () => {
+    expect(
+      baseProblems({
+        ...draft,
+        legendArea: [
+          {x: 1, y: 2},
+          {x: 1, y: 4},
+        ],
+      })
+    ).toEqual(['Legendos sritis per maža.'])
+  })
+})

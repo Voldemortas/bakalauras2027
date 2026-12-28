@@ -194,6 +194,8 @@ describe('SaveWindow', () => {
       name: 'Lietuva',
       svgUrl: URL_A,
       isPublished: true,
+      legendArea: null,
+      specialCharacters: '',
       regions: [
         {code: '1', name: 'Nida'},
         {code: '2', name: 'Juodkrantė'},

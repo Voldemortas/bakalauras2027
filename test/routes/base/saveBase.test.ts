@@ -39,6 +39,8 @@ describe('createBase', () => {
         svg_url: draft.svgUrl,
         calibration_points: JSON.stringify(draft.points),
         is_published: 0,
+        legend_area: null,
+        special_characters: '',
       },
     ])
     expect(rows('regions')).toEqual(
@@ -49,6 +51,22 @@ describe('createBase', () => {
         map_base: id,
       }))
     )
+  })
+
+  test('saves the legend area and special characters', () => {
+    const legendArea = [
+      {x: 1, y: 2},
+      {x: 3, y: 4},
+    ]
+
+    createBase({...draft, legendArea, specialCharacters: '◌̀ æ'})
+
+    expect(rows('map_bases')).toEqual([
+      expect.objectContaining({
+        legend_area: JSON.stringify(legendArea),
+        special_characters: '◌̀ æ',
+      }),
+    ])
   })
 
   test('retries when a generated id is taken', () => {
