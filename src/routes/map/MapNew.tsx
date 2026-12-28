@@ -23,25 +23,28 @@ const VIEWS: Record<MapWindow, () => React.ReactNode> = {
   save: SaveWindow,
 }
 
-export function MapWizard() {
-  const {bases, draft, update, viewBox, isSaving} = useMapDraft()
+export function MapWizard({title}: {title: string}) {
+  const {bases, draft, update, viewBox, isEditing, isSaving} = useMapDraft()
+  const isAwaitingSvg = (id: MapWindow) =>
+    !viewBox &&
+    (isEditing ? id === 'painting' || id === 'preview' : id !== 'adjust')
   const steps = WINDOWS.map((step) => ({
     ...step,
-    disabled: isSaving || !bases.length || (step.id !== 'adjust' && !viewBox),
+    disabled: isSaving || !bases.length || isAwaitingSvg(step.id),
   }))
   const View = VIEWS[draft.currentWindow]
 
   return (
     <main className="map">
       <StepBar
-        title="Naujas žemėlapis"
+        title={title}
         steps={steps}
         current={draft.currentWindow}
         onSelect={(currentWindow) => update({currentWindow})}
       />
       {!bases.length ? (
         <p className="map-status">Pagrindų dar nėra.</p>
-      ) : draft.currentWindow !== 'adjust' && !viewBox ? (
+      ) : isAwaitingSvg(draft.currentWindow) ? (
         <p className="map-status">Įkeliama…</p>
       ) : (
         <View />
@@ -53,7 +56,7 @@ export function MapWizard() {
 export default function MapNew({bases}: {bases: MapBase[]}) {
   return (
     <MapDraftProvider bases={bases}>
-      <MapWizard />
+      <MapWizard title="Naujas žemėlapis" />
     </MapDraftProvider>
   )
 }

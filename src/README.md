@@ -58,6 +58,12 @@ perduodami per `globalThis.params` skriptą.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id` (šio puslapio dar
   nėra).
+  `/map/:id/edit` naudoja tuos pačius langus ir būseną, o išsaugotą žemėlapį ir jo
+  pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
+  tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
+  tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje.
+  `PUT /map/:id` patikrina duomenis ir vienoje transakcijoje atnaujina žemėlapį bei
+  iš naujo įrašo legendos reikšmes ir jų regionus; autorius nesikeičia.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
   `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.

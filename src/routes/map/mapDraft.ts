@@ -34,6 +34,11 @@ export type MapBase = {
   regions: MapRegion[]
 }
 
+export type MapRecord = {
+  id: string
+  map: Omit<MapPayload, 'legends'> & {legends: (MapLegend & {id: string})[]}
+}
+
 export const DEFAULT_TRANSFORM: MapTransform = {
   xOffset: 0,
   yOffset: 0,

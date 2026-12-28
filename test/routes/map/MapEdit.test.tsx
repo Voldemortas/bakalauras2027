@@ -1,0 +1,300 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
+import {act} from 'react'
+import {createRoot, type Root} from 'react-dom/client'
+import MapEdit from 'src/routes/map/MapEdit.tsx'
+import type {MapBase, MapRecord} from 'src/routes/map/mapDraft.ts'
+
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/>
+</svg>`
+
+const base: MapBase = {
+  id: 'base0001',
+  name: 'Lietuva',
+  svgUrl: 'https://example.com/a.svg',
+  points: [{label: 'A', x: 0, y: 0}],
+  regions: [
+    {id: 'reg00001', code: '1', name: 'Nida'},
+    {id: 'reg00002', code: '2', name: 'Juodkrantė'},
+  ],
+}
+
+const saved: MapRecord['map'] = {
+  name: 'Tarmės',
+  baseId: base.id,
+  photoUrl: 'https://example.com/p.png',
+  isPublished: false,
+  transform: {xOffset: 1, yOffset: 2, scaleX: 1, scaleY: 1, rotation: 3},
+  alignmentPoints: [{label: 'A', base: {x: 0, y: 0}, overlay: {x: 7, y: 8}}],
+  legendArea: null,
+  legends: [
+    {id: 'leg00001', label: 'Vienas', color: '#ff0000', regions: ['reg00001']},
+    {
+      id: 'leg00002',
+      label: 'Du',
+      color: '#00ff00',
+      regions: ['reg00002', 'reg00001'],
+    },
+  ],
+}
+
+let container: HTMLDivElement
+let root: Root
+let requests: {url: string; method: string; body: unknown}[]
+let saveResponse: () => Response
+
+const settle = () => act(async () => Bun.sleep(5))
+
+beforeEach(async () => {
+  requests = []
+  saveResponse = () => new Response(null, {status: 204})
+  spyOn(globalThis, 'fetch').mockImplementation((async (
+    url: string,
+    init?: RequestInit
+  ) => {
+    if (!init?.method) {
+      return url.endsWith('missing.svg')
+        ? new Response('', {status: 404})
+        : new Response(SVG)
+    }
+    requests.push({
+      url,
+      method: init.method,
+      body: JSON.parse(init.body as string),
+    })
+    return saveResponse()
+  }) as unknown as typeof fetch)
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+  await act(async () =>
+    root.render(<MapEdit id="map00001" map={saved} base={base} />)
+  )
+  await settle()
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  mock.restore()
+})
+
+const button = (text: string) =>
+  Array.from(container.querySelectorAll('button')).find((b) =>
+    b.textContent?.includes(text)
+  )!
+
+const click = (target: string | Element, init: MouseEventInit = {}) =>
+  act(async () => {
+    const element = typeof target === 'string' ? button(target) : target
+    element.dispatchEvent(new MouseEvent('click', {bubbles: true, ...init}))
+  })
+
+const type = async (selector: string, value: string) => {
+  const element = container.querySelector(selector) as HTMLInputElement
+  const prototype = Object.getPrototypeOf(element)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(
+      element,
+      value
+    )
+    element.dispatchEvent(new Event('input', {bubbles: true}))
+    element.dispatchEvent(new Event('change', {bubbles: true}))
+  })
+}
+
+const input = (selector: string) =>
+  container.querySelector(selector) as HTMLInputElement
+
+const leaves = () => {
+  const event = new Event('beforeunload', {cancelable: true})
+  window.dispatchEvent(event)
+  return !event.defaultPrevented
+}
+
+describe('MapEdit', () => {
+  test('opens the saved map with its base locked', () => {
+    expect(container.querySelector('h1')?.textContent).toBe(
+      'Redaguojama: Tarmės'
+    )
+    const select = container.querySelector('select')!
+    expect(select.value).toBe(base.id)
+    expect(select.disabled).toBe(true)
+    expect(input('input[type="url"]').value).toBe(saved.photoUrl)
+    expect(input('input[name="rotation"]').value).toBe('3')
+    expect(button('Pirmyn').disabled).toBe(false)
+    expect(leaves()).toBe(true)
+  })
+
+  test('does not move a saved point by a stray click', async () => {
+    const svg = container.querySelector('.map-canvas__svg') as SVGSVGElement
+    svg.getBoundingClientRect = () =>
+      ({left: 0, top: 0, width: 100, height: 100}) as DOMRect
+
+    await click(svg, {clientX: 40, clientY: 40})
+
+    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('7')
+    expect(leaves()).toBe(true)
+  })
+
+  test('restores the last saved alignment, not the base points', async () => {
+    const marker = () => container.querySelector('circle')!
+    const expectAlignment = (x: string, y: string, rotation: string) => {
+      expect(marker().getAttribute('cx')).toBe(x)
+      expect(marker().getAttribute('cy')).toBe(y)
+      expect(input('input[name="rotation"]').value).toBe(rotation)
+    }
+
+    const svg = container.querySelector('.map-canvas__svg') as SVGSVGElement
+    svg.getBoundingClientRect = () =>
+      ({left: 0, top: 0, width: 100, height: 100}) as DOMRect
+    await click(container.querySelector('.map-adjust__point-name')!)
+    await click(svg, {clientX: 40, clientY: 50})
+    expect(marker().getAttribute('cx')).toBe('40')
+    await type('input[name="rotation"]', '10')
+    await click('Atstatyti taškus')
+
+    expectAlignment('7', '8', '3')
+    expect(leaves()).toBe(true)
+
+    await type('input[name="rotation"]', '10')
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+    await click('Įkėlimas ir derinimas')
+    await type('input[name="rotation"]', '20')
+    await click('Atstatyti taškus')
+
+    expectAlignment('7', '8', '10')
+  })
+
+  test('restores the saved legends and painting', async () => {
+    await click('Pavadinimas ir legenda')
+    expect(
+      Array.from(
+        container.querySelectorAll<HTMLInputElement>(
+          '.map-legend__value-input'
+        ),
+        (element) => element.value
+      )
+    ).toEqual(['Vienas', 'Du'])
+
+    await click('Peržiūra')
+    expect(container.textContent).toContain('2 / 2')
+  })
+
+  test('warns before leaving only while there are unsaved changes', async () => {
+    await click('Dažymas')
+    await click('Pažymėti vieną')
+    const region = () => container.querySelector('path[data-region]')!
+
+    await click('Baigti')
+    await click('Nužymėti vieną')
+    await click(region())
+    expect(leaves()).toBe(false)
+
+    await click('Baigti')
+    await click('Pažymėti vieną')
+    await click(region())
+    expect(leaves()).toBe(true)
+  })
+
+  test('saves the changes and stays on the page', async () => {
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Naujas')
+    expect(leaves()).toBe(false)
+    await click('Išsaugojimas')
+
+    await click('Išsaugoti')
+
+    expect(requests).toEqual([
+      {
+        url: '/map/map00001',
+        method: 'PUT',
+        body: {
+          ...saved,
+          name: 'Naujas',
+          legends: [
+            {label: 'Vienas', color: '#ff0000', regions: ['reg00001']},
+            {
+              label: 'Du',
+              color: '#00ff00',
+              regions: ['reg00001', 'reg00002'],
+            },
+          ],
+        },
+      },
+    ])
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      'Išsaugota.'
+    )
+    expect(button('Išsaugoti').disabled).toBe(false)
+    expect(leaves()).toBe(true)
+    expect(assign).not.toHaveBeenCalled()
+
+    await click('Atgal')
+    await click('Išsaugojimas')
+    expect(container.querySelector('[role="status"]')).not.toBeNull()
+
+    await click(container.querySelector('.map-checkbox')!)
+    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(leaves()).toBe(false)
+  })
+
+  test('can still rename and unpublish when the base svg is broken', async () => {
+    const broken = {...base, svgUrl: 'https://example.com/missing.svg'}
+    await act(async () =>
+      root.render(
+        <MapEdit key="broken" id="map00001" map={saved} base={broken} />
+      )
+    )
+    await settle()
+
+    expect(container.textContent).toContain('Nepavyko įkelti SVG.')
+    expect(button('Dažymas').disabled).toBe(true)
+    expect(button('Peržiūra').disabled).toBe(true)
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Naujas')
+    await click('Išsaugojimas')
+    await click(container.querySelector('.map-checkbox')!)
+    await click('Išsaugoti')
+
+    expect(requests[0]?.body).toMatchObject({
+      name: 'Naujas',
+      isPublished: true,
+      alignmentPoints: saved.alignmentPoints,
+    })
+    expect(container.querySelector('[role="status"]')).not.toBeNull()
+  })
+
+  test('says the map may be gone when saving finds nothing', async () => {
+    saveResponse = () => new Response(null, {status: 404})
+    await click('Išsaugojimas')
+
+    await click('Išsaugoti')
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Nepavyko išsaugoti. Baigėsi prisijungimo sesija arba žemėlapis nebeegzistuoja. Prisijunk kitoje kortelėje ir bandyk dar kartą.'
+    )
+  })
+
+  test('keeps the changes when saving fails', async () => {
+    saveResponse = () => Response.json({errors: ['Blogai.']}, {status: 400})
+    await click('Išsaugojimas')
+
+    await click('Išsaugoti')
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Nepavyko išsaugoti. Blogai.'
+    )
+    expect(container.querySelector('[role="status"]')).toBeNull()
+  })
+})

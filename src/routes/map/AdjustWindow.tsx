@@ -6,9 +6,9 @@ import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {updateTransformFromPoints} from './alignment.ts'
-import {DEFAULT_TRANSFORM, type MapTransform} from './mapDraft.ts'
+import type {MapTransform} from './mapDraft.ts'
 import {BaseImage, Photo, viewBoxAttribute} from './svgHelpers.tsx'
-import {alignmentOf, useMapDraft} from './useMapDraft.tsx'
+import {useMapDraft} from './useMapDraft.tsx'
 
 const FIELDS: {key: keyof MapTransform; label: string; step?: string}[] = [
   {key: 'xOffset', label: 'X poslinkis'},
@@ -19,9 +19,20 @@ const FIELDS: {key: keyof MapTransform; label: string; step?: string}[] = [
 ]
 
 export function AdjustWindow() {
-  const {bases, base, viewBox, hasSvgFailed, draft, update, selectBase} =
-    useMapDraft()
-  const [activeIndex, setActiveIndex] = useState<number | null>(0)
+  const {
+    bases,
+    base,
+    viewBox,
+    hasSvgFailed,
+    draft,
+    update,
+    selectBase,
+    resetAlignment,
+    isEditing,
+  } = useMapDraft()
+  const [activeIndex, setActiveIndex] = useState<number | null>(
+    isEditing ? null : 0
+  )
   const {viewportRef, ...zoomControls} = useZoom()
   const {zoom} = zoomControls
   const {alignmentPoints: points, transform, photoUrl} = draft
@@ -75,6 +86,7 @@ export function AdjustWindow() {
               className="input"
               aria-label="Pagrindas"
               value={base?.id ?? ''}
+              disabled={isEditing}
               onChange={(e) => selectBase(e.target.value)}
             >
               <option value="" disabled>
@@ -113,10 +125,7 @@ export function AdjustWindow() {
               className="button"
               type="button"
               onClick={() => {
-                update({
-                  alignmentPoints: alignmentOf(base),
-                  transform: DEFAULT_TRANSFORM,
-                })
+                resetAlignment()
                 setActiveIndex(null)
               }}
             >

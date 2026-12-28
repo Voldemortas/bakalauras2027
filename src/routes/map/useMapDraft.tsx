@@ -19,6 +19,7 @@ import {
   type AlignmentPoint,
   type MapBase,
   type MapPayload,
+  type MapRecord,
   type MapTransform,
 } from './mapDraft.ts'
 
@@ -52,8 +53,11 @@ type MapDraftContextValue = {
   draft: MapDraft
   update: (patch: Partial<MapDraft>) => void
   selectBase: (id: string) => void
+  resetAlignment: () => void
   payload: MapPayload
   save: () => Promise<void>
+  isEditing: boolean
+  isSaved: boolean
   isSaving: boolean
   saveError: string
 }
@@ -106,6 +110,20 @@ function emptyDraft(): MapDraft {
   }
 }
 
+function savedDraft({map}: MapRecord): MapDraft {
+  const painted: PaintedRegions = {}
+  for (const {id, regions} of map.legends) {
+    for (const region of regions) (painted[region] ??= []).push(id)
+  }
+  return {
+    ...map,
+    currentWindow: 'adjust',
+    legendArea: map.legendArea ?? [],
+    legends: map.legends.map(({id, label, color}) => ({id, label, color})),
+    painted,
+  }
+}
+
 function toPayload(draft: MapDraft): MapPayload {
   const {name, baseId, photoUrl, isPublished, transform} = draft
   const {alignmentPoints, legendArea, legends, painted} = draft
@@ -120,11 +138,15 @@ function toPayload(draft: MapDraft): MapPayload {
     legends: legends.map(({id, label, color}) => ({
       label,
       color,
-      regions: Object.keys(painted).filter((region) =>
-        painted[region]!.includes(id)
-      ),
+      regions: Object.keys(painted)
+        .filter((region) => painted[region]!.includes(id))
+        .sort(),
     })),
   }
+}
+
+function contentOf(draft: MapDraft): string {
+  return JSON.stringify([toPayload(draft), draft.legendArea])
 }
 
 const MapDraftContext = createContext<MapDraftContextValue | undefined>(
@@ -141,13 +163,19 @@ export function useMapDraft() {
 
 export function MapDraftProvider({
   bases,
+  record,
   children,
 }: {
   bases: MapBase[]
+  record?: MapRecord
   children: ReactNode
 }) {
-  const [initialDraft] = useState(emptyDraft)
+  const [initialDraft] = useState(() =>
+    record ? savedDraft(record) : emptyDraft()
+  )
   const [draft, setDraft] = useState(initialDraft)
+  const [baseline, setBaseline] = useState(initialDraft)
+  const [isSaved, setSaved] = useState(false)
   const isLeavingSaved = useRef(false)
   const [isSaving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -168,6 +196,9 @@ export function MapDraftProvider({
 
   const update = (patch: Partial<MapDraft>) => {
     setSaveError('')
+    if (Object.keys(patch).some((key) => key !== 'currentWindow')) {
+      setSaved(false)
+    }
     setDraft((previous) => ({...previous, ...patch}))
   }
 
@@ -186,9 +217,14 @@ export function MapDraftProvider({
     })
   }
 
-  const hasUnsavedChanges =
-    JSON.stringify({...draft, currentWindow: initialDraft.currentWindow}) !==
-    JSON.stringify(initialDraft)
+  const resetAlignment = () => {
+    const {alignmentPoints, transform} = record
+      ? baseline
+      : {alignmentPoints: alignmentOf(base), transform: DEFAULT_TRANSFORM}
+    update({alignmentPoints, transform})
+  }
+
+  const hasUnsavedChanges = contentOf(draft) !== contentOf(baseline)
 
   useEffect(() => {
     if (!hasUnsavedChanges) return
@@ -203,6 +239,7 @@ export function MapDraftProvider({
 
   const save = async () => {
     setSaving(true)
+    setSaved(false)
     setSaveError('')
     const fail = (...reasons: string[]) => {
       setSaveError(['Nepavyko išsaugoti.', ...reasons].join(' '))
@@ -210,8 +247,8 @@ export function MapDraftProvider({
     }
     let response: Response
     try {
-      response = await fetch('/map/new', {
-        method: 'POST',
+      response = await fetch(record ? `/map/${record.id}` : '/map/new', {
+        method: record ? 'PUT' : 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload),
       })
@@ -222,6 +259,12 @@ export function MapDraftProvider({
       id?: string
       errors?: string[]
     }
+    if (response.ok && record) {
+      setBaseline(draft)
+      setSaved(true)
+      setSaving(false)
+      return
+    }
     if (response.ok && result.id) {
       isLeavingSaved.current = true
       window.location.assign(`/map/${result.id}`)
@@ -229,7 +272,9 @@ export function MapDraftProvider({
     }
     if (response.status === 404) {
       return fail(
-        'Baigėsi prisijungimo sesija – prisijunk kitoje kortelėje ir bandyk dar kartą.'
+        record
+          ? 'Baigėsi prisijungimo sesija arba žemėlapis nebeegzistuoja. Prisijunk kitoje kortelėje ir bandyk dar kartą.'
+          : 'Baigėsi prisijungimo sesija – prisijunk kitoje kortelėje ir bandyk dar kartą.'
       )
     }
     fail(...(result.errors ?? [`Serverio klaida (${response.status}).`]))
@@ -246,8 +291,11 @@ export function MapDraftProvider({
         draft,
         update,
         selectBase,
+        resetAlignment,
         payload,
         save,
+        isEditing: record !== undefined,
+        isSaved,
         isSaving,
         saveError,
       }}
