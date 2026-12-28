@@ -123,6 +123,8 @@ describe('pages and routes', () => {
         '/login/login.css',
         '/map/map.css',
         '/map/mapViewer.css',
+        '/landing/landing.css',
+        '/map/:id/data',
         '/client/:file',
       ])
     )

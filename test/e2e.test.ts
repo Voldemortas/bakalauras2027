@@ -261,6 +261,12 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     "import Page from '/client/mappreview.js'"
   )
   expect((await fetch(`${BASE}/client/mappreview.js`)).status).toBe(200)
+  const mapData = await fetch(`${BASE}/map/${mapId}/data`)
+  expect(mapData.status).toBe(200)
+  expect(await mapData.json()).toHaveProperty('base.svgUrl')
+  const home = await fetch(`${BASE}/`)
+  expect(await home.text()).toContain(mapId)
+  expect((await fetch(`${BASE}/landing/landing.css`)).status).toBe(200)
   expect((await fetch(`${BASE}/map/nope`)).status).toBe(404)
 
   const remove = (headers: Record<string, string> = {}) =>

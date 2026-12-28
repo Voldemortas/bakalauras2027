@@ -9,6 +9,7 @@ import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
+import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
@@ -17,7 +18,10 @@ import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
 import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
-import {getMapViewParams} from 'src/routes/map/getMapViewParams.ts'
+import {
+  getMapViewParams,
+  handleMapData,
+} from 'src/routes/map/getMapViewParams.ts'
 import {handleMapPut} from 'src/routes/map/updateMap.ts'
 import type {Routes} from 'src/routes/types.ts'
 
@@ -26,9 +30,13 @@ const BASE_CSS = 'src/routes/base/base.css'
 const LIST_CSS = 'src/routes/common/list.css'
 const MAP_CSS = 'src/routes/map/map.css'
 const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
+const LANDING_CSS = 'src/routes/landing/landing.css'
 
 const appRoutes: Routes = {
-  '/': renderReact('src/routes/landing/Landing.tsx'),
+  '/': renderReact('src/routes/landing/Landing.tsx', {
+    params: getLandingParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS],
+  }),
   '/example': renderReact('src/routes/example/Example.tsx', {
     params: () => ({minutes: new Date().getMinutes()}),
   }),
@@ -59,6 +67,9 @@ const appRoutes: Routes = {
       params: getMapViewParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
+  },
+  '/map/:id/data': {
+    GET: handleMapData,
   },
   '/map/:id': {
     GET: renderReact('src/routes/map/MapPreview.tsx', {

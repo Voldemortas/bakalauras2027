@@ -133,7 +133,15 @@ perduodami per `globalThis.params` skriptą.
   pagrindo, kurį naudoja naudotojų žemėlapiai, paprašoma patvirtinimo.
   `PUT /base/:id` pakeičia pavadinimą, taškus, paskelbimą, legendos sritį, specialiuosius
   rašmenis ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
-- `routes/landing/Landing.tsx` - pagrindinio puslapio (`/`) komponentas.
+- `routes/landing/` - pagrindinis puslapis (`/`), pasiekiamas visiems: žemėlapių sąrašas
+  kairėje ir pasirinkto žemėlapio vaizdas (`MapViewer` iš `MapView.tsx`) dešinėje. Iš
+  pradžių rodomas pirmas sąrašo žemėlapis. Sąrašas rikiuojamas pagal kodą (be kodo –
+  gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Paieška
+  (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
+  raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
+  Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data` (tos pačios matomumo
+  taisyklės kaip `/map/:id/view`). Nepavykus įkelti, dar kartą spustelėjus tą patį
+  žemėlapį bandoma iš naujo.
 - `routes/example/Example.tsx` - pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
