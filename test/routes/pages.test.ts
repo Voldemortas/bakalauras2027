@@ -34,7 +34,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(10)
+    expect(pageEntries).toHaveLength(11)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -65,6 +65,12 @@ describe('pages and routes', () => {
           component: 'src/routes/map/MapEdit.tsx',
           jsPathname: 'mapedit',
           guard: isLoggedIn,
+          css: expect.any(Array),
+        },
+        {
+          component: 'src/routes/map/MapPreview.tsx',
+          jsPathname: 'mappreview',
+          guard: expect.any(Function),
           css: expect.any(Array),
         },
         {

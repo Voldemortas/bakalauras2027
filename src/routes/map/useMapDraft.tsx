@@ -8,11 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type {Point} from 'src/routes/base/calibration.ts'
-import {
-  findOutlinesByCodes,
-  type RegionOutline,
-  type ViewBox,
-} from 'src/routes/base/parseBaseSvg.ts'
+import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
 import {
   DEFAULT_TRANSFORM,
@@ -22,6 +18,8 @@ import {
   type MapRecord,
   type MapTransform,
 } from './mapDraft.ts'
+import {mapOutlines, type MapRegionOutline} from './mapOutlines.ts'
+import {paintedRegions} from './paintedRegions.ts'
 
 export type MapWindow = 'adjust' | 'legend' | 'painting' | 'preview' | 'save'
 
@@ -41,8 +39,6 @@ export type MapDraft = {
   legends: LegendValue[]
   painted: PaintedRegions
 }
-
-export type MapRegionOutline = RegionOutline & {id: string; name: string}
 
 type MapDraftContextValue = {
   bases: MapBase[]
@@ -115,16 +111,12 @@ function emptyDraft(): MapDraft {
 }
 
 function savedDraft({map}: MapRecord): MapDraft {
-  const painted: PaintedRegions = {}
-  for (const {id, regions} of map.legends) {
-    for (const region of regions) (painted[region] ??= []).push(id)
-  }
   return {
     ...map,
     currentWindow: 'adjust',
     legendArea: map.legendArea ?? [],
     legends: map.legends.map(({id, label, color}) => ({id, label, color})),
-    painted,
+    painted: paintedRegions(map.legends),
   }
 }
 
@@ -189,14 +181,10 @@ export function MapDraftProvider({
   const svg = current?.svg
   const viewBox = svg?.viewBox ?? null
 
-  const outlines = useMemo(() => {
-    if (!svg || !base) return []
-    const byCode = new Map(base.regions.map((region) => [region.code, region]))
-    return findOutlinesByCodes(svg.paths, [...byCode.keys()]).map((outline) => {
-      const {id, name} = byCode.get(outline.code)!
-      return {...outline, id, name}
-    })
-  }, [svg, base])
+  const outlines = useMemo(
+    () => (svg && base ? mapOutlines(svg, base.regions) : []),
+    [svg, base]
+  )
 
   const update = (patch: Partial<MapDraft>) => {
     setSaveError('')

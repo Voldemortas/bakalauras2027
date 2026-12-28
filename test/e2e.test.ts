@@ -255,6 +255,14 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(updated.status).toBe(204)
 
+  const mapPreview = await fetch(`${BASE}/map/${mapId}`)
+  expect(mapPreview.status).toBe(200)
+  expect(await mapPreview.text()).toContain(
+    "import Page from '/client/mappreview.js'"
+  )
+  expect((await fetch(`${BASE}/client/mappreview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/map/nope`)).status).toBe(404)
+
   const remove = (headers: Record<string, string> = {}) =>
     fetch(`${BASE}/map/${mapId}`, {method: 'DELETE', headers})
   expect((await remove()).status).toBe(404)
@@ -328,8 +336,8 @@ test('stylesheets follow the guards of the pages using them', async () => {
   for (const [href, expected] of [
     ['/styles/main.css', 200],
     ['/login/login.css', 200],
-    ['/common/zoom.css', 404],
-    ['/map/map.css', 404],
+    ['/common/zoom.css', 200],
+    ['/map/map.css', 200],
     ['/base/base.css', 404],
     ['/common/list.css', 404],
   ] as const) {

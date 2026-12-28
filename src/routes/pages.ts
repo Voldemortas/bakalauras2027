@@ -15,6 +15,7 @@ import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
 import {getMapEditParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
+import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import {handleMapPut} from 'src/routes/map/updateMap.ts'
 import type {Routes} from 'src/routes/types.ts'
@@ -52,6 +53,10 @@ const appRoutes: Routes = {
     }),
   },
   '/map/:id': {
+    GET: renderReact('src/routes/map/MapPreview.tsx', {
+      params: getMapPreviewParams,
+      css: [ZOOM_CSS, MAP_CSS],
+    }),
     PUT: handleMapPut,
     DELETE: handleMapDelete,
   },
