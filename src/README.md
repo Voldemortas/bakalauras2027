@@ -83,6 +83,14 @@ perduodami per `globalThis.params` skriptą.
   pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
   tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
   tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje.
+  Išsaugojimo lange (ir kuriant, ir redaguojant) įrašomi žemėlapio kodas, šaltinis ir
+  žymos (`MapDetails.tsx`). Šaltiniai rašomi daugiaeiliame laukelyje. Žyma
+  pridedama mygtuku, `Enter` arba palikus laukelį; aplinkiniai tarpai pašalinami, tuščios
+  ir pasikartojančios nepridedamos. Žymos lyginamos neskiriant didžiųjų ir mažųjų
+  raidžių (`tags.ts`), o išsaugoma taip, kaip įrašyta. Tai tikrina tik programa, ne
+  duomenų bazė. Laukelis siūlo visų žemėlapių žymas, kurių šis dar
+  neturi; jos perduodamos tik kūrimo ir redagavimo puslapiams, ne viešai peržiūrai.
+  Peržiūrai neperduodami ir paties žemėlapio kodas, šaltiniai bei žymos.
   `PUT /map/:id` patikrina duomenis ir vienoje transakcijoje atnaujina žemėlapį bei
   iš naujo įrašo legendos reikšmes ir jų regionus; autorius nesikeičia.
   `DELETE /map/:id` ištrina žemėlapį kartu su legendos reikšmėmis ir jų regionais. Ištrinti bet

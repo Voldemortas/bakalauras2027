@@ -1,6 +1,9 @@
 import {afterEach, beforeEach, expect, test} from 'bun:test'
 import {createMap} from 'src/routes/map/createMap.ts'
-import {getMapEditParams} from 'src/routes/map/getMapEditParams.ts'
+import {
+  getMapEditPageParams,
+  getMapEditParams,
+} from 'src/routes/map/getMapEditParams.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {map} from './map.ts'
 import {POINTS, seedBase} from './seedBase.ts'
@@ -48,6 +51,35 @@ test('returns the saved map with its legends in order and its base', () => {
       ],
     },
   })
+})
+
+test('returns the code, source and tags in the order they were added', () => {
+  const id = createMap(map, 'editor')
+  database.db
+    .query("UPDATE user_maps SET map_code = 'K-1', source = 'Atlasas'")
+    .run()
+  for (const tag of ['b', 'a']) {
+    database.db.query('INSERT INTO map_tags VALUES (?, ?)').run(id, tag)
+  }
+
+  expect(params(id)?.map).toMatchObject({
+    mapCode: 'K-1',
+    source: 'Atlasas',
+    tags: ['b', 'a'],
+  })
+})
+
+test('gives the edit page the tags of all maps as hints', () => {
+  const id = createMap({...map, tags: ['b']}, 'editor')
+  createMap({...map, tags: ['a', 'b']}, 'editor')
+
+  expect(
+    getMapEditPageParams({params: {id}} as unknown as Request)
+  ).toMatchObject({id, map: {tags: ['b']}, tagHints: ['a', 'b']})
+  expect(params(id)).not.toHaveProperty('tagHints')
+  expect(
+    getMapEditPageParams({params: {id: 'nope'}} as unknown as Request)
+  ).toBeNull()
 })
 
 test('keeps the base of a map after the base is unpublished', () => {

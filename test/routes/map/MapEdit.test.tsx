@@ -34,6 +34,9 @@ const saved: MapRecord['map'] = {
   baseId: base.id,
   photoUrl: 'https://example.com/p.png',
   isPublished: false,
+  mapCode: 'K-1',
+  source: 'Atlasas',
+  tags: ['tarmės', 'žemaičiai'],
   transform: {xOffset: 1, yOffset: 2, scaleX: 1, scaleY: 1, rotation: 3},
   alignmentPoints: [{label: 'A', base: {x: 0, y: 0}, overlay: {x: 7, y: 8}}],
   legendArea: null,
@@ -78,7 +81,14 @@ beforeEach(async () => {
   document.body.appendChild(container)
   root = createRoot(container)
   await act(async () =>
-    root.render(<MapEdit id="map00001" map={saved} base={base} />)
+    root.render(
+      <MapEdit
+        id="map00001"
+        map={saved}
+        base={base}
+        tagHints={['dzūkai', 'tarmės']}
+      />
+    )
   )
   await settle()
 })
@@ -263,11 +273,167 @@ describe('MapEdit', () => {
     expect(leaves()).toBe(false)
   })
 
+  const tags = () =>
+    Array.from(
+      container.querySelectorAll('.map-details__name'),
+      (tag) => tag.textContent
+    )
+
+  const pressEnter = () =>
+    act(async () => {
+      input('input[name="tag"]').dispatchEvent(
+        new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})
+      )
+    })
+
+  test('edits the code, source and tags and saves them', async () => {
+    await click('Išsaugojimas')
+    expect(input('input[name="mapCode"]').value).toBe('K-1')
+    expect(input('textarea[name="source"]').value).toBe('Atlasas')
+    expect(tags()).toEqual(['tarmės', 'žemaičiai'])
+
+    await type('input[name="mapCode"]', 'K-2')
+    await type('textarea[name="source"]', 'Archyvas')
+    await click(
+      container.querySelector('[aria-label="Pašalinti žymą tarmės"]')!
+    )
+    await type('input[name="tag"]', ' aukštaičiai ')
+    await click('Pridėti žymą')
+    expect(input('input[name="tag"]').value).toBe('')
+    await type('input[name="tag"]', 'dzūkai')
+    await pressEnter()
+
+    expect(tags()).toEqual(['žemaičiai', 'aukštaičiai', 'dzūkai'])
+    expect(leaves()).toBe(false)
+    await click('Išsaugoti')
+
+    expect(requests[0]?.body).toMatchObject({
+      mapCode: 'K-2',
+      source: 'Archyvas',
+      tags: ['žemaičiai', 'aukštaičiai', 'dzūkai'],
+    })
+    expect(leaves()).toBe(true)
+  })
+
+  test('keeps a comma as part of the tag', async () => {
+    await click('Išsaugojimas')
+    expect(input('input[name="tag"]').closest('label')?.textContent).toBe(
+      'Žymos'
+    )
+
+    await type('input[name="tag"]', ' Kaunas, apylinkės ')
+    await pressEnter()
+
+    expect(tags()).toEqual([...saved.tags, 'Kaunas, apylinkės'])
+  })
+
+  test('hints the existing tags that the map does not have yet', async () => {
+    const hints = () => {
+      const list = input('input[name="tag"]').getAttribute('list')!
+      return Array.from(
+        document.getElementById(list)!.querySelectorAll('option'),
+        (option) => option.value
+      )
+    }
+    await click('Išsaugojimas')
+    expect(hints()).toEqual(['dzūkai'])
+
+    await click(
+      container.querySelector('[aria-label="Pašalinti žymą tarmės"]')!
+    )
+    expect(hints()).toEqual(['dzūkai', 'tarmės'])
+  })
+
+  test('keeps several sources on separate lines', async () => {
+    await click('Išsaugojimas')
+    const field = input('textarea[name="source"]')
+    expect(field.closest('label')?.textContent).toStartWith('Šaltiniai')
+
+    await type('textarea[name="source"]', 'Atlasas\nArchyvas')
+    await click('Išsaugoti')
+
+    expect(requests[0]?.body).toMatchObject({source: 'Atlasas\nArchyvas'})
+  })
+
+  test('does not add blank or repeated tags', async () => {
+    await click('Išsaugojimas')
+
+    for (const value of ['   ', ' tarmės ']) {
+      await type('input[name="tag"]', value)
+      await pressEnter()
+    }
+
+    expect(tags()).toEqual(saved.tags)
+    expect(input('input[name="tag"]').value).toBe('')
+    expect(leaves()).toBe(true)
+  })
+
+  test('ignores case when comparing tags and hints', async () => {
+    await click('Išsaugojimas')
+
+    await type('input[name="tag"]', 'ŽEMAIČIAI')
+    await pressEnter()
+    expect(tags()).toEqual(saved.tags)
+
+    await type('input[name="tag"]', 'Dzūkai')
+    await pressEnter()
+    expect(tags()).toEqual([...saved.tags, 'Dzūkai'])
+    expect(container.querySelectorAll('datalist option')).toHaveLength(0)
+  })
+
+  test('keeps room for the tags before there are any', async () => {
+    await click('Išsaugojimas')
+    for (const tag of saved.tags ?? []) {
+      await click(
+        container.querySelector(`[aria-label="Pašalinti žymą ${tag}"]`)!
+      )
+    }
+
+    expect(container.querySelector('.map-details__tags')).not.toBeNull()
+  })
+
+  test.each([
+    ['status', () => new Response(null, {status: 204})],
+    ['alert', () => Response.json({errors: ['Blogai.']}, {status: 400})],
+  ])(
+    'shows the %s under the save button, so clearing it does not move it',
+    async (role, respond) => {
+      saveResponse = respond
+      await click('Išsaugojimas')
+      await click('Išsaugoti')
+
+      const message = container.querySelector(`[role="${role}"]`)!
+      expect(
+        button('Išsaugoti').compareDocumentPosition(message) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    }
+  )
+
+  test('adds a typed tag when the field loses focus', async () => {
+    await click('Išsaugojimas')
+    await act(async () => input('input[name="tag"]').focus())
+    await type('input[name="tag"]', 'dzūkai')
+
+    await act(async () => input('input[name="tag"]').blur())
+    await click('Išsaugoti')
+
+    expect(requests[0]?.body).toMatchObject({
+      tags: [...saved.tags, 'dzūkai'],
+    })
+  })
+
   test('can still rename and unpublish when the base svg is broken', async () => {
     const broken = {...base, svgUrl: 'https://example.com/missing.svg'}
     await act(async () =>
       root.render(
-        <MapEdit key="broken" id="map00001" map={saved} base={broken} />
+        <MapEdit
+          key="broken"
+          id="map00001"
+          map={saved}
+          base={broken}
+          tagHints={[]}
+        />
       )
     )
     await settle()

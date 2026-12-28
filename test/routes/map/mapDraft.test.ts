@@ -21,11 +21,32 @@ describe('parseMapPayload', () => {
     ])
   })
 
+  test('trims the code, source and tags, dropping blank and repeated tags', () => {
+    expect(
+      parseMapPayload({
+        ...map,
+        mapCode: ' K-1 ',
+        source: ' Atlasas ',
+        tags: [' b ', 'a', '\t\n', '', 'b'],
+      })
+    ).toMatchObject({mapCode: 'K-1', source: 'Atlasas', tags: ['b', 'a']})
+  })
+
+  test('drops tags that differ only in case, keeping the first', () => {
+    expect(
+      parseMapPayload({...map, tags: ['Šiauliai', 'šiauliai', 'ŠIAULIAI']})
+    ).toMatchObject({tags: ['Šiauliai']})
+  })
+
   test.each([
     null,
     'text',
     {...map, name: 1},
     {...map, isPublished: 'yes'},
+    {...map, mapCode: null},
+    {...map, source: 1},
+    {...map, tags: 'a'},
+    {...map, tags: [1]},
     {...map, transform: null},
     {...map, transform: {...map.transform, scaleX: 0}},
     {...map, transform: {...map.transform, rotation: '1'}},

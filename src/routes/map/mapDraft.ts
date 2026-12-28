@@ -1,6 +1,7 @@
 import type {Point} from 'src/routes/base/calibration.ts'
 import type {LegendArea} from 'src/routes/base/legendArea.ts'
 import {isSvgUrl, type RegionInfo} from 'src/routes/base/parseBaseSvg.ts'
+import {uniqueTags} from './tags.ts'
 
 export type AlignmentPoint = {label: string; base: Point; overlay: Point}
 
@@ -19,6 +20,9 @@ export type MapPayload = {
   baseId: string
   photoUrl: string
   isPublished: boolean
+  mapCode: string
+  source: string
+  tags: string[]
   transform: MapTransform
   alignmentPoints: AlignmentPoint[]
   legendArea: Point[] | null
@@ -96,12 +100,17 @@ function isLegend(value: unknown): value is MapLegend {
 export function parseMapPayload(value: unknown): MapPayload | null {
   if (!isObject(value)) return null
   const {name, baseId, photoUrl, isPublished, transform} = value
+  const {mapCode, source, tags} = value
   const {alignmentPoints, legendArea, legends} = value
   if (
     typeof name !== 'string' ||
     typeof baseId !== 'string' ||
     typeof photoUrl !== 'string' ||
     typeof isPublished !== 'boolean' ||
+    typeof mapCode !== 'string' ||
+    typeof source !== 'string' ||
+    !Array.isArray(tags) ||
+    !tags.every((tag) => typeof tag === 'string') ||
     !isTransform(transform) ||
     !Array.isArray(alignmentPoints) ||
     !alignmentPoints.every(isAlignmentPoint) ||
@@ -116,6 +125,9 @@ export function parseMapPayload(value: unknown): MapPayload | null {
     baseId,
     photoUrl: photoUrl.trim(),
     isPublished,
+    mapCode: mapCode.trim(),
+    source: source.trim(),
+    tags: uniqueTags(tags.map((tag) => tag.trim()).filter(Boolean)),
     transform,
     alignmentPoints,
     legendArea,

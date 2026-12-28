@@ -1,3 +1,4 @@
+import {MapDetails} from './MapDetails.tsx'
 import {mapProblems} from './mapDraft.ts'
 import {useMapDraft} from './useMapDraft.tsx'
 
@@ -15,6 +16,7 @@ export function SaveWindow() {
   return (
     <section className="map-panel" aria-label="Išsaugojimas">
       <h2 className="heading">Išsaugojimas</h2>
+      <MapDetails />
       <div className="map-card">
         <dl className="map-save__summary">
           {summary.map(([term, value]) => (
@@ -41,6 +43,14 @@ export function SaveWindow() {
             ))}
           </ul>
         ) : null}
+        <button
+          className="button button--primary map-save__button"
+          type="button"
+          onClick={() => void save()}
+          disabled={isSaving || problems.length > 0}
+        >
+          {isSaving ? 'Saugoma…' : 'Išsaugoti'}
+        </button>
         {saveError ? (
           <p className="error-message" role="alert">
             {saveError}
@@ -51,14 +61,6 @@ export function SaveWindow() {
             Išsaugota.
           </p>
         ) : null}
-        <button
-          className="button button--primary map-save__button"
-          type="button"
-          onClick={() => void save()}
-          disabled={isSaving || problems.length > 0}
-        >
-          {isSaving ? 'Saugoma…' : 'Išsaugoti'}
-        </button>
       </div>
     </section>
   )

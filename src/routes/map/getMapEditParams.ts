@@ -2,18 +2,26 @@ import {getDatabase} from 'src/db/connection.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {SELECT_BASES, toMapBase, type BaseRow} from './getMapBase.ts'
 import type {MapBase, MapRecord} from './mapDraft.ts'
+import {selectTagHints} from './selectTagHints.ts'
 
 type MapRow = {
   name: string
   baseId: string
   photoUrl: string
   isPublished: number
+  mapCode: string
+  source: string
   transform: string
   alignmentPoints: string
   legendArea: string | null
 }
 
 type LegendRow = {id: string; label: string; color: string}
+
+export function getMapEditPageParams(req: Request) {
+  const record = getMapEditParams(req)
+  return record && {...record, tagHints: selectTagHints()}
+}
 
 export function getMapEditParams(
   req: Request
@@ -23,7 +31,8 @@ export function getMapEditParams(
   const row = db
     .query<MapRow, [string]>(
       `SELECT name, map_base AS baseId, map_photo_url AS photoUrl,
-        is_published AS isPublished, transform,
+        is_published AS isPublished, coalesce(map_code, '') AS mapCode, source,
+        transform,
         alignment_points AS alignmentPoints, legend_area AS legendArea
       FROM user_maps WHERE id = ?`
     )
@@ -42,6 +51,12 @@ export function getMapEditParams(
       ...legend,
       regions: regions.all(legend.id).map(({region}) => region),
     }))
+  const tags = db
+    .query<{tag: string}, [string]>(
+      'SELECT tag FROM map_tags WHERE map = ? ORDER BY rowid'
+    )
+    .all(id)
+    .map(({tag}) => tag)
   const base = db
     .query<BaseRow, [string]>(`${SELECT_BASES} WHERE id = ?`)
     .get(row.baseId)!
@@ -55,6 +70,7 @@ export function getMapEditParams(
       alignmentPoints: JSON.parse(row.alignmentPoints),
       legendArea: row.legendArea ? JSON.parse(row.legendArea) : null,
       legends,
+      tags,
     },
     base: toMapBase(base),
   }

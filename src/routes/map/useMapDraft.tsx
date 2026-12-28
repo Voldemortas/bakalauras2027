@@ -33,6 +33,9 @@ export type MapDraft = {
   name: string
   photoUrl: string
   isPublished: boolean
+  mapCode: string
+  source: string
+  tags: string[]
   transform: MapTransform
   alignmentPoints: AlignmentPoint[]
   legendArea: Point[]
@@ -42,6 +45,7 @@ export type MapDraft = {
 
 type MapDraftContextValue = {
   bases: MapBase[]
+  tagHints: string[]
   base: MapBase | undefined
   viewBox: ViewBox | null
   hasSvgFailed: boolean
@@ -102,6 +106,9 @@ function emptyDraft(): MapDraft {
     name: '',
     photoUrl: '',
     isPublished: true,
+    mapCode: '',
+    source: '',
+    tags: [],
     transform: DEFAULT_TRANSFORM,
     alignmentPoints: [],
     legendArea: [],
@@ -122,12 +129,16 @@ function savedDraft({map}: MapRecord): MapDraft {
 
 function toPayload(draft: MapDraft): MapPayload {
   const {name, baseId, photoUrl, isPublished, transform} = draft
+  const {mapCode, source, tags} = draft
   const {alignmentPoints, legendArea, legends, painted} = draft
   return {
     name,
     baseId,
     photoUrl,
     isPublished,
+    mapCode,
+    source,
+    tags,
     transform,
     alignmentPoints,
     legendArea: legendArea.length === 2 ? legendArea : null,
@@ -160,9 +171,11 @@ export function useMapDraft() {
 export function MapDraftProvider({
   bases,
   record,
+  tagHints = [],
   children,
 }: {
   bases: MapBase[]
+  tagHints?: string[]
   record?: MapRecord
   children: ReactNode
 }) {
@@ -276,6 +289,7 @@ export function MapDraftProvider({
     <MapDraftContext.Provider
       value={{
         bases,
+        tagHints,
         base,
         viewBox,
         hasSvgFailed: current !== null && !viewBox,

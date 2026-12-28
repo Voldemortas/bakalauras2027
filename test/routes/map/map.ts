@@ -3,6 +3,9 @@ export const map = {
   baseId: 'base0001',
   photoUrl: 'https://example.com/photo.png',
   isPublished: true,
+  mapCode: '',
+  source: '',
+  tags: [] as string[],
   transform: {xOffset: 1, yOffset: 2, scaleX: 1, scaleY: 1, rotation: 0},
   alignmentPoints: [{label: 'A', base: {x: 1, y: 2}, overlay: {x: 3, y: 4}}],
   legendArea: [

@@ -12,7 +12,7 @@ import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
-import {getMapEditParams} from 'src/routes/map/getMapEditParams.ts'
+import {getMapEditPageParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
 import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
@@ -48,7 +48,7 @@ const appRoutes: Routes = {
   '/map/:id/edit': {
     GET: renderReact('src/routes/map/MapEdit.tsx', {
       guard: isLoggedIn,
-      params: getMapEditParams,
+      params: getMapEditPageParams,
       css: [ZOOM_CSS, MAP_CSS],
     }),
   },

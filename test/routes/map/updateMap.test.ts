@@ -24,7 +24,9 @@ const rows = (table: string) =>
   database.db.query(`SELECT * FROM ${table} ORDER BY rowid`).all()
 
 const snapshot = () =>
-  ['user_maps', 'legends', 'region_legends'].map((table) => rows(table))
+  ['user_maps', 'map_tags', 'legends', 'region_legends'].map((table) =>
+    rows(table)
+  )
 
 const changed = {
   ...map,
@@ -74,6 +76,26 @@ describe('handleMapPut', () => {
     expect(rows('region_legends')).toEqual([
       {legend: legends[0]!.id, region: 'reg00001'},
     ])
+  })
+
+  test('saves the code, source and tags, replacing the earlier ones', async () => {
+    const details = {mapCode: 'K-1', source: 'Atlasas', tags: ['b', 'a']}
+    await put({...changed, ...details}, 'editor')
+
+    expect(rows('user_maps')).toEqual([
+      expect.objectContaining({map_code: 'K-1', source: 'Atlasas'}),
+    ])
+    expect(rows('map_tags')).toEqual([
+      {map: mapId, tag: 'b'},
+      {map: mapId, tag: 'a'},
+    ])
+
+    await put({...changed, tags: ['c']}, 'editor')
+
+    expect(rows('user_maps')).toEqual([
+      expect.objectContaining({map_code: null, source: ''}),
+    ])
+    expect(rows('map_tags')).toEqual([{map: mapId, tag: 'c'}])
   })
 
   test('updates a map whose base is no longer published', async () => {
