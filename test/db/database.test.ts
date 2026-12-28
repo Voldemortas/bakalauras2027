@@ -50,12 +50,14 @@ const seed = `
   INSERT INTO map_bases (id, name, svg_url, calibration_points)
     VALUES ('base', 'Lietuva', '/base.svg', '[]');
   INSERT INTO regions VALUES ('region', 'Sasnava', 'pk_602', 'base');
-  INSERT INTO user_maps (id, name, map_base, map_photo_url, source, transform,
+  INSERT INTO user_maps (id, name, map_base, map_photo_url, transform,
     alignment_points, legend_area, created_by, edited_at) VALUES
-    ('map', 'Mano', 'base', '/photo.png', NULL, '{}', '[]', NULL, 'ona', 100);
+    ('map', 'Mano', 'base', '/photo.png', '{}', '[]', NULL, 'ona', 100);
   INSERT INTO legends VALUES ('legend', 'Label', '#A0b1c2', 'map', 0);
   INSERT INTO region_legends VALUES ('legend', 'region');
 `
+
+const tagSeed = "INSERT INTO map_tags VALUES ('map', 'tag');"
 
 async function writeMigration(name: string, sql: string) {
   await Bun.write(`${migrations}/${name}`, sql)
@@ -66,10 +68,11 @@ describe('migrations', () => {
     const db = await open()
 
     expect(await Bun.file(path).exists()).toBe(true)
-    expect(version(db)).toBe(3)
+    expect(version(db)).toBe(4)
     expect(tables(db)).toEqual([
       'legends',
       'map_bases',
+      'map_tags',
       'region_legends',
       'regions',
       'sessions',
@@ -91,7 +94,7 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(3)
+    expect(version(db)).toBe(4)
     expect(count(db, 'users')).toBe(1)
   })
 
@@ -158,8 +161,13 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(3)
-    for (const table of tables(db)) expect(count(db, table)).toBe(1)
+    expect(version(db)).toBe(4)
+    for (const table of tables(db)) {
+      expect(count(db, table)).toBe(table === 'map_tags' ? 0 : 1)
+    }
+    expect(db.query('SELECT source, map_code FROM user_maps').all()).toEqual([
+      {source: '', map_code: null},
+    ])
     db.run(
       "INSERT INTO map_bases (id, name, svg_url, calibration_points) VALUES ('new', 'n', 'u', '[]')"
     )
@@ -178,8 +186,27 @@ describe('migrations', () => {
     ])
   })
 
+  test('upgrading keeps a source that was already filled in', async () => {
+    for (const name of [
+      '001_initial.sql',
+      '002_is_published_bases_cascade.sql',
+      '003_base_legend.sql',
+    ]) {
+      await writeMigration(name, await Bun.file(`migrations/${name}`).text())
+    }
+    const old = await open(migrations)
+    old.run(seed)
+    old.run("UPDATE user_maps SET source = 'Atlasas', is_published = 0")
+
+    const db = await open()
+
+    expect(
+      db.query('SELECT source, is_published FROM user_maps').all()
+    ).toEqual([{source: 'Atlasas', is_published: 0}])
+  })
+
   test('rejects a database newer than the known migrations', async () => {
-    ;(await open()).run('PRAGMA user_version = 4')
+    ;(await open()).run('PRAGMA user_version = 5')
 
     await expect(openDatabase(path)).rejects.toThrow('newer')
   })
@@ -205,6 +232,7 @@ describe('schema', () => {
   beforeEach(async () => {
     db = await open()
     db.run(seed)
+    db.run(tagSeed)
   })
 
   test.each([
@@ -231,6 +259,16 @@ describe('schema', () => {
     expect(info.get()).toEqual({disclosed_info: 'Jonas'})
   })
 
+  test.each(['', '   '])('rejects the blank tag "%s"', (tag) => {
+    expect(() =>
+      db.run("INSERT INTO map_tags VALUES ('map', ?)", [tag])
+    ).toThrow('CHECK')
+  })
+
+  test('rejects the same tag twice on a map', () => {
+    expect(() => db.run(tagSeed)).toThrow('UNIQUE')
+  })
+
   test('deleting a user deletes sessions and keeps maps without owner', () => {
     db.run("DELETE FROM users WHERE username = 'ona'")
 
@@ -251,9 +289,10 @@ describe('schema', () => {
     })
   })
 
-  test('deleting a map deletes its legends and their regions', () => {
+  test('deleting a map deletes its tags, legends and their regions', () => {
     db.run('DELETE FROM user_maps')
 
+    expect(count(db, 'map_tags')).toBe(0)
     expect(count(db, 'legends')).toBe(0)
     expect(count(db, 'region_legends')).toBe(0)
     expect(count(db, 'regions')).toBe(1)
@@ -268,10 +307,16 @@ describe('schema', () => {
     }
   )
 
-  test('deleting a map base deletes its regions, maps and legends', () => {
+  test('deleting a map base deletes its regions, maps, tags and legends', () => {
     db.run('DELETE FROM map_bases')
 
-    for (const table of ['regions', 'user_maps', 'legends', 'region_legends']) {
+    for (const table of [
+      'regions',
+      'user_maps',
+      'map_tags',
+      'legends',
+      'region_legends',
+    ]) {
       expect(count(db, table)).toBe(0)
     }
     expect(count(db, 'users')).toBe(1)
