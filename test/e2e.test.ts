@@ -193,6 +193,17 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/base`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/baselist.js`)).status).toBe(404)
 
+  const mapList = await fetch(`${BASE}/map/list`, {headers: {cookie}})
+  expect(mapList.status).toBe(200)
+  const listCss = await fetch(`${BASE}/common/list.css`, {headers: {cookie}})
+  expect(listCss.status).toBe(200)
+  const mapListScript = await fetch(`${BASE}/client/maplist.js`, {
+    headers: {cookie},
+  })
+  expect(mapListScript.status).toBe(200)
+  expect((await fetch(`${BASE}/map/list`)).status).toBe(404)
+  expect((await fetch(`${BASE}/client/maplist.js`)).status).toBe(404)
+
   const body = JSON.stringify(draft)
   const anonymous = await fetch(`${BASE}/base/new`, {method: 'POST', body})
   expect(anonymous.status).toBe(404)
@@ -255,6 +266,7 @@ test('a trailing slash address is redirected with 301', async () => {
   for (const [from, to] of [
     ['/example/', '/example'],
     ['/map/new/', '/map/new'],
+    ['/map/list/', '/map/list'],
     ['/base/', '/base'],
     ['/base/new/', '/base/new'],
     ['/base/abc/', '/base/abc'],
@@ -297,6 +309,7 @@ test('stylesheets follow the guards of the pages using them', async () => {
     ['/common/zoom.css', 404],
     ['/map/map.css', 404],
     ['/base/base.css', 404],
+    ['/common/list.css', 404],
   ] as const) {
     expect((await fetch(`${BASE}${href}`)).status).toBe(expected)
   }

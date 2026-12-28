@@ -52,7 +52,7 @@ describe('GET /base', () => {
     })
     const html = await response.text()
     expect(html).toContain("import Page from '/client/baselist.js'")
-    expect(html).toContain('<link rel="stylesheet" href="/base/base.css" />')
+    expect(html).toContain('<link rel="stylesheet" href="/common/list.css" />')
   })
 
   test('passes an empty list when there are no bases', async () => {

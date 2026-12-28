@@ -303,6 +303,12 @@ input:-webkit-autofill:focus {
   color: var(--on-error-container);
 }
 
+.delete-button {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
 .workspace {
   flex: 1;
   display: grid;
