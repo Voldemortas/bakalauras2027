@@ -441,6 +441,21 @@ describe('MapNew', () => {
     ])
   })
 
+  test('gives a new legend value a colour that is not in use', async () => {
+    await render()
+    await pickBase()
+    await click('Pirmyn')
+    await click('Pridėti reikšmę')
+
+    await click('Pašalinti')
+    await click('Pridėti reikšmę')
+
+    expect(current.legends.map((legend) => legend.color)).toEqual([
+      '#c64600',
+      '#a51d2d',
+    ])
+  })
+
   test('forgets the paint of a removed legend value', async () => {
     await render()
     await pickBase()

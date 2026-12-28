@@ -134,6 +134,18 @@ describe('MapEdit', () => {
     expect(leaves()).toBe(true)
   })
 
+  test('shows the new name in the title only once it is saved', async () => {
+    const title = () => container.querySelector('h1')?.textContent
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Naujas')
+    expect(title()).toBe('Redaguojama: Tarmės')
+
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+
+    expect(title()).toBe('Redaguojama: Naujas')
+  })
+
   test('does not move a saved point by a stray click', async () => {
     const svg = container.querySelector('.map-canvas__svg') as SVGSVGElement
     svg.getBoundingClientRect = () =>

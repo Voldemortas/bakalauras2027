@@ -7,7 +7,6 @@ export function updateTransformFromPoints(
   const pairs = alignmentPoints
   if (pairs.length < 2) return fallback
 
-  // Least-squares affine fit: overlay = A * base + t
   const n = pairs.length
   let sx = 0,
     sy = 0,
