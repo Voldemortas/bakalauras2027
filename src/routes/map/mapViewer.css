@@ -140,6 +140,30 @@
   gap: var(--gutter-sm);
 }
 
+.map-viewer__filter {
+  width: 100%;
+  padding: var(--gutter-xs);
+  background: none;
+  color: var(--on-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.map-viewer__filter:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+
+.map-viewer__filter[aria-pressed='true'] {
+  background: var(--surface-container-lowest);
+  border-color: var(--primary);
+}
+
+.map-viewer__filter:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .map-viewer__swatch {
   flex-shrink: 0;
   width: 12px;

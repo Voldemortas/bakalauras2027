@@ -52,8 +52,17 @@ perduodami per `globalThis.params` skriptą.
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
-- `routes/map/` - naudotojų žemėlapiai (išskyrus peržiūrą, prisijungusiems `admin` ir
+- `routes/map/` - naudotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
   `editor`, kitiems 404).
+  `/map/:id/view` - naujas žemėlapio vaizdas (`MapView.tsx`, `mapViewer.css`), veikiantis
+  greta senosios peržiūros `/map/:id`, su tomis pačiomis matomumo taisyklėmis: kodas ir
+  žymos, pavadinimas, sugeneruotas žemėlapis ir įkelta nuotrauka (galima rodyti abu, tada jie užklojami;
+  bent vienas lieka įjungtas),
+  mastelis, legenda su kiekvienos reikšmės regionų skaičiumi (pažymėjus reikšmes skaičiuojama, kiek
+  regionų liktų pridėjus tą reikšmę; matomi tik
+  regionai, turintys visas pažymėtas reikšmes; reikšmės, kurių kartu neturi nė vienas regionas, pažymėti
+  negalima) ir spustelėto regiono
+  reikšmės (atžymima spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Skirtingai nei senoji peržiūra, gauna žemėlapio kodą ir žymas (šaltinių – ne).
   `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
   pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
   kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
@@ -72,8 +81,7 @@ perduodami per `globalThis.params` skriptą.
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
-  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems (vienintelis viešas žemėlapių
-  puslapis): pavadinimas, pagrindas, redagavimo data, autorius (naudotojo `disclosed_info`, o ne
+  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems: pavadinimas, pagrindas, redagavimo data, autorius (naudotojo `disclosed_info`, o ne
   prisijungimo vardas; jei jo nėra – „—“), žemėlapis su legenda (mastelis,
   įkelto paveikslo slėpimas, SVG eksportas) ir legendos reikšmės su jų regionais.
   Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei

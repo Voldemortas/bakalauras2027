@@ -269,6 +269,90 @@ describe('MapView', () => {
     expect(one('.map-canvas__outline')).toBeNull()
   })
 
+  const legend = (label: string) =>
+    Array.from(container.querySelectorAll('button')).find(
+      (b) => b.querySelector('.map-viewer__legend-label')?.textContent === label
+    )!
+  const shownRegions = () =>
+    text('.map-canvas__svg g > path title').filter(Boolean)
+  const filterable = [
+    ...record.map.legends,
+    {
+      id: 'leg00003',
+      label: 'Trys',
+      color: '#0000ff',
+      regions: ['reg00003'],
+    },
+    {id: 'leg00004', label: 'Niekur', color: '#000000', regions: []},
+  ]
+
+  test('shows only the regions of the picked legend value', async () => {
+    await render({legends: filterable})
+
+    await click(legend('Vienas'))
+
+    expect(legend('Vienas').getAttribute('aria-pressed')).toBe('true')
+    expect(shownRegions()).toEqual(['Nida', 'Juodkrantė'])
+
+    await click(legend('Vienas'))
+
+    expect(legend('Vienas').getAttribute('aria-pressed')).toBe('false')
+    expect(shownRegions()).toEqual(['Nida', 'Juodkrantė', 'Preila'])
+  })
+
+  test('shows the regions that have all the picked values', async () => {
+    await render({legends: filterable})
+
+    await click(legend('Vienas'))
+    await click(legend('Du'))
+
+    expect(shownRegions()).toEqual(['Juodkrantė'])
+    expect(region('Juodkrantė').getAttribute('fill')).toBe(
+      'url(#stripe-leg00001-leg00002)'
+    )
+  })
+
+  test('does not let pick values that no region has together', async () => {
+    await render({legends: filterable})
+    const disabled = () =>
+      ['Vienas', 'Du', 'Trys', 'Niekur'].map((label) => legend(label).disabled)
+
+    expect(disabled()).toEqual([false, false, false, true])
+
+    await click(legend('Vienas'))
+    expect(disabled()).toEqual([false, false, true, true])
+
+    await click(legend('Vienas'))
+    await click(legend('Trys'))
+    expect(disabled()).toEqual([true, true, false, true])
+  })
+
+  test('counts the regions each value would leave in the combination', async () => {
+    await render({legends: filterable})
+    const counts = () => text('.map-viewer__count')
+
+    expect(counts()).toEqual(['2', '1', '1', '0'])
+
+    await click(legend('Vienas'))
+    expect(counts()).toEqual(['2', '1', '0', '0'])
+
+    await click(legend('Du'))
+    expect(counts()).toEqual(['1', '1', '0', '0'])
+  })
+
+  test('deselects a region that the legend hides', async () => {
+    await render({legends: filterable})
+
+    await click(region('Nida'))
+    await click(legend('Vienas'))
+    expect(one('.map-viewer__point-name')?.textContent).toBe('Nida')
+
+    await click(legend('Du'))
+    expect(one('.map-viewer__point-name')).toBeNull()
+    await click(legend('Du'))
+    expect(one('.map-viewer__point-name')).toBeNull()
+  })
+
   test('says that the svg is loading', async () => {
     loadSvg = () => new Promise(() => {})
     await render()
