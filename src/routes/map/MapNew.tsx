@@ -53,9 +53,15 @@ export function MapWizard({title}: {title: string}) {
   )
 }
 
-export default function MapNew({bases}: {bases: MapBase[]}) {
+export default function MapNew({
+  bases,
+  tagHints,
+}: {
+  bases: MapBase[]
+  tagHints: string[]
+}) {
   return (
-    <MapDraftProvider bases={bases}>
+    <MapDraftProvider bases={bases} tagHints={tagHints}>
       <MapWizard title="Naujas žemėlapis" />
     </MapDraftProvider>
   )

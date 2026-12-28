@@ -9,10 +9,11 @@ function EditWizard() {
 
 export default function MapEdit({
   base,
+  tagHints,
   ...record
-}: MapRecord & {base: MapBase}) {
+}: MapRecord & {base: MapBase; tagHints: string[]}) {
   return (
-    <MapDraftProvider bases={[base]} record={record}>
+    <MapDraftProvider bases={[base]} record={record} tagHints={tagHints}>
       <EditWizard />
     </MapDraftProvider>
   )

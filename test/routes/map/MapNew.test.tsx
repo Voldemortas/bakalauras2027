@@ -230,7 +230,9 @@ describe('MapNew', () => {
     const load = async () => {
       await act(async () => root.unmount())
       root = createRoot(container)
-      await act(async () => root.render(<MapNew bases={[base]} />))
+      await act(async () =>
+        root.render(<MapNew bases={[base]} tagHints={[]} />)
+      )
     }
     await load()
     await pickBase()
@@ -592,6 +594,10 @@ describe('MapNew', () => {
     await paintFirst()
     await click('Išsaugojimas')
     await click(container.querySelector('input[type="checkbox"]')!)
+    await type('input[name="mapCode"]', 'K-1')
+    await type('textarea[name="source"]', 'Atlasas')
+    await type('input[name="tag"]', 'tarmės')
+    await click('Pridėti žymą')
 
     await click('Išsaugoti')
 
@@ -601,6 +607,9 @@ describe('MapNew', () => {
         baseId: base.id,
         photoUrl: 'https://example.com/p.png',
         isPublished: false,
+        mapCode: 'K-1',
+        source: 'Atlasas',
+        tags: ['tarmės'],
         transform: {
           xOffset: 0,
           yOffset: 0,

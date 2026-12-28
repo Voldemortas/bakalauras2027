@@ -64,6 +64,29 @@ test('hides an unpublished map from those not signed in', () => {
   expect(params(id, 'writer')).toMatchObject({map: {isPublished: false}})
 })
 
+test('never sends the tags of other maps', () => {
+  createMap({...map, isPublished: false, tags: ['slapta']}, 'rasa')
+  const id = createMap(map, 'rasa')
+
+  expect(JSON.stringify(params(id))).not.toContain('slapta')
+})
+
+test.each([undefined, 'writer'])(
+  'does not send the code, sources or tags to %s',
+  (session) => {
+    const id = createMap(
+      {...map, mapCode: 'K-1', source: 'Atlasas', tags: ['vidinė']},
+      'rasa'
+    )
+
+    const sent = params(id, session)!.map
+
+    for (const field of ['mapCode', 'source', 'tags']) {
+      expect(sent).not.toHaveProperty(field)
+    }
+  }
+)
+
 test('never sends the username of the author', () => {
   const id = createMap(map, 'rasa')
 

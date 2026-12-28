@@ -4,6 +4,7 @@ import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {getSessionFromRequest} from 'src/routes/login/auth.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {insertLegends} from './insertLegends.ts'
+import {insertTags} from './insertTags.ts'
 import {foreignRegionProblem, rejected} from './mapChecks.ts'
 import {mapProblems, parseMapPayload, type MapPayload} from './mapDraft.ts'
 
@@ -16,7 +17,8 @@ export function updateMap(
   db.transaction(() => {
     db.query(
       `UPDATE user_maps SET name = ?, map_photo_url = ?, transform = ?, alignment_points = ?,
-        legend_area = ?, edited_at = ?, is_published = ? WHERE id = ?`
+        legend_area = ?, edited_at = ?, is_published = ?, map_code = ?, source = ?
+      WHERE id = ?`
     ).run(
       map.name,
       map.photoUrl,
@@ -25,8 +27,12 @@ export function updateMap(
       map.legendArea && JSON.stringify(map.legendArea),
       Date.now(),
       Number(map.isPublished),
+      map.mapCode || null,
+      map.source,
       id
     )
+    db.query('DELETE FROM map_tags WHERE map = ?').run(id)
+    insertTags(id, map.tags)
     db.query('DELETE FROM legends WHERE map = ?').run(id)
     insertLegends(id, map.legends, generateId)
   })()

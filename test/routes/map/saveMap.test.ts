@@ -70,6 +70,19 @@ describe('createMap', () => {
     ])
   })
 
+  test('saves the code, source and tags in order', () => {
+    const details = {mapCode: 'K-1', source: 'Atlasas', tags: ['b', 'a']}
+    const mapId = createMap({...map, ...details}, 'editor')
+
+    expect(rows('user_maps')).toEqual([
+      expect.objectContaining({map_code: 'K-1', source: 'Atlasas'}),
+    ])
+    expect(rows('map_tags')).toEqual([
+      {map: mapId, tag: 'b'},
+      {map: mapId, tag: 'a'},
+    ])
+  })
+
   test('stores a missing legend area as null', () => {
     createMap({...map, legendArea: null}, 'editor')
 
@@ -79,14 +92,20 @@ describe('createMap', () => {
   })
 
   test('saves nothing when a legend cannot be saved', () => {
+    const tagged = {...map, tags: ['a']}
     let calls = 0
     const next = () => {
       if (++calls === 3) throw new Error('broken')
       return `id${calls}`
     }
 
-    expect(() => createMap(map, 'editor', next)).toThrow('broken')
-    for (const table of ['user_maps', 'legends', 'region_legends']) {
+    expect(() => createMap(tagged, 'editor', next)).toThrow('broken')
+    for (const table of [
+      'user_maps',
+      'map_tags',
+      'legends',
+      'region_legends',
+    ]) {
       expect(rows(table)).toEqual([])
     }
   })

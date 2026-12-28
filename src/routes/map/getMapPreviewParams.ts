@@ -4,7 +4,8 @@ import type {BunRequest} from 'src/routes/types.ts'
 import {getMapEditParams} from './getMapEditParams.ts'
 import type {MapBase, MapRecord} from './mapDraft.ts'
 
-export type MapPreviewRecord = MapRecord & {
+export type MapPreviewRecord = Pick<MapRecord, 'id'> & {
+  map: Omit<MapRecord['map'], 'mapCode' | 'source' | 'tags'>
   base: MapBase
   editedAt: number
   author: string | null
@@ -24,5 +25,7 @@ export function getMapPreviewParams(req: Request): MapPreviewRecord | null {
     )
     .get((req as BunRequest).params.id!)!
 
-  return {...record, author, editedAt, canEdit}
+  const {mapCode, source, tags, ...map} = record.map
+
+  return {...record, map, author, editedAt, canEdit}
 }
