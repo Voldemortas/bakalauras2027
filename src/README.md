@@ -46,7 +46,8 @@ perduodami per `globalThis.params` skriptą.
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
-- `routes/map/` - naudotojų žemėlapiai (prisijungusiems `admin` ir `editor`, kitiems 404).
+- `routes/map/` - naudotojų žemėlapiai (išskyrus peržiūrą, prisijungusiems `admin` ir
+  `editor`, kitiems 404).
   `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
   pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
   kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
@@ -64,8 +65,14 @@ perduodami per `globalThis.params` skriptą.
   kitus. Netilpusi dalis nukerpama. Pavadinime ir reikšmėse galima formatuoti (`markup.tsx`):
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
-  reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id` (šio puslapio dar
-  nėra).
+  reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
+  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems (vienintelis viešas žemėlapių
+  puslapis): pavadinimas, pagrindas, redagavimo data, autorius (naudotojo `disclosed_info`, o ne
+  prisijungimo vardas; jei jo nėra – „—“), žemėlapis su legenda (mastelis,
+  įkelto paveikslo slėpimas, SVG eksportas) ir legendos reikšmės su jų regionais.
+  Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei
+  redagavimo, ištrynimo ir grįžimo į sąrašą veiksmai. Nepaskelbtas žemėlapis
+  neprisijungusiems neegzistuoja (404).
   `/map/:id/edit` naudoja tuos pačius langus ir būseną, o išsaugotą žemėlapį ir jo
   pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
   tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
