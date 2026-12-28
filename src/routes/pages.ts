@@ -11,6 +11,7 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
+import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
 import {getMapEditParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
@@ -52,6 +53,7 @@ const appRoutes: Routes = {
   },
   '/map/:id': {
     PUT: handleMapPut,
+    DELETE: handleMapDelete,
   },
   '/base': {
     GET: renderReact('src/routes/base/BaseList.tsx', {
