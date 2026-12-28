@@ -25,7 +25,7 @@ const server = Bun.serve({
       url.pathname = url.pathname.replace(/\/+$/, '') || '/'
       return Response.redirect(url.href, 301)
     }
-    return renderNotFound()
+    return renderNotFound(req)
   },
 
   port: Number(Bun.env.port) || 3000,

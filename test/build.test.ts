@@ -11,16 +11,15 @@ test('build outputs a client module per page', async () => {
       .split('/')
       .at(-1)!
       .replace(/\.tsx$/, '')
-    expect(client).toContain(`${exportName} as default`)
+    expect(client).toContain(`withLayout(${exportName})`)
   }
 })
 
-test('the generated client entries re-export page components', async () => {
+test('the generated client entries wrap page components in the layout', async () => {
   for (const {component, jsPathname} of pages) {
     const entry = await Bun.file(`out/entries/${jsPathname}.js`).text()
-    expect(entry).toContain(
-      `export {default} from ${JSON.stringify(component)}`
-    )
+    expect(entry).toContain(`import Page from ${JSON.stringify(component)}`)
+    expect(entry).toContain('export default withLayout(Page)')
   }
 })
 

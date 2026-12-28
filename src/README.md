@@ -17,7 +17,7 @@ perduodami per `globalThis.params` skriptą.
 - `db/connection.ts` - `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
   jungtis. Ji laikoma `globalThis`, kad po
   `bun --hot` perkrovimo būtų uždaryta ankstesnė.
-- `build.ts` - pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` ir su
+- `build.ts` - pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` (puslapis, apgaubtas `withLayout`) ir su
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
   nukreipia į esm.sh.
@@ -32,7 +32,13 @@ perduodami per `globalThis.params` skriptą.
     `pages.ts` ir išduodamas, jei praleidžia bent vieno jį naudojančio puslapio `guard`
     (kitaip 404). `main.css` pasiekiamas visiems.
   - `clientBundle.ts` - `/client/:file` atsakymas, saugomas to puslapio `guard`.
-  - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params` ir `script`),
+  - `Layout.tsx` - visų puslapių apvalkalas: antraštė (pavadinimas, navigacija, naudotojo
+    rolė, prisijungimas arba atsijungimas) ir poraštė (autorius ir puslapio kelias).
+    `withLayout` juo apgaubia kliento puslapius. „Persidengimai“ kol kas neaktyvūs,
+    o „Pagrindai“ rodomi tik `admin`.
+  - `viewer.ts` - `getViewer`: užklausos naudotojo rolė apvalkalui. Ji perduodama per
+    `globalThis.viewer`; 404 ir 500 puslapiai apvalkalą gauna atvaizduotą serveryje.
+  - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params`, `viewer` ir `script`),
     `cssLink`, `inlineScript`.
   - `renderReact.tsx` - `renderReact`, `renderNotFound`, `renderInternalServerError`,
     `renderStatic`. `renderReact` parinktis `params` gali būti objektas arba (ir asinchroninė)
@@ -124,7 +130,7 @@ perduodami per `globalThis.params` skriptą.
 2. `src/server.ts` perduoda `routes` tiesiai `Bun.serve`; `/client/:file` prieš išduodamas
    failą patikrina to puslapio `guard(req)`; jei jis nepraleidžia, grąžinamas 404.
 3. HTML inline skriptas importuoja tik to puslapio `/client/<jsPathname>.js`, perskaito
-   `globalThis.params` ir atvaizduoja komponentą į `#root`.
+   `globalThis.params` (apvalkalas – `globalThis.viewer`) ir atvaizduoja komponentą į `#root`.
 
 ## Duomenų bazė
 

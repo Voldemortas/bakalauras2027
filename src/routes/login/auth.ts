@@ -10,7 +10,7 @@ export function clearSessionCookie(): string {
   return `${SESSION_COOKIE}=; Max-Age=0; HttpOnly; Path=/; SameSite=Lax`
 }
 
-type Role = 'admin' | 'editor'
+export type Role = 'admin' | 'editor'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 

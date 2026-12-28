@@ -291,6 +291,23 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect(afterLogoutScript.status).toBe(404)
 })
 
+test('pages and error pages come with the layout', async () => {
+  const login = await fetch(`${BASE}/login`, {
+    method: 'POST',
+    body: new URLSearchParams({username: 'admin', password: 'admin'}),
+    redirect: 'manual',
+  })
+  const cookie = login.headers.get('set-cookie')!.split(';')[0]!
+
+  const page = await fetch(`${BASE}/`, {headers: {cookie}})
+  expect(await page.text()).toContain('globalThis.viewer = {"role":"admin"}')
+  const bundle = await fetch(`${BASE}/client/landing.js`)
+  expect(await bundle.text()).toContain('site-header')
+
+  const missing = await fetch(`${BASE}/nope`, {headers: {cookie}})
+  expect(await missing.text()).toContain('Administratorius')
+})
+
 test('a trailing slash address is redirected with 301', async () => {
   for (const [from, to] of [
     ['/example/', '/example'],
