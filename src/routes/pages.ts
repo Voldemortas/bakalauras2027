@@ -11,14 +11,17 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
+import {getMapEditParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
+import {handleMapPut} from 'src/routes/map/updateMap.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
 const BASE_CSS = 'src/routes/base/base.css'
 const LIST_CSS = 'src/routes/common/list.css'
+const MAP_CSS = 'src/routes/map/map.css'
 
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx'),
@@ -36,9 +39,19 @@ const appRoutes: Routes = {
     GET: renderReact('src/routes/map/MapNew.tsx', {
       guard: isLoggedIn,
       params: getMapNewParams,
-      css: [ZOOM_CSS, 'src/routes/map/map.css'],
+      css: [ZOOM_CSS, MAP_CSS],
     }),
     POST: handleMapPost,
+  },
+  '/map/:id/edit': {
+    GET: renderReact('src/routes/map/MapEdit.tsx', {
+      guard: isLoggedIn,
+      params: getMapEditParams,
+      css: [ZOOM_CSS, MAP_CSS],
+    }),
+  },
+  '/map/:id': {
+    PUT: handleMapPut,
   },
   '/base': {
     GET: renderReact('src/routes/base/BaseList.tsx', {

@@ -1,0 +1,61 @@
+import {getDatabase} from 'src/db/connection.ts'
+import type {BunRequest} from 'src/routes/types.ts'
+import {SELECT_BASES, toMapBase, type BaseRow} from './getMapBase.ts'
+import type {MapBase, MapRecord} from './mapDraft.ts'
+
+type MapRow = {
+  name: string
+  baseId: string
+  photoUrl: string
+  isPublished: number
+  transform: string
+  alignmentPoints: string
+  legendArea: string | null
+}
+
+type LegendRow = {id: string; label: string; color: string}
+
+export function getMapEditParams(
+  req: Request
+): (MapRecord & {base: MapBase}) | null {
+  const db = getDatabase()
+  const id = (req as BunRequest).params.id!
+  const row = db
+    .query<MapRow, [string]>(
+      `SELECT name, map_base AS baseId, map_photo_url AS photoUrl,
+        is_published AS isPublished, transform,
+        alignment_points AS alignmentPoints, legend_area AS legendArea
+      FROM user_maps WHERE id = ?`
+    )
+    .get(id)
+  if (!row) return null
+
+  const regions = db.query<{region: string}, [string]>(
+    'SELECT region FROM region_legends WHERE legend = ? ORDER BY rowid'
+  )
+  const legends = db
+    .query<LegendRow, [string]>(
+      'SELECT id, label, color FROM legends WHERE map = ? ORDER BY position'
+    )
+    .all(id)
+    .map((legend) => ({
+      ...legend,
+      regions: regions.all(legend.id).map(({region}) => region),
+    }))
+  const base = db
+    .query<BaseRow, [string]>(`${SELECT_BASES} WHERE id = ?`)
+    .get(row.baseId)!
+
+  return {
+    id,
+    map: {
+      ...row,
+      isPublished: Boolean(row.isPublished),
+      transform: JSON.parse(row.transform),
+      alignmentPoints: JSON.parse(row.alignmentPoints),
+      legendArea: row.legendArea ? JSON.parse(row.legendArea) : null,
+      legends,
+    },
+    base: toMapBase(base),
+  }
+}
