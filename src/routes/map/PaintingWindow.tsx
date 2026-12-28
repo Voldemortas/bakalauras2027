@@ -3,6 +3,7 @@ import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
+import {renderMarkup} from './markup.tsx'
 import {
   colorsOf,
   fillOf,
@@ -164,7 +165,7 @@ export function PaintingWindow() {
             className="map-text map-paint__active"
             style={{'--swatch': selected.color} as React.CSSProperties}
           >
-            Aktyvi reikšmė: <span>{selected.label}</span>
+            Aktyvi reikšmė: <span>{renderMarkup(selected.label)}</span>
           </p>
           <div className="map-paint__modes">
             <button
