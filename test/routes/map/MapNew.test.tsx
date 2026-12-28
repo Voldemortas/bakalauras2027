@@ -80,7 +80,7 @@ const render = async (bases = [base, other]) => {
   await act(async () =>
     root.render(
       <MapDraftProvider bases={bases}>
-        <MapWizard />
+        <MapWizard title="Naujas žemėlapis" />
         <Probe />
       </MapDraftProvider>
     )

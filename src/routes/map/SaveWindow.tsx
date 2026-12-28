@@ -2,7 +2,7 @@ import {mapProblems} from './mapDraft.ts'
 import {useMapDraft} from './useMapDraft.tsx'
 
 export function SaveWindow() {
-  const {base, draft, update, payload, save, isSaving, saveError} =
+  const {base, draft, update, payload, save, isSaved, isSaving, saveError} =
     useMapDraft()
   const problems = mapProblems(payload)
   const summary: [string, string | number][] = [
@@ -44,6 +44,11 @@ export function SaveWindow() {
         {saveError ? (
           <p className="error-message" role="alert">
             {saveError}
+          </p>
+        ) : null}
+        {isSaved ? (
+          <p className="map-save__success" role="status">
+            Išsaugota.
           </p>
         ) : null}
         <button

@@ -240,6 +240,21 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(savedMap.status).toBe(201)
 
+  const {id: mapId} = (await savedMap.json()) as {id: string}
+  const edit = await fetch(`${BASE}/map/${mapId}/edit`, {headers: {cookie}})
+  expect(edit.status).toBe(200)
+  const editScript = await fetch(`${BASE}/client/mapedit.js`, {
+    headers: {cookie},
+  })
+  expect(editScript.status).toBe(200)
+  expect((await fetch(`${BASE}/map/${mapId}/edit`)).status).toBe(404)
+  const updated = await fetch(`${BASE}/map/${mapId}`, {
+    method: 'PUT',
+    headers: {cookie},
+    body: mapBody,
+  })
+  expect(updated.status).toBe(204)
+
   const loginPage = await fetch(`${BASE}/login`, {headers: {cookie}})
   expect(loginPage.status).toBe(200)
   expect(await loginPage.text()).toContain(
@@ -267,6 +282,7 @@ test('a trailing slash address is redirected with 301', async () => {
     ['/example/', '/example'],
     ['/map/new/', '/map/new'],
     ['/map/list/', '/map/list'],
+    ['/map/abc/edit/', '/map/abc/edit'],
     ['/base/', '/base'],
     ['/base/new/', '/base/new'],
     ['/base/abc/', '/base/abc'],
