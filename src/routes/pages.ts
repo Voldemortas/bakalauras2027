@@ -11,18 +11,27 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
+import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
 const BASE_CSS = 'src/routes/base/base.css'
+const LIST_CSS = 'src/routes/common/list.css'
 
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx'),
   '/example': renderReact('src/routes/example/Example.tsx', {
     params: () => ({minutes: new Date().getMinutes()}),
   }),
+  '/map/list': {
+    GET: renderReact('src/routes/map/MapList.tsx', {
+      guard: isLoggedIn,
+      params: getMapListParams,
+      css: [LIST_CSS],
+    }),
+  },
   '/map/new': {
     GET: renderReact('src/routes/map/MapNew.tsx', {
       guard: isLoggedIn,
@@ -35,7 +44,7 @@ const appRoutes: Routes = {
     GET: renderReact('src/routes/base/BaseList.tsx', {
       guard: hasRole('admin'),
       params: getBaseListParams,
-      css: [BASE_CSS],
+      css: [LIST_CSS],
     }),
   },
   '/base/new': {

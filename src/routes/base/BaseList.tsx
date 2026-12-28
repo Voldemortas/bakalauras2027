@@ -1,14 +1,7 @@
 import {useState} from 'react'
+import {ListPage} from 'src/routes/common/ListPage.tsx'
 import type {BaseListItem} from './getBaseListParams.ts'
 import {DeleteBaseButton} from './DeleteBaseButton.tsx'
-
-const HEADINGS = [
-  'Pavadinimas',
-  'Regionų',
-  'Naudotojų žemėlapių',
-  'Paskelbtas',
-  'Veiksmai',
-]
 
 export default function BaseList({bases}: {bases: BaseListItem[]}) {
   const [listed, setListed] = useState(bases)
@@ -17,60 +10,29 @@ export default function BaseList({bases}: {bases: BaseListItem[]}) {
     setListed((current) => current.filter(({id}) => id !== deletedId))
 
   return (
-    <main className="base-list container">
-      <div className="base-list__header">
-        <h1 className="heading">Žemėlapių pagrindai</h1>
-        <a className="button button--primary" href="/base/new">
-          Naujas pagrindas
-        </a>
-      </div>
-      {listed.length ? (
-        <div className="base-list__scroll">
-          <table className="base-list__table">
-            <thead>
-              <tr>
-                {HEADINGS.map((heading) => (
-                  <th className="base-list__heading" scope="col" key={heading}>
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {listed.map((base) => (
-                <tr key={base.id}>
-                  <th className="base-list__name" scope="row">
-                    {base.name}
-                  </th>
-                  <td className="base-list__cell">{base.regionCount}</td>
-                  <td className="base-list__cell">{base.userMapCount}</td>
-                  <td className="base-list__cell">
-                    {base.isPublished ? 'Taip' : 'Ne'}
-                  </td>
-                  <td className="base-list__cell">
-                    <div className="base-list__actions">
-                      <a className="button" href={`/base/${base.id}`}>
-                        Peržiūrėti
-                      </a>
-                      <a className="button" href={`/base/${base.id}/edit`}>
-                        Redaguoti
-                      </a>
-                      <DeleteBaseButton
-                        id={base.id}
-                        name={base.name}
-                        userMapCount={base.userMapCount}
-                        onDeleted={() => removeFromList(base.id)}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="base-list__empty">Pagrindų dar nėra.</p>
-      )}
-    </main>
+    <ListPage
+      title="Žemėlapių pagrindai"
+      path="/base"
+      newLabel="Naujas pagrindas"
+      emptyText="Pagrindų dar nėra."
+      headings={['Regionų', 'Naudotojų žemėlapių', 'Paskelbtas']}
+      rows={listed.map((base) => ({
+        id: base.id,
+        name: base.name,
+        values: [
+          base.regionCount,
+          base.userMapCount,
+          base.isPublished ? 'Taip' : 'Ne',
+        ],
+        deleteButton: (
+          <DeleteBaseButton
+            id={base.id}
+            name={base.name}
+            userMapCount={base.userMapCount}
+            onDeleted={() => removeFromList(base.id)}
+          />
+        ),
+      }))}
+    />
   )
 }
