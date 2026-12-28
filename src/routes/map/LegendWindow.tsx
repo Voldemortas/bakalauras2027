@@ -1,9 +1,11 @@
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import type {Point} from 'src/routes/base/calibration.ts'
+import {SpecialCharButtons} from './SpecialCharButtons.tsx'
 import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
 
 export function LegendWindow() {
-  const {draft, update} = useMapDraft()
+  const {draft, update, base} = useMapDraft()
+  const nameRef = useRef<HTMLInputElement>(null)
   const [hover, setHover] = useState<Point | null>(null)
   const {legends, legendArea: points, photoUrl} = draft
 
@@ -200,9 +202,14 @@ export function LegendWindow() {
       )}
 
       <div className="map-card">
+        <SpecialCharButtons
+          chars={base?.specialCharacters ?? ''}
+          fallbackRef={nameRef}
+        />
         <label className="map-label map-label--stacked">
           Žemėlapio (legendos) pavadinimas
           <input
+            ref={nameRef}
             type="text"
             value={draft.name}
             onChange={(e) => {
