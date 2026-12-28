@@ -34,6 +34,20 @@ export default function MapView({map, base}: MapViewRecord) {
   )
   const painted = useMemo(() => paintedRegions(map.legends), [map.legends])
 
+  const [filters, setFilters] = useState<string[]>([])
+  const hasAll = (regionId: string, values: string[]) =>
+    values.every((value) => painted[regionId]?.includes(value))
+  const shownOutlines = outlines.filter(({id}) => hasAll(id, filters))
+  const countRegions = (values: string[]) =>
+    base.regions.filter(({id}) => hasAll(id, values)).length
+  const toggleFilter = (value: string) => {
+    const next = filters.includes(value)
+      ? filters.filter((other) => other !== value)
+      : [...filters, value]
+    setFilters(next)
+    if (selectedId && !hasAll(selectedId, next)) setSelectedId(null)
+  }
+
   const selected = base.regions.find(({id}) => id === selectedId)
   const selectedValues = map.legends.filter(({regions}) =>
     regions.includes(selected?.id ?? '')
@@ -92,7 +106,7 @@ export default function MapView({map, base}: MapViewRecord) {
         photoUrl={shown.includes('photo') ? map.photoUrl : ''}
         viewBox={viewBox}
         transform={map.transform}
-        outlines={outlines}
+        outlines={shownOutlines}
         painted={painted}
         title={map.name}
         legends={map.legends}
@@ -150,20 +164,35 @@ export default function MapView({map, base}: MapViewRecord) {
           <section className="map-viewer__panel">
             <h2 className="subheading">Žemėlapio legenda</h2>
             <ul className="map-viewer__list">
-              {map.legends.map((legend) => (
-                <li className="map-viewer__legend" key={legend.id}>
-                  <span
-                    className="map-viewer__swatch"
-                    style={{background: legend.color}}
-                  />
-                  <span className="map-viewer__legend-label">
-                    {renderMarkup(legend.label)}
-                  </span>
-                  <span className="map-viewer__count" title="Punktų skaičius">
-                    {legend.regions.length}
-                  </span>
-                </li>
-              ))}
+              {map.legends.map((legend) => {
+                const isPicked = filters.includes(legend.id)
+                const count = countRegions([...filters, legend.id])
+                return (
+                  <li key={legend.id}>
+                    <button
+                      className="map-viewer__legend map-viewer__filter"
+                      type="button"
+                      aria-pressed={isPicked}
+                      disabled={!isPicked && !count}
+                      onClick={() => toggleFilter(legend.id)}
+                    >
+                      <span
+                        className="map-viewer__swatch"
+                        style={{background: legend.color}}
+                      />
+                      <span className="map-viewer__legend-label">
+                        {renderMarkup(legend.label)}
+                      </span>
+                      <span
+                        className="map-viewer__count"
+                        title="Punktų skaičius"
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </section>
           <section className="map-viewer__panel map-viewer__point">
