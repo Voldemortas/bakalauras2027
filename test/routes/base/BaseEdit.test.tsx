@@ -170,7 +170,7 @@ describe('BaseEdit saving', () => {
   })
 
   async function save() {
-    await click('3. Išsaugojimas')
+    await click('4. Išsaugojimas')
     await click('Išsaugoti')
   }
 
@@ -203,7 +203,7 @@ describe('BaseEdit saving', () => {
   test('sends the changes and says they were saved', async () => {
     await click('2. Peržiūra')
     await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
-    await click('3. Išsaugojimas')
+    await click('4. Išsaugojimas')
     await type(byLabel('Pavadinimas'), 'Latvija')
     await act(async () => field('Paskelbtas').click())
     expect(warnsOnLeave()).toBe(true)
@@ -229,7 +229,7 @@ describe('BaseEdit saving', () => {
   })
 
   test('edits the name inside the summary table', async () => {
-    await click('3. Išsaugojimas')
+    await click('4. Išsaugojimas')
 
     expect(byLabel('Pavadinimas').closest('.base-save__summary')).not.toBeNull()
     expect(container.querySelectorAll('input[type="text"]')).toHaveLength(1)
@@ -291,7 +291,7 @@ describe('BaseEdit saving', () => {
 
   test('says when saving fails and keeps warning', async () => {
     respond = async () => Response.json({errors: ['Blogai.']}, {status: 400})
-    await click('3. Išsaugojimas')
+    await click('4. Išsaugojimas')
     await type(byLabel('Pavadinimas'), 'Latvija')
     await click('Išsaugoti')
 

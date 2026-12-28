@@ -104,7 +104,7 @@ async function calibrate() {
 async function complete() {
   await chooseSource()
   await calibrate()
-  await click('4. Išsaugojimas')
+  await click('5. Išsaugojimas')
 }
 
 beforeEach(async () => {
@@ -145,6 +145,8 @@ describe('SaveWindow', () => {
       ['SVG nuoroda', URL_A],
       ['Regionų', '2'],
       ['Kalibravimo taškų', '3'],
+      ['Legendos sritis', 'Visas žemėlapis'],
+      ['Specialieji rašmenys', '–'],
     ])
     expect(problems()).toEqual([])
     expect(button('Išsaugoti').disabled).toBe(false)
@@ -153,7 +155,7 @@ describe('SaveWindow', () => {
   test('disables saving and says what is missing', async () => {
     await chooseSource('')
     await type(field('Regionų šablonas'), 'none-\\d+')
-    await click('4. Išsaugojimas')
+    await click('5. Išsaugojimas')
 
     expect(summary()[0]).toEqual(['Pavadinimas', '–'])
     expect(problems()).toEqual([
@@ -185,7 +187,7 @@ describe('SaveWindow', () => {
       )!,
       'Juodkrantė'
     )
-    await click('4. Išsaugojimas')
+    await click('5. Išsaugojimas')
     await click('Išsaugoti')
 
     expect(posts).toHaveLength(1)
@@ -218,7 +220,8 @@ describe('SaveWindow', () => {
       '1. Šaltinis',
       '2. Kalibravimas',
       '3. Peržiūra',
-      '4. Išsaugojimas',
+      '4. Legenda',
+      '5. Išsaugojimas',
       'Atgal',
       'Saugoma…',
     ]
@@ -244,7 +247,7 @@ describe('SaveWindow', () => {
     await click('Išsaugoti')
     await click('1. Šaltinis')
     await type(field('Pavadinimas'), 'Latvija')
-    await click('4. Išsaugojimas')
+    await click('5. Išsaugojimas')
     expect(alert()).toBeUndefined()
   })
 

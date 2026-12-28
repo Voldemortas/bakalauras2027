@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
+import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
 import {SourceWindow} from './SourceWindow.tsx'
@@ -9,6 +10,7 @@ const WINDOWS: Step<BaseWindow>[] = [
   {id: 'source', label: 'Šaltinis'},
   {id: 'calibration', label: 'Kalibravimas'},
   {id: 'regions', label: 'Peržiūra'},
+  {id: 'legend', label: 'Legenda'},
   {id: 'save', label: 'Išsaugojimas'},
 ]
 
@@ -17,6 +19,7 @@ function BaseWindowView() {
 
   if (currentWindow === 'source') return <SourceWindow />
   if (currentWindow === 'calibration') return <CalibrationWindow />
+  if (currentWindow === 'legend') return <LegendAreaWindow />
   return (
     <div className="base__window container">
       {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}

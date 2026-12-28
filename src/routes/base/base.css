@@ -316,3 +316,30 @@
   margin: 0;
   color: var(--primary);
 }
+
+.base-legend__canvas {
+  display: block;
+  margin-inline: auto;
+  cursor: crosshair;
+}
+
+.base-legend__text {
+  margin: 0;
+}
+
+.base-legend__border {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 1px;
+}
+
+.base-legend__preview {
+  fill: rgba(255, 255, 0, 0.25);
+}
+
+.base-preview__area {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2px;
+  stroke-dasharray: 6;
+}
