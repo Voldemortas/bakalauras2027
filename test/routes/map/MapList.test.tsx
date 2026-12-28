@@ -134,6 +134,4 @@ describe('MapList', () => {
       'Nepavyko ištrinti.'
     )
   })
-
-  test.todo('[feat-028] DELETE /map/:id deletes the map', () => {})
 })

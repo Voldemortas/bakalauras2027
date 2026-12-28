@@ -64,6 +64,8 @@ perduodami per `globalThis.params` skriptą.
   tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje.
   `PUT /map/:id` patikrina duomenis ir vienoje transakcijoje atnaujina žemėlapį bei
   iš naujo įrašo legendos reikšmes ir jų regionus; autorius nesikeičia.
+  `DELETE /map/:id` ištrina žemėlapį kartu su legendos reikšmėmis ir jų regionais. Ištrinti bet
+  kurį žemėlapį gali tiek `admin`, tiek `editor`; sąraše `/map/list` ištrynimą reikia patvirtinti.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
   `/base` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.

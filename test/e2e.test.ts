@@ -255,6 +255,12 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(updated.status).toBe(204)
 
+  const remove = (headers: Record<string, string> = {}) =>
+    fetch(`${BASE}/map/${mapId}`, {method: 'DELETE', headers})
+  expect((await remove()).status).toBe(404)
+  expect((await remove({cookie})).status).toBe(204)
+  expect((await remove({cookie})).status).toBe(404)
+
   const loginPage = await fetch(`${BASE}/login`, {headers: {cookie}})
   expect(loginPage.status).toBe(200)
   expect(await loginPage.text()).toContain(
