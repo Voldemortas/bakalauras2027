@@ -57,6 +57,7 @@ type MapDraftContextValue = {
   payload: MapPayload
   save: () => Promise<void>
   isEditing: boolean
+  savedName: string
   isSaved: boolean
   isSaving: boolean
   saveError: string
@@ -79,11 +80,14 @@ const LEGEND_COLORS = [
   '#cdab8f',
 ]
 
-export function createLegendValue(index: number): LegendValue {
+export function createLegendValue(existing: LegendValue[]): LegendValue {
+  const used = new Set(existing.map(({color}) => color))
   return {
     id: crypto.randomUUID(),
     label: '',
-    color: LEGEND_COLORS[index % LEGEND_COLORS.length]!,
+    color:
+      LEGEND_COLORS.find((color) => !used.has(color)) ??
+      LEGEND_COLORS[existing.length % LEGEND_COLORS.length]!,
   }
 }
 
@@ -105,7 +109,7 @@ function emptyDraft(): MapDraft {
     transform: DEFAULT_TRANSFORM,
     alignmentPoints: [],
     legendArea: [],
-    legends: [createLegendValue(0)],
+    legends: [createLegendValue([])],
     painted: {},
   }
 }
@@ -295,6 +299,7 @@ export function MapDraftProvider({
         payload,
         save,
         isEditing: record !== undefined,
+        savedName: baseline.name,
         isSaved,
         isSaving,
         saveError,

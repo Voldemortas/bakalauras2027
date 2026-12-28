@@ -8,7 +8,7 @@ export function LegendWindow() {
   const {legends, legendArea: points, photoUrl} = draft
 
   const addValue = () => {
-    update({legends: [...legends, createLegendValue(legends.length)]})
+    update({legends: [...legends, createLegendValue(legends)]})
   }
 
   const removeValue = (id: string) => {
@@ -200,7 +200,6 @@ export function LegendWindow() {
       )}
 
       <div className="map-card">
-        {/* TODO: bring back <SpecialCharButtons /> from SpecialCharButtons.tsx */}
         <label className="map-label map-label--stacked">
           Žemėlapio (legendos) pavadinimas
           <input
