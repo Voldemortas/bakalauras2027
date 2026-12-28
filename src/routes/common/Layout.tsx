@@ -1,0 +1,119 @@
+import type {ComponentType, ReactNode} from 'react'
+import type {Role} from 'src/routes/login/auth.ts'
+
+export type Viewer = {role: Role | null}
+
+const ROLE_NAMES: Record<Role, string> = {
+  admin: 'Administratorius',
+  editor: 'Redaktorius',
+}
+
+const MAP_ICON =
+  'M15 19l-6-2.1-4.65 1.8A1 1 0 0 1 3 17.75V5.7a1 1 0 0 1 .65-.95L9 3l6 2.1 4.65-1.8A1 1 0 0 1 21 4.25V16.3a1 1 0 0 1-.65.95ZM14 16.55V6.85l-4-1.4v9.7ZM16 16.55l3-1V5.7l-3 1.15ZM5 18.3l3-1.15V5.45l-3 1Z'
+const SIGN_IN_ICON =
+  'M12 21v-2h7V5h-7V3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2Zm-2-4-1.4-1.45L11.15 13H3v-2h8.15L8.6 8.45 10 7l5 5Z'
+const SIGN_OUT_ICON =
+  'M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7v2H5v14h7v2Zm11-4-1.4-1.45L17.15 13H9v-2h8.15L14.6 8.45 16 7l5 5Z'
+
+function Icon({path}: {path: string}) {
+  return (
+    <svg className="site-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  )
+}
+
+function navItems(role: Role | null, path: string) {
+  return [
+    {
+      label: 'Žemėlapiai',
+      href: role ? '/map/list' : '/',
+      isCurrent: path === '/' || path.startsWith('/map/'),
+    },
+    {label: 'Persidengimai'},
+    ...(role === 'admin'
+      ? [
+          {
+            label: 'Pagrindai',
+            href: '/base/list',
+            isCurrent: path.startsWith('/base/'),
+          },
+        ]
+      : []),
+  ]
+}
+
+export function Layout({
+  role,
+  path,
+  children,
+}: Viewer & {path: string; children: ReactNode}) {
+  return (
+    <div className="layout">
+      <header className="site-header">
+        <a className="site-header__brand" href="/">
+          <span className="site-header__logo">
+            <Icon path={MAP_ICON} />
+          </span>
+          Kalbinių žemėlapių sistema
+        </a>
+        <nav className="site-header__nav" aria-label="Pagrindinė navigacija">
+          {navItems(role, path).map(({label, href, isCurrent}) =>
+            href ? (
+              <a
+                className="site-header__link"
+                href={href}
+                aria-current={isCurrent ? 'page' : undefined}
+                key={label}
+              >
+                {label}
+              </a>
+            ) : (
+              <span
+                className="site-header__link site-header__link--disabled"
+                aria-disabled="true"
+                key={label}
+              >
+                {label}
+              </span>
+            )
+          )}
+        </nav>
+        <div className="site-header__account">
+          <span className="site-header__role">
+            {role ? ROLE_NAMES[role] : 'Lankytojas'}
+          </span>
+          {role ? (
+            <form method="post" action="/logout">
+              <button className="button site-header__action" type="submit">
+                <Icon path={SIGN_OUT_ICON} />
+                Atsijungti
+              </button>
+            </form>
+          ) : (
+            <a className="button site-header__action" href="/login">
+              <Icon path={SIGN_IN_ICON} />
+              Prisijungti
+            </a>
+          )}
+        </div>
+      </header>
+      <div className="layout__content">{children}</div>
+      <footer className="site-footer">
+        <p className="site-footer__text">Andrius Simanaitis © 2027</p>
+        <p className="site-footer__text site-footer__text--mono">{path}</p>
+      </footer>
+    </div>
+  )
+}
+
+export function withLayout<Props extends object>(Page: ComponentType<Props>) {
+  return function PageWithLayout(props: Props) {
+    const {viewer} = globalThis as {viewer?: Viewer}
+    return (
+      <Layout role={viewer?.role ?? null} path={window.location.pathname}>
+        <Page {...props} />
+      </Layout>
+    )
+  }
+}

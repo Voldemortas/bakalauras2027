@@ -1,4 +1,4 @@
-import {describe, expect, test} from 'bun:test'
+import {describe, expect, spyOn, test} from 'bun:test'
 import NotFound from 'src/routes/404/NotFound.tsx'
 import InternalServerError from 'src/routes/500/InternalServerError.tsx'
 import {
@@ -7,6 +7,8 @@ import {
   renderReact,
   renderStatic,
 } from 'src/routes/common/renderReact.tsx'
+import * as auth from 'src/routes/login/auth.ts'
+import {mockSessions} from 'test/routes/login/mockSessions.ts'
 
 describe('renderReact', () => {
   test('renders html response with params and component hydration script', async () => {
@@ -92,6 +94,49 @@ describe('error pages', () => {
     const res = renderInternalServerError()
     expect(res.status).toBe(500)
     expect(await res.text()).toContain('500 - INTERNAL SERVER ERROR')
+  })
+})
+
+describe('layout', () => {
+  const request = (path: string, cookie = '') =>
+    ({
+      url: `http://localhost${path}`,
+      headers: new Headers(cookie ? {cookie} : {}),
+    }) as unknown as Request
+
+  test('passes the role of the viewer to pages', async () => {
+    const restore = mockSessions({writer: 'editor'})
+    const handler = renderReact('src/routes/landing/Landing.tsx')
+
+    const visitor = await (await handler(request('/'))).text()
+    expect(visitor).toContain('globalThis.viewer = {"role":null}')
+    const editor = await (await handler(request('/', 'session=writer'))).text()
+    expect(editor).toContain('globalThis.viewer = {"role":"editor"}')
+    restore()
+  })
+
+  test('surrounds error pages with the layout of the viewer', async () => {
+    const restore = mockSessions({boss: 'admin'})
+    for (const render of [renderNotFound, renderInternalServerError]) {
+      const html = await render(request('/base/x', 'session=boss')).text()
+      expect(html).toContain('Administratorius')
+      expect(html).toContain('href="/base/list" aria-current="page"')
+      expect(await render().text()).toContain('Lankytojas')
+    }
+    restore()
+  })
+
+  test('renders error pages when the session cannot be read', async () => {
+    const spy = spyOn(auth, 'getSessionFromRequest').mockImplementation(() => {
+      throw new Error('no database')
+    })
+    const log = spyOn(console, 'error').mockImplementation(() => {})
+    const res = renderInternalServerError(request('/'))
+    expect(res.status).toBe(500)
+    expect(await res.text()).toContain('Lankytojas')
+    expect(log).toHaveBeenCalled()
+    spy.mockRestore()
+    log.mockRestore()
   })
 })
 

@@ -9,7 +9,12 @@ for (const {component, jsPathname} of pages) {
   const entryPath = `out/entries/${jsPathname}.js`
   await Bun.write(
     entryPath,
-    `export {default} from ${JSON.stringify(component)}\n`
+    [
+      `import Page from ${JSON.stringify(component)}`,
+      "import {withLayout} from 'src/routes/common/Layout.tsx'",
+      'export default withLayout(Page)',
+      '',
+    ].join('\n')
   )
   entrypoints.push(entryPath)
 }

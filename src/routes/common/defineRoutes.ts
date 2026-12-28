@@ -8,7 +8,7 @@ export function safe(handler: RouteHandler): RouteHandler {
       return await handler(req)
     } catch (error) {
       console.error(error)
-      return renderInternalServerError()
+      return renderInternalServerError(req)
     }
   }
   return isPageRouteHandler(handler)

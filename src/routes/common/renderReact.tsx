@@ -3,6 +3,8 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import InternalServerError from 'src/routes/500/InternalServerError.tsx'
 import NotFound from 'src/routes/404/NotFound.tsx'
 import {renderHtml} from 'src/routes/common/html.ts'
+import {Layout} from 'src/routes/common/Layout.tsx'
+import {getViewer} from 'src/routes/common/viewer.ts'
 import type {
   Guard,
   PageEntry,
@@ -23,15 +25,27 @@ export function renderStatic(Component: ComponentType): string {
   return renderToStaticMarkup(<Component />)
 }
 
-export function renderNotFound(): Response {
-  return htmlResponse(renderHtml({body: renderStatic(NotFound)}), 404)
+function renderErrorPage(
+  Page: ComponentType,
+  status: number,
+  req?: Request
+): Response {
+  const path = req ? new URL(req.url, 'http://localhost').pathname : ''
+  const {role} = getViewer(req)
+  const body = renderStatic(() => (
+    <Layout role={role} path={path}>
+      <Page />
+    </Layout>
+  ))
+  return htmlResponse(renderHtml({body}), status)
 }
 
-export function renderInternalServerError(): Response {
-  return htmlResponse(
-    renderHtml({body: renderStatic(InternalServerError)}),
-    500
-  )
+export function renderNotFound(req?: Request): Response {
+  return renderErrorPage(NotFound, 404, req)
+}
+
+export function renderInternalServerError(req?: Request): Response {
+  return renderErrorPage(InternalServerError, 500, req)
 }
 
 export function renderReact(
@@ -52,14 +66,19 @@ export function renderReact(
 
   const handler = async (req: Request): Promise<Response> => {
     if (!(await guard(req))) {
-      return renderNotFound()
+      return renderNotFound(req)
     }
     const resolved = typeof params === 'function' ? await params(req) : params
     if (resolved === null) {
-      return renderNotFound()
+      return renderNotFound(req)
     }
     return htmlResponse(
-      renderHtml({params: resolved, script, css: css.map(cssHref)})
+      renderHtml({
+        params: resolved,
+        viewer: getViewer(req),
+        script,
+        css: css.map(cssHref),
+      })
     )
   }
 

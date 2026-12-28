@@ -15,17 +15,22 @@ export function inlineScript(script: string): string {
 
 export function renderHtml({
   params,
+  viewer,
   script,
   body = '',
   css = [],
 }: {
   params?: object
+  viewer?: object
   script?: string
   body?: string
   css?: string[]
 } = {}): string {
   const styles = [cssLink(cssHref(MAIN_CSS)), ...css.map(cssLink)].join('\n  ')
   const scripts = [
+    viewer !== undefined
+      ? `<script>globalThis.viewer = ${safeJson(viewer)}</script>`
+      : undefined,
     params !== undefined
       ? `<script>globalThis.params = ${safeJson(params)}</script>`
       : undefined,
