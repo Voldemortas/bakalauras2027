@@ -54,7 +54,15 @@ perduodami per `globalThis.params` skriptą.
   (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
   perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
   Dažant ir peržiūrint po regionais rodomas visas pagrindo SVG; dažyti galima tik regionus.
-  Specialiųjų rašmenų mygtukai (`SpecialCharButtons.tsx`) kol kas nerodomi.
+  Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
+  jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
+  formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
+  Legendos lange pažymėta paveikslo sritis rodoma šalia reikšmių (`map-legend__columns`), o
+  jei ji aiškiai horizontali (plotis daugiau nei 1,2 karto didesnis už aukštį) – virš jų (`map-legend__rows`).
+  Peržiūroje legenda (`MapLegend.tsx`) braižoma `foreignObject` HTML pagrindo legendos
+  srityje (ji apvedama rėmeliu): didesnis pavadinimas laužomas į eilutes, o reikšmės užpildo pirmą stulpelį, tada
+  kitus. Netilpusi dalis nukerpama. Pavadinime ir reikšmėse galima formatuoti (`markup.tsx`):
+  `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id` (šio puslapio dar
   nėra).
@@ -75,6 +83,9 @@ perduodami per `globalThis.params` skriptą.
   būtų žinomas jo `viewBox`), regionų skaičius ir lentelė su kodais bei pavadinimais.
   Iš jos galima redaguoti, ištrinti (grįžtama į sąrašą) arba grįžti į sąrašą.
   Kūrimo puslapio `/base/new` langai perjungiami ta pačia juosta kaip `/map/new`. Veikia šaltinio, kalibravimo,
+  legendos (dviem kampais pažymima legendos sritis, pažymima geltonai kaip `/map/new`,
+  nepažymėjus naudojamas visas žemėlapis,
+  ir įrašomi tarpais atskirti specialieji rašmenys),
   peržiūros (peržiūroje galima keisti regionų pavadinimus; ištrintas pavadinimas
   pakeičiamas pradiniu; regionai žemėlapyje piešiami virš SVG iš jų `path`, pats SVG į
   puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
@@ -91,7 +102,8 @@ perduodami per `globalThis.params` skriptą.
   tik tiems kodams, kurių taip nerasta.
   Išsaugotus taškus galima atkurti; keičiant taškus
   pagrindo, kurį naudoja naudotojų žemėlapiai, paprašoma patvirtinimo.
-  `PUT /base/:id` pakeičia pavadinimą, taškus, paskelbimą ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
+  `PUT /base/:id` pakeičia pavadinimą, taškus, paskelbimą, legendos sritį, specialiuosius
+  rašmenis ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
 - `routes/landing/Landing.tsx` - pagrindinio puslapio (`/`) komponentas.
 - `routes/example/Example.tsx` - pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.

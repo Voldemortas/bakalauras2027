@@ -138,11 +138,21 @@
   line-height: 1.2;
 }
 
+.map-legend__name {
+  width: 100%;
+}
+
 .map-legend__columns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--gutter-lg);
   align-items: start;
+}
+
+.map-legend__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-lg);
 }
 
 .map-legend__source {
@@ -174,6 +184,10 @@
   margin-top: var(--gutter-sm);
   background: var(--white);
   border: var(--hairline);
+}
+
+.map-legend__crop--wide {
+  width: 100%;
 }
 
 .map-legend__values {
