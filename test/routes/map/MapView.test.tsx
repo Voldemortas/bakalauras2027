@@ -22,6 +22,7 @@ const record: MapViewRecord = {
   map: {
     name: '**Tarmės**',
     mapCode: 'LKA-I-014',
+    source: '',
     tags: ['Fonetika', 'Dvibalsiai'],
     photoUrl: PHOTO_URL,
     transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
@@ -167,7 +168,7 @@ describe('MapView', () => {
 
     expect(isPressed('Sugeneruotas')).toBe(true)
     expect(isPressed('Originali nuotrauka')).toBe(true)
-    expect(images()).toEqual([SVG_URL, PHOTO_URL])
+    expect(images()).toEqual([PHOTO_URL, SVG_URL])
     expect(one('.map-viewer__photo')).toBeNull()
     expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
   })
@@ -351,6 +352,39 @@ describe('MapView', () => {
     expect(one('.map-viewer__point-name')).toBeNull()
     await click(legend('Du'))
     expect(one('.map-viewer__point-name')).toBeNull()
+  })
+
+  test('shows the sources in their own box', async () => {
+    await render({source: 'Atlasas\nhttps://example.com/atlas'})
+
+    const box = one('.map-sources')!
+    expect(box.querySelector('h2')?.textContent).toBe('Šaltiniai')
+    expect(box.querySelectorAll('br')).toHaveLength(1)
+    expect(box.querySelector('a')?.getAttribute('href')).toBe(
+      'https://example.com/atlas'
+    )
+  })
+
+  test('draws the source svg over opaque regions', async () => {
+    await render()
+
+    const layer = one(`image[href="${SVG_URL}"]`)!.closest('[pointer-events]')!
+    expect(layer.getAttribute('pointer-events')).toBe('none')
+    expect(layer.getAttribute('opacity')).toBe('1')
+    expect(
+      region('Nida').compareDocumentPosition(layer) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(region('Nida').getAttribute('fill-opacity')).toBe('1')
+    expect(region('Preila').getAttribute('fill-opacity')).toBe('0')
+  })
+
+  test('lets the original photo show through the regions', async () => {
+    await render()
+
+    await click(button('Originali nuotrauka'))
+
+    expect(region('Nida').getAttribute('fill-opacity')).toBe('0.55')
   })
 
   test('says that the svg is loading', async () => {

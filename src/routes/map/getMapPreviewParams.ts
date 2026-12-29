@@ -5,7 +5,7 @@ import {getMapEditParams} from './getMapEditParams.ts'
 import type {MapBase, MapRecord} from './mapDraft.ts'
 
 export type MapPreviewRecord = Pick<MapRecord, 'id'> & {
-  map: Omit<MapRecord['map'], 'mapCode' | 'source' | 'tags'>
+  map: Omit<MapRecord['map'], 'mapCode' | 'tags'>
   base: MapBase
   editedAt: number
   author: string | null
@@ -25,7 +25,7 @@ export function getMapPreviewParams(req: Request): MapPreviewRecord | null {
     )
     .get((req as BunRequest).params.id!)!
 
-  const {mapCode, source, tags, ...map} = record.map
+  const {mapCode, tags, ...map} = record.map
 
   return {...record, map, author, editedAt, canEdit}
 }

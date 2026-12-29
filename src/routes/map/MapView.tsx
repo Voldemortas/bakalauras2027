@@ -6,6 +6,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {MapViewRecord} from './getMapViewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import {mapOutlines} from './mapOutlines.ts'
+import {MapSources} from './MapSources.tsx'
 import {renderMarkup} from './markup.tsx'
 import {paintedRegions} from './paintedRegions.ts'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
@@ -247,6 +248,7 @@ export function MapViewer({map, base}: MapViewRecord) {
           </section>
         </aside>
       </div>
+      <MapSources source={map.source} />
     </div>
   )
 }

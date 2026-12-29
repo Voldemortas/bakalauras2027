@@ -62,14 +62,20 @@ perduodami per `globalThis.params` skriptą.
   regionų liktų pridėjus tą reikšmę; matomi tik
   regionai, turintys visas pažymėtas reikšmes; reikšmės, kurių kartu neturi nė vienas regionas, pažymėti
   negalima) ir spustelėto regiono
-  reikšmės (atžymima spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Skirtingai nei senoji peržiūra, gauna žemėlapio kodą ir žymas (šaltinių – ne).
+  reikšmės (atžymima spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Skirtingai nei senoji peržiūra, gauna žemėlapio kodą ir žymas.
+  Abiejose peržiūrose (`/map/:id` ir `/map/:id/view`, taigi ir pagrindiniame puslapyje) šaltiniai
+  rodomi atskirame langelyje (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`,
+  `www.`) paverčiami nuorodomis.
+  Sugeneruotame žemėlapyje pagrindo SVG piešiamas virš nudažytų regionų (nepermatomas,
+  nereaguoja į pelę); be įkeltos nuotraukos regionai dažomi nepermatomai.
   `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
   pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
   kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
   įrašomas pavadinimas ir legenda, regionai nudažomi legendos reikšmėmis, peržiūrima
   (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
   perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
-  Dažant ir peržiūrint po regionais rodomas visas pagrindo SVG; dažyti galima tik regionus.
+  Rodomas visas pagrindo SVG: dažant – po regionais, o sugeneruotame žemėlapyje (vedlio peržiūra,
+  `/map/:id`, `/map/:id/view`, pagrindinis puslapis ir SVG eksportas) – virš jų. Dažyti galima tik regionus.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
   jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
   formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
@@ -98,7 +104,7 @@ perduodami per `globalThis.params` skriptą.
   raidžių (`tags.ts`), o išsaugoma taip, kaip įrašyta. Tai tikrina tik programa, ne
   duomenų bazė. Laukelis siūlo visų žemėlapių žymas, kurių šis dar
   neturi; jos perduodamos tik kūrimo ir redagavimo puslapiams, ne viešai peržiūrai.
-  Peržiūrai neperduodami ir paties žemėlapio kodas, šaltiniai bei žymos.
+  Peržiūrai neperduodami ir paties žemėlapio kodas bei žymos.
   `PUT /map/:id` patikrina duomenis ir vienoje transakcijoje atnaujina žemėlapį bei
   iš naujo įrašo legendos reikšmes ir jų regionus; autorius nesikeičia.
   `DELETE /map/:id` ištrina žemėlapį kartu su legendos reikšmėmis ir jų regionais. Ištrinti bet

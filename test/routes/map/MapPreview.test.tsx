@@ -26,6 +26,7 @@ const record: MapPreviewRecord = {
   map: {
     name: 'Tarmės',
     baseId: 'base0001',
+    source: '',
     photoUrl: PHOTO_URL,
     isPublished: true,
     transform: {xOffset: 1, yOffset: 2, scaleX: 1, scaleY: 1, rotation: 0},
@@ -189,7 +190,7 @@ describe('MapPreview', () => {
 
     const svg = container.querySelector('.map-canvas__svg')!
     expect(svg.getAttribute('viewBox')).toBe('0 0 100 100')
-    expect(images()).toEqual([SVG_URL, PHOTO_URL])
+    expect(images()).toEqual([PHOTO_URL, SVG_URL])
     expect(
       Array.from(svg.querySelectorAll('g > path'), (path) => [
         path.querySelector('title')?.textContent,
@@ -275,6 +276,14 @@ describe('MapPreview', () => {
       ['Du', 'Juodkrantė'],
       ['Trys', '—'],
     ])
+  })
+
+  test('shows the sources in their own box', async () => {
+    await render({map: {...record.map, source: 'Atlasas\nArchyvas'}})
+
+    const box = container.querySelector('.map-sources')!
+    expect(box.querySelector('h2')?.textContent).toBe('Šaltiniai')
+    expect(box.querySelectorAll('br')).toHaveLength(1)
   })
 
   test('says that the svg is loading', async () => {

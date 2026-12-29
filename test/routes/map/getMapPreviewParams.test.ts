@@ -72,7 +72,7 @@ test('never sends the tags of other maps', () => {
 })
 
 test.each([undefined, 'writer'])(
-  'does not send the code, sources or tags to %s',
+  'sends the sources but not the code or tags to %s',
   (session) => {
     const id = createMap(
       {...map, mapCode: 'K-1', source: 'Atlasas', tags: ['vidinė']},
@@ -81,7 +81,8 @@ test.each([undefined, 'writer'])(
 
     const sent = params(id, session)!.map
 
-    for (const field of ['mapCode', 'source', 'tags']) {
+    expect(sent).toHaveProperty('source', 'Atlasas')
+    for (const field of ['mapCode', 'tags']) {
       expect(sent).not.toHaveProperty(field)
     }
   }
