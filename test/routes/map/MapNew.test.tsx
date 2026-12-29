@@ -431,9 +431,12 @@ describe('MapNew', () => {
     expect(Object.keys(current.painted)).toEqual(['reg00001'])
   })
 
-  test.each(['Dažymas', 'Peržiūra'])(
-    'shows the whole base under the regions in %s',
-    async (step) => {
+  test.each([
+    ['Dažymas', 0],
+    ['Peržiūra', 1],
+  ] as const)(
+    'shows the whole base and the photo in %s',
+    async (step, basePosition) => {
       await render()
       await pickBase()
       await type('input[type="url"]', 'https://example.com/p.png')
@@ -443,7 +446,8 @@ describe('MapNew', () => {
         container.querySelectorAll('.map-canvas__svg image'),
         (image) => image.getAttribute('href')
       )
-      expect(layers).toEqual([base.svgUrl, 'https://example.com/p.png'])
+      expect(layers).toHaveLength(2)
+      expect(layers.indexOf(base.svgUrl)).toBe(basePosition)
       expect(
         container
           .querySelector('.map-canvas__svg g image')

@@ -486,3 +486,22 @@
   vertical-align: middle;
   border-radius: var(--radius-xs);
 }
+
+.map-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  padding: var(--gutter-md);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.map-sources__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.map-sources__link {
+  color: var(--primary);
+}

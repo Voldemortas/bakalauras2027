@@ -50,6 +50,7 @@ export function MapCanvas({
 }: MapCanvasProps) {
   const colors = colorsOf(legends)
   const selected = outlines.filter(({id}) => id === selectedRegion)
+  const regionOpacity = photoUrl ? 0.55 : 1
 
   return (
     <svg
@@ -61,7 +62,6 @@ export function MapCanvas({
       height={viewBox.height}
       style={style}
     >
-      <BaseImage url={svgUrl} viewBox={viewBox} transform={transform} />
       <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
       <Stripes painted={painted} colors={colors} viewBox={viewBox} />
       <g transform={transformAttribute(transform)}>
@@ -81,7 +81,7 @@ export function MapCanvas({
               transform={region.transform || undefined}
               fillRule={region.fillRule}
               fill={fillOf(values, colors)}
-              fillOpacity={values.length ? 0.55 : 0}
+              fillOpacity={values.length ? regionOpacity : 0}
               stroke="#888"
               vectorEffect="non-scaling-stroke"
             >
@@ -89,6 +89,11 @@ export function MapCanvas({
             </path>
           )
         })}
+      </g>
+      <g pointerEvents="none" opacity={1}>
+        <BaseImage url={svgUrl} viewBox={viewBox} transform={transform} />
+      </g>
+      <g transform={transformAttribute(transform)}>
         {selected.map((region, index) => (
           <path
             key={`outline-${index}`}

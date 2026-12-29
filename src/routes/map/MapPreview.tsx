@@ -8,6 +8,7 @@ import {exportSvg} from './exportSvg.ts'
 import type {MapPreviewRecord} from './getMapPreviewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import {mapOutlines} from './mapOutlines.ts'
+import {MapSources} from './MapSources.tsx'
 import {paintedRegions} from './paintedRegions.ts'
 import {renderMarkup} from './markup.tsx'
 
@@ -150,6 +151,7 @@ export default function MapPreview({
           </tbody>
         </table>
       </div>
+      <MapSources source={map.source} />
     </main>
   )
 }

@@ -60,10 +60,10 @@ test('sends the code and tags of a published map to anyone', () => {
   })
 })
 
-test('does not send the sources', () => {
-  const id = createMap({...map, source: 'Atlasas'}, 'rasa')
+test('sends the sources to anyone', () => {
+  const id = createMap({...map, source: 'Atlasas\nArchyvas'}, 'rasa')
 
-  expect(JSON.stringify(params(id, 'writer'))).not.toContain('Atlasas')
+  expect(params(id)).toMatchObject({map: {source: 'Atlasas\nArchyvas'}})
 })
 
 test('hides an unpublished map from those not signed in', () => {
