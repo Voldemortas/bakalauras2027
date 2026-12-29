@@ -178,8 +178,21 @@ perduodami per `globalThis.params` skriptą.
   `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg` ir
   `…/all/embedded.html`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
   neprisijungusiems nepaskelbtas – 404. 404 grąžinama ir tada, kai žemėlapių daugiau nei 6
-  arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio. Netilpusi SVG
+  arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio (tai galioja tik derinių
+  rodiniui). Netilpusi SVG
   legendos dalis nukerpama.
+  Antrasis rodinys – „Panašumas“ (`RegionViewer.tsx`): spustelėtas punktas tampa pagrindiniu,
+  o kiekvienas punktas nudažomas cividis gradientu (`cividis.ts`) pagal tai, keliuose
+  žemėlapiuose jis turi bent vieną tokią pat reikšmę kaip pagrindinis (`regionScores.ts`;
+  žemėlapis, kuriame pagrindinis punktas reikšmės neturi, neskaičiuojamas). Jei pagrindinis
+  punktas reikšmės neturi nė viename žemėlapyje, skaičiuojama, keliuose žemėlapiuose jos
+  neturi ir kitas punktas. Gradientas
+  eina nuo 0 iki pagrindinio punkto sumos. Žemėlapių skaičius neribojamas, bet suma gali būti
+  daugiausia 255 (256 skirtingos reikšmės): didesnės pagrindinio punkto adresai grąžina 404.
+  Pasirinktas punktas abiejuose rodiniuose išlieka pridedant ar pašalinant žemėlapius ir
+  atžymimas tik pašalinus paskutinį.
+  Duomenys – `/group/:maps/data.json`, dalijimosi adresai (`:region` – punkto id):
+  `/group/:maps/:region/data.json`, `…/generated.svg` ir `…/embedded.html`.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.

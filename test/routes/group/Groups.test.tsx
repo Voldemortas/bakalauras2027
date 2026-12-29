@@ -110,6 +110,45 @@ test('asks for fewer maps instead of loading too many', async () => {
   expect(container.querySelector('.map-viewer__card')).toBeNull()
 })
 
+const mode = async (label: string) => {
+  const button = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('.map-viewer__mode')
+  ).find((candidate) => candidate.textContent === label)!
+  await act(async () => button.click())
+  await act(async () => Bun.sleep(5))
+}
+
+test('switches to the region view, which takes any number of maps', async () => {
+  const many = Array.from({length: MAX_GROUP_MAPS + 1}, (_, index) =>
+    browsed({id: `many${index}`})
+  )
+  await act(async () => root.render(<Groups maps={many} />))
+  for (const index of many.keys()) await click(index)
+
+  await mode('Panašumas')
+
+  expect(requested.at(-1)).toBe(
+    `/group/${many.map(({id}) => id).join()}/data.json`
+  )
+  expect(container.textContent).toContain('Spustelk punktą, su kuriuo lyginti.')
+
+  await mode('Deriniai')
+  expect(container.querySelector('.map-viewer__card')).toBeNull()
+})
+
+test('reports a region view which cannot be loaded', async () => {
+  spyOn(globalThis, 'fetch').mockImplementation(
+    (async () => new Response('', {status: 404})) as unknown as typeof fetch
+  )
+
+  await mode('Panašumas')
+  await click(0)
+
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+    'Nepavyko įkelti persidengimo.'
+  )
+})
+
 test('reports a group which cannot be loaded', async () => {
   spyOn(globalThis, 'fetch').mockImplementation(
     (async () => new Response('', {status: 404})) as unknown as typeof fetch
@@ -120,4 +159,51 @@ test('reports a group which cannot be loaded', async () => {
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
     'Nepavyko įkelti persidengimo. Pabandyk pasirinkti mažiau žemėlapių.'
   )
+})
+
+const pickRegion = async (index: number) => {
+  const region = container.querySelectorAll('.map-paint__region')[index]!
+  await act(async () => {
+    region.dispatchEvent(new MouseEvent('click', {bubbles: true}))
+  })
+}
+const pointName = () =>
+  container.querySelector('.map-viewer__point-name')?.textContent
+
+test.each(['Deriniai', 'Panašumas'])(
+  'keeps the point while maps change until none are left (%s)',
+  async (view) => {
+    await mode(view)
+    await click(0)
+    await pickRegion(1)
+
+    await click(1)
+    expect(pointName()).toBe('Juodkrantė')
+
+    await click(0)
+    expect(pointName()).toBe('Juodkrantė')
+
+    await click(1)
+    await click(0)
+    expect(container.querySelector('.map-viewer__card')).not.toBeNull()
+    expect(pointName()).toBeUndefined()
+  }
+)
+
+test('keeps the point between views and while there are too many maps', async () => {
+  const many = Array.from({length: MAX_GROUP_MAPS + 1}, (_, index) =>
+    browsed({id: `many${index}`})
+  )
+  await act(async () => root.render(<Groups maps={many} />))
+  await click(0)
+  await pickRegion(1)
+
+  await mode('Panašumas')
+  expect(pointName()).toBe('Juodkrantė')
+
+  for (const index of many.keys()) if (index) await click(index)
+  await mode('Deriniai')
+  await click(0)
+
+  expect(pointName()).toBe('Juodkrantė')
 })

@@ -31,6 +31,7 @@ type MapCanvasProps = {
   painted: PaintedRegions
   title: string
   legends: LegendValue[]
+  legendKeys?: LegendValue[]
   legendArea: LegendArea
   style?: CSSProperties
   isLegendHidden?: boolean
@@ -48,6 +49,7 @@ export function MapCanvas({
   painted,
   title,
   legends,
+  legendKeys = legends,
   legendArea,
   style,
   isLegendHidden,
@@ -117,7 +119,7 @@ export function MapCanvas({
       {isLegendHidden ? null : (
         <MapLegend
           title={title}
-          legends={legends}
+          legends={legendKeys}
           area={legendArea}
           viewBox={viewBox}
         />

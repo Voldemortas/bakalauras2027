@@ -1,9 +1,13 @@
 import {afterEach, beforeEach, expect, mock, test} from 'bun:test'
 import {
   getGroupParams,
+  getRegionParams,
   handleGroupData,
+  handleRegionData,
+  handleRegionsData,
 } from 'src/routes/group/getGroupParams.ts'
 import {MAX_GROUP_MAPS} from 'src/routes/group/groupCombos.ts'
+import {MAX_SCORE} from 'src/routes/group/regionScores.ts'
 import {createMap} from 'src/routes/map/createMap.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
@@ -112,4 +116,55 @@ test('serves the group as JSON readable by other sites', async () => {
   const missing = handleGroupData(request('nope'))
   expect(missing.status).toBe(404)
   expect(missing.headers.get('Access-Control-Allow-Origin')).toBe('*')
+})
+
+const regionRequest = (maps: string, region?: string, session?: string) =>
+  ({
+    ...request(maps, session),
+    params: region ? {maps, region} : {maps},
+  }) as unknown as BunRequest
+
+test('scores the regions against the main one, for any number of maps', async () => {
+  const ids = Array.from({length: MAX_GROUP_MAPS + 1}, () => create())
+
+  const record = getRegionParams(regionRequest(ids.join(), 'reg00001'))!
+
+  expect(record.maps).toHaveLength(ids.length)
+  expect(record.region).toBe('reg00001')
+  expect(record.scores).toEqual({reg00001: 7, reg00002: 7})
+  const response = handleRegionData(regionRequest(ids.join(), 'reg00001'))
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*')
+  expect(await response.json()).toEqual(record)
+  const group = handleRegionsData(regionRequest(ids.join()))
+  expect(await group.json()).toEqual({base: record.base, maps: record.maps})
+})
+
+test('is null for a sum above the maximum, however many maps', () => {
+  const only = (region: string) =>
+    create({
+      legends: [{label: 'Vienas', color: '#000000', regions: [region]}],
+    })
+  const allowed = Array.from({length: MAX_SCORE}, () => only('reg00001'))
+  const ids = [...allowed, only('reg00002')]
+
+  expect(
+    getRegionParams(regionRequest(ids.join(), 'reg00001'))!.scores
+  ).toEqual({reg00001: MAX_SCORE, reg00002: 0})
+
+  const over = [...ids, only('reg00001')].join()
+  expect(getRegionParams(regionRequest(over, 'reg00001'))).toBeNull()
+  expect(getRegionParams(regionRequest(over, 'reg00002'))).not.toBeNull()
+  expect(handleRegionsData(regionRequest(over)).status).toBe(200)
+})
+
+test('is null for a region outside the base or a hidden map', () => {
+  const id = create()
+  const hidden = create({isPublished: false})
+
+  expect(getRegionParams(regionRequest(id, 'reg00003'))).toBeNull()
+  expect(getRegionParams(regionRequest('nope', 'reg00001'))).toBeNull()
+  expect(getRegionParams(regionRequest(hidden, 'reg00001'))).toBeNull()
+  expect(
+    getRegionParams(regionRequest(hidden, 'reg00001', 'writer'))
+  ).not.toBeNull()
 })

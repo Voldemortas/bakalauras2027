@@ -1,14 +1,18 @@
-import {Fragment, useMemo} from 'react'
+import {useMemo} from 'react'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {LegendFilter} from 'src/routes/map/LegendFilter.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
 import {MapSources} from 'src/routes/map/MapSources.tsx'
-import {renderMarkup} from 'src/routes/map/markup.tsx'
 import {SelectedPoint} from 'src/routes/map/SelectedPoint.tsx'
 import {SvgStatus} from 'src/routes/map/SvgStatus.tsx'
-import {useRegionViewer} from 'src/routes/map/useRegionViewer.ts'
+import {
+  useRegionViewer,
+  type Selection,
+} from 'src/routes/map/useRegionViewer.ts'
 import type {GroupRecord} from './getGroupParams.ts'
-import {comboLegends, comboPainted, EMPTY_SET} from './groupCombos.ts'
+import {comboLegends, comboPainted} from './groupCombos.ts'
+import {GroupHeader} from './GroupHeader.tsx'
+import {PointValues} from './PointValues.tsx'
 import {UNTRANSFORMED} from './untransformed.ts'
 
 export function GroupViewer({
@@ -16,7 +20,8 @@ export function GroupViewer({
   maps,
   combos,
   isEmbedded,
-}: GroupRecord & {isEmbedded?: boolean}) {
+  selection,
+}: GroupRecord & {isEmbedded?: boolean; selection?: Selection}) {
   const painted = useMemo(() => comboPainted(combos), [combos])
   const legends = useMemo(() => comboLegends(maps, combos), [maps, combos])
   const {
@@ -33,20 +38,14 @@ export function GroupViewer({
     deselect,
   } = useRegionViewer({
     base,
+    selection,
     matches: (regionId, picked) =>
       !picked.length ||
       picked.some((combo) => painted[regionId]?.includes(combo)),
   })
-  const selectedMaps = maps.map((map) => ({
-    ...map,
-    legends: map.legends.filter(({regions}) =>
-      regions.includes(selected?.id ?? '')
-    ),
-  }))
   const selectedColors = legends.filter(({id}) =>
     painted[selected?.id ?? '']?.includes(id)
   )
-  const codes = [...new Set(maps.map(({mapCode}) => mapCode).filter(Boolean))]
   const sources = [...new Set(maps.map(({source}) => source).filter(Boolean))]
 
   const canvas = () => {
@@ -72,23 +71,7 @@ export function GroupViewer({
 
   return (
     <div className="map-viewer">
-      {isEmbedded ? null : (
-        <header>
-          {codes.length ? (
-            <p className="map-viewer__breadcrumb">
-              <span className="map-viewer__code">{codes.join(' · ')}</span>
-            </p>
-          ) : null}
-          <h1 className="heading map-viewer__title">
-            {maps.map((map, index) => (
-              <Fragment key={map.id}>
-                {index ? ' + ' : null}
-                {renderMarkup(map.name)}
-              </Fragment>
-            ))}
-          </h1>
-        </header>
-      )}
+      {isEmbedded ? null : <GroupHeader maps={maps} />}
       <div className="map-viewer__card">
         <div className="map-viewer__stage">
           <div className="map-viewer__toolbar">
@@ -126,23 +109,7 @@ export function GroupViewer({
               />
             ))}
           >
-            {selectedMaps.map((map) => (
-              <div className="group-viewer__map" key={map.id}>
-                <p className="group-viewer__point-map">
-                  {renderMarkup(map.name)}
-                </p>
-                <ul className="map-viewer__list">
-                  {map.legends.map((legend) => (
-                    <li className="map-viewer__value" key={legend.id}>
-                      {renderMarkup(legend.label)}
-                    </li>
-                  ))}
-                  {map.legends.length ? null : (
-                    <li className="map-viewer__value">{EMPTY_SET}</li>
-                  )}
-                </ul>
-              </div>
-            ))}
+            <PointValues maps={maps} region={selected?.id ?? ''} />
           </SelectedPoint>
         </aside>
       </div>

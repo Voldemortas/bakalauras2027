@@ -1,20 +1,30 @@
-import {useMemo, useState} from 'react'
+import {useMemo, useState, type Dispatch, type SetStateAction} from 'react'
 import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import type {MapBase} from './mapDraft.ts'
 import {mapOutlines} from './mapOutlines.ts'
 
+export type Selection = [string | null, Dispatch<SetStateAction<string | null>>]
+
 type Options = {
   base: Pick<MapBase, 'svgUrl' | 'regions'>
   matches: (regionId: string, filters: string[]) => boolean
+  initialSelected?: string
+  selection?: Selection
 }
 
-export function useRegionViewer({base, matches}: Options) {
+export function useRegionViewer({
+  base,
+  matches,
+  initialSelected,
+  selection,
+}: Options) {
   const loaded = useLoadSvg(base.svgUrl)
   const {viewportRef, ...zoomControls} = useZoom()
   const [filters, setFilters] = useState<string[]>([])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const ownSelection = useState<string | null>(initialSelected ?? null)
+  const [selectedId, setSelectedId] = selection ?? ownSelection
   const svg = loaded?.svg
   const outlines = useMemo(
     () => (svg ? mapOutlines(svg, base.regions) : []),

@@ -28,6 +28,7 @@ test('bare pages are built without the layout', async () => {
 
   expect(bare.map(({jsPathname}) => jsPathname)).toEqual([
     'groupembedded',
+    'regionembedded',
     'mapembedded',
   ])
   for (const {jsPathname} of bare) {
