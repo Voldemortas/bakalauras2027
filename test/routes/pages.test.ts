@@ -34,18 +34,12 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(12)
+    expect(pageEntries).toHaveLength(11)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
           component: 'src/routes/landing/Landing.tsx',
           jsPathname: 'landing',
-          guard: expect.any(Function),
-          css: expect.any(Array),
-        },
-        {
-          component: 'src/routes/example/Example.tsx',
-          jsPathname: 'example',
           guard: expect.any(Function),
           css: expect.any(Array),
         },
@@ -130,16 +124,12 @@ describe('pages and routes', () => {
     )
   })
 
-  test('serves public landing and dynamic example pages', async () => {
+  test('serves the public landing page', async () => {
     const landing = await call(routes['/'])
     expect(landing.status).toBe(200)
     expect(await landing.text()).toContain(
       "import Page from '/client/landing.js'"
     )
-
-    const example = await call(routes['/example'])
-    expect(example.status).toBe(200)
-    expect(await example.text()).toContain('globalThis.params = {"minutes":')
   })
 
   test('serves the map creation page to signed in users only', async () => {

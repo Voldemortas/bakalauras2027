@@ -5,17 +5,15 @@ title Bazinių geoduomenų paruošimo veiklos diagrama
 
 |Autorius|
 start
-:Nubraižyti žemėlapio kontūrą\n(`geo/base.svg`);
-:Sužymėti kalbinius punktus su ID\n(`geo/base.svg`);
-:Suvesti punktų metaduomenis\n(`geo/points.toml`);
+:Nubraižyti žemėlapio kontūrą;
+:Sužymėti kalbinius punktus su ID;
+:Suvesti punktų pavadinimus;
 :Paleisti generavimo skriptą;
 
 |Generavimo skriptas|
-:Nuskaityti `geo/base.svg`\n(kontūras, punktų ID ir koordinatės);
-:Nuskaityti `geo/points.toml`\n(punktų metaduomenys);
-:Patikrinti punktų ID atitikimą\ntarp SVG ir TOML;
+:Nuskaityti pagrindinį SVG\n(kontūras, punktų ID, koordinatės\nir pavadinimai);
 :Sugeneruoti Voronoi poligonus\npagal žemėlapio kontūrą;
-:Įrašyti rezultatą į\n`artifacts/voronoi.svg`;
+:Įrašyti žemėlapį\nir punktų metaduomenis;
 
 |Autorius|
 :Peržiūrėti sugeneruotą rezultatą;

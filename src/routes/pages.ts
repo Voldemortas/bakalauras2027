@@ -37,9 +37,6 @@ const appRoutes: Routes = {
     params: getLandingParams,
     css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS],
   }),
-  '/example': renderReact('src/routes/example/Example.tsx', {
-    params: () => ({minutes: new Date().getMinutes()}),
-  }),
   '/map/list': {
     GET: renderReact('src/routes/map/MapList.tsx', {
       guard: isLoggedIn,

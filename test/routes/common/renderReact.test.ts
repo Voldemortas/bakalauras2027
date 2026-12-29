@@ -34,10 +34,10 @@ describe('renderReact', () => {
   })
 
   test('omits params script when options are not provided', async () => {
-    const handler = renderReact('src/routes/example/Example.tsx')
+    const handler = renderReact('src/routes/map/MapList.tsx')
     const text = await (await handler(new Request('http://localhost/'))).text()
     expect(text).not.toContain('globalThis.params =')
-    expect(text).toContain("import Page from '/client/example.js'")
+    expect(text).toContain("import Page from '/client/maplist.js'")
   })
 
   test('accepts custom jsPathname and guard', async () => {
@@ -73,7 +73,7 @@ describe('renderReact', () => {
   })
 
   test('resolves params callback per request', async () => {
-    const handler = renderReact('src/routes/example/Example.tsx', {
+    const handler = renderReact('src/routes/landing/Landing.tsx', {
       params: async (req) => ({header: req.headers.get('x-name') ?? 'none'}),
     })
     const res = await handler(

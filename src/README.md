@@ -142,7 +142,6 @@ perduodami per `globalThis.params` skriptą.
   Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data` (tos pačios matomumo
   taisyklės kaip `/map/:id/view`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo.
-- `routes/example/Example.tsx` - pavyzdinio puslapio (`/example`) komponentas.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.

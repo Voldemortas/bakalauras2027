@@ -74,14 +74,6 @@ test('GET / returns 200 with importmap and the inline client script', async () =
   expect(html).toContain('react-dom/client')
 })
 
-test('GET /example returns 200 with example params', async () => {
-  const res = await fetch(`${BASE}/example`)
-  expect(res.status).toBe(200)
-  const html = await res.text()
-  expect(html).toContain('globalThis.params = {"minutes":')
-  expect(html).toContain("import Page from '/client/example.js'")
-})
-
 test('GET /nope returns 404 with the NotFound page', async () => {
   const res = await fetch(`${BASE}/nope`)
   expect(res.status).toBe(404)
@@ -316,7 +308,6 @@ test('pages and error pages come with the layout', async () => {
 
 test('a trailing slash address is redirected with 301', async () => {
   for (const [from, to] of [
-    ['/example/', '/example'],
     ['/map/new/', '/map/new'],
     ['/map/list/', '/map/list'],
     ['/map/abc/edit/', '/map/abc/edit'],
