@@ -55,7 +55,10 @@ describe('Layout', () => {
       'Prisijungti'
     )
     expect(root.querySelector('form')).toBeNull()
-    expect(links(root)).toEqual([['Žemėlapiai', '/']])
+    expect(links(root)).toEqual([
+      ['Žemėlapiai', '/'],
+      ['Persidengimai', '/group'],
+    ])
   })
 
   test('lets editors sign out and open the map list', () => {
@@ -68,7 +71,10 @@ describe('Layout', () => {
     expect(form.getAttribute('method')).toBe('post')
     expect(form.textContent).toBe('Atsijungti')
     expect(root.querySelector('a[href="/login"]')).toBeNull()
-    expect(links(root)).toEqual([['Žemėlapiai', '/map/list']])
+    expect(links(root)).toEqual([
+      ['Žemėlapiai', '/map/list'],
+      ['Persidengimai', '/group'],
+    ])
   })
 
   test('links admins to the map bases too', () => {
@@ -78,19 +84,17 @@ describe('Layout', () => {
     )
     expect(links(root)).toEqual([
       ['Žemėlapiai', '/map/list'],
+      ['Persidengimai', '/group'],
       ['Pagrindai', '/base/list'],
     ])
-  })
-
-  test('shows overlaps as not yet available', () => {
-    const item = render(null).querySelector('[aria-disabled="true"]')!
-    expect(item.textContent).toBe('Persidengimai')
-    expect(item.getAttribute('href')).toBeNull()
   })
 
   test('marks the section of the current address', () => {
     for (const path of ['/', '/map/list', '/map/abc/edit']) {
       expect(current(render('admin', path))).toEqual(['Žemėlapiai'])
+    }
+    for (const path of ['/group', '/group/a,b/all/embedded.html']) {
+      expect(current(render('admin', path))).toEqual(['Persidengimai'])
     }
     expect(current(render('admin', '/base/new'))).toEqual(['Pagrindai'])
     expect(current(render('admin', '/login'))).toEqual([])

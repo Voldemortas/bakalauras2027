@@ -30,7 +30,11 @@ function navItems(role: Role | null, path: string) {
       href: role ? '/map/list' : '/',
       isCurrent: path === '/' || path.startsWith('/map/'),
     },
-    {label: 'Persidengimai'},
+    {
+      label: 'Persidengimai',
+      href: '/group',
+      isCurrent: path === '/group' || path.startsWith('/group/'),
+    },
     ...(role === 'admin'
       ? [
           {
@@ -58,26 +62,16 @@ export function Layout({
           Kalbinių žemėlapių sistema
         </a>
         <nav className="site-header__nav" aria-label="Pagrindinė navigacija">
-          {navItems(role, path).map(({label, href, isCurrent}) =>
-            href ? (
-              <a
-                className="site-header__link"
-                href={href}
-                aria-current={isCurrent ? 'page' : undefined}
-                key={label}
-              >
-                {label}
-              </a>
-            ) : (
-              <span
-                className="site-header__link site-header__link--disabled"
-                aria-disabled="true"
-                key={label}
-              >
-                {label}
-              </span>
-            )
-          )}
+          {navItems(role, path).map(({label, href, isCurrent}) => (
+            <a
+              className="site-header__link"
+              href={href}
+              aria-current={isCurrent ? 'page' : undefined}
+              key={label}
+            >
+              {label}
+            </a>
+          ))}
         </nav>
         <div className="site-header__account">
           <span className="site-header__role">

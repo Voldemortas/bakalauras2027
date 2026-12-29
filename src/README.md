@@ -34,7 +34,7 @@ perduodami per `globalThis.params` skriptą.
   - `clientBundle.ts` - `/client/:file` atsakymas, saugomas to puslapio `guard`.
   - `Layout.tsx` - visų puslapių apvalkalas: antraštė (pavadinimas, navigacija, naudotojo
     rolė, prisijungimas arba atsijungimas) ir poraštė (autorius ir puslapio kelias).
-    `withLayout` juo apgaubia kliento puslapius. „Persidengimai“ kol kas neaktyvūs,
+    `withLayout` juo apgaubia kliento puslapius. „Persidengimai“ veda į `/group`,
     o „Pagrindai“ rodomi tik `admin`.
   - `viewer.ts` - `getViewer`: užklausos naudotojo rolė apvalkalui. Ji perduodama per
     `globalThis.viewer`; 404 ir 500 puslapiai apvalkalą gauna atvaizduotą serveryje.
@@ -87,7 +87,7 @@ perduodami per `globalThis.params` skriptą.
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
-  `/map/:id/embedded` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
+  `/map/:id/embedded.html` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
   tik `/map/:id/view` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
   legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
   Dalijimuisi skirti adresai (nerasti ir neprisijungusiems nepaskelbti žemėlapiai – 404):
@@ -119,6 +119,9 @@ perduodami per `globalThis.params` skriptą.
   iš naujo įrašo legendos reikšmes ir jų regionus; autorius nesikeičia.
   `DELETE /map/:id` ištrina žemėlapį kartu su legendos reikšmėmis ir jų regionais. Ištrinti bet
   kurį žemėlapį gali tiek `admin`, tiek `editor`; sąraše `/map/list` ištrynimą reikia patvirtinti.
+  Abu žiūryklės variantus (`MapView.tsx` ir `group/GroupViewer.tsx`) sieja bendra būsena
+  (`useRegionViewer.ts`: SVG, mastelis, atrankos ir pasirinktas punktas) bei komponentai
+  `LegendFilter.tsx`, `SelectedPoint.tsx` ir `SvgStatus.tsx`.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
   `/base/list` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
@@ -158,6 +161,25 @@ perduodami per `globalThis.params` skriptą.
   Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data.json` (tos pačios matomumo
   taisyklės kaip `/map/:id/view`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo.
+- `routes/group/` - persidengimai: kelių to paties pagrindo žemėlapių duomenys viename
+  žemėlapyje, pasiekiami visiems. `/group` (`Groups.tsx`) – tas pats sąrašas ir filtrai kaip
+  pagrindiniame puslapyje (`landing/MapBrowser.tsx`), tik galima pasirinkti kelis
+  žemėlapius; pasirinkus pirmąjį, kitų pagrindų žemėlapiai paslepiami.
+  Kiekvienas skirtingas regiono reikšmių derinys (`groupCombos.ts`), imant po vieną
+  kiekvieno žemėlapio reikšmę, nudažomas atskira spalva (`comboColor.ts`), pradedant nuo
+  dažniausio; regionas, turintis kelias to paties žemėlapio reikšmes, dryžuojamas kelių
+  derinių spalvomis. Virš kortelės, kaip pagrindiniame puslapyje, rodoma antraštė:
+  žemėlapių kodai ir pavadinimai, sujungti `+` (įterpimui skirtame puslapyje jos nėra).
+  Žemėlapis, neturintis regione reikšmės, žymimas `∅`.
+  Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
+  turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id/view`), o spustelėjus regioną –
+  visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
+  netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
+  `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg` ir
+  `…/all/embedded.html`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
+  neprisijungusiems nepaskelbtas – 404. 404 grąžinama ir tada, kai žemėlapių daugiau nei 6
+  arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio. Netilpusi SVG
+  legendos dalis nukerpama.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.
