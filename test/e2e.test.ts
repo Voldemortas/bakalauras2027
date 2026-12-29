@@ -185,6 +185,27 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/base/list`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/baselist.js`)).status).toBe(404)
 
+  const adminPage = await fetch(`${BASE}/admin`, {headers: {cookie}})
+  expect(adminPage.status).toBe(200)
+  const adminScript = await fetch(`${BASE}/client/adminpanel.js`, {
+    headers: {cookie},
+  })
+  expect(adminScript.status).toBe(200)
+  expect((await fetch(`${BASE}/admin`)).status).toBe(404)
+  expect((await fetch(`${BASE}/client/adminpanel.js`)).status).toBe(404)
+
+  const newUser = await fetch(`${BASE}/admin/users`, {
+    method: 'POST',
+    headers: {cookie},
+    body: JSON.stringify({username: 'Žygimantas'}),
+  })
+  expect(newUser.status).toBe(201)
+  const removedUser = await fetch(
+    `${BASE}/admin/users/${encodeURIComponent('Žygimantas')}`,
+    {method: 'DELETE', headers: {cookie}}
+  )
+  expect(removedUser.status).toBe(204)
+
   const mapList = await fetch(`${BASE}/map/list`, {headers: {cookie}})
   expect(mapList.status).toBe(200)
   const listCss = await fetch(`${BASE}/common/list.css`, {headers: {cookie}})

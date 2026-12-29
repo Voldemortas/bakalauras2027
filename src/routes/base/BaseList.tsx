@@ -15,7 +15,7 @@ export default function BaseList({bases}: {bases: BaseListItem[]}) {
       path="/base"
       newLabel="Naujas pagrindas"
       emptyText="Pagrindų dar nėra."
-      headings={['Regionų', 'Naudotojų žemėlapių', 'Paskelbtas']}
+      headings={['Regionų', 'Vartotojų žemėlapių', 'Paskelbtas']}
       rows={listed.map((base) => ({
         id: base.id,
         name: base.name,

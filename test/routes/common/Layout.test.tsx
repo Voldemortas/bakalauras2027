@@ -85,12 +85,13 @@ describe('Layout', () => {
       ['Žemėlapiai', '/map/list'],
       ['Persidengimai', '/group'],
       ['Pagrindai', '/base/list'],
+      ['Administravimas', '/admin'],
     ])
   })
 
   test.each([
-    ['admin', 'Administratorius – naudotojo nustatymai'],
-    ['editor', 'Redaktorius – naudotojo nustatymai'],
+    ['admin', 'Administratorius – vartotojo nustatymai'],
+    ['editor', 'Redaktorius – vartotojo nustatymai'],
   ] as const)('shows the %s that the badge leads to settings', (role, name) => {
     const badge = render(role).querySelector('a.site-header__role')!
     expect(badge.getAttribute('aria-label')).toBe(name)
@@ -119,6 +120,7 @@ describe('Layout', () => {
       expect(current(render('admin', path))).toEqual(['Persidengimai'])
     }
     expect(current(render('admin', '/base/new'))).toEqual(['Pagrindai'])
+    expect(current(render('admin', '/admin'))).toEqual(['Administravimas'])
     expect(current(render('admin', '/login'))).toEqual([])
   })
 })

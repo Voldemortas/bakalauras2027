@@ -254,7 +254,7 @@ export function BaseFormProvider({
 
   const save = async () => {
     if (record?.userMapCount && hasPointChanges) {
-      const question = `Pakeisti kalibravimo taškai, o šį pagrindą naudojančių naudotojų žemėlapių yra: ${record.userMapCount}. Ar tikrai išsaugoti?`
+      const question = `Pakeisti kalibravimo taškai, o šį pagrindą naudojančių vartotojų žemėlapių yra: ${record.userMapCount}. Ar tikrai išsaugoti?`
       if (!window.confirm(question)) return
     }
     setSaved(false)

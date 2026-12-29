@@ -178,7 +178,7 @@ export default function UserPanel({username, disclosedInfo}: UserRecord) {
   return (
     <main className="user-panel">
       <h1 className="heading">
-        Naudotojas <span className="user-panel__username">{username}</span>
+        Vartotojas <span className="user-panel__username">{username}</span>
       </h1>
       <InfoForm disclosedInfo={disclosedInfo} />
       <PasswordForm username={username} />

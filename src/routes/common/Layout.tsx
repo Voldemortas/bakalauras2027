@@ -37,6 +37,11 @@ function navItems(role: Role | null, path: string) {
             href: '/base/list',
             isCurrent: path.startsWith('/base/'),
           },
+          {
+            label: 'Administravimas',
+            href: '/admin',
+            isCurrent: path === '/admin',
+          },
         ]
       : []),
   ]
@@ -74,8 +79,8 @@ export function Layout({
               <a
                 className="site-header__role"
                 href="/user"
-                title="Naudotojo nustatymai"
-                aria-label={`${ROLE_NAMES[role]} – naudotojo nustatymai`}
+                title="Vartotojo nustatymai"
+                aria-label={`${ROLE_NAMES[role]} – vartotojo nustatymai`}
                 aria-current={path === '/user' ? 'page' : undefined}
               >
                 {ROLE_NAMES[role]}

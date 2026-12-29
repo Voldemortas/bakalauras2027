@@ -4,7 +4,7 @@ skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam shadowing false
 
-title Naudotojų atvejų diagrama - Kalbinių žemėlapių sistema
+title Panaudos atvejų diagrama - Kalbinių žemėlapių sistema
 
 actor "Lankytojas" as L
 actor "Redaktorius" as R

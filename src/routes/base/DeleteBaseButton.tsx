@@ -16,7 +16,7 @@ export function DeleteBaseButton({
   return (
     <DeleteButton
       url={`/base/${id}`}
-      question={`Ištrinti pagrindą „${name}“? Kartu bus ištrinta naudotojų žemėlapių: ${userMapCount}.`}
+      question={`Ištrinti pagrindą „${name}“? Kartu bus ištrinta vartotojų žemėlapių: ${userMapCount}.`}
       onDeleted={onDeleted}
     />
   )

@@ -13,6 +13,7 @@ export function clearSessionCookie(): string {
 export type Role = 'admin' | 'editor'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const SEEN_PRECISION_MS = 60 * 1000
 
 function hashToken(token: string): string {
   return new Bun.CryptoHasher('sha256').update(token).digest('hex')
@@ -58,11 +59,35 @@ export function createSession(username: string): string {
 export function validateSession(
   token: string
 ): {username: string; role: Role} | null {
-  return getDatabase()
-    .query<{username: string; role: Role}, [string, number]>(
-      'SELECT username, role FROM sessions JOIN users USING (username) WHERE token_hash = ? AND expires_at > ?'
+  const db = getDatabase()
+  const tokenHash = hashToken(token)
+  const now = Date.now()
+  const found = db
+    .query<{username: string; role: Role; expiresAt: number}, [string, number]>(
+      'SELECT username, role, expires_at AS expiresAt FROM sessions JOIN users USING (username) WHERE token_hash = ? AND expires_at > ?'
     )
-    .get(hashToken(token), Date.now())
+    .get(tokenHash, now)
+  if (!found) return null
+
+  const {expiresAt, ...session} = found
+  if (expiresAt <= now + WEEK_MS - SEEN_PRECISION_MS) {
+    db.query('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').run(
+      now + WEEK_MS,
+      tokenHash
+    )
+  }
+  return session
+}
+
+export function lastActivity(): Map<string, number> {
+  const rows = getDatabase()
+    .query<{username: string; expiresAt: number}, []>(
+      'SELECT username, max(expires_at) AS expiresAt FROM sessions GROUP BY username'
+    )
+    .all()
+  return new Map(
+    rows.map(({username, expiresAt}) => [username, expiresAt - WEEK_MS])
+  )
 }
 
 export function removeSession(token: string): void {

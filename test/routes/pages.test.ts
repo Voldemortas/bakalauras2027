@@ -34,7 +34,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(18)
+    expect(pageEntries).toHaveLength(19)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {

@@ -1,0 +1,33 @@
+.admin-panel__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  padding: var(--gutter-lg);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.admin-panel__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter-sm);
+}
+
+.admin-panel__input {
+  max-width: 320px;
+}
+
+.admin-panel__success {
+  margin: 0;
+  color: var(--primary);
+}
+
+.admin-panel__credential {
+  padding: 2px 6px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  user-select: all;
+}
