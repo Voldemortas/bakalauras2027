@@ -71,6 +71,12 @@ export function removeSession(token: string): void {
     .run(hashToken(token))
 }
 
+export function removeOtherSessions(username: string, token: string): void {
+  getDatabase()
+    .query('DELETE FROM sessions WHERE username = ? AND token_hash <> ?')
+    .run(username, hashToken(token))
+}
+
 export function extendSession(token: string): boolean {
   removeExpiredSessions()
   const {changes} = getDatabase()

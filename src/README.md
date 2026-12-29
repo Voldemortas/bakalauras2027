@@ -52,6 +52,11 @@ perduodami per `globalThis.params` skriptą.
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
+- `routes/user/` - naudotojo skydelis `/user` (prisijungusiems `admin` ir `editor`, kitiems
+  404), atveriamas paspaudus antraštės rolės ženklelį. Jame keičiama vieša informacija
+  (`disclosed_info`, rodoma kaip žemėlapių autorius; tuščia – pašalinama) ir slaptažodis
+  (`PUT /user/info`, `PUT /user/password`). Slaptažodžiui pakeisti reikia dabartinio, naujas
+  turi būti bent 8 simbolių; pakeitus nutraukiamos visos kitos to naudotojo sesijos.
 - `routes/map/` - naudotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
   `editor`, kitiems 404).
   `/map/:id/view` - naujas žemėlapio vaizdas (`MapView.tsx`, `mapViewer.css`), veikiantis

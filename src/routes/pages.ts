@@ -35,6 +35,9 @@ import {
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
 import {handleMapPut} from 'src/routes/map/updateMap.ts'
+import {getUserParams} from 'src/routes/user/getUserParams.ts'
+import {handleInfoPut} from 'src/routes/user/updateInfo.ts'
+import {handlePasswordPut} from 'src/routes/user/updatePassword.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
@@ -175,6 +178,19 @@ const appRoutes: Routes = {
     }),
     PUT: handleBasePut,
     DELETE: handleBaseDelete,
+  },
+  '/user': {
+    GET: renderReact('src/routes/user/UserPanel.tsx', {
+      guard: isLoggedIn,
+      params: getUserParams,
+      css: ['src/routes/user/user.css'],
+    }),
+  },
+  '/user/info': {
+    PUT: handleInfoPut,
+  },
+  '/user/password': {
+    PUT: handlePasswordPut,
   },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {

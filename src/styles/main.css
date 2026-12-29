@@ -192,6 +192,16 @@ a.site-header__link:not([aria-current]):hover {
   font-weight: var(--font-weight-semibold);
 }
 
+a.site-header__role:hover {
+  background: var(--surface-container-high);
+  text-decoration: none;
+}
+
+.site-header__role[aria-current='page'] {
+  background: var(--surface-variant);
+  color: var(--primary);
+}
+
 .site-header__role::before {
   content: '';
   width: 8px;
