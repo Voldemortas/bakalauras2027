@@ -33,7 +33,14 @@ async function loadBaseSvg(url: string) {
 
 type MapSvgProps = Pick<
   ComponentProps<typeof MapCanvas>,
-  'svgUrl' | 'transform' | 'painted' | 'title' | 'legends' | 'legendArea'
+  | 'svgUrl'
+  | 'transform'
+  | 'painted'
+  | 'title'
+  | 'legends'
+  | 'legendKeys'
+  | 'legendArea'
+  | 'selectedRegion'
 > & {regions: MapBase['regions']}
 
 export async function mapSvgResponse({regions, ...props}: MapSvgProps) {

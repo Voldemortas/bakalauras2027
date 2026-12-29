@@ -4,24 +4,31 @@ import type {MapBase, MapRecord} from 'src/routes/map/mapDraft.ts'
 import {getSessionFromRequest} from 'src/routes/login/auth.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {combosOf, MAX_GROUP_MAPS, type Combo} from './groupCombos.ts'
+import {MAX_SCORE, regionScores} from './regionScores.ts'
 
 export type GroupMap = Pick<MapRecord['map'], 'name' | 'mapCode' | 'source'> & {
   id: string
   legends: Omit<MapRecord['map']['legends'][number], 'color'>[]
 }
 
-export type GroupRecord = {
+export type Group = {
   base: Pick<MapBase, 'id' | 'name' | 'svgUrl' | 'regions' | 'legendArea'>
   maps: GroupMap[]
-  combos: Combo[]
 }
 
-export function getGroupParams(req: Request): GroupRecord | null {
-  const {maps: list} = (req as BunRequest).params
-  const isSignedIn = getSessionFromRequest(req) !== null
-  const ids = [...new Set(list!.split(','))]
-  if (ids.length > MAX_GROUP_MAPS) return null
+export type GroupRecord = Group & {combos: Combo[]}
 
+export type RegionRecord = Group & {
+  region: string
+  scores: Record<string, number>
+}
+
+const idsOf = (req: Request) => [
+  ...new Set((req as BunRequest).params.maps!.split(',')),
+]
+
+function selectGroup(req: Request, ids: string[]): Group | null {
+  const isSignedIn = getSessionFromRequest(req) !== null
   const records = ids.map(selectMap)
   const found = records.filter(
     (record) =>
@@ -43,11 +50,43 @@ export function getGroupParams(req: Request): GroupRecord | null {
   }) as GroupMap[]
   const {id, name, svgUrl, regions, legendArea} = records[0]!.base
 
-  const combos = combosOf(maps)
+  return {base: {id, name, svgUrl, regions, legendArea}, maps}
+}
 
-  return combos && {base: {id, name, svgUrl, regions, legendArea}, maps, combos}
+export function getGroupParams(req: Request): GroupRecord | null {
+  const ids = idsOf(req)
+  if (ids.length > MAX_GROUP_MAPS) return null
+
+  const group = selectGroup(req, ids)
+  const combos = group && combosOf(group.maps)
+
+  return combos && {...group, combos}
+}
+
+export function getRegionsParams(req: Request): Group | null {
+  return selectGroup(req, idsOf(req))
+}
+
+export function getRegionParams(req: Request): RegionRecord | null {
+  const {region} = (req as BunRequest).params
+  const group = getRegionsParams(req)
+  const ids = group?.base.regions.map(({id}) => id)
+  if (!ids?.includes(region!)) return null
+
+  const scores = regionScores(group!.maps, ids, region!)
+  if (scores[region!]! > MAX_SCORE) return null
+
+  return {...group!, region: region!, scores}
 }
 
 export function handleGroupData(req: BunRequest): Response {
   return publicJson(req, getGroupParams(req))
+}
+
+export function handleRegionsData(req: BunRequest): Response {
+  return publicJson(req, getRegionsParams(req))
+}
+
+export function handleRegionData(req: BunRequest): Response {
+  return publicJson(req, getRegionParams(req))
 }

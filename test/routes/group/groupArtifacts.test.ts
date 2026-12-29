@@ -1,6 +1,10 @@
 import {afterEach, beforeEach, expect, mock, spyOn, test} from 'bun:test'
 import {comboColor} from 'src/routes/group/comboColor.ts'
-import {handleGroupSvg} from 'src/routes/group/groupArtifacts.tsx'
+import getCividisValue from 'src/routes/group/cividis.ts'
+import {
+  handleGroupSvg,
+  handleRegionSvg,
+} from 'src/routes/group/groupArtifacts.tsx'
 import {createMap} from 'src/routes/map/createMap.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
@@ -55,4 +59,32 @@ test('serves the generated svg of a group, colored by combos', async () => {
 
 test('is not found for an unknown group', async () => {
   expect((await handleGroupSvg(request('nope'))).status).toBe(404)
+})
+
+test('serves the svg of a region, colored by similarity', async () => {
+  const id = createMap(
+    {
+      ...map,
+      legends: [{label: 'Vienas', color: '#000000', regions: ['reg00001']}],
+    },
+    'editor'
+  )
+  const regionSvg = (region: string) =>
+    handleRegionSvg({
+      ...request(id),
+      params: {maps: id, region},
+    } as unknown as BunRequest)
+
+  const svg = await (await regionSvg('reg00001')).text()
+
+  expect(svg).toContain(`fill="${getCividisValue(1)!}"`)
+  expect(svg).toContain(`fill="${getCividisValue(0)!}"`)
+  expect(svg).toContain('1 / 1')
+  expect(svg).toContain('Panašumas su:')
+  expect(svg.match(/class="map-canvas__outline"/g)).toHaveLength(1)
+  expect(svg).toMatch(
+    /<path class="map-canvas__outline" d="M0 0h10v10z"[^>]*stroke="#191c19"/
+  )
+  expect(() => Bun.XML.parse(svg)).not.toThrow()
+  expect((await regionSvg('nope')).status).toBe(404)
 })

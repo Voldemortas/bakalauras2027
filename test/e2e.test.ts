@@ -290,6 +290,26 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   )
   expect((await fetch(`${BASE}/client/groupembedded.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/group/nope/all/embedded.html`)).status).toBe(404)
+  const similarity = await fetch(`${BASE}/group/${mapId}/data.json`)
+  const {base} = (await similarity.json()) as {
+    base: {regions: {id: string}[]}
+  }
+  const region = `${BASE}/group/${mapId}/${base.regions[0]!.id}`
+  expect(await (await fetch(`${region}/data.json`)).json()).toHaveProperty(
+    'scores'
+  )
+  const regionSvg = await fetch(`${region}/generated.svg`)
+  expect(regionSvg.headers.get('Content-Type')).toBe(
+    'image/svg+xml; charset=utf-8'
+  )
+  const regionEmbedded = await fetch(`${region}/embedded.html`)
+  expect(await regionEmbedded.text()).toContain(
+    "import Page from '/client/regionembedded.js'"
+  )
+  expect((await fetch(`${BASE}/client/regionembedded.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/group/${mapId}/nope/data.json`)).status).toBe(
+    404
+  )
   const home = await fetch(`${BASE}/`)
   expect(await home.text()).toContain(mapId)
   expect((await fetch(`${BASE}/landing/landing.css`)).status).toBe(200)
