@@ -11,9 +11,15 @@ import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
 import {
   getGroupParams,
+  getRegionParams,
   handleGroupData,
+  handleRegionData,
+  handleRegionsData,
 } from 'src/routes/group/getGroupParams.ts'
-import {handleGroupSvg} from 'src/routes/group/groupArtifacts.tsx'
+import {
+  handleGroupSvg,
+  handleRegionSvg,
+} from 'src/routes/group/groupArtifacts.tsx'
 import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
@@ -59,6 +65,22 @@ const appRoutes: Routes = {
   '/group/:maps/all/embedded.html': {
     GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
       params: getGroupParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+      isBare: true,
+    }),
+  },
+  '/group/:maps/data.json': {
+    GET: handleRegionsData,
+  },
+  '/group/:maps/:region/data.json': {
+    GET: handleRegionData,
+  },
+  '/group/:maps/:region/generated.svg': {
+    GET: handleRegionSvg,
+  },
+  '/group/:maps/:region/embedded.html': {
+    GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
+      params: getRegionParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
       isBare: true,
     }),
