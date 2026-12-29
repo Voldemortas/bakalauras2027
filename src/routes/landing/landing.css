@@ -87,7 +87,8 @@
 }
 
 .map-browser__card:hover,
-.map-browser__card[aria-current='true'] {
+.map-browser__card[aria-current='true'],
+.map-browser__card[aria-pressed='true'] {
   border-color: var(--primary);
 }
 
@@ -113,7 +114,8 @@
   color: var(--outline-variant);
 }
 
-.map-browser__card[aria-current='true'] .map-browser__code {
+.map-browser__card[aria-current='true'] .map-browser__code,
+.map-browser__card[aria-pressed='true'] .map-browser__code {
   color: var(--primary);
 }
 

@@ -1,15 +1,15 @@
 import {useMemo, useRef, useState} from 'react'
-import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
-import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
-import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {MapViewRecord} from './getMapViewParams.ts'
+import {LegendFilter} from './LegendFilter.tsx'
 import {MapCanvas} from './MapCanvas.tsx'
-import {mapOutlines} from './mapOutlines.ts'
 import {MapSources} from './MapSources.tsx'
 import {renderMarkup} from './markup.tsx'
 import {paintedRegions} from './paintedRegions.ts'
+import {SelectedPoint} from './SelectedPoint.tsx'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
+import {SvgStatus} from './SvgStatus.tsx'
+import {useRegionViewer} from './useRegionViewer.ts'
 
 const PHOTO_LABEL = 'Originali žemėlapio nuotrauka'
 
@@ -33,35 +33,26 @@ export function MapViewer({
   base,
   isEmbedded,
 }: MapViewRecord & {isEmbedded?: boolean}) {
-  const loaded = useLoadSvg(base.svgUrl)
-  const {viewportRef, ...zoomControls} = useZoom()
-  const {zoom} = zoomControls
   const [shown, setShown] = useState<Layer[]>(['generated'])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
-  const svg = loaded?.svg
-  const viewBox = svg?.viewBox
-  const outlines = useMemo(
-    () => (svg ? mapOutlines(svg, base.regions) : []),
-    [svg, base.regions]
-  )
   const painted = useMemo(() => paintedRegions(map.legends), [map.legends])
-
-  const [filters, setFilters] = useState<string[]>([])
   const hasAll = (regionId: string, values: string[]) =>
     values.every((value) => painted[regionId]?.includes(value))
-  const shownOutlines = outlines.filter(({id}) => hasAll(id, filters))
+  const {
+    isLoaded,
+    viewBox,
+    viewportRef,
+    zoomControls,
+    style,
+    filters,
+    toggleFilter,
+    outlines,
+    selected,
+    toggleSelected,
+    deselect,
+  } = useRegionViewer({base, matches: hasAll})
   const countRegions = (values: string[]) =>
     base.regions.filter(({id}) => hasAll(id, values)).length
-  const toggleFilter = (value: string) => {
-    const next = filters.includes(value)
-      ? filters.filter((other) => other !== value)
-      : [...filters, value]
-    setFilters(next)
-    if (selectedId && !hasAll(selectedId, next)) setSelectedId(null)
-  }
-
-  const selected = base.regions.find(({id}) => id === selectedId)
   const selectedValues = map.legends.filter(({regions}) =>
     regions.includes(selected?.id ?? '')
   )
@@ -74,11 +65,8 @@ export function MapViewer({
         : current
     })
 
-  const toggleSelected = (regionId: string) =>
-    setSelectedId((current) => (current === regionId ? null : regionId))
-
   const canvas = () => {
-    if (!loaded) return <p className="map-viewer__status">Įkeliama…</p>
+    if (!isLoaded) return <SvgStatus isLoaded={false} />
     const isPhotoOnly = !shown.includes('generated')
     if (!viewBox) {
       if (isPhotoOnly) {
@@ -87,15 +75,11 @@ export function MapViewer({
             className="map-viewer__photo"
             src={map.photoUrl}
             alt={PHOTO_LABEL}
-            style={zoomedSize(zoom)}
+            style={style}
           />
         )
       }
-      return (
-        <p className="error-message" role="alert">
-          Nepavyko įkelti SVG.
-        </p>
-      )
+      return <SvgStatus isLoaded />
     }
     if (isPhotoOnly) {
       return (
@@ -106,7 +90,7 @@ export function MapViewer({
           viewBox={viewBoxAttribute(viewBox)}
           width={viewBox.width}
           height={viewBox.height}
-          style={zoomedSize(zoom)}
+          style={style}
         >
           <Photo url={map.photoUrl} viewBox={viewBox} opacity={1} />
         </svg>
@@ -119,7 +103,7 @@ export function MapViewer({
         photoUrl={shown.includes('photo') ? map.photoUrl : ''}
         viewBox={viewBox}
         transform={map.transform}
-        outlines={shownOutlines}
+        outlines={outlines}
         painted={painted}
         title={map.name}
         legends={map.legends}
@@ -127,7 +111,7 @@ export function MapViewer({
         isLegendHidden
         selectedRegion={selected?.id}
         onRegionClick={toggleSelected}
-        style={zoomedSize(zoom)}
+        style={style}
       />
     )
   }
@@ -188,74 +172,39 @@ export function MapViewer({
                 const count = countRegions([...filters, legend.id])
                 return (
                   <li key={legend.id}>
-                    <button
-                      className="map-viewer__legend map-viewer__filter"
-                      type="button"
-                      aria-pressed={isPicked}
+                    <LegendFilter
+                      color={legend.color}
+                      label={legend.label}
+                      count={count}
+                      isPicked={isPicked}
                       disabled={!isPicked && !count}
                       onClick={() => toggleFilter(legend.id)}
-                    >
-                      <span
-                        className="map-viewer__swatch"
-                        style={{background: legend.color}}
-                      />
-                      <span className="map-viewer__legend-label">
-                        {renderMarkup(legend.label)}
-                      </span>
-                      <span
-                        className="map-viewer__count"
-                        title="Punktų skaičius"
-                      >
-                        {count}
-                      </span>
-                    </button>
+                    />
                   </li>
                 )
               })}
             </ul>
           </section>
-          <section className="map-viewer__panel map-viewer__point">
-            <div className="map-viewer__point-header">
-              <h2 className="map-viewer__caption">Pasirinktas punktas</h2>
-              {selected ? (
-                <span className="map-viewer__point-code">{selected.code}</span>
-              ) : null}
-            </div>
-            {selected ? (
-              <>
-                <p className="subheading map-viewer__point-name">
-                  {selected.name}
-                </p>
-                <p className="map-viewer__values-title">Reikšmės:</p>
-                <ul className="map-viewer__list">
-                  {selectedValues.length ? (
-                    selectedValues.map((value) => (
-                      <li className="map-viewer__legend" key={value.id}>
-                        <span
-                          className="map-viewer__swatch"
-                          style={{background: value.color}}
-                        />
-                        <span className="map-viewer__value">
-                          {renderMarkup(value.label)}
-                        </span>
-                      </li>
-                    ))
-                  ) : (
-                    <li className="map-viewer__value">—</li>
-                  )}
-                </ul>
-                <button
-                  className="button map-viewer__deselect"
-                  type="button"
-                  onClick={() => setSelectedId(null)}
-                >
-                  Atžymėti
-                </button>
-              </>
-            ) : (
-              <p className="map-viewer__hint">Spustelk punktą žemėlapyje.</p>
-            )}
-          </section>
+          <SelectedPoint region={selected} onDeselect={deselect}>
+            <p className="map-viewer__values-title">Reikšmės:</p>
+            <ul className="map-viewer__list">
+              {selectedValues.length ? (
+                selectedValues.map((value) => (
+                  <li className="map-viewer__legend" key={value.id}>
+                    <span
+                      className="map-viewer__swatch"
+                      style={{background: value.color}}
+                    />
+                    <span className="map-viewer__value">
+                      {renderMarkup(value.label)}
+                    </span>
+                  </li>
+                ))
+              ) : (
+                <li className="map-viewer__value">—</li>
+              )}
+            </ul>
+          </SelectedPoint>
         </aside>
       </div>
       {isEmbedded ? null : <MapSources source={map.source} />}

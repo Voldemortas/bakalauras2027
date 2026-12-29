@@ -266,14 +266,30 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   )
   expect((await fetch(`${BASE}/map/nope/generated.svg`)).status).toBe(404)
   expect((await fetch(`${BASE}/map/nope/data.json`)).status).toBe(404)
-  const embedded = await fetch(`${BASE}/map/${mapId}/embedded`)
+  const embedded = await fetch(`${BASE}/map/${mapId}/embedded.html`)
   expect(embedded.status).toBe(200)
   expect(await embedded.text()).toContain(
     "import Page from '/client/mapembedded.js'"
   )
   const embeddedScript = await fetch(`${BASE}/client/mapembedded.js`)
   expect(await embeddedScript.text()).not.toContain('site-header')
-  expect((await fetch(`${BASE}/map/nope/embedded`)).status).toBe(404)
+  expect((await fetch(`${BASE}/map/nope/embedded.html`)).status).toBe(404)
+  const group = `${BASE}/group/${mapId}/all`
+  expect((await fetch(`${BASE}/group`)).status).toBe(200)
+  expect((await fetch(`${BASE}/client/groups.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/group/group.css`)).status).toBe(200)
+  const groupData = await fetch(`${group}/data.json`)
+  expect(await groupData.json()).toHaveProperty('combos')
+  const groupSvg = await fetch(`${group}/generated.svg`)
+  expect(groupSvg.headers.get('Content-Type')).toBe(
+    'image/svg+xml; charset=utf-8'
+  )
+  const groupEmbedded = await fetch(`${group}/embedded.html`)
+  expect(await groupEmbedded.text()).toContain(
+    "import Page from '/client/groupembedded.js'"
+  )
+  expect((await fetch(`${BASE}/client/groupembedded.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/group/nope/all/embedded.html`)).status).toBe(404)
   const home = await fetch(`${BASE}/`)
   expect(await home.text()).toContain(mapId)
   expect((await fetch(`${BASE}/landing/landing.css`)).status).toBe(200)

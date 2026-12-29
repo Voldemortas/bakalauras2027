@@ -171,10 +171,6 @@ a.site-header__link:not([aria-current]):hover {
   color: var(--primary);
 }
 
-.site-header__link--disabled {
-  cursor: default;
-}
-
 .site-header__account {
   display: flex;
   align-items: center;
