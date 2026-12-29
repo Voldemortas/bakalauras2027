@@ -4,6 +4,7 @@ export type ListRow = {
   id: string
   name: string
   values: ReactNode[]
+  copyHref?: string
   deleteButton: ReactNode
 }
 
@@ -45,7 +46,7 @@ export function ListPage({
               </tr>
             </thead>
             <tbody>
-              {rows.map(({id, name, values, deleteButton}) => (
+              {rows.map(({id, name, values, copyHref, deleteButton}) => (
                 <tr key={id}>
                   <th className="list__name" scope="row">
                     {name}
@@ -63,6 +64,11 @@ export function ListPage({
                       <a className="button" href={`${path}/${id}/edit`}>
                         Redaguoti
                       </a>
+                      {copyHref ? (
+                        <a className="button" href={copyHref}>
+                          Kopijuoti
+                        </a>
+                      ) : null}
                       {deleteButton}
                     </div>
                   </td>

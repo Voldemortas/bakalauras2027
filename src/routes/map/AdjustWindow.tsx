@@ -29,9 +29,10 @@ export function AdjustWindow() {
     selectBase,
     resetAlignment,
     isEditing,
+    hasSavedAlignment,
   } = useMapDraft()
   const [activeIndex, setActiveIndex] = useState<number | null>(
-    isEditing ? null : 0
+    hasSavedAlignment ? null : 0
   )
   const {viewportRef, ...zoomControls} = useZoom()
   const {zoom} = zoomControls

@@ -243,6 +243,13 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(editScript.status).toBe(200)
   expect((await fetch(`${BASE}/map/${mapId}/edit`)).status).toBe(404)
+  const copyUrl = `${BASE}/map/${mapId}/copy`
+  const copy = await fetch(copyUrl, {headers: {cookie}})
+  expect(copy.status).toBe(200)
+  expect(await copy.text()).toContain('"copy":{')
+  expect((await fetch(copyUrl)).status).toBe(404)
+  const missing = await fetch(`${BASE}/map/nope/copy`, {headers: {cookie}})
+  expect(missing.status).toBe(404)
   const updated = await fetch(`${BASE}/map/${mapId}`, {
     method: 'PUT',
     headers: {cookie},

@@ -57,6 +57,8 @@ type MapDraftContextValue = {
   payload: MapPayload
   save: () => Promise<void>
   isEditing: boolean
+  hasSavedAlignment: boolean
+  isCopyBaseMissing: boolean
   savedName: string
   isSaved: boolean
   isSaving: boolean
@@ -117,13 +119,25 @@ function emptyDraft(): MapDraft {
   }
 }
 
-function savedDraft({map}: MapRecord): MapDraft {
+function savedDraft(map: MapRecord['map']): MapDraft {
   return {
     ...map,
     currentWindow: 'adjust',
     legendArea: map.legendArea ?? [],
     legends: map.legends.map(({id, label, color}) => ({id, label, color})),
     painted: paintedRegions(map.legends),
+  }
+}
+
+function copiedDraft(map: MapRecord['map'], bases: MapBase[]): MapDraft {
+  const draft = savedDraft(map)
+  if (bases.some(({id}) => id === map.baseId)) return draft
+  return {
+    ...draft,
+    baseId: '',
+    alignmentPoints: [],
+    transform: DEFAULT_TRANSFORM,
+    painted: {},
   }
 }
 
@@ -171,17 +185,20 @@ export function useMapDraft() {
 export function MapDraftProvider({
   bases,
   record,
+  copy,
   tagHints = [],
   children,
 }: {
   bases: MapBase[]
   tagHints?: string[]
   record?: MapRecord
+  copy?: MapRecord['map']
   children: ReactNode
 }) {
-  const [initialDraft] = useState(() =>
-    record ? savedDraft(record) : emptyDraft()
-  )
+  const [initialDraft] = useState(() => {
+    if (record) return savedDraft(record.map)
+    return copy ? copiedDraft(copy, bases) : emptyDraft()
+  })
   const [draft, setDraft] = useState(initialDraft)
   const [baseline, setBaseline] = useState(initialDraft)
   const [isSaved, setSaved] = useState(false)
@@ -222,10 +239,13 @@ export function MapDraftProvider({
     })
   }
 
+  const hasSavedAlignment = record !== undefined || copy !== undefined
+
   const resetAlignment = () => {
-    const {alignmentPoints, transform} = record
-      ? baseline
-      : {alignmentPoints: alignmentOf(base), transform: DEFAULT_TRANSFORM}
+    const {alignmentPoints, transform} =
+      hasSavedAlignment && draft.baseId === baseline.baseId
+        ? baseline
+        : {alignmentPoints: alignmentOf(base), transform: DEFAULT_TRANSFORM}
     update({alignmentPoints, transform})
   }
 
@@ -301,6 +321,8 @@ export function MapDraftProvider({
         payload,
         save,
         isEditing: record !== undefined,
+        hasSavedAlignment,
+        isCopyBaseMissing: copy !== undefined && !initialDraft.baseId,
         savedName: baseline.name,
         isSaved,
         isSaving,

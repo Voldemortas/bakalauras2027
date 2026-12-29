@@ -144,6 +144,7 @@ describe('MapPreview', () => {
     await render()
 
     expect(link('Redaguoti')).toBeUndefined()
+    expect(link('Kopijuoti')).toBeUndefined()
     expect(link('Grįžti į sąrašą')).toBeUndefined()
     expect(button('Ištrinti')).toBeUndefined()
     expect(container.textContent).not.toContain('Paskelbtas')
@@ -153,6 +154,7 @@ describe('MapPreview', () => {
     await render({canEdit: true})
 
     expect(link('Redaguoti')).toBe('/map/map00001/edit')
+    expect(link('Kopijuoti')).toBe('/map/map00001/copy')
     expect(link('Grįžti į sąrašą')).toBe('/map/list')
     expect(button('Ištrinti')).toBeDefined()
     expect(text('.map-view__value')).toEqual([

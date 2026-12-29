@@ -25,6 +25,7 @@ export default function MapList({maps}: {maps: MapListItem[]}) {
           new Date(map.editedAt).toLocaleDateString('lt-LT'),
           map.isPublished ? 'Taip' : 'Ne',
         ],
+        copyHref: `/map/${map.id}/copy`,
         deleteButton: (
           <DeleteButton
             url={`/map/${map.id}`}

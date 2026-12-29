@@ -1,6 +1,9 @@
 import {afterEach, beforeEach, expect, test} from 'bun:test'
 import {createMap} from 'src/routes/map/createMap.ts'
-import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
+import {
+  getMapCopyParams,
+  getMapNewParams,
+} from 'src/routes/map/getMapNewParams.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {map} from './map.ts'
 import {POINTS, seedBase} from './seedBase.ts'
@@ -14,6 +17,9 @@ beforeEach(async () => {
 afterEach(async () => {
   await database.cleanup()
 })
+
+const copyParams = (id: string) =>
+  getMapCopyParams({params: {id}} as unknown as Request)
 
 test('lists no bases when there are none', () => {
   expect(getMapNewParams()).toEqual({bases: [], tagHints: []})
@@ -63,4 +69,25 @@ test('lists published bases by name with points and regions', () => {
     },
     expect.objectContaining({id: 'base0002', regions: []}),
   ])
+})
+
+test('gives the values of the map being copied with the new map params', () => {
+  seedBase(database.db)
+  const source = {...map, mapCode: 'K-1', source: 'Atlasas', tags: ['b', 'a']}
+  const id = createMap(source, 'editor')
+
+  expect(copyParams(id)).toEqual({
+    ...getMapNewParams(),
+    copy: {
+      ...source,
+      legends: source.legends.map((legend) => ({
+        ...legend,
+        id: expect.any(String),
+      })),
+    },
+  })
+})
+
+test('is null when the map to copy does not exist', () => {
+  expect(copyParams('nope')).toBeNull()
 })
