@@ -196,7 +196,10 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/map/list`)).status).toBe(404)
   expect((await fetch(`${BASE}/client/maplist.js`)).status).toBe(404)
 
-  const body = JSON.stringify(draft)
+  const svgUrl = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>'
+  )}`
+  const body = JSON.stringify({...draft, svgUrl})
   const anonymous = await fetch(`${BASE}/base/new`, {method: 'POST', body})
   expect(anonymous.status).toBe(404)
   const saved = await fetch(`${BASE}/base/new`, {
@@ -253,9 +256,24 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     "import Page from '/client/mappreview.js'"
   )
   expect((await fetch(`${BASE}/client/mappreview.js`)).status).toBe(200)
-  const mapData = await fetch(`${BASE}/map/${mapId}/data`)
+  const mapData = await fetch(`${BASE}/map/${mapId}/data.json`)
   expect(mapData.status).toBe(200)
   expect(await mapData.json()).toHaveProperty('base.svgUrl')
+  const artifact = await fetch(`${BASE}/map/${mapId}/generated.svg`)
+  expect(artifact.status).toBe(200)
+  expect(artifact.headers.get('Content-Type')).toBe(
+    'image/svg+xml; charset=utf-8'
+  )
+  expect((await fetch(`${BASE}/map/nope/generated.svg`)).status).toBe(404)
+  expect((await fetch(`${BASE}/map/nope/data.json`)).status).toBe(404)
+  const embedded = await fetch(`${BASE}/map/${mapId}/embedded`)
+  expect(embedded.status).toBe(200)
+  expect(await embedded.text()).toContain(
+    "import Page from '/client/mapembedded.js'"
+  )
+  const embeddedScript = await fetch(`${BASE}/client/mapembedded.js`)
+  expect(await embeddedScript.text()).not.toContain('site-header')
+  expect((await fetch(`${BASE}/map/nope/embedded`)).status).toBe(404)
   const home = await fetch(`${BASE}/`)
   expect(await home.text()).toContain(mapId)
   expect((await fetch(`${BASE}/landing/landing.css`)).status).toBe(200)

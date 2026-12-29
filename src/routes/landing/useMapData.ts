@@ -17,7 +17,7 @@ export function useMapData(id: string | undefined) {
     const load = async () => {
       let record: MapViewRecord | null = null
       try {
-        const response = await fetch(`/map/${id}/data`, {
+        const response = await fetch(`/map/${id}/data.json`, {
           signal: controller.signal,
         })
         if (response.ok) record = (await response.json()) as MapViewRecord

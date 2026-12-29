@@ -14,11 +14,14 @@ import {pageName} from 'src/routes/common/pageName.ts'
 import {htmlResponse} from 'src/routes/common/responses.ts'
 import {cssHref} from 'src/routes/common/cssHref.ts'
 
+const PLACEHOLDER_ORIGIN = 'http://localhost'
+
 export type RenderReactOptions = {
   jsPathname?: string
   guard?: Guard
   params?: object | ((req: Request) => object | null | Promise<object | null>)
   css?: string[]
+  isBare?: boolean
 }
 
 export function renderStatic(Component: ComponentType): string {
@@ -30,7 +33,7 @@ function renderErrorPage(
   status: number,
   req?: Request
 ): Response {
-  const path = req ? new URL(req.url, 'http://localhost').pathname : ''
+  const path = req ? new URL(req.url, PLACEHOLDER_ORIGIN).pathname : ''
   const {role} = getViewer(req)
   const body = renderStatic(() => (
     <Layout role={role} path={path}>
@@ -55,6 +58,7 @@ export function renderReact(
     guard = () => true,
     params,
     css = [],
+    isBare,
   }: RenderReactOptions = {}
 ): PageRouteHandler {
   const script = [
@@ -75,13 +79,19 @@ export function renderReact(
     return htmlResponse(
       renderHtml({
         params: resolved,
-        viewer: getViewer(req),
+        viewer: isBare ? undefined : getViewer(req),
         script,
         css: css.map(cssHref),
       })
     )
   }
 
-  const page: PageEntry = {component, jsPathname, guard, css}
+  const page: PageEntry = {
+    component,
+    jsPathname,
+    guard,
+    css,
+    ...(isBare && {isBare}),
+  }
   return Object.assign(handler, {page})
 }

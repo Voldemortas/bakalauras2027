@@ -28,7 +28,11 @@ export default function MapView(record: MapViewRecord) {
   )
 }
 
-export function MapViewer({map, base}: MapViewRecord) {
+export function MapViewer({
+  map,
+  base,
+  isEmbedded,
+}: MapViewRecord & {isEmbedded?: boolean}) {
   const loaded = useLoadSvg(base.svgUrl)
   const {viewportRef, ...zoomControls} = useZoom()
   const {zoom} = zoomControls
@@ -130,19 +134,23 @@ export function MapViewer({map, base}: MapViewRecord) {
 
   return (
     <div className="map-viewer">
-      <header>
-        {map.mapCode || map.tags.length ? (
-          <p className="map-viewer__breadcrumb">
-            {map.mapCode ? (
-              <span className="map-viewer__code">{map.mapCode}</span>
-            ) : null}
-            {map.tags.length ? (
-              <span className="map-viewer__tags">{map.tags.join(' · ')}</span>
-            ) : null}
-          </p>
-        ) : null}
-        <h1 className="heading map-viewer__title">{renderMarkup(map.name)}</h1>
-      </header>
+      {isEmbedded ? null : (
+        <header>
+          {map.mapCode || map.tags.length ? (
+            <p className="map-viewer__breadcrumb">
+              {map.mapCode ? (
+                <span className="map-viewer__code">{map.mapCode}</span>
+              ) : null}
+              {map.tags.length ? (
+                <span className="map-viewer__tags">{map.tags.join(' · ')}</span>
+              ) : null}
+            </p>
+          ) : null}
+          <h1 className="heading map-viewer__title">
+            {renderMarkup(map.name)}
+          </h1>
+        </header>
+      )}
       <div className="map-viewer__card">
         <div className="map-viewer__stage">
           <div className="map-viewer__toolbar">
@@ -171,7 +179,9 @@ export function MapViewer({map, base}: MapViewRecord) {
         </div>
         <aside className="map-viewer__side">
           <section className="map-viewer__panel">
-            <h2 className="subheading">Žemėlapio legenda</h2>
+            <h2 className="subheading">
+              {isEmbedded ? renderMarkup(map.name) : 'Žemėlapio legenda'}
+            </h2>
             <ul className="map-viewer__list">
               {map.legends.map((legend) => {
                 const isPicked = filters.includes(legend.id)
@@ -248,7 +258,7 @@ export function MapViewer({map, base}: MapViewRecord) {
           </section>
         </aside>
       </div>
-      <MapSources source={map.source} />
+      {isEmbedded ? null : <MapSources source={map.source} />}
     </div>
   )
 }

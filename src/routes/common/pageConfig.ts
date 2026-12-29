@@ -7,6 +7,7 @@ export type PageEntry = {
   jsPathname: string
   guard: Guard
   css: string[]
+  isBare?: boolean
 }
 
 export type PageRouteHandler = ((req: Request) => Promise<Response>) & {

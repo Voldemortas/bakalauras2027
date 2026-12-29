@@ -247,21 +247,15 @@ describe('MapPreview', () => {
     expect(svg().style.width).toBe('120%')
   })
 
-  test('exports the map without the zoom', async () => {
-    const open = spyOn(window, 'open').mockReturnValue(null)
-    const created: Blob[] = []
-    spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
-      created.push(blob as Blob)
-      return 'blob:x'
-    })
+  test('opens the generated svg of the map in a new tab', async () => {
     await render()
 
-    await click(button('Eksportuoti SVG')!)
+    const anchor = Array.from(container.querySelectorAll('a')).find(
+      (a) => a.textContent === 'Eksportuoti SVG'
+    )!
 
-    expect(open).toHaveBeenCalledWith('blob:x', '_blank')
-    const exported = await created[0]!.text()
-    expect(exported).toContain(PHOTO_URL)
-    expect(exported).not.toContain('max-height: 70vh')
+    expect(anchor.getAttribute('href')).toBe('/map/map00001/generated.svg')
+    expect(anchor.target).toBe('_blank')
   })
 
   test('lists the legend values with their regions', async () => {

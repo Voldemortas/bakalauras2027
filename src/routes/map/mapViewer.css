@@ -4,6 +4,10 @@
   gap: var(--gutter-md);
 }
 
+.map-embedded {
+  padding: var(--gutter-sm);
+}
+
 .map-viewer__breadcrumb {
   display: flex;
   flex-wrap: wrap;

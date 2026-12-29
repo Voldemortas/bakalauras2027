@@ -1,3 +1,14 @@
+export const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
+
+export const UNDRAWN_TAGS = [
+  'defs',
+  'clipPath',
+  'mask',
+  'pattern',
+  'symbol',
+  'marker',
+]
+
 export type FillRule = 'nonzero' | 'evenodd'
 type PathGeometry = {d: string; transform: string; fillRule?: FillRule}
 export type SvgPath = PathGeometry & {id: string; name: string}
@@ -33,8 +44,10 @@ function pixels(length: string | null): number {
   return Number(length?.trim().replace(/px$/, '') || NaN)
 }
 
-function parseViewBox(svg: Element): ViewBox | null {
-  const viewBox = svg.getAttribute('viewBox')
+export function parseViewBox(
+  attribute: (name: string) => string | null
+): ViewBox | null {
+  const viewBox = attribute('viewBox')
   if (viewBox !== null) {
     const values = viewBox.trim().split(/[\s,]+/)
     return values.length === 4 ? toViewBox(values.map(Number)) : null
@@ -42,13 +55,12 @@ function parseViewBox(svg: Element): ViewBox | null {
   return toViewBox([
     0,
     0,
-    pixels(svg.getAttribute('width')),
-    pixels(svg.getAttribute('height')),
+    pixels(attribute('width')),
+    pixels(attribute('height')),
   ])
 }
 
-const NOT_DRAWN_IN_PLACE =
-  'defs, clipPath, mask, pattern, symbol, marker, svg svg'
+const NOT_DRAWN_IN_PLACE = [...UNDRAWN_TAGS, 'svg svg'].join(', ')
 
 function transformsOf(element: Element): string {
   const transforms: string[] = []
@@ -62,13 +74,20 @@ function transformsOf(element: Element): string {
   return transforms.filter(Boolean).join(' ')
 }
 
+export function fillRuleIn(
+  attribute: (name: string) => string | null
+): FillRule | undefined {
+  const styled = /(?:^|;)\s*fill-rule\s*:\s*([a-z]+)/.exec(
+    attribute('style') ?? ''
+  )?.[1]
+  const rule = styled ?? attribute('fill-rule')
+  if (rule === 'nonzero' || rule === 'evenodd') return rule
+}
+
 function fillRuleOf(element: Element): FillRule | undefined {
   for (let node: Element | null = element; node; node = node.parentElement) {
-    const styled = /(?:^|;)\s*fill-rule\s*:\s*([a-z]+)/.exec(
-      node.getAttribute('style') ?? ''
-    )?.[1]
-    const rule = styled ?? node.getAttribute('fill-rule')
-    if (rule === 'nonzero' || rule === 'evenodd') return rule
+    const rule = fillRuleIn((name) => node.getAttribute(name))
+    if (rule) return rule
   }
 }
 
@@ -76,7 +95,7 @@ export function parseSvg(text: string): ParsedSvg | null {
   const document = new DOMParser().parseFromString(text, 'image/svg+xml')
   if (
     document.documentElement?.localName !== 'svg' ||
-    document.documentElement.namespaceURI !== 'http://www.w3.org/2000/svg' ||
+    document.documentElement.namespaceURI !== SVG_NAMESPACE ||
     document.querySelector('parsererror')
   ) {
     return null
@@ -89,7 +108,9 @@ export function parseSvg(text: string): ParsedSvg | null {
       transform: transformsOf(path),
       fillRule: fillRuleOf(path),
     })),
-    viewBox: parseViewBox(document.documentElement),
+    viewBox: parseViewBox((name) =>
+      document.documentElement.getAttribute(name)
+    ),
   }
 }
 

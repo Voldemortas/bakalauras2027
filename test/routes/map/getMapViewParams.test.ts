@@ -86,3 +86,16 @@ test('serves the view of a map as JSON, hiding it like the page', async () => {
   expect(response.headers.get('Cache-Control')).toBe('private, no-store')
   expect(await response.json()).toEqual(params(id, 'writer')!)
 })
+
+test('lets other sites read the JSON, including that a map is missing', () => {
+  const id = createMap(map, 'rasa')
+  const origin = (mapId: string) =>
+    handleMapData({
+      url: `http://localhost/map/${mapId}/data.json`,
+      params: {id: mapId},
+      headers: new Headers(),
+    } as unknown as BunRequest).headers.get('Access-Control-Allow-Origin')
+
+  expect(origin(id)).toBe('*')
+  expect(origin('nope')).toBe('*')
+})
