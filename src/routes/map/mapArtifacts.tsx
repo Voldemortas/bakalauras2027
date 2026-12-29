@@ -1,3 +1,4 @@
+import type {ComponentProps} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {isSvgUrl} from 'src/routes/base/parseBaseSvg.ts'
 import {readBaseSvg} from 'src/routes/base/readBaseSvg.ts'
@@ -6,6 +7,7 @@ import {contentTypes, NO_STORE} from 'src/routes/common/responses.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {getMapPreviewParams} from './getMapPreviewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
+import type {MapBase} from './mapDraft.ts'
 import {mapOutlines} from './mapOutlines.ts'
 import {paintedRegions} from './paintedRegions.ts'
 
@@ -29,27 +31,40 @@ async function loadBaseSvg(url: string) {
   return {...svg, viewBox: svg.viewBox}
 }
 
-export async function handleGeneratedSvg(req: BunRequest) {
-  const record = getMapPreviewParams(req)
-  if (!record) return renderNotFound(req)
-  const {map, base} = record
-  const svg = await loadBaseSvg(base.svgUrl)
+type MapSvgProps = Pick<
+  ComponentProps<typeof MapCanvas>,
+  'svgUrl' | 'transform' | 'painted' | 'title' | 'legends' | 'legendArea'
+> & {regions: MapBase['regions']}
+
+export async function mapSvgResponse({regions, ...props}: MapSvgProps) {
+  const svg = await loadBaseSvg(props.svgUrl)
 
   const markup = renderToStaticMarkup(
     <MapCanvas
-      svgUrl={base.svgUrl}
+      {...props}
       photoUrl=""
       viewBox={svg.viewBox}
-      transform={map.transform}
-      outlines={mapOutlines(svg, base.regions)}
-      painted={paintedRegions(map.legends)}
-      title={map.name}
-      legends={map.legends}
-      legendArea={base.legendArea}
+      outlines={mapOutlines(svg, regions)}
     />
   )
     .replace(/<foreignObject[^>]*><div/, `$& xmlns="${XHTML_NAMESPACE}"`)
     .replace(CHARACTERS_NOT_ALLOWED_IN_XML, '')
 
   return new Response(markup, {headers: HEADERS})
+}
+
+export async function handleGeneratedSvg(req: BunRequest) {
+  const record = getMapPreviewParams(req)
+  if (!record) return renderNotFound(req)
+  const {map, base} = record
+
+  return mapSvgResponse({
+    svgUrl: base.svgUrl,
+    regions: base.regions,
+    transform: map.transform,
+    painted: paintedRegions(map.legends),
+    title: map.name,
+    legends: map.legends,
+    legendArea: base.legendArea,
+  })
 }

@@ -34,7 +34,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(12)
+    expect(pageEntries).toHaveLength(14)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -42,6 +42,19 @@ describe('pages and routes', () => {
           jsPathname: 'landing',
           guard: expect.any(Function),
           css: expect.any(Array),
+        },
+        {
+          component: 'src/routes/group/Groups.tsx',
+          jsPathname: 'groups',
+          guard: expect.any(Function),
+          css: expect.any(Array),
+        },
+        {
+          component: 'src/routes/group/GroupEmbedded.tsx',
+          jsPathname: 'groupembedded',
+          guard: expect.any(Function),
+          css: expect.any(Array),
+          isBare: true,
         },
         {
           component: 'src/routes/map/MapNew.tsx',
@@ -127,7 +140,12 @@ describe('pages and routes', () => {
         '/landing/landing.css',
         '/map/:id/data.json',
         '/map/:id/generated.svg',
-        '/map/:id/embedded',
+        '/map/:id/embedded.html',
+        '/group',
+        '/group/:maps/all/data.json',
+        '/group/:maps/all/generated.svg',
+        '/group/:maps/all/embedded.html',
+        '/group/group.css',
         '/client/:file',
       ])
     )

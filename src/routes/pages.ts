@@ -9,6 +9,11 @@ import {collectPages} from 'src/routes/common/pageConfig.ts'
 import {hasRole, isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
 import {stylesheetRoutes} from 'src/routes/common/stylesheets.ts'
+import {
+  getGroupParams,
+  handleGroupData,
+} from 'src/routes/group/getGroupParams.ts'
+import {handleGroupSvg} from 'src/routes/group/groupArtifacts.tsx'
 import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
@@ -32,12 +37,32 @@ const LIST_CSS = 'src/routes/common/list.css'
 const MAP_CSS = 'src/routes/map/map.css'
 const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
 const LANDING_CSS = 'src/routes/landing/landing.css'
+const GROUP_CSS = 'src/routes/group/group.css'
 
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx', {
     params: getLandingParams,
     css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS],
   }),
+  '/group': {
+    GET: renderReact('src/routes/group/Groups.tsx', {
+      params: getLandingParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
+    }),
+  },
+  '/group/:maps/all/data.json': {
+    GET: handleGroupData,
+  },
+  '/group/:maps/all/generated.svg': {
+    GET: handleGroupSvg,
+  },
+  '/group/:maps/all/embedded.html': {
+    GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
+      params: getGroupParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+      isBare: true,
+    }),
+  },
   '/map/list': {
     GET: renderReact('src/routes/map/MapList.tsx', {
       guard: isLoggedIn,
@@ -66,7 +91,7 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
   },
-  '/map/:id/embedded': {
+  '/map/:id/embedded.html': {
     GET: renderReact('src/routes/map/MapEmbedded.tsx', {
       params: getMapViewParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],

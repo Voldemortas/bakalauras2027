@@ -23,11 +23,12 @@ export function getMapEditPageParams(req: Request) {
   return record && {...record, tagHints: selectTagHints()}
 }
 
-export function getMapEditParams(
-  req: Request
-): (MapRecord & {base: MapBase}) | null {
+export function getMapEditParams(req: Request) {
+  return selectMap((req as BunRequest).params.id!)
+}
+
+export function selectMap(id: string): (MapRecord & {base: MapBase}) | null {
   const db = getDatabase()
-  const id = (req as BunRequest).params.id!
   const row = db
     .query<MapRow, [string]>(
       `SELECT name, map_base AS baseId, map_photo_url AS photoUrl,

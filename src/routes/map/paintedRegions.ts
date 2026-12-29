@@ -2,7 +2,7 @@ import type {MapRecord} from './mapDraft.ts'
 import type {PaintedRegions} from './useMapDraft.tsx'
 
 export function paintedRegions(
-  legends: MapRecord['map']['legends']
+  legends: Pick<MapRecord['map']['legends'][number], 'id' | 'regions'>[]
 ): PaintedRegions {
   const painted: PaintedRegions = {}
   for (const {id, regions} of legends) {

@@ -1,0 +1,17 @@
+.group-viewer__map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+}
+
+.group-viewer__point-map {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+}
+
+.group-viewer__point-color {
+  display: inline-block;
+  margin-right: var(--gutter-sm);
+}

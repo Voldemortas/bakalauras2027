@@ -26,7 +26,10 @@ test('the generated client entries wrap page components in the layout', async ()
 test('bare pages are built without the layout', async () => {
   const bare = pages.filter(({isBare}) => isBare)
 
-  expect(bare.map(({jsPathname}) => jsPathname)).toEqual(['mapembedded'])
+  expect(bare.map(({jsPathname}) => jsPathname)).toEqual([
+    'groupembedded',
+    'mapembedded',
+  ])
   for (const {jsPathname} of bare) {
     const entry = await Bun.file(`out/entries/${jsPathname}.js`).text()
     expect(entry).not.toContain('withLayout')
