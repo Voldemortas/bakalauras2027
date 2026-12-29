@@ -1,0 +1,56 @@
+.user-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-lg);
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.user-panel__username {
+  overflow-wrap: anywhere;
+}
+
+.user-panel__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  padding: var(--gutter-lg);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.user-panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+}
+
+.user-panel__label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.user-panel__hint,
+.user-panel__success {
+  margin: 0;
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+}
+
+.user-panel__hint {
+  color: var(--on-surface-variant);
+}
+
+.user-panel__success {
+  color: var(--primary);
+}
+
+.user-panel__button {
+  align-self: flex-start;
+}

@@ -55,6 +55,7 @@ describe('Layout', () => {
       'Prisijungti'
     )
     expect(root.querySelector('form')).toBeNull()
+    expect(root.querySelector('a[href="/user"]')).toBeNull()
     expect(links(root)).toEqual([
       ['Žemėlapiai', '/'],
       ['Persidengimai', '/group'],
@@ -88,6 +89,29 @@ describe('Layout', () => {
       ['Pagrindai', '/base/list'],
     ])
   })
+
+  test.each([
+    ['admin', 'Administratorius – naudotojo nustatymai'],
+    ['editor', 'Redaktorius – naudotojo nustatymai'],
+  ] as const)('shows the %s that the badge leads to settings', (role, name) => {
+    const badge = render(role).querySelector('a.site-header__role')!
+    expect(badge.getAttribute('aria-label')).toBe(name)
+    expect(badge.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  test.each(['admin', 'editor'] as const)(
+    'opens the user panel from the badge of the %s',
+    (role) => {
+      const badge = render(role).querySelector('a.site-header__role')!
+      expect(badge.getAttribute('href')).toBe('/user')
+      expect(badge.getAttribute('aria-current')).toBeNull()
+      expect(
+        render(role, '/user')
+          .querySelector('.site-header__role')!
+          .getAttribute('aria-current')
+      ).toBe('page')
+    }
+  )
 
   test('marks the section of the current address', () => {
     for (const path of ['/', '/map/list', '/map/abc/edit']) {
