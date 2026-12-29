@@ -1,15 +1,8 @@
 import {useState, type ReactNode} from 'react'
+import {plural} from 'src/routes/common/plural.ts'
 import {renderMarkup} from 'src/routes/map/markup.tsx'
 import type {BrowsedMap} from './getLandingParams.ts'
 import {searchMaps} from './mapSearch.ts'
-
-const PLURALS = new Intl.PluralRules('lt')
-
-const plural = (count: number, one: string, few: string, other: string) => {
-  const rule = PLURALS.select(count)
-  if (rule === 'one') return one
-  return rule === 'few' ? few : other
-}
 
 const meta = ({paintedCount, regionCount, legends}: BrowsedMap) =>
   [

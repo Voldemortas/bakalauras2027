@@ -9,6 +9,7 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 </svg>`
 
 const record: MapViewRecord = {
+  id: 'map00001',
   map: {
     name: '**Tarmės** a^^2^^',
     mapCode: 'LKA-I-014',
@@ -64,6 +65,7 @@ test('has only the map card', () => {
   expect(container.querySelector('h1')).toBeNull()
   expect(container.querySelector('.map-viewer__breadcrumb')).toBeNull()
   expect(container.querySelector('.map-sources')).toBeNull()
+  expect(container.querySelector('.share-buttons')).toBeNull()
 })
 
 test('shows the values of a clicked region', async () => {

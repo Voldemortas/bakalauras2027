@@ -130,10 +130,9 @@ test('deselects a region which gets filtered out', async () => {
   expect(text('.map-viewer__point-name')).toEqual([])
 })
 
-test('shows the sources and no share links', async () => {
+test('shows the sources', async () => {
   await render()
 
-  expect(container.querySelector('.map-viewer a[href^="/group/"]')).toBeNull()
   expect(container.textContent).toContain('Atlasas')
 })
 
@@ -145,7 +144,7 @@ test('heads the group with the map codes and names', async () => {
   ]
   await render(<GroupViewer {...record} maps={maps} />)
 
-  expect(text('.map-viewer__code')).toEqual(['A-1 · B-2'])
+  expect(text('.map-viewer__code')).toEqual(['A-1', 'B-2'])
   expect(text('.map-viewer__title')).toEqual(['Balsiai + Priebalsiai'])
   expect(container.querySelector('.map-viewer__title em')).not.toBeNull()
 })
@@ -178,4 +177,25 @@ test('reports a base svg which cannot be loaded', async () => {
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
     'Nepavyko įkelti SVG.'
   )
+})
+
+const shared = () =>
+  Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
+    link.getAttribute('href')
+  )
+
+test('shares the combined maps', async () => {
+  await render()
+
+  expect(shared()).toEqual([
+    '/group/map00001,map00002/all/view',
+    '/group/map00001,map00002/all/generated.svg',
+    '/group/map00001,map00002/all/data.json',
+  ])
+})
+
+test('has no share buttons when embedded', async () => {
+  await render(<GroupEmbedded {...record} />)
+
+  expect(container.querySelector('.share-buttons')).toBeNull()
 })

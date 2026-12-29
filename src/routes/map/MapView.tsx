@@ -1,10 +1,11 @@
 import {useMemo, useRef, useState} from 'react'
+import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {MapViewRecord} from './getMapViewParams.ts'
 import {LegendFilter} from './LegendFilter.tsx'
 import {MapCanvas} from './MapCanvas.tsx'
 import {MapSources} from './MapSources.tsx'
-import {renderMarkup} from './markup.tsx'
+import {plainText, renderMarkup} from './markup.tsx'
 import {paintedRegions} from './paintedRegions.ts'
 import {SelectedPoint} from './SelectedPoint.tsx'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
@@ -29,6 +30,7 @@ export default function MapView(record: MapViewRecord) {
 }
 
 export function MapViewer({
+  id,
   map,
   base,
   isEmbedded,
@@ -119,21 +121,30 @@ export function MapViewer({
   return (
     <div className="map-viewer">
       {isEmbedded ? null : (
-        <header>
-          {map.mapCode || map.tags.length ? (
-            <p className="map-viewer__breadcrumb">
-              {map.mapCode ? (
-                <span className="map-viewer__code">{map.mapCode}</span>
-              ) : null}
-              {map.tags.length ? (
-                <span className="map-viewer__tags">{map.tags.join(' · ')}</span>
-              ) : null}
-            </p>
-          ) : null}
+        <ViewerHeader
+          path={`/map/${id}`}
+          embedTitle={plainText(map.name)}
+          meta={
+            map.mapCode || map.tags.length ? (
+              <p className="map-viewer__breadcrumb">
+                {map.mapCode ? (
+                  <span className="map-viewer__code viewer-header__chip">
+                    {map.mapCode}
+                  </span>
+                ) : null}
+                {map.tags.length ? (
+                  <span className="map-viewer__tags">
+                    {map.tags.join(' · ')}
+                  </span>
+                ) : null}
+              </p>
+            ) : null
+          }
+        >
           <h1 className="heading map-viewer__title">
             {renderMarkup(map.name)}
           </h1>
-        </header>
+        </ViewerHeader>
       )}
       <div className="map-viewer__card">
         <div className="map-viewer__stage">

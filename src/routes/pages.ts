@@ -62,6 +62,12 @@ const appRoutes: Routes = {
   '/group/:maps/all/generated.svg': {
     GET: handleGroupSvg,
   },
+  '/group/:maps/all/view': {
+    GET: renderReact('src/routes/group/GroupView.tsx', {
+      params: getGroupParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    }),
+  },
   '/group/:maps/all/embedded.html': {
     GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
       params: getGroupParams,
@@ -77,6 +83,12 @@ const appRoutes: Routes = {
   },
   '/group/:maps/:region/generated.svg': {
     GET: handleRegionSvg,
+  },
+  '/group/:maps/:region/view': {
+    GET: renderReact('src/routes/group/RegionView.tsx', {
+      params: getRegionParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    }),
   },
   '/group/:maps/:region/embedded.html': {
     GET: renderReact('src/routes/group/RegionEmbedded.tsx', {

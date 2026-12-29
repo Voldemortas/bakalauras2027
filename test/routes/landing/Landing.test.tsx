@@ -45,7 +45,8 @@ let root: Root
 let requested: string[]
 let respond: (url: string) => Response
 
-const record = (name: string) => ({
+const record = (name: string, id = 'map00001') => ({
+  id,
   map: {
     name,
     mapCode: '',
@@ -83,7 +84,9 @@ const search = (query: string) => change('input[type="search"]', query)
 beforeEach(() => {
   requested = []
   respond = (url) =>
-    Response.json(record(url.includes('map00002') ? 'Antras' : 'Pirmas'))
+    Response.json(
+      url.includes('map00002') ? record('Antras', 'map00002') : record('Pirmas')
+    )
   spyOn(globalThis, 'fetch').mockImplementation((async (url: string) => {
     if (url.endsWith('.svg')) return new Response('<svg/>')
     requested.push(url)
@@ -144,6 +147,9 @@ describe('Landing', () => {
     await act(async () => Bun.sleep(5))
 
     expect(title()).toBe('Antras')
+    expect(
+      container.querySelector('.share-buttons a')?.getAttribute('href')
+    ).toBe('/map/map00002/view')
     expect(cards()[1]!.getAttribute('aria-current')).toBe('true')
     expect(cards()[0]!.hasAttribute('aria-current')).toBe(false)
   })

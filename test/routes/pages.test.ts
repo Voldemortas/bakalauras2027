@@ -34,7 +34,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(15)
+    expect(pageEntries).toHaveLength(17)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -55,6 +55,18 @@ describe('pages and routes', () => {
           guard: expect.any(Function),
           css: expect.any(Array),
           isBare: true,
+        },
+        {
+          component: 'src/routes/group/GroupView.tsx',
+          jsPathname: 'groupview',
+          guard: expect.any(Function),
+          css: expect.any(Array),
+        },
+        {
+          component: 'src/routes/group/RegionView.tsx',
+          jsPathname: 'regionview',
+          guard: expect.any(Function),
+          css: expect.any(Array),
         },
         {
           component: 'src/routes/map/MapNew.tsx',
@@ -145,6 +157,8 @@ describe('pages and routes', () => {
         '/group/:maps/all/data.json',
         '/group/:maps/all/generated.svg',
         '/group/:maps/all/embedded.html',
+        '/group/:maps/all/view',
+        '/group/:maps/:region/view',
         '/group/group.css',
         '/client/:file',
       ])

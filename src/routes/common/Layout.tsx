@@ -1,4 +1,5 @@
 import type {ComponentType, ReactNode} from 'react'
+import {Icon} from 'src/routes/common/Icon.tsx'
 import type {Role} from 'src/routes/login/auth.ts'
 
 export type Viewer = {role: Role | null}
@@ -14,14 +15,6 @@ const SIGN_IN_ICON =
   'M12 21v-2h7V5h-7V3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2Zm-2-4-1.4-1.45L11.15 13H3v-2h8.15L8.6 8.45 10 7l5 5Z'
 const SIGN_OUT_ICON =
   'M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7v2H5v14h7v2Zm11-4-1.4-1.45L17.15 13H9v-2h8.15L14.6 8.45 16 7l5 5Z'
-
-function Icon({path}: {path: string}) {
-  return (
-    <svg className="site-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={path} />
-    </svg>
-  )
-}
 
 function navItems(role: Role | null, path: string) {
   return [

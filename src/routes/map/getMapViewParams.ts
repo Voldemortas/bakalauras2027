@@ -5,6 +5,7 @@ import {getMapEditParams} from './getMapEditParams.ts'
 import type {MapBase, MapRecord} from './mapDraft.ts'
 
 export type MapViewRecord = {
+  id: string
   map: Pick<
     MapRecord['map'],
     | 'name'
@@ -27,6 +28,7 @@ export function getMapViewParams(req: Request): MapViewRecord | null {
   const {svgUrl, regions} = record.base
 
   return {
+    id: record.id,
     map: {name, mapCode, source, tags, photoUrl, transform, legends},
     base: {svgUrl, regions},
   }
