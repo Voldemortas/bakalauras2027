@@ -17,7 +17,7 @@ perduodami per `globalThis.params` skriptą.
 - `db/connection.ts` - `setDatabase` / `getDatabase`: serverio naudojama duomenų bazės
   jungtis. Ji laikoma `globalThis`, kad po
   `bun --hot` perkrovimo būtų uždaryta ankstesnė.
-- `build.ts` - pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` (puslapis, apgaubtas `withLayout`) ir su
+- `build.ts` - pagal užregistruotus puslapius sugeneruoja `out/entries/*.js` (puslapis, apgaubtas `withLayout`, nebent jis `isBare`) ir su
   `Bun.build` sukuria `out/client/*.js` (vienas modulis puslapiui). `react`, `react-dom`
   ir `react/jsx-runtime` nėra įdedami į paketą (external), o HTML import žemėlapis juos
   nukreipia į esm.sh.
@@ -87,6 +87,16 @@ perduodami per `globalThis.params` skriptą.
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
+  `/map/:id/embedded` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
+  tik `/map/:id/view` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
+  legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
+  Dalijimuisi skirti adresai (nerasti ir neprisijungusiems nepaskelbti žemėlapiai – 404):
+  `/map/:id/data.json` (skaitomas ir iš kitų svetainių, CORS) – pavadinimas, kodas, šaltiniai, žymos, legenda su regionais,
+  pagrindo SVG nuoroda ir regionai; `/map/:id/generated.svg` – sugeneruotas žemėlapis su
+  legenda. SVG braižomas serveryje (`mapArtifacts.tsx`, tas pats `MapCanvas`), pagrindo SVG
+  nuskaitant su `Bun.XML` (`base/readBaseSvg.ts`). Pagrindo paveikslas lieka išorine
+  nuoroda, todėl SVG įdėjus per `<img>` jis nerodomas. `/map/:id` mygtukas „Eksportuoti SVG“
+  atveria `generated.svg`.
   `/map/:id` - žemėlapio peržiūra, pasiekiama visiems: pavadinimas, pagrindas, redagavimo data, autorius (naudotojo `disclosed_info`, o ne
   prisijungimo vardas; jei jo nėra – „—“), žemėlapis su legenda (mastelis,
   įkelto paveikslo slėpimas, SVG eksportas) ir legendos reikšmės su jų regionais.
@@ -145,7 +155,7 @@ perduodami per `globalThis.params` skriptą.
   gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Paieška
   (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
   raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
-  Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data` (tos pačios matomumo
+  Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data.json` (tos pačios matomumo
   taisyklės kaip `/map/:id/view`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.

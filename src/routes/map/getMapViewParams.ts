@@ -1,3 +1,5 @@
+import {renderNotFound} from 'src/routes/common/renderReact.tsx'
+import {NO_STORE} from 'src/routes/common/responses.ts'
 import {getSessionFromRequest} from 'src/routes/login/auth.ts'
 import type {BunRequest} from 'src/routes/types.ts'
 import {getMapEditParams} from './getMapEditParams.ts'
@@ -31,10 +33,20 @@ export function getMapViewParams(req: Request): MapViewRecord | null {
   }
 }
 
+const ALLOW_ORIGIN_HEADER = 'Access-Control-Allow-Origin'
+const ANY_ORIGIN = '*'
+
 export function handleMapData(req: BunRequest): Response {
   const record = getMapViewParams(req)
-  if (!record) return new Response(null, {status: 404})
+  if (!record) {
+    const notFound = renderNotFound(req)
+    notFound.headers.set(ALLOW_ORIGIN_HEADER, ANY_ORIGIN)
+    return notFound
+  }
   return Response.json(record, {
-    headers: {'Cache-Control': 'private, no-store'},
+    headers: {
+      [ALLOW_ORIGIN_HEADER]: ANY_ORIGIN,
+      'Cache-Control': NO_STORE,
+    },
   })
 }

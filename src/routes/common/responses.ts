@@ -1,7 +1,10 @@
-const contentTypes = {
+export const NO_STORE = 'private, no-store'
+
+export const contentTypes = {
   html: 'text/html; charset=utf-8',
   css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
+  svg: 'image/svg+xml; charset=utf-8',
 } as const
 
 export function fileResponse(path: string, contentType: string) {

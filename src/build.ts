@@ -1,18 +1,23 @@
+import {CLIENT_DIR, ENTRIES_DIR} from 'src/routes/common/outputDirs.ts'
 import {pageEntries} from 'src/routes/pages.ts'
 
 const pages = pageEntries
 
-await Bun.write('out/entries/.keep', '')
+await Bun.write(`${ENTRIES_DIR}/.keep`, '')
 
 const entrypoints: string[] = []
-for (const {component, jsPathname} of pages) {
-  const entryPath = `out/entries/${jsPathname}.js`
+for (const {component, jsPathname, isBare} of pages) {
+  const entryPath = `${ENTRIES_DIR}/${jsPathname}.js`
   await Bun.write(
     entryPath,
     [
       `import Page from ${JSON.stringify(component)}`,
-      "import {withLayout} from 'src/routes/common/Layout.tsx'",
-      'export default withLayout(Page)',
+      ...(isBare
+        ? ['export default Page']
+        : [
+            "import {withLayout} from 'src/routes/common/Layout.tsx'",
+            'export default withLayout(Page)',
+          ]),
       '',
     ].join('\n')
   )
@@ -28,7 +33,7 @@ export function assertBuildSuccess(build: {success: boolean; logs: unknown}) {
 
 const build = await Bun.build({
   entrypoints,
-  outdir: 'out/client',
+  outdir: CLIENT_DIR,
   naming: '[name].js',
   target: 'browser',
   format: 'esm',

@@ -1,6 +1,6 @@
 import type {CSSProperties, Ref} from 'react'
 import type {LegendArea} from 'src/routes/base/legendArea.ts'
-import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
+import {SVG_NAMESPACE, type ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import type {MapTransform} from './mapDraft.ts'
 import {MapLegend} from './MapLegend.tsx'
 import type {MapRegionOutline} from './mapOutlines.ts'
@@ -15,8 +15,14 @@ import {
 } from './svgHelpers.tsx'
 import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
+const PHOTO_OPACITY = 0.35
+const REGION_OPACITY_OVER_PHOTO = 0.55
+const REGION_BORDER_COLOR = '#888'
+const SELECTED_OUTLINE_COLOR = '#191c19'
+const SELECTED_OUTLINE_WIDTH = 3
+
 type MapCanvasProps = {
-  ref: Ref<SVGSVGElement>
+  ref?: Ref<SVGSVGElement>
   svgUrl: string
   photoUrl: string
   viewBox: ViewBox
@@ -50,19 +56,19 @@ export function MapCanvas({
 }: MapCanvasProps) {
   const colors = colorsOf(legends)
   const selected = outlines.filter(({id}) => id === selectedRegion)
-  const regionOpacity = photoUrl ? 0.55 : 1
+  const regionOpacity = photoUrl ? REGION_OPACITY_OVER_PHOTO : 1
 
   return (
     <svg
       ref={ref}
       className="map-canvas__svg"
-      xmlns="http://www.w3.org/2000/svg"
+      xmlns={SVG_NAMESPACE}
       viewBox={viewBoxAttribute(viewBox)}
       width={viewBox.width}
       height={viewBox.height}
       style={style}
     >
-      <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
+      <Photo url={photoUrl} viewBox={viewBox} opacity={PHOTO_OPACITY} />
       <Stripes painted={painted} colors={colors} viewBox={viewBox} />
       <g transform={transformAttribute(transform)}>
         {outlines.map((region, index) => {
@@ -82,7 +88,7 @@ export function MapCanvas({
               fillRule={region.fillRule}
               fill={fillOf(values, colors)}
               fillOpacity={values.length ? regionOpacity : 0}
-              stroke="#888"
+              stroke={REGION_BORDER_COLOR}
               vectorEffect="non-scaling-stroke"
             >
               <title>{region.name}</title>
@@ -101,8 +107,8 @@ export function MapCanvas({
             d={region.d}
             transform={region.transform || undefined}
             fill="none"
-            stroke="#191c19"
-            strokeWidth={3}
+            stroke={SELECTED_OUTLINE_COLOR}
+            strokeWidth={SELECTED_OUTLINE_WIDTH}
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />

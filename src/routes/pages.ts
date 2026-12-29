@@ -13,6 +13,7 @@ import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
+import {handleGeneratedSvg} from 'src/routes/map/mapArtifacts.tsx'
 import {getMapEditPageParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
@@ -65,8 +66,18 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
   },
-  '/map/:id/data': {
+  '/map/:id/embedded': {
+    GET: renderReact('src/routes/map/MapEmbedded.tsx', {
+      params: getMapViewParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
+      isBare: true,
+    }),
+  },
+  '/map/:id/data.json': {
     GET: handleMapData,
+  },
+  '/map/:id/generated.svg': {
+    GET: handleGeneratedSvg,
   },
   '/map/:id': {
     GET: renderReact('src/routes/map/MapPreview.tsx', {

@@ -136,7 +136,7 @@ describe('Landing', () => {
   test('shows the first map and then the chosen one', async () => {
     await render()
 
-    expect(requested).toEqual(['/map/map00001/data'])
+    expect(requested).toEqual(['/map/map00001/data.json'])
     expect(title()).toBe('Pirmas')
     expect(cards()[0]!.getAttribute('aria-current')).toBe('true')
 

@@ -1,10 +1,9 @@
-import {useMemo, useRef, useState} from 'react'
+import {useMemo, useState} from 'react'
 import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {DeleteButton} from 'src/routes/common/DeleteButton.tsx'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import {exportSvg} from './exportSvg.ts'
 import type {MapPreviewRecord} from './getMapPreviewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import {mapOutlines} from './mapOutlines.ts'
@@ -12,11 +11,14 @@ import {MapSources} from './MapSources.tsx'
 import {paintedRegions} from './paintedRegions.ts'
 import {renderMarkup} from './markup.tsx'
 
-function MapView({map, base}: Pick<MapPreviewRecord, 'map' | 'base'>) {
+function MapView({
+  id,
+  map,
+  base,
+}: Pick<MapPreviewRecord, 'id' | 'map' | 'base'>) {
   const loaded = useLoadSvg(base.svgUrl)
   const {viewportRef, ...zoomControls} = useZoom()
   const [showPhoto, setShowPhoto] = useState(true)
-  const svgRef = useRef<SVGSVGElement>(null)
   const svg = loaded?.svg
   const outlines = useMemo(
     () => (svg ? mapOutlines(svg, base.regions) : []),
@@ -46,17 +48,16 @@ function MapView({map, base}: Pick<MapPreviewRecord, 'map' | 'base'>) {
           />
           Rodyti įkeltą paveikslą
         </label>
-        <button
+        <a
           className="button button--primary"
-          type="button"
-          onClick={() => exportSvg(svgRef.current!)}
+          href={`/map/${id}/generated.svg`}
+          target="_blank"
         >
           Eksportuoti SVG
-        </button>
+        </a>
       </div>
       <div className="workspace__canvas" ref={viewportRef}>
         <MapCanvas
-          ref={svgRef}
           svgUrl={base.svgUrl}
           photoUrl={showPhoto ? map.photoUrl : ''}
           viewBox={viewBox}
@@ -117,7 +118,7 @@ export default function MapPreview({
           </div>
         ))}
       </dl>
-      <MapView map={map} base={base} />
+      <MapView id={id} map={map} base={base} />
       <h2 className="subheading">Legenda</h2>
       <div className="map-view__scroll">
         <table className="map-view__table">

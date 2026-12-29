@@ -34,7 +34,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(11)
+    expect(pageEntries).toHaveLength(12)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -72,6 +72,13 @@ describe('pages and routes', () => {
           jsPathname: 'mapview',
           guard: expect.any(Function),
           css: expect.any(Array),
+        },
+        {
+          component: 'src/routes/map/MapEmbedded.tsx',
+          jsPathname: 'mapembedded',
+          guard: expect.any(Function),
+          css: expect.any(Array),
+          isBare: true,
         },
         {
           component: 'src/routes/login/Login.tsx',
@@ -118,10 +125,16 @@ describe('pages and routes', () => {
         '/map/map.css',
         '/map/mapViewer.css',
         '/landing/landing.css',
-        '/map/:id/data',
+        '/map/:id/data.json',
+        '/map/:id/generated.svg',
+        '/map/:id/embedded',
         '/client/:file',
       ])
     )
+  })
+
+  test('has no svg with the uploaded photo', () => {
+    expect(Object.keys(routes)).not.toContain('/map/:id/combined.svg')
   })
 
   test('serves the public landing page', async () => {
