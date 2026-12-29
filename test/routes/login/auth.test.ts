@@ -6,6 +6,7 @@ import {
   findUser,
   getSessionFromRequest,
   getSessionToken,
+  lastActivity,
   removeExpiredSessions,
   removeSession,
   sessionCookie,
@@ -101,6 +102,31 @@ describe('auth sessions', () => {
     act()
 
     expect(sessionRows()).toHaveLength(left)
+  })
+
+  test('using a session puts its expiry back to a week from now', () => {
+    database.db.run('DELETE FROM sessions')
+    const realNow = Date.now
+    const base = realNow()
+    const expiresAt = () => sessionRows()[0]!.expires_at
+    try {
+      Date.now = () => base
+      const token = createSession('editor')
+
+      Date.now = () => base + 30_000
+      validateSession(token)
+      expect(expiresAt()).toBe(base + WEEK_MS)
+
+      Date.now = () => base + 120_000
+      expect(validateSession(token)).toEqual({
+        username: 'editor',
+        role: 'editor',
+      })
+      expect(expiresAt()).toBe(base + 120_000 + WEEK_MS)
+      expect(lastActivity()).toEqual(new Map([['editor', base + 120_000]]))
+    } finally {
+      Date.now = realNow
+    }
   })
 
   test('removeSession removes session', () => {

@@ -265,7 +265,7 @@ describe('BaseEdit saving', () => {
     await save()
 
     expect(questions).toEqual([
-      'Pakeisti kalibravimo taškai, o šį pagrindą naudojančių naudotojų žemėlapių yra: 2. Ar tikrai išsaugoti?',
+      'Pakeisti kalibravimo taškai, o šį pagrindą naudojančių vartotojų žemėlapių yra: 2. Ar tikrai išsaugoti?',
     ])
     expect(requests).toEqual([])
 

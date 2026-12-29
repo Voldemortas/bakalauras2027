@@ -32,11 +32,11 @@ perduodami per `globalThis.params` skriptą.
     `pages.ts` ir išduodamas, jei praleidžia bent vieno jį naudojančio puslapio `guard`
     (kitaip 404). `main.css` pasiekiamas visiems.
   - `clientBundle.ts` - `/client/:file` atsakymas, saugomas to puslapio `guard`.
-  - `Layout.tsx` - visų puslapių apvalkalas: antraštė (pavadinimas, navigacija, naudotojo
+  - `Layout.tsx` - visų puslapių apvalkalas: antraštė (pavadinimas, navigacija, vartotojo
     rolė, prisijungimas arba atsijungimas) ir poraštė (autorius ir puslapio kelias).
     `withLayout` juo apgaubia kliento puslapius. „Persidengimai“ veda į `/group`,
     o „Pagrindai“ rodomi tik `admin`.
-  - `viewer.ts` - `getViewer`: užklausos naudotojo rolė apvalkalui. Ji perduodama per
+  - `viewer.ts` - `getViewer`: užklausos vartotojo rolė apvalkalui. Ji perduodama per
     `globalThis.viewer`; 404 ir 500 puslapiai apvalkalą gauna atvaizduotą serveryje.
   - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params`, `viewer` ir `script`),
     `cssLink`, `inlineScript`.
@@ -52,12 +52,21 @@ perduodami per `globalThis.params` skriptą.
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
-- `routes/user/` - naudotojo skydelis `/user` (prisijungusiems `admin` ir `editor`, kitiems
+- `routes/user/` - vartotojo skydelis `/user` (prisijungusiems `admin` ir `editor`, kitiems
   404), atveriamas paspaudus antraštės rolės ženklelį. Jame keičiama vieša informacija
   (`disclosed_info`, rodoma kaip žemėlapių autorius; tuščia – pašalinama) ir slaptažodis
   (`PUT /user/info`, `PUT /user/password`). Slaptažodžiui pakeisti reikia dabartinio, naujas
-  turi būti bent 8 simbolių; pakeitus nutraukiamos visos kitos to naudotojo sesijos.
-- `routes/map/` - naudotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
+  turi būti bent 8 simbolių; pakeitus nutraukiamos visos kitos to vartotojo sesijos.
+- `routes/admin/` - vartotojų valdymas `/admin` (tik `admin`, kitiems 404).
+  Lentelėje rodomi visi vartotojai: rolė, paskutinė veikla ir ištrynimas, kurį reikia
+  patvirtinti. Kas sukūrė žemėlapį, matyti sąraše `/map/list`. Naujam vartotojui (`POST /admin/users`)
+  įrašomas tik vardas (iki 32 raidžių, skaitmenų ir `._-`, prasidedantis raide arba
+  skaitmeniu, nesiskiriantis nuo esamo vien raidžių dydžiu); jis tampa `editor`, o sugeneruotas 16 simbolių slaptažodis parodomas tik vieną
+  kartą. `DELETE /admin/users/:username` nutraukia vartotojo sesijas, o jo žemėlapiai lieka
+  be autoriaus. Savęs ištrinti negalima.
+  Paskutinė veikla skaičiuojama iš sesijų: galiojimo pabaiga minus savaitė. Atsijungus ar
+  sesijas ištrynus, rodoma „Nėra sesijos“.
+- `routes/map/` - vartotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
   `editor`, kitiems 404).
   `/map/:id/view` - naujas žemėlapio vaizdas (`MapView.tsx`, `mapViewer.css`), veikiantis
   greta senosios peržiūros `/map/:id`, su tomis pačiomis matomumo taisyklėmis: kodas ir
@@ -112,7 +121,7 @@ perduodami per `globalThis.params` skriptą.
   nuskaitant su `Bun.XML` (`base/readBaseSvg.ts`). Pagrindo paveikslas lieka išorine
   nuoroda, todėl SVG įdėjus per `<img>` jis nerodomas. `/map/:id` mygtukas „Eksportuoti SVG“
   atveria `generated.svg`.
-  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems: pavadinimas, pagrindas, redagavimo data, autorius (naudotojo `disclosed_info`, o ne
+  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems: pavadinimas, pagrindas, redagavimo data, autorius (vartotojo `disclosed_info`, o ne
   prisijungimo vardas; jei jo nėra – „—“), žemėlapis su legenda (mastelis,
   įkelto paveikslo slėpimas, SVG eksportas) ir legendos reikšmės su jų regionais.
   Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei
@@ -138,7 +147,7 @@ perduodami per `globalThis.params` skriptą.
   (`useRegionViewer.ts`: SVG, mastelis, atrankos ir pasirinktas punktas) bei komponentai
   `LegendFilter.tsx`, `SelectedPoint.tsx` ir `SvgStatus.tsx`.
 - `routes/base/` - žemėlapių pagrindų puslapiai (tik `admin`, kitiems 404).
-  `/base/list` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių naudotojų žemėlapių skaičius, ar
+  `/base/list` - visų pagrindų lentelė, surikiuota pagal pavadinimą regionų ir juos naudojančių vartotojų žemėlapių skaičius, ar
   paskelbtas, peržiūros, redagavimo ir ištrynimo veiksmai. Ištrynimą reikia patvirtinti.
   Peržiūroje `/base/:id` rodomas pavadinimas, SVG nuoroda, ar paskelbtas, SVG su
   sunumeruotais kalibravimo taškais ir jų aprašymais (aprašymai dar išvardijami sąraše po
@@ -164,7 +173,7 @@ perduodami per `globalThis.params` skriptą.
   pirmiausia imami id, kurių pradžia iki kodo sutampa su daugumos regionų, o kiti –
   tik tiems kodams, kurių taip nerasta.
   Išsaugotus taškus galima atkurti; keičiant taškus
-  pagrindo, kurį naudoja naudotojų žemėlapiai, paprašoma patvirtinimo.
+  pagrindo, kurį naudoja vartotojų žemėlapiai, paprašoma patvirtinimo.
   `PUT /base/:id` pakeičia pavadinimą, taškus, paskelbimą, legendos sritį, specialiuosius
   rašmenis ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
 - `routes/landing/` - pagrindinis puslapis (`/`), pasiekiamas visiems: žemėlapių sąrašas
@@ -237,10 +246,10 @@ patikrinamos su `PRAGMA foreign_key_check`.
 
 ### Prisijungimas
 
-Naudotojai ir sesijos saugomi duomenų bazėje. Sesija galioja savaitę, saugoma tik jos
-žetono maiša, o pasibaigusios sesijos nebegalioja ir ištrinamos prisijungiant bei
+Vartotojai ir sesijos saugomi duomenų bazėje. Sesija galioja savaitę nuo paskutinio
+naudojimo (pratęsiama ne dažniau kaip kartą per minutę), saugoma tik jos žetono maiša, o pasibaigusios sesijos nebegalioja ir ištrinamos prisijungiant bei
 paleidžiant serverį. Jei paleidžiant serverį nėra nė vieno
-`admin` naudotojo, jis sukuriamas iš `.env` kintamųjų `ADMIN_USERNAME` ir
+`admin` vartotojo, jis sukuriamas iš `.env` kintamųjų `ADMIN_USERNAME` ir
 `ADMIN_PASSWORD` (slaptažodis išsaugomas tik kaip argon2id hash; `.env` faile jis
 rašomas viengubose kabutėse, o `$` jame – kaip `\$`; jame negali būti `'` ir jis negali
 baigtis `\`). Jei kurio nors trūksta arba vardą jau užėmė ne administratorius, serveris

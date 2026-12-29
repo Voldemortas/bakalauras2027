@@ -67,7 +67,7 @@ describe('DeleteBaseButton', () => {
     await click()
 
     expect(questions).toEqual([
-      'Ištrinti pagrindą „Lietuva“? Kartu bus ištrinta naudotojų žemėlapių: 3.',
+      'Ištrinti pagrindą „Lietuva“? Kartu bus ištrinta vartotojų žemėlapių: 3.',
     ])
     expect(requests).toEqual([])
     expect(onDeleted).not.toHaveBeenCalled()

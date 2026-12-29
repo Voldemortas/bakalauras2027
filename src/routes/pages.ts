@@ -1,3 +1,6 @@
+import {createUser} from 'src/routes/admin/createUser.ts'
+import {deleteUser} from 'src/routes/admin/deleteUser.ts'
+import {getAdminParams} from 'src/routes/admin/getAdminParams.ts'
 import {getBaseParams} from 'src/routes/base/getBaseParams.ts'
 import {getBaseListParams} from 'src/routes/base/getBaseListParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
@@ -188,6 +191,19 @@ const appRoutes: Routes = {
     }),
     PUT: handleBasePut,
     DELETE: handleBaseDelete,
+  },
+  '/admin': {
+    GET: renderReact('src/routes/admin/AdminPanel.tsx', {
+      guard: hasRole('admin'),
+      params: getAdminParams,
+      css: [LIST_CSS, 'src/routes/admin/admin.css'],
+    }),
+  },
+  '/admin/users': {
+    POST: createUser,
+  },
+  '/admin/users/:username': {
+    DELETE: deleteUser,
   },
   '/user': {
     GET: renderReact('src/routes/user/UserPanel.tsx', {
