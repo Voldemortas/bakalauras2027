@@ -1,7 +1,7 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {AdjustWindow} from './AdjustWindow.tsx'
 import {LegendWindow} from './LegendWindow.tsx'
-import type {MapBase} from './mapDraft.ts'
+import type {MapBase, MapRecord} from './mapDraft.ts'
 import {PaintingWindow} from './PaintingWindow.tsx'
 import {PreviewWindow} from './PreviewWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
@@ -24,7 +24,15 @@ const VIEWS: Record<MapWindow, () => React.ReactNode> = {
 }
 
 export function MapWizard({title}: {title: string}) {
-  const {bases, draft, update, viewBox, isEditing, isSaving} = useMapDraft()
+  const {
+    bases,
+    draft,
+    update,
+    viewBox,
+    isEditing,
+    isSaving,
+    isCopyBaseMissing,
+  } = useMapDraft()
   const isAwaitingSvg = (id: MapWindow) =>
     !viewBox &&
     (isEditing ? id === 'painting' || id === 'preview' : id !== 'adjust')
@@ -42,6 +50,12 @@ export function MapWizard({title}: {title: string}) {
         current={draft.currentWindow}
         onSelect={(currentWindow) => update({currentWindow})}
       />
+      {isCopyBaseMissing && bases.length && !draft.baseId ? (
+        <p className="map-status" role="status">
+          Kopijuojamo žemėlapio pagrindas nebepaskelbtas, tad pasirink kitą.
+          Regionus reikės nudažyti iš naujo.
+        </p>
+      ) : null}
       {!bases.length ? (
         <p className="map-status">Pagrindų dar nėra.</p>
       ) : isAwaitingSvg(draft.currentWindow) ? (
@@ -56,12 +70,14 @@ export function MapWizard({title}: {title: string}) {
 export default function MapNew({
   bases,
   tagHints,
+  copy,
 }: {
   bases: MapBase[]
   tagHints: string[]
+  copy?: MapRecord['map']
 }) {
   return (
-    <MapDraftProvider bases={bases} tagHints={tagHints}>
+    <MapDraftProvider bases={bases} tagHints={tagHints} copy={copy}>
       <MapWizard title="Naujas žemėlapis" />
     </MapDraftProvider>
   )

@@ -74,6 +74,10 @@ perduodami per `globalThis.params` skriptą.
   įrašomas pavadinimas ir legenda, regionai nudažomi legendos reikšmėmis, peržiūrima
   (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
   perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
+  `/map/:id/copy` (mygtukas „Kopijuoti“ sąraše `/map/list` ir peržiūroje `/map/:id`)
+  atveria tą patį vedlį su iš anksto įrašytomis kito žemėlapio reikšmėmis; išsaugojus
+  sukuriamas naujas žemėlapis, o kopijuotasis nekeičiamas. Nerastas žemėlapis – 404.
+  Jei jo pagrindas nebepaskelbtas, reikia pasirinkti kitą ir regionus nudažyti iš naujo.
   Rodomas visas pagrindo SVG: dažant – po regionais, o sugeneruotame žemėlapyje (vedlio peržiūra,
   `/map/:id`, `/map/:id/view`, pagrindinis puslapis ir SVG eksportas) – virš jų. Dažyti galima tik regionus.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;

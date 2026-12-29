@@ -27,7 +27,10 @@ import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
 import {handleGeneratedSvg} from 'src/routes/map/mapArtifacts.tsx'
 import {getMapEditPageParams} from 'src/routes/map/getMapEditParams.ts'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
-import {getMapNewParams} from 'src/routes/map/getMapNewParams.ts'
+import {
+  getMapCopyParams,
+  getMapNewParams,
+} from 'src/routes/map/getMapNewParams.ts'
 import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import {
@@ -116,6 +119,13 @@ const appRoutes: Routes = {
     GET: renderReact('src/routes/map/MapEdit.tsx', {
       guard: isLoggedIn,
       params: getMapEditPageParams,
+      css: [ZOOM_CSS, MAP_CSS],
+    }),
+  },
+  '/map/:id/copy': {
+    GET: renderReact('src/routes/map/MapNew.tsx', {
+      guard: isLoggedIn,
+      params: getMapCopyParams,
       css: [ZOOM_CSS, MAP_CSS],
     }),
   },

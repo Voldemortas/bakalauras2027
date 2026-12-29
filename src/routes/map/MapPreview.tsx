@@ -102,6 +102,9 @@ export default function MapPreview({
             <a className="button" href={`/map/${id}/edit`}>
               Redaguoti
             </a>
+            <a className="button" href={`/map/${id}/copy`}>
+              Kopijuoti
+            </a>
             <DeleteButton
               url={`/map/${id}`}
               question={`Ištrinti žemėlapį „${map.name}“?`}

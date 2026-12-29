@@ -10,7 +10,7 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import MapNew, {MapWizard} from 'src/routes/map/MapNew.tsx'
-import type {MapBase} from 'src/routes/map/mapDraft.ts'
+import type {MapBase, MapRecord} from 'src/routes/map/mapDraft.ts'
 import {
   MapDraftProvider,
   useMapDraft,
@@ -710,5 +710,139 @@ describe('MapNew', () => {
     await click('Išsaugoti')
 
     expect(couldLeave).toBe(true)
+  })
+})
+
+describe('MapNew from a copy', () => {
+  const copy: MapRecord['map'] = {
+    name: 'Tarmės',
+    baseId: base.id,
+    photoUrl: 'https://example.com/p.png',
+    isPublished: false,
+    mapCode: 'K-1',
+    source: 'Atlasas',
+    tags: ['tarmės'],
+    transform: {xOffset: 1, yOffset: 2, scaleX: 1, scaleY: 1, rotation: 3},
+    alignmentPoints: [{label: 'A', base: {x: 0, y: 0}, overlay: {x: 7, y: 8}}],
+    legendArea: [
+      {x: 10, y: 10},
+      {x: 20, y: 30},
+    ],
+    legends: [
+      {
+        id: 'leg00001',
+        label: 'Vienas',
+        color: '#ff0000',
+        regions: ['reg00001'],
+      },
+      {id: 'leg00002', label: 'Du', color: '#00ff00', regions: ['reg00002']},
+    ],
+  }
+
+  const renderCopy = async (bases = [base, other]) => {
+    await act(async () =>
+      root.render(<MapNew bases={bases} tagHints={[]} copy={copy} />)
+    )
+    await settle()
+  }
+
+  const field = (selector: string) =>
+    container.querySelector(selector) as HTMLInputElement
+
+  const save = async () => {
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+  }
+
+  const leaves = () => {
+    const event = new Event('beforeunload', {cancelable: true})
+    window.dispatchEvent(event)
+    return !event.defaultPrevented
+  }
+
+  test('saves the copied values as a new map', async () => {
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
+    await renderCopy()
+
+    expect(container.querySelector('h1')?.textContent).toBe('Naujas žemėlapis')
+    expect(field('select').value).toBe(base.id)
+    expect(field('select').disabled).toBe(false)
+    expect(leaves()).toBe(true)
+    await save()
+
+    expect(posted).toEqual([
+      {
+        ...copy,
+        legends: copy.legends.map(({label, color, regions}) => ({
+          label,
+          color,
+          regions,
+        })),
+      },
+    ])
+    expect(assign).toHaveBeenCalledWith('/map/map00001')
+  })
+
+  test('does not move a copied point by a stray click', async () => {
+    await renderCopy()
+
+    await click(svg(), {clientX: 40, clientY: 40})
+
+    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('7')
+  })
+
+  test('restores the copied alignment, not the base points', async () => {
+    await renderCopy()
+    await type('input[name="rotation"]', '10')
+
+    await click('Atstatyti taškus')
+
+    expect(field('input[name="rotation"]').value).toBe('3')
+    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('7')
+  })
+
+  test('restores the base points after another base is picked', async () => {
+    spyOn(window, 'confirm').mockReturnValue(true)
+    await renderCopy()
+    await pickBase(other.id)
+    await type('input[name="rotation"]', '10')
+
+    await click('Atstatyti taškus')
+
+    expect(field('input[name="rotation"]').value).toBe('0')
+    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('0')
+  })
+
+  test('does not ask to pick another base when there are none', async () => {
+    await renderCopy([])
+
+    expect(container.textContent).toContain('Pagrindų dar nėra.')
+    expect(container.textContent).not.toContain('nebepaskelbtas')
+  })
+
+  test('drops only the base work when the base is no longer published', async () => {
+    await renderCopy([other])
+
+    expect(container.textContent).toContain(
+      'Kopijuojamo žemėlapio pagrindas nebepaskelbtas'
+    )
+    expect(field('select').value).toBe('')
+    expect(field('input[type="url"]').value).toBe(copy.photoUrl)
+
+    await pickBase(other.id)
+    expect(container.textContent).not.toContain('nebepaskelbtas')
+    await save()
+
+    expect(posted[0]).toMatchObject({
+      name: copy.name,
+      baseId: other.id,
+      mapCode: copy.mapCode,
+      tags: copy.tags,
+      transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
+      legends: [
+        {label: 'Vienas', regions: []},
+        {label: 'Du', regions: []},
+      ],
+    })
   })
 })
