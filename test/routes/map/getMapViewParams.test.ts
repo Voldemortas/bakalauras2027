@@ -45,6 +45,7 @@ test('sends the code and tags of a published map to anyone', () => {
   )
 
   expect(params(id)).toMatchObject({
+    id,
     map: {
       name: 'Tarmės',
       mapCode: 'LKA-I-014',

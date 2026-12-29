@@ -92,18 +92,6 @@ test('starts an embedded view at the region of its address', async () => {
   expect(container.querySelector('.map-sources')).toBeNull()
 })
 
-test('counts the maps in the heading instead of naming many', async () => {
-  const many = Array.from({length: 7}, (_, index) => ({
-    ...maps[0]!,
-    id: `many${index}`,
-  }))
-
-  await render(<RegionViewer base={base} maps={many} />)
-
-  expect(text('.map-viewer__title')).toEqual(['Persidengia žemėlapių: 7'])
-  expect(container.querySelector('.map-viewer__breadcrumb')).toBeNull()
-})
-
 test('does not compare with a point whose sum is above the maximum', async () => {
   const many = Array.from({length: MAX_SCORE + 1}, (_, index) => ({
     ...maps[0]!,
@@ -117,4 +105,34 @@ test('does not compare with a point whose sum is above the maximum', async () =>
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
     'Šio punkto suma didesnė nei 255.'
   )
+})
+
+const shared = () =>
+  Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
+    link.getAttribute('href')
+  )
+
+test('shares the picked point, or only the data without one', async () => {
+  await render()
+  expect(shared()).toEqual(['/group/map00001,map00002/data.json'])
+
+  await click(1)
+
+  expect(shared()).toEqual([
+    '/group/map00001,map00002/reg00002/view',
+    '/group/map00001,map00002/reg00002/generated.svg',
+    '/group/map00001,map00002/reg00002/data.json',
+  ])
+})
+
+test('shares only the data of a point whose sum is above the maximum', async () => {
+  const many = Array.from({length: MAX_SCORE + 1}, (_, index) => ({
+    ...maps[0]!,
+    id: `many${index}`,
+  }))
+  await render(<RegionViewer base={base} maps={many} />)
+
+  await click(0)
+
+  expect(shared()).toHaveLength(1)
 })

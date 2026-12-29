@@ -90,6 +90,12 @@ perduodami per `globalThis.params` skriptą.
   `/map/:id/embedded.html` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
   tik `/map/:id/view` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
   legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
+  `/map/:id/view` (taigi ir pagrindinio puslapio) bei persidengimų antraštė yra kortelė
+  (`common/ViewerHeader.tsx`) su dalijimosi veiksmais: „Tiesioginė nuoroda“, „SVG“ ir „JSON“
+  naujoje kortelėje atveria `…/view`, `…/generated.svg` ir `…/data.json`, o „Įterpti (iframe)“
+  kortelėje parodo (arba paslepia) `<iframe>`, rodančio `…/embedded.html`, kodą su kopijavimo
+  mygtuku.
+  Įterpimui skirtuose puslapiuose mygtukų nėra.
   Dalijimuisi skirti adresai (nerasti ir neprisijungusiems nepaskelbti žemėlapiai – 404):
   `/map/:id/data.json` (skaitomas ir iš kitų svetainių, CORS) – pavadinimas, kodas, šaltiniai, žymos, legenda su regionais,
   pagrindo SVG nuoroda ir regionai; `/map/:id/generated.svg` – sugeneruotas žemėlapis su
@@ -168,15 +174,17 @@ perduodami per `globalThis.params` skriptą.
   Kiekvienas skirtingas regiono reikšmių derinys (`groupCombos.ts`), imant po vieną
   kiekvieno žemėlapio reikšmę, nudažomas atskira spalva (`comboColor.ts`), pradedant nuo
   dažniausio; regionas, turintis kelias to paties žemėlapio reikšmes, dryžuojamas kelių
-  derinių spalvomis. Virš kortelės, kaip pagrindiniame puslapyje, rodoma antraštė:
-  žemėlapių kodai ir pavadinimai, sujungti `+` (įterpimui skirtame puslapyje jos nėra).
+  derinių spalvomis. Virš kortelės, kaip pagrindiniame puslapyje, rodoma antraštė
+  (`GroupHeader.tsx`): žemėlapių kodai (pirmi 5, kiti išskleidžiami) ir pavadinimai, sujungti
+  `+`. Netilpę į vieną eilutę pavadinimai nukerpami, prieš juos įrašomas žemėlapių skaičius ir
+  juos galima išskleisti. Įterpimui skirtame puslapyje antraštės nėra.
   Žemėlapis, neturintis regione reikšmės, žymimas `∅`.
   Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
   turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id/view`), o spustelėjus regioną –
   visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
   netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
-  `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg` ir
-  `…/all/embedded.html`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
+  `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg`,
+  `…/all/view` (`GroupView.tsx`) ir `…/all/embedded.html`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
   neprisijungusiems nepaskelbtas – 404. 404 grąžinama ir tada, kai žemėlapių daugiau nei 6
   arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio (tai galioja tik derinių
   rodiniui). Netilpusi SVG
@@ -192,7 +200,9 @@ perduodami per `globalThis.params` skriptą.
   Pasirinktas punktas abiejuose rodiniuose išlieka pridedant ar pašalinant žemėlapius ir
   atžymimas tik pašalinus paskutinį.
   Duomenys – `/group/:maps/data.json`, dalijimosi adresai (`:region` – punkto id):
-  `/group/:maps/:region/data.json`, `…/generated.svg` ir `…/embedded.html`.
+  `/group/:maps/:region/data.json`, `…/generated.svg`, `…/view` (`RegionView.tsx`) ir
+  `…/embedded.html`. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
+  `/group/:maps/data.json`.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.

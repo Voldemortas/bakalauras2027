@@ -71,7 +71,12 @@ export function GroupViewer({
 
   return (
     <div className="map-viewer">
-      {isEmbedded ? null : <GroupHeader maps={maps} />}
+      {isEmbedded ? null : (
+        <GroupHeader
+          maps={maps}
+          path={`/group/${maps.map(({id}) => id).join()}/all`}
+        />
+      )}
       <div className="map-viewer__card">
         <div className="map-viewer__stage">
           <div className="map-viewer__toolbar">

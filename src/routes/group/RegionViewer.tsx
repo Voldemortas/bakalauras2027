@@ -65,6 +65,8 @@ export function RegionViewer({
     .filter(({count}) => count)
     .reverse()
   const sources = [...new Set(maps.map(({source}) => source).filter(Boolean))]
+  const groupPath = `/group/${maps.map(({id}) => id).join()}`
+  const isPointShared = selected !== undefined && !isTooHigh
 
   const canvas = () => {
     if (!viewBox) return <SvgStatus isLoaded={isLoaded} />
@@ -96,7 +98,13 @@ export function RegionViewer({
 
   return (
     <div className="map-viewer">
-      {isEmbedded ? null : <GroupHeader maps={maps} />}
+      {isEmbedded ? null : (
+        <GroupHeader
+          maps={maps}
+          path={isPointShared ? `${groupPath}/${selected.id}` : groupPath}
+          isDataOnly={!isPointShared}
+        />
+      )}
       <div className="map-viewer__card">
         <div className="map-viewer__stage">
           <div className="map-viewer__toolbar">

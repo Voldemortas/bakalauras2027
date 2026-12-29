@@ -19,6 +19,7 @@ const SVG_URL = 'https://example.com/a.svg'
 const PHOTO_URL = 'https://example.com/p.png'
 
 const record: MapViewRecord = {
+  id: 'map00001',
   map: {
     name: '**Tarmės**',
     mapCode: 'LKA-I-014',
@@ -404,4 +405,18 @@ describe('MapView', () => {
     await click(button('Sugeneruotas'))
     expect(one('.map-viewer__photo')).not.toBeNull()
   })
+})
+
+test('shares the shown map', async () => {
+  await render()
+
+  expect(
+    Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
+      link.getAttribute('href')
+    )
+  ).toEqual([
+    '/map/map00001/view',
+    '/map/map00001/generated.svg',
+    '/map/map00001/data.json',
+  ])
 })
