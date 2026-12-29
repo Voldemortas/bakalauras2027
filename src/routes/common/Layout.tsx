@@ -70,26 +70,24 @@ export function Layout({
         </nav>
         <div className="site-header__account">
           {role ? (
-            <a
-              className="site-header__role"
-              href="/user"
-              title="Naudotojo nustatymai"
-              aria-label={`${ROLE_NAMES[role]} – naudotojo nustatymai`}
-              aria-current={path === '/user' ? 'page' : undefined}
-            >
-              {ROLE_NAMES[role]}
-              <Icon path={SETTINGS_ICON} />
-            </a>
-          ) : (
-            <span className="site-header__role">Lankytojas</span>
-          )}
-          {role ? (
-            <form method="post" action="/logout">
-              <button className="button site-header__action" type="submit">
-                <Icon path={SIGN_OUT_ICON} />
-                Atsijungti
-              </button>
-            </form>
+            <>
+              <a
+                className="site-header__role"
+                href="/user"
+                title="Naudotojo nustatymai"
+                aria-label={`${ROLE_NAMES[role]} – naudotojo nustatymai`}
+                aria-current={path === '/user' ? 'page' : undefined}
+              >
+                {ROLE_NAMES[role]}
+                <Icon path={SETTINGS_ICON} />
+              </a>
+              <form method="post" action="/logout">
+                <button className="button site-header__action" type="submit">
+                  <Icon path={SIGN_OUT_ICON} />
+                  Atsijungti
+                </button>
+              </form>
+            </>
           ) : (
             <a className="button site-header__action" href="/login">
               <Icon path={SIGN_IN_ICON} />
