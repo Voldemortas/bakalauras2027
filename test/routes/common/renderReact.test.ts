@@ -121,7 +121,7 @@ describe('layout', () => {
       const html = await render(request('/base/x', 'session=boss')).text()
       expect(html).toContain('Administratorius')
       expect(html).toContain('href="/base/list" aria-current="page"')
-      expect(await render().text()).toContain('Lankytojas')
+      expect(await render().text()).toContain('Prisijungti')
     }
     restore()
   })
@@ -133,7 +133,7 @@ describe('layout', () => {
     const log = spyOn(console, 'error').mockImplementation(() => {})
     const res = renderInternalServerError(request('/'))
     expect(res.status).toBe(500)
-    expect(await res.text()).toContain('Lankytojas')
+    expect(await res.text()).toContain('Prisijungti')
     expect(log).toHaveBeenCalled()
     spy.mockRestore()
     log.mockRestore()

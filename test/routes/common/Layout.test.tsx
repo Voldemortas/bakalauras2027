@@ -48,9 +48,7 @@ describe('Layout', () => {
 
   test('offers visitors to sign in', () => {
     const root = render(null)
-    expect(root.querySelector('.site-header__role')!.textContent).toBe(
-      'Lankytojas'
-    )
+    expect(root.querySelector('.site-header__role')).toBeNull()
     expect(root.querySelector('a[href="/login"]')!.textContent).toBe(
       'Prisijungti'
     )
@@ -136,6 +134,6 @@ describe('withLayout', () => {
 
   test('treats a missing viewer as a visitor', () => {
     const Page = withLayout(() => <main />)
-    expect(renderToStaticMarkup(<Page />)).toContain('Lankytojas')
+    expect(renderToStaticMarkup(<Page />)).toContain('Prisijungti')
   })
 })

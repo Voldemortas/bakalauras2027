@@ -192,7 +192,7 @@ a.site-header__link:not([aria-current]):hover {
   font-weight: var(--font-weight-semibold);
 }
 
-a.site-header__role:hover {
+.site-header__role:hover {
   background: var(--surface-container-high);
   text-decoration: none;
 }
