@@ -1,15 +1,17 @@
 import {Icon} from 'src/routes/common/Icon.tsx'
+import type {LoopTool} from './useLoopDrawing.ts'
 
 export type PaintTool = 'brush' | 'eraser'
+export type Tool = PaintTool | LoopTool
 
 export const TOOL_NAMES = {
   brush: 'Teptukas',
   eraser: 'Trintukas',
-  'select-polygon': 'Žymėjimas poligonu',
-  'unselect-polygon': 'Nužymėjimas poligonu',
+  lasso: 'Lasas',
+  polygon: 'Daugiakampis',
 }
 
-const TOOLS: {tool: PaintTool; path: string}[] = [
+const TOOLS: {tool: Tool; path: string}[] = [
   {
     tool: 'brush',
     path: 'M7 14c-1.7 0-3 1.3-3 3 0 1.3-1.2 2-2 2 .9 1.2 2.500 2 4 2 2.200 0 4-1.800 4-4 0-1.700-1.300-3-3-3Zm13.700-9.400-1.300-1.300a1 1 0 0 0-1.400 0L9 12.300 11.800 15l8.900-9a1 1 0 0 0 0-1.400Z',
@@ -17,6 +19,14 @@ const TOOLS: {tool: PaintTool; path: string}[] = [
   {
     tool: 'eraser',
     path: 'm16.200 3.600 4.900 4.900a2 2 0 0 1 0 2.800L13.400 19H21v2H8.200l-5.300-5.300a2 2 0 0 1 0-2.800L13.400 3.600a2 2 0 0 1 2.800 0ZM4.300 14.300 9 19h1.600l3.900-3.900-6-6-4.200 4.200v1Z',
+  },
+  {
+    tool: 'lasso',
+    path: 'M12 3c5.500 0 10 3.100 10 7s-4.500 7-10 7c-.700 0-1.400-.100-2.100-.200-.300 2.400-1.900 4.200-4.400 4.200H4v-2h1.500c1.300 0 2.200-.800 2.400-2.100C4.400 15.700 2 13.100 2 10c0-3.900 4.500-7 10-7Zm0 2c-4.600 0-8 2.400-8 5s3.400 5 8 5 8-2.400 8-5-3.400-5-8-5Z',
+  },
+  {
+    tool: 'polygon',
+    path: 'M12 2 22 9.300 18.200 21H5.800L2 9.300 12 2Zm0 2.500L4.400 10l2.900 9h9.4l2.900-9L12 4.500Z',
   },
 ]
 
@@ -33,8 +43,8 @@ export function Toolbar({
   onUndo,
   onRedo,
 }: {
-  activeTool: PaintTool | null
-  onSelect: (tool: PaintTool) => void
+  activeTool: Tool
+  onSelect: (tool: Tool) => void
   canUndo: boolean
   canRedo: boolean
   onUndo: () => void
