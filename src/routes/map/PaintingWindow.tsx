@@ -6,6 +6,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {recordPaint, redoPaint, undoPaint} from './paintHistory.ts'
 import {paintRegions, visiblePainted} from './paintedRegions.ts'
 import {Palette} from './Palette.tsx'
+import {regionNeighbours, sameValuesArea} from './regionNeighbours.ts'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
 import {centerOf, isPointInPolygon} from './selectionLoop.ts'
@@ -28,7 +29,7 @@ export function PaintingWindow() {
   const [tool, setTool] = useState<Tool>('brush')
   const strokeRef = useRef<object>(undefined)
   const [selection, setSelection] = useState<{
-    loop: Point[]
+    loop?: Point[]
     ids: string[]
   } | null>(null)
   const [hoveredId, setHoveredId] = useState('')
@@ -47,19 +48,28 @@ export function PaintingWindow() {
   const shown = visiblePainted(painted, hiddenIds)
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
   const isLoopTool = tool === 'lasso' || tool === 'polygon'
+  const isSelectTool = isLoopTool || tool === 'wand'
   const paintTool = tool === 'eraser' ? 'eraser' : 'brush'
   const isActiveHidden = !!selected && hiddenIds.includes(selected.id)
   const isEraseBlocked = isActiveHidden && !isReplacing
   const isToolBlocked =
-    !isLoopTool && (tool === 'brush' ? isActiveHidden : isEraseBlocked)
+    !isSelectTool && (tool === 'brush' ? isActiveHidden : isEraseBlocked)
   const isBlocked = (valueId: string, on: boolean, replace: boolean) =>
     hiddenIds.includes(valueId) && (on || !replace)
-  const outlinedIds = isMultiple ? pickedIds : [searchedId]
+  const outlinedIds = [
+    ...(isMultiple ? pickedIds : [searchedId]),
+    ...(selection && !selection.loop ? selection.ids : []),
+  ]
 
   const sortedRegions = useMemo(() => {
     const outlined = new Set(outlines.map((outline) => outline.id))
     return sortRegions(base?.regions.filter(({id}) => outlined.has(id)) ?? [])
   }, [base, outlines])
+
+  const neighboursOf = useMemo(() => {
+    let found: ReturnType<typeof regionNeighbours> | undefined
+    return () => (found ??= regionNeighbours(outlines))
+  }, [outlines])
 
   useEffect(() => {
     const endStroke = () => {
@@ -120,6 +130,16 @@ export function PaintingWindow() {
     paint(ids, on, valueId, replace)
   }
 
+  const applySelection = (ids: string[], loop?: Point[]) => {
+    setSelection({loop, ids})
+    setPickedIds(ids)
+    if (ids.length === 1) {
+      loopSearchedRef.current = ids[0]!
+      setSearchedId(ids[0]!)
+    }
+    if (ids.length) setMultiple(ids.length > 1)
+  }
+
   const select = (loop: Point[]) => {
     const svg = svgRef.current!
     const rect = svg.getBoundingClientRect()
@@ -129,13 +149,7 @@ export function PaintingWindow() {
       const center = projectToViewBox(centerOf([...paths]), rect, viewBox!)
       return center !== null && isPointInPolygon(center, loop)
     })
-    setSelection({loop, ids})
-    setPickedIds(ids)
-    if (ids.length === 1) {
-      loopSearchedRef.current = ids[0]!
-      setSearchedId(ids[0]!)
-    }
-    if (ids.length) setMultiple(ids.length > 1)
+    applySelection(ids, loop)
   }
 
   const drawing = useLoopDrawing(
@@ -169,16 +183,24 @@ export function PaintingWindow() {
     if (event.button !== 0) return
     event.preventDefault()
     if (tool === 'lasso') return drawing.startDrag(event)
-    if (isLoopTool) return
+    if (isSelectTool) return
     const target = event.target as Element
     target.releasePointerCapture?.(event.pointerId)
     strokeRef.current = {}
   }
 
   const isPaintable = (regionId: string) =>
-    !isLoopTool && (!selection || selection.ids.includes(regionId))
+    !isSelectTool && (!selection || selection.ids.includes(regionId))
+
+  const isClickable = (regionId: string) =>
+    tool === 'wand' || isPaintable(regionId)
 
   const applyTool = (regionId: string) => {
+    if (tool === 'wand') {
+      removedRef.current = []
+      setSearchedId('')
+      return applySelection(sameValuesArea(regionId, neighboursOf(), shown))
+    }
     if (!isPaintable(regionId)) return
     paint(
       [regionId],
@@ -255,7 +277,7 @@ export function PaintingWindow() {
         <div className="map-card">
           <p className="map-text" role="status">
             Įrankis: <strong>{TOOL_NAMES[tool]}</strong>
-            {selection && !isLoopTool
+            {selection && !isSelectTool
               ? ` · Veikia tik kilpos viduje (${selection.ids.length} reg.)`
               : null}
             {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
@@ -297,7 +319,7 @@ export function PaintingWindow() {
                 {outlines.map((region, index) => {
                   const values = shown[region.id] ?? []
                   const isHovered =
-                    hoveredId === region.id && isPaintable(region.id)
+                    hoveredId === region.id && isClickable(region.id)
                   const isPreview =
                     isHovered && tool === 'brush' && !isActiveHidden
                   return (
@@ -305,7 +327,7 @@ export function PaintingWindow() {
                       key={index}
                       data-region={region.id}
                       className={
-                        isPaintable(region.id)
+                        isClickable(region.id)
                           ? 'map-paint__region map-paint__region--clickable'
                           : 'map-paint__region'
                       }
@@ -384,7 +406,7 @@ export function PaintingWindow() {
                       ))
                     : null}
                 </>
-              ) : selection ? (
+              ) : selection?.loop ? (
                 <polygon
                   className="map-paint__loop"
                   points={loopPoints(selection.loop)}
