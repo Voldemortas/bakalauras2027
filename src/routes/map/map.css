@@ -320,6 +320,13 @@
   gap: 6px;
 }
 
+.map-paint__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
 .map-canvas__svg {
   display: block;
   width: 100%;
@@ -383,6 +390,16 @@
 
 .region-search__count {
   color: var(--on-surface-variant);
+}
+
+.region-search__loop {
+  max-height: 80px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--gutter-sm);
+  border: var(--hairline);
+  border-radius: var(--radius-xs);
+  overflow-wrap: anywhere;
 }
 
 .region-search__input {
