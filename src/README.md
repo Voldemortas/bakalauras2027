@@ -100,12 +100,7 @@ perduodami per `globalThis.params` skriptą.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
   jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
   formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
-  Dažymo lange aktyvi reikšmė pasirenkama paletėje (`Palette.tsx`): prie kiekvienos rodomas
-  regionų skaičius ir akies mygtukas, paslepiantis ją dažymo žemėlapyje (duomenys nekinta;
-  dažant ar nužymint paslėptą reikšmę, ji vėl parodoma).
-  „Pridėti“ aktyvią reikšmę prideda šalia esamų, „Pakeisti“ pašalina kitas to regiono
-  reikšmes (rankiniame skydelyje reikšmės tik pridedamos arba nuimamos). Skaitiklis rodo
-  nudažytus / visus regionus.
+  Dažymo langas aprašytas skyriuje „Dažymo langas“.
   Legendos lange pažymėta paveikslo sritis rodoma šalia reikšmių (`map-legend__columns`), o
   jei ji aiškiai horizontali (plotis daugiau nei 1,2 karto didesnis už aukštį) – virš jų (`map-legend__rows`).
   Peržiūroje legenda (`MapLegend.tsx`) braižoma `foreignObject` HTML pagrindo legendos
@@ -227,6 +222,92 @@ perduodami per `globalThis.params` skriptą.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.
+
+## Dažymo langas
+
+`/map/new`, `/map/:id/copy` ir `/map/:id/edit` regionai dažomi tame pačiame lange
+(`PaintingWindow.tsx`): viršuje paletė, po ja – įrankių juosta, žemėlapis ir rankinio
+redagavimo skydelis. Regionas gali turėti kelias reikšmes, tada jis dryžuojamas.
+
+### Paletė
+
+Paspaudus reikšmę paletėje (`Palette.tsx`), ji tampa aktyvi. Prie kiekvienos rodomas jos
+regionų skaičius ir akies mygtukas, o skaitiklis rodo nudažytus / visus regionus.
+
+Režimas lemia, ką daro teptukas ir trintukas (bei „Pažymėti visus“ ir „Nužymėti visus“):
+
+| Režimas   | Teptukas                             | Trintukas                             |
+| --------- | ------------------------------------ | ------------------------------------- |
+| „Dalinis“ | prideda aktyvią reikšmę, kitos lieka | pašalina aktyvią reikšmę, kitos lieka |
+| „Pilnas“  | palieka tik aktyvią reikšmę          | pašalina visas reikšmes               |
+
+Paslėpta reikšmė nerodoma dažymo žemėlapyje ir jos nepaiso stebuklinga lazdelė. Slėpimas
+duomenų nekeičia, o „Pilnas“ režimas paslėptų reikšmių nepašalina. Kol aktyvi reikšmė
+paslėpta, ja dažyti negalima, o trinti galima tik „Pilnu“ režimu.
+
+„Pažymėti visus“ ir „Nužymėti visus“ taikomi visiems regionams, nepaisant žymėjimo. Prieš
+pašalinant kitas reikšmes arba keičiant reikšmę, kurią turi tik dalis regionų, paprašoma
+patvirtinimo.
+
+### Įrankiai
+
+Vienu metu aktyvus tik vienas įrankis (`Toolbar.tsx`), jo pavadinimas rodomas virš
+žemėlapio.
+
+- „Teptukas“ ir „Trintukas“ – spustelėjus regioną arba tempiant per regionus.
+- „Stebuklinga lazdelė“ – pažymi spustelėtą regioną ir visus per kaimynus su juo
+  susisiekiančius regionus, kurių matomų reikšmių rinkinys toks pat (tvarka nesvarbi).
+  Regionas be matomų reikšmių laikomas tuščiu.
+- „Lasas“ – kilpa brėžiama tempiant ir užsidaro atleidus pelę.
+- „Daugiakampis“ – taškai dedami spustelėjimais. Regionai pažymimi nuo trečio taško, o
+  brėžimas baigiamas spustelėjus pirmąjį tašką arba dukart.
+
+Lasas ir daugiakampis pažymi regionus, kurių centras yra kilpos viduje
+(`useLoopDrawing.ts`, `selectionLoop.ts`).
+
+Kaimynais (`regionNeighbours.ts`, `pathPoints.ts`) laikomi regionai, turintys bendrą
+sieną; susilietimas vien kampu nesiskaito. Maži tarpai tarp SVG kontūrų ryšio nenutraukia:
+leistinas tarpas yra 3 % tipinio (medianinio) regiono dydžio.
+
+### Žymėjimas
+
+Lasas, daugiakampis ir stebuklinga lazdelė regionus tik pažymi, bet nedažo. Kol yra
+žymėjimas, teptukas ir trintukas veikia tik jo viduje. Laso ir daugiakampio kilpa
+rodoma punktyru tik kol brėžiama: atleidus pelę ar užbaigus daugiakampį ji paslepiama.
+Pažymėti regionai apvedami, o kai jų keli, bendros jų sienos neapvedamos – lieka tik visos
+grupės kontūras (`selectionBorders.ts`). Tas pats galioja iš kelių kontūrų sudarytam regionui, taip pat ir
+žiūryklėse. Naujas žymėjimas pakeičia
+ankstesnį, o mygtukas „× Išvalyti žymėjimą“ jį panaikina. Pakeitus regionų reikšmes ar
+jas paslėpus, pažymėti regionai nesikeičia.
+
+### Rankinis redagavimas
+
+Skydelyje (`RegionSearch.tsx`) regionai ieškomi pagal numerį arba pavadinimą, o jų
+reikšmės žymimos varnelėmis. Varnelės tik prideda arba nuima reikšmę, nepaisydamos režimo;
+paslėptų reikšmių keisti negalima.
+
+- „Vienas regionas“ – pasirinktas regionas, tarp regionų pereinama mygtukais „Ankst.“ ir
+  „Kitas“.
+- „Daug regionų“ – varnelė pažymėta, kai reikšmę turi visi pasirinkti regionai, ir
+  neapibrėžta, kai tik dalis.
+
+Pažymėjus kelis regionus įrankiu, atveriamas „Daug regionų“ rodinys, vieną – „Vienas
+regionas“. Skydelyje rodomas pažymėtų regionų skaičius ir kodai, o pašalinus regioną iš
+sąrašo, jis pašalinamas ir iš žymėjimo.
+
+### Atšaukimas ir pakartojimas
+
+Mygtukais „Atšaukti“ ir „Pakartoti“ (`paintHistory.ts`) grąžinami dažymo pakeitimai. Vienas
+teptuko ar trintuko brūkšnys arba vienas masinis pakeitimas yra vienas žingsnis. Naujas
+pakeitimas po atšaukimo išvalo pakartojimo žingsnius, o pakeitus pagrindą istorija
+išvaloma visa. Istorija neišsaugoma.
+
+## Pažymėtų regionų paryškinimas
+
+Dažymo lange ir žiūryklėse (`/map/:id`, pagrindiniame, persidengimų ir įterpimui skirtuose
+puslapiuose) pažymėti regionai paryškinami pulsuojančiu pusiau permatomu fonu (`RegionGlow`
+faile `svgHelpers.tsx`, `.region-glow` faile `main.css`). Sugeneruotuose SVG failuose jo
+nematyti.
 
 ## Duomenų srautas
 

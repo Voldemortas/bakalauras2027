@@ -9,6 +9,7 @@ import {Palette} from './Palette.tsx'
 import {regionNeighbours, sameValuesArea} from './regionNeighbours.ts'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
+import {selectionBorders} from './selectionBorders.ts'
 import {centerOf, isPointInPolygon} from './selectionLoop.ts'
 import {Toolbar, TOOL_NAMES, type Tool} from './Toolbar.tsx'
 import {
@@ -16,6 +17,7 @@ import {
   fillOf,
   BaseImage,
   Photo,
+  RegionGlow,
   Stripes,
   transformAttribute,
   viewBoxAttribute,
@@ -28,10 +30,7 @@ export function PaintingWindow() {
   const [selectedId, setSelectedId] = useState('')
   const [tool, setTool] = useState<Tool>('brush')
   const strokeRef = useRef<object>(undefined)
-  const [selection, setSelection] = useState<{
-    loop?: Point[]
-    ids: string[]
-  } | null>(null)
+  const [selection, setSelection] = useState<{ids: string[]} | null>(null)
   const [hoveredId, setHoveredId] = useState('')
   const [searchedId, setSearchedId] = useState('')
   const [pickedIds, setPickedIds] = useState<string[]>([])
@@ -58,8 +57,14 @@ export function PaintingWindow() {
     hiddenIds.includes(valueId) && (on || !replace)
   const outlinedIds = [
     ...(isMultiple ? pickedIds : [searchedId]),
-    ...(selection && !selection.loop ? selection.ids : []),
+    ...(selection?.ids ?? []),
   ]
+
+  const outlinedKey = outlinedIds.join(' ')
+  const borders = useMemo(
+    () => selectionBorders(outlines, outlinedKey.split(' ')),
+    [outlines, outlinedKey]
+  )
 
   const sortedRegions = useMemo(() => {
     const outlined = new Set(outlines.map((outline) => outline.id))
@@ -130,8 +135,8 @@ export function PaintingWindow() {
     paint(ids, on, valueId, replace)
   }
 
-  const applySelection = (ids: string[], loop?: Point[]) => {
-    setSelection({loop, ids})
+  const applySelection = (ids: string[]) => {
+    setSelection({ids})
     setPickedIds(ids)
     if (ids.length === 1) {
       loopSearchedRef.current = ids[0]!
@@ -149,7 +154,7 @@ export function PaintingWindow() {
       const center = projectToViewBox(centerOf([...paths]), rect, viewBox!)
       return center !== null && isPointInPolygon(center, loop)
     })
-    applySelection(ids, loop)
+    applySelection(ids)
   }
 
   const drawing = useLoopDrawing(
@@ -359,22 +364,25 @@ export function PaintingWindow() {
                   )
                 })}
               </g>
+              <RegionGlow
+                regions={outlines.filter(({id}) => outlinedIds.includes(id))}
+                transform={transform}
+              />
               <g transform={transformAttribute(transform)}>
-                {outlines
-                  .filter((region) => outlinedIds.includes(region.id))
-                  .map((region, index) => (
-                    <path
-                      key={index}
-                      className="map-paint__outline"
-                      d={region.d}
-                      transform={region.transform || undefined}
-                      fill="none"
-                      stroke="#000"
-                      strokeWidth={4}
-                      vectorEffect="non-scaling-stroke"
-                      pointerEvents="none"
-                    />
-                  ))}
+                {borders.map((region, index) => (
+                  <path
+                    key={index}
+                    className="map-paint__outline"
+                    d={region.d}
+                    transform={region.transform || undefined}
+                    fill="none"
+                    stroke="#000"
+                    strokeWidth={2}
+                    strokeOpacity={0.6}
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                ))}
               </g>
               {drawing.points.length ? (
                 <>
@@ -406,17 +414,6 @@ export function PaintingWindow() {
                       ))
                     : null}
                 </>
-              ) : selection?.loop ? (
-                <polygon
-                  className="map-paint__loop"
-                  points={loopPoints(selection.loop)}
-                  fill="none"
-                  stroke="#000"
-                  strokeWidth={2}
-                  strokeDasharray="6 4"
-                  vectorEffect="non-scaling-stroke"
-                  pointerEvents="none"
-                />
               ) : null}
             </svg>
           </div>

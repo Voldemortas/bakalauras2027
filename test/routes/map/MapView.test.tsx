@@ -11,6 +11,7 @@ import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import MapView from 'src/routes/map/MapView.tsx'
 import type {MapPageRecord} from 'src/routes/map/getMapViewParams.ts'
+import {pathPoints} from 'src/routes/map/pathPoints.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/><path id="r_3" d="M80 80h10v10z"/>
@@ -266,6 +267,35 @@ describe('MapView', () => {
     expect(outline.parentElement!.lastElementChild).toBe(outline)
     expect(one('.map-canvas__svg circle')).toBeNull()
     expect(one('foreignObject')).toBeNull()
+  })
+
+  test('outlines a point of several shapes without their shared border', async () => {
+    loadSvg = async () =>
+      new Response(
+        SVG.replace(
+          'd="M0 0h10v10z"/>',
+          'd="M0 0h10v10h-10z"/><path id="r_1" d="M10 0h10v10h-10z"/>'
+        )
+      )
+    await render()
+
+    await click(region('Nida'))
+
+    const borders = Array.from(
+      container.querySelectorAll('.map-canvas__outline'),
+      (path) => pathPoints(path.getAttribute('d')!)
+    ).flat()
+    const isShared = borders.some((line) =>
+      line.some(
+        (to, i) =>
+          i > 0 &&
+          line[i - 1]!.x === 10 &&
+          to.x === 10 &&
+          Math.abs(to.y - line[i - 1]!.y) > 1
+      )
+    )
+    expect(borders.length).toBeGreaterThan(0)
+    expect(isShared).toBe(false)
   })
 
   test('deselects the point when it is clicked again', async () => {
