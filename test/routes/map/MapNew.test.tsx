@@ -149,8 +149,10 @@ const press = async (element: Element) => {
   await pointer('pointerup', element, 0)
 }
 
-const pickTool = (name: 'Teptukas' | 'Trintukas' | 'Lasas' | 'Daugiakampis') =>
-  click(container.querySelector(`[aria-label="${name}"]`)!)
+const pickTool = (
+  name:
+    'Teptukas' | 'Trintukas' | 'Stebuklinga lazdelė' | 'Lasas' | 'Daugiakampis'
+) => click(container.querySelector(`[aria-label="${name}"]`)!)
 
 const toolName = () =>
   container.querySelector('.map-paint__workspace strong')?.textContent
@@ -1969,5 +1971,124 @@ describe('MapNew selection', () => {
     await click('Atžymėti visus')
     expect(loopText()).toBeUndefined()
     expect(loop()).toBeNull()
+  })
+})
+
+describe('MapNew magic wand', () => {
+  const open = async () => {
+    await render([
+      {
+        ...base,
+        regions: [...base.regions, {id: 'reg00003', code: '3', name: 'Preila'}],
+      },
+    ])
+    await pickBase()
+    await click('Dažymas')
+  }
+
+  const wand = async (index: number) => {
+    await pickTool('Stebuklinga lazdelė')
+    await press(regions()[index]!)
+  }
+
+  const loopText = () =>
+    container.querySelector('.region-search__loop')?.textContent
+
+  const outlined = () =>
+    container.querySelectorAll('.map-paint__outline').length
+
+  beforeEach(() => {
+    spyOn(globalThis, 'fetch').mockImplementation(
+      (async () =>
+        new Response(
+          SVG.replace('M50 50h10v10z', 'M10 0h10v10h-10z').replace(
+            '</svg>',
+            '<path id="r_3" d="M50 50h10v10z"/></svg>'
+          )
+        )) as unknown as typeof fetch
+    )
+  })
+
+  test('selects the connected area without painting or a loop', async () => {
+    await open()
+
+    await wand(0)
+
+    expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+    expect(outlined()).toBe(2)
+    expect(container.querySelector('.map-paint__loop')).toBeNull()
+    expect(current.painted).toEqual({})
+
+    await click('Vienas regionas')
+    expect(outlined()).toBe(2)
+
+    await click('Išvalyti žymėjimą')
+    expect(loopText()).toBeUndefined()
+    expect(outlined()).toBe(0)
+  })
+
+  test('compares only the visible values', async () => {
+    await open()
+    await press(regions()[0]!)
+
+    await wand(1)
+    expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (2)')
+
+    await click(container.querySelector('[aria-label="Slėpti Reikšmė 1"]')!)
+    await press(regions()[1]!)
+    expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+  })
+
+  test('limits the brush to the selected area', async () => {
+    await open()
+    await press(regions()[0]!)
+    await wand(0)
+
+    await pickTool('Trintukas')
+    await press(regions()[1]!)
+
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+    expect(container.textContent).toContain('Veikia tik kilpos viduje (1 reg.)')
+  })
+
+  test('replaces the selection by a region outside of it', async () => {
+    await open()
+    await wand(0)
+
+    await wand(2)
+
+    expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (3)')
+    expect(outlined()).toBe(1)
+  })
+
+  test('drops the searched region outside the selected area', async () => {
+    await open()
+    await type('input[type="search"]', 'preila')
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+    await click('3 · Preila')
+    expect(outlined()).toBe(1)
+
+    await wand(0)
+    await click('Vienas regionas')
+
+    expect(outlined()).toBe(2)
+    expect(container.querySelector('.region-search__name')).toBeNull()
+  })
+
+  test.each([
+    ['without a selection', async () => {}, undefined],
+    ['with a selection', () => wand(0), 'Kilpa aktyvi → 2 regionai (1, 2)'],
+  ])('ignores a click outside the regions %s', async (_, prepare, expected) => {
+    await open()
+    await prepare()
+    await pickTool('Stebuklinga lazdelė')
+
+    await press(svg())
+
+    expect(loopText()).toBe(expected)
   })
 })

@@ -2,11 +2,12 @@ import {Icon} from 'src/routes/common/Icon.tsx'
 import type {LoopTool} from './useLoopDrawing.ts'
 
 export type PaintTool = 'brush' | 'eraser'
-export type Tool = PaintTool | LoopTool
+export type Tool = PaintTool | 'wand' | LoopTool
 
 export const TOOL_NAMES = {
   brush: 'Teptukas',
   eraser: 'Trintukas',
+  wand: 'Stebuklinga lazdelė',
   lasso: 'Lasas',
   polygon: 'Daugiakampis',
 }
@@ -19,6 +20,10 @@ const TOOLS: {tool: Tool; path: string}[] = [
   {
     tool: 'eraser',
     path: 'm16.200 3.600 4.900 4.900a2 2 0 0 1 0 2.800L13.400 19H21v2H8.200l-5.300-5.300a2 2 0 0 1 0-2.800L13.400 3.600a2 2 0 0 1 2.800 0ZM4.300 14.300 9 19h1.600l3.900-3.900-6-6-4.200 4.200v1Z',
+  },
+  {
+    tool: 'wand',
+    path: 'm14.500 8 1.500 1.500L4.500 21 3 19.500 14.500 8ZM17 2l1 2.500L20.500 5.500 18 6.500 17 9l-1-2.500L13.500 5.500 16 4.500 17 2ZM8 3l.7 1.800L10.500 5.500l-1.800.7L8 8l-.7-1.800L5.500 5.500l1.800-.7L8 3Zm12 9 .7 1.800 1.800.7-1.800.7L20 17l-.7-1.800-1.800-.7 1.800-.7L20 12Z',
   },
   {
     tool: 'lasso',
