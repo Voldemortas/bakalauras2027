@@ -20,13 +20,44 @@ const TOOLS: {tool: PaintTool; path: string}[] = [
   },
 ]
 
+const UNDO =
+  'M12.500 8c-2.650 0-5.050 1-6.900 2.600L2 7v9h9l-3.600-3.600c1.4-1.2 3.2-1.9 5.100-1.9 3.500 0 6.500 2.3 7.600 5.500l2.400-.8C21.100 11 17.200 8 12.500 8Z'
+const REDO =
+  'M18.400 10.600C16.500 9 14.100 8 11.500 8c-4.600 0-8.600 3-10 7.2l2.400.8c1-3.200 4-5.500 7.600-5.500 2 0 3.700.7 5.100 1.9L13 16h9V7l-3.600 3.600Z'
+
 export function Toolbar({
   activeTool,
   onSelect,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
 }: {
   activeTool: PaintTool | null
   onSelect: (tool: PaintTool) => void
+  canUndo: boolean
+  canRedo: boolean
+  onUndo: () => void
+  onRedo: () => void
 }) {
+  const historyButton = (
+    label: string,
+    path: string,
+    isEnabled: boolean,
+    onClick: () => void
+  ) => (
+    <button
+      className="button toolbar__button"
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={!isEnabled}
+      onClick={onClick}
+    >
+      <Icon path={path} />
+    </button>
+  )
+
   return (
     <div
       className="map-card toolbar"
@@ -47,6 +78,10 @@ export function Toolbar({
           <Icon path={path} />
         </button>
       ))}
+      <div className="toolbar__history">
+        {historyButton('Atšaukti', UNDO, canUndo, onUndo)}
+        {historyButton('Pakartoti', REDO, canRedo, onRedo)}
+      </div>
     </div>
   )
 }
