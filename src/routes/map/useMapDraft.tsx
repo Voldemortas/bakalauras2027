@@ -19,6 +19,7 @@ import {
   type MapTransform,
 } from './mapDraft.ts'
 import {mapOutlines, type MapRegionOutline} from './mapOutlines.ts'
+import type {PaintHistory} from './paintHistory.ts'
 import {paintedRegions} from './paintedRegions.ts'
 
 export type MapWindow = 'adjust' | 'legend' | 'painting' | 'preview' | 'save'
@@ -40,8 +41,7 @@ export type MapDraft = {
   alignmentPoints: AlignmentPoint[]
   legendArea: Point[]
   legends: LegendValue[]
-  painted: PaintedRegions
-}
+} & PaintHistory
 
 type DraftPatch =
   Partial<MapDraft> | ((previous: MapDraft) => Partial<MapDraft>)
@@ -119,6 +119,8 @@ function emptyDraft(): MapDraft {
     legendArea: [],
     legends: [createLegendValue([])],
     painted: {},
+    past: [],
+    future: [],
   }
 }
 
@@ -129,6 +131,8 @@ function savedDraft(map: MapRecord['map']): MapDraft {
     legendArea: map.legendArea ?? [],
     legends: map.legends.map(({id, label, color}) => ({id, label, color})),
     painted: paintedRegions(map.legends),
+    past: [],
+    future: [],
   }
 }
 
@@ -245,6 +249,8 @@ export function MapDraftProvider({
       alignmentPoints: alignmentOf(bases.find((option) => option.id === id)),
       transform: DEFAULT_TRANSFORM,
       painted: {},
+      past: [],
+      future: [],
     })
   }
 

@@ -10,6 +10,7 @@ import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
+import {recordPaint, redoPaint, undoPaint} from './paintHistory.ts'
 import {paintRegions, visiblePainted} from './paintedRegions.ts'
 import {Palette} from './Palette.tsx'
 import {RegionSearch} from './RegionSearch.tsx'
@@ -57,7 +58,7 @@ export function PaintingWindow() {
   const [selectedId, setSelectedId] = useState('')
   const [tool, setTool] = useState<PaintTool>('brush')
   const [mode, setMode] = useState<PolygonMode | null>(null)
-  const isStroking = useRef(false)
+  const strokeRef = useRef<object>(undefined)
   const [polygon, setPolygon] = useState<Point[]>([])
   const [hoveredId, setHoveredId] = useState('')
   const [searchedId, setSearchedId] = useState('')
@@ -110,7 +111,7 @@ export function PaintingWindow() {
 
   useEffect(() => {
     const endStroke = () => {
-      isStroking.current = false
+      strokeRef.current = undefined
     }
     window.addEventListener('pointerup', endStroke)
     window.addEventListener('pointercancel', endStroke)
@@ -124,19 +125,17 @@ export function PaintingWindow() {
     ids: string[],
     on: boolean,
     valueId = selected?.id,
-    replace = isReplacing
+    replace = isReplacing,
+    stroke?: object
   ) => {
     if (!valueId || isBlocked(valueId, on, replace)) return
-    update((previous) => ({
-      painted: paintRegions(
-        previous.painted,
-        ids,
-        valueId,
-        on,
-        replace,
-        hiddenIds
-      ),
-    }))
+    update((previous) =>
+      recordPaint(
+        previous,
+        paintRegions(previous.painted, ids, valueId, on, replace, hiddenIds),
+        stroke
+      )
+    )
   }
 
   const confirmationFor = (
@@ -196,10 +195,17 @@ export function PaintingWindow() {
     event.preventDefault()
     const target = event.target as Element
     target.releasePointerCapture?.(event.pointerId)
-    isStroking.current = true
+    strokeRef.current = {}
   }
 
-  const applyTool = (regionId: string) => paint([regionId], tool === 'brush')
+  const applyTool = (regionId: string) =>
+    paint(
+      [regionId],
+      tool === 'brush',
+      selected?.id,
+      isReplacing,
+      strokeRef.current
+    )
 
   const modeButton = (target: PolygonMode, label: string) => {
     const isActive = mode === target
@@ -279,6 +285,10 @@ export function PaintingWindow() {
             setMode(null)
             setPolygon([])
           }}
+          canUndo={draft.past.length > 0}
+          canRedo={draft.future.length > 0}
+          onUndo={() => update(undoPaint)}
+          onRedo={() => update(redoPaint)}
         />
         <div className="map-card">
           <p className="map-text" role="status">
@@ -297,7 +307,7 @@ export function PaintingWindow() {
               viewBox={viewBoxAttribute(viewBox)}
               style={zoomedSize(zoomControls.zoom)}
               onClick={onSvgClick}
-              onPointerDown={startStroke}
+              onPointerDownCapture={startStroke}
             >
               <BaseImage
                 url={base.svgUrl}
@@ -341,7 +351,7 @@ export function PaintingWindow() {
                       onPointerEnter={(event) => {
                         if (
                           !isPolygonMode &&
-                          isStroking.current &&
+                          strokeRef.current &&
                           event.buttons & 1
                         ) {
                           applyTool(region.id)

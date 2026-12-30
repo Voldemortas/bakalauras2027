@@ -1295,6 +1295,202 @@ describe('MapNew brush and eraser', () => {
   })
 })
 
+describe('MapNew undo and redo', () => {
+  const open = async () => {
+    await render()
+    await pickBase()
+    await click('Pavadinimas ir legenda')
+    await click('Pridėti reikšmę')
+    await click('Dažymas')
+  }
+
+  const history = (name: 'Atšaukti' | 'Pakartoti') =>
+    container.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!
+
+  const disabled = () => [
+    history('Atšaukti').disabled,
+    history('Pakartoti').disabled,
+  ]
+
+  const undo = () => click(history('Atšaukti'))
+  const redo = () => click(history('Pakartoti'))
+
+  const drag = async () => {
+    await pointer('pointerdown', regions()[0]!)
+    await pointer('pointerover', regions()[1]!)
+    await pointer('pointerup', window, 0)
+  }
+
+  test('has nothing to undo or redo at first', async () => {
+    await open()
+
+    expect(disabled()).toEqual([true, true])
+  })
+
+  test('takes a brush stroke as one step', async () => {
+    await open()
+    await drag()
+    const painted = current.painted
+
+    await undo()
+    expect(current.painted).toEqual({})
+    expect(disabled()).toEqual([true, false])
+
+    await redo()
+    expect(current.painted).toEqual(painted)
+    expect(disabled()).toEqual([false, true])
+  })
+
+  test('takes every stroke as its own step', async () => {
+    await open()
+    await press(regions()[0]!)
+    await press(regions()[1]!)
+
+    await undo()
+
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+    expect(disabled()).toEqual([false, false])
+  })
+
+  test('takes a bulk change as one step', async () => {
+    await open()
+    await click('Pažymėti visus')
+    await click(history('Atšaukti'))
+
+    expect(current.painted).toEqual({})
+    expect(disabled()).toEqual([true, false])
+  })
+
+  test('clears the redo steps after a new change', async () => {
+    await open()
+    await press(regions()[0]!)
+    await undo()
+
+    await press(regions()[1]!)
+
+    expect(disabled()).toEqual([false, true])
+  })
+
+  test('adds no step when nothing changes', async () => {
+    await open()
+    await press(regions()[0]!)
+    await press(regions()[1]!)
+    await undo()
+
+    await press(regions()[0]!)
+
+    expect(disabled()).toEqual([false, false])
+  })
+
+  test('keeps the steps while another window is open', async () => {
+    await open()
+    await press(regions()[0]!)
+    await click('Peržiūra')
+    await click('Dažymas')
+
+    await undo()
+
+    expect(current.painted).toEqual({})
+  })
+
+  test('does not bring back a removed legend value', async () => {
+    await open()
+    const first = current.legends[0]!.id
+    await press(regions()[0]!)
+    await click('Reikšmė 2')
+    await press(regions()[1]!)
+    await click('Pavadinimas ir legenda')
+    await click(container.querySelectorAll('.map-legend__remove')[1]!)
+    await click('Dažymas')
+
+    await undo()
+
+    expect(current.painted).toEqual({})
+    expect(disabled()).toEqual([true, false])
+    await redo()
+    expect(current.painted).toEqual({reg00001: [first]})
+    expect(disabled()).toEqual([false, true])
+  })
+
+  test('keeps the redo order after a legend value is removed', async () => {
+    await open()
+    const first = current.legends[0]!.id
+    await press(regions()[0]!)
+    await click('Reikšmė 2')
+    await press(regions()[1]!)
+    await click('Reikšmė 1')
+    await press(regions()[1]!)
+    await useTool('Trintukas')
+    await press(regions()[0]!)
+    await undo()
+    await undo()
+    await undo()
+    await click('Pavadinimas ir legenda')
+    await click(container.querySelectorAll('.map-legend__remove')[1]!)
+    await click('Dažymas')
+    expect(current.painted).toEqual({reg00001: [first]})
+
+    await redo()
+    expect(current.painted).toEqual({reg00001: [first], reg00002: [first]})
+
+    await redo()
+    expect(current.painted).toEqual({reg00002: [first]})
+    expect(disabled()).toEqual([false, true])
+  })
+
+  test('takes a polygon as one step', async () => {
+    await open()
+    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
+    await click('Pažymėti poligonu')
+    for (const [x, y] of [
+      [1, 1],
+      [90, 1],
+      [90, 90],
+      [1, 90],
+    ] as const) {
+      await click(svg(), {clientX: x, clientY: y})
+    }
+    await click('Baigti')
+    expect(Object.keys(current.painted)).toEqual(['reg00001', 'reg00002'])
+
+    await undo()
+
+    expect(current.painted).toEqual({})
+    expect(disabled()).toEqual([true, false])
+  })
+
+  test('takes a manual change of several regions as one step', async () => {
+    await open()
+    await click('Daug regionų')
+    await type('input[type="search"]', 'nida; juod')
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+    await click('Pažymėti visus rastus')
+    await click(container.querySelector('.region-search__values input')!)
+    expect(Object.keys(current.painted)).toEqual(['reg00001', 'reg00002'])
+
+    await undo()
+
+    expect(current.painted).toEqual({})
+    expect(disabled()).toEqual([true, false])
+  })
+
+  test('forgets the steps when the base changes', async () => {
+    spyOn(window, 'confirm').mockReturnValue(true)
+    await open()
+    await press(regions()[0]!)
+    await click('Įkėlimas ir derinimas')
+    await pickBase(other.id)
+    await click('Dažymas')
+
+    expect(disabled()).toEqual([true, true])
+  })
+})
+
 describe('MapNew manual region editing', () => {
   const search = async (query: string) => {
     await type('input[type="search"]', query)
