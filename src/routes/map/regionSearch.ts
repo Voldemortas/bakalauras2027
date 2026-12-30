@@ -7,13 +7,34 @@ export function sortRegions(regions: MapRegion[]): MapRegion[] {
   )
 }
 
+function wholeNumberPattern(text: string): RegExp {
+  const literal = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const start = /^\d/.test(text) ? '(?<!\\d)0*' : ''
+  const end = /\d$/.test(text) ? '(?!\\d)' : ''
+  return new RegExp(`${start}${literal}${end}`, 'u')
+}
+
 export function searchRegions(
   regions: MapRegion[],
   query: string
 ): MapRegion[] {
   const wanted = searchKey(query.trim())
   if (!wanted) return []
+  const pattern = wholeNumberPattern(wanted)
   return regions.filter(({code, name}) =>
-    [code, name].some((field) => searchKey(field).includes(wanted))
+    [code, name].some((field) => pattern.test(searchKey(field)))
   )
+}
+
+export function searchTerms(regions: MapRegion[], query: string) {
+  const terms = query
+    .split(/[,;]/)
+    .map((term) => term.trim())
+    .filter(Boolean)
+  const matches = terms.map((term) => searchRegions(regions, term))
+  const matched = new Set(matches.flat())
+  return {
+    found: regions.filter((region) => matched.has(region)),
+    missing: terms.filter((_, index) => !matches[index]!.length),
+  }
 }
