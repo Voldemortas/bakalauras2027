@@ -66,6 +66,8 @@ test('has only the map card', () => {
   expect(container.querySelector('.map-viewer__breadcrumb')).toBeNull()
   expect(container.querySelector('.map-sources')).toBeNull()
   expect(container.querySelector('.share-buttons')).toBeNull()
+  expect(container.querySelector('.map-viewer__facts')).toBeNull()
+  expect(container.querySelector('.map-viewer__actions')).toBeNull()
 })
 
 test('shows the values of a clicked region', async () => {

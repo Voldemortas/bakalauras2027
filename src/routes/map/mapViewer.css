@@ -200,6 +200,39 @@
   overflow-wrap: anywhere;
 }
 
+.map-viewer__heading {
+  justify-content: space-between;
+}
+
+.map-viewer__actions,
+.map-viewer__facts,
+.map-viewer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
+.map-viewer__facts {
+  gap: var(--gutter-xs) var(--gutter-lg);
+  margin: 0;
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+}
+
+.map-viewer__row {
+  gap: var(--gutter-xs);
+}
+
+.map-viewer__term {
+  color: var(--on-surface-variant);
+}
+
+.map-viewer__fact {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .map-viewer__card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;

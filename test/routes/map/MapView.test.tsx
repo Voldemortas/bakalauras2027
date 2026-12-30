@@ -10,7 +10,7 @@ import {
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import MapView from 'src/routes/map/MapView.tsx'
-import type {MapViewRecord} from 'src/routes/map/getMapViewParams.ts'
+import type {MapPageRecord} from 'src/routes/map/getMapViewParams.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/><path id="r_3" d="M80 80h10v10z"/>
@@ -18,8 +18,14 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 const SVG_URL = 'https://example.com/a.svg'
 const PHOTO_URL = 'https://example.com/p.png'
 
-const record: MapViewRecord = {
+const record: MapPageRecord = {
   id: 'map00001',
+  details: {
+    editedAt: Date.UTC(2026, 4, 17, 12),
+    author: 'Rasa Rasaitė, VU',
+    isPublished: true,
+    canEdit: false,
+  },
   map: {
     name: '**Tarmės**',
     mapCode: 'LKA-I-014',
@@ -50,10 +56,20 @@ const record: MapViewRecord = {
 let container: HTMLDivElement
 let root: Root
 let loadSvg: () => Promise<Response>
+let requests: {url: string; method?: string}[]
 
-const render = async (map: Partial<MapViewRecord['map']> = {}) => {
+const render = async (
+  map: Partial<MapPageRecord['map']> = {},
+  details: Partial<MapPageRecord['details']> = {}
+) => {
   await act(async () =>
-    root.render(<MapView {...record} map={{...record.map, ...map}} />)
+    root.render(
+      <MapView
+        {...record}
+        map={{...record.map, ...map}}
+        details={{...record.details, ...details}}
+      />
+    )
   )
   await act(async () => Bun.sleep(5))
 }
@@ -79,8 +95,14 @@ const images = () =>
 
 beforeEach(() => {
   loadSvg = async () => new Response(SVG)
-  spyOn(globalThis, 'fetch').mockImplementation((async () =>
-    loadSvg()) as unknown as typeof fetch)
+  requests = []
+  spyOn(globalThis, 'fetch').mockImplementation((async (
+    url: string,
+    init?: RequestInit
+  ) => {
+    requests.push({url, method: init?.method})
+    return init?.method ? new Response(null, {status: 204}) : loadSvg()
+  }) as unknown as typeof fetch)
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
@@ -355,6 +377,119 @@ describe('MapView', () => {
     expect(one('.map-viewer__point-name')).toBeNull()
   })
 
+  test('paints the regions of a single picked value solid', async () => {
+    await render({legends: filterable})
+
+    await click(legend('Vienas'))
+
+    expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
+    expect(region('Juodkrantė').getAttribute('fill')).toBe('#ff0000')
+    expect(one('pattern')).toBeNull()
+
+    await click(legend('Vienas'))
+
+    expect(region('Juodkrantė').getAttribute('fill')).toBe(
+      'url(#stripe-leg00001-leg00002)'
+    )
+  })
+
+  test('stripes only the picked values', async () => {
+    await render({
+      legends: [
+        ...record.map.legends,
+        {
+          id: 'leg00003',
+          label: 'Trys',
+          color: '#0000ff',
+          regions: ['reg00002'],
+        },
+      ],
+    })
+
+    await click(legend('Trys'))
+    await click(legend('Vienas'))
+
+    expect(region('Juodkrantė').getAttribute('fill')).toBe(
+      'url(#stripe-leg00001-leg00003)'
+    )
+    expect(container.querySelectorAll('pattern')).toHaveLength(1)
+  })
+
+  test('shows all values of a clicked region while one is picked', async () => {
+    await render()
+
+    await click(legend('Du'))
+    await click(region('Juodkrantė'))
+
+    expect(text('.map-viewer__value')).toEqual(['Vienas', 'Du'])
+  })
+
+  const link = (label: string) =>
+    Array.from(container.querySelectorAll('a'))
+      .find((a) => a.textContent === label)
+      ?.getAttribute('href')
+
+  test('shows the author and the edit date', async () => {
+    await render()
+
+    expect(text('.map-viewer__term')).toEqual(['Autorius:', 'Redaguota:'])
+    expect(text('.map-viewer__fact')).toEqual([
+      'Rasa Rasaitė, VU',
+      '2026-05-17',
+    ])
+  })
+
+  test('shows a dash without author info', async () => {
+    for (const author of [null, '']) {
+      await render({}, {author})
+
+      expect(text('.map-viewer__fact')[0]).toBe('—')
+    }
+  })
+
+  test('has no editor actions for simple users', async () => {
+    await render()
+
+    expect(link('Redaguoti')).toBeUndefined()
+    expect(link('Kopijuoti')).toBeUndefined()
+    expect(link('Grįžti į sąrašą')).toBeUndefined()
+    expect(button('Ištrinti')).toBeUndefined()
+    expect(container.textContent).not.toContain('Paskelbtas')
+  })
+
+  test('shows editor actions and publication to editors', async () => {
+    await render({}, {canEdit: true})
+
+    expect(link('Redaguoti')).toBe('/map/map00001/edit')
+    expect(link('Kopijuoti')).toBe('/map/map00001/copy')
+    expect(link('Grįžti į sąrašą')).toBe('/map/list')
+    expect(button('Ištrinti')).toBeDefined()
+    expect(text('.map-viewer__term').at(-1)).toBe('Paskelbtas:')
+    expect(text('.map-viewer__fact').at(-1)).toBe('Taip')
+
+    await render({}, {canEdit: true, isPublished: false})
+
+    expect(text('.map-viewer__fact').at(-1)).toBe('Ne')
+  })
+
+  test('returns to the list after deleting the map', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(true)
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
+    await render({}, {canEdit: true})
+
+    await click(button('Ištrinti'))
+
+    expect(confirm.mock.calls[0]![0]).toContain('„Tarmės“')
+    expect(requests.at(-1)).toEqual({url: '/map/map00001', method: 'DELETE'})
+    expect(assign).toHaveBeenCalledWith('/map/list')
+  })
+
+  test('has no legend table', async () => {
+    await render()
+
+    expect(one('table')).toBeNull()
+  })
+
   test('shows the sources in their own box', async () => {
     await render({source: 'Atlasas\nhttps://example.com/atlas'})
 
@@ -415,7 +550,7 @@ test('shares the shown map', async () => {
       link.getAttribute('href')
     )
   ).toEqual([
-    '/map/map00001/view',
+    '/map/map00001',
     '/map/map00001/generated.svg',
     '/map/map00001/data.json',
   ])

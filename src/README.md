@@ -68,18 +68,21 @@ perduodami per `globalThis.params` skriptą.
   sesijas ištrynus, rodoma „Nėra sesijos“.
 - `routes/map/` - vartotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
   `editor`, kitiems 404).
-  `/map/:id/view` - naujas žemėlapio vaizdas (`MapView.tsx`, `mapViewer.css`), veikiantis
-  greta senosios peržiūros `/map/:id`, su tomis pačiomis matomumo taisyklėmis: kodas ir
-  žymos, pavadinimas, sugeneruotas žemėlapis ir įkelta nuotrauka (galima rodyti abu, tada jie užklojami;
-  bent vienas lieka įjungtas),
-  mastelis, legenda su kiekvienos reikšmės regionų skaičiumi (pažymėjus reikšmes skaičiuojama, kiek
-  regionų liktų pridėjus tą reikšmę; matomi tik
-  regionai, turintys visas pažymėtas reikšmes; reikšmės, kurių kartu neturi nė vienas regionas, pažymėti
-  negalima) ir spustelėto regiono
-  reikšmės (atžymima spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Skirtingai nei senoji peržiūra, gauna žemėlapio kodą ir žymas.
-  Abiejose peržiūrose (`/map/:id` ir `/map/:id/view`, taigi ir pagrindiniame puslapyje) šaltiniai
-  rodomi atskirame langelyje (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`,
-  `www.`) paverčiami nuorodomis.
+  `/map/:id` - žemėlapio vaizdas (`MapView.tsx`, `mapViewer.css`), pasiekiamas visiems:
+  kodas ir žymos, pavadinimas, autorius (vartotojo `disclosed_info`, o ne prisijungimo vardas;
+  jei jo nėra – „—“), redagavimo data, sugeneruotas žemėlapis ir įkelta nuotrauka (galima
+  rodyti abu, tada jie užklojami; bent vienas lieka įjungtas), mastelis, legenda su kiekvienos
+  reikšmės regionų skaičiumi (pažymėjus reikšmes skaičiuojama, kiek regionų liktų pridėjus tą
+  reikšmę; matomi tik regionai, turintys visas pažymėtas reikšmes; reikšmės, kurių kartu neturi
+  nė vienas regionas, pažymėti negalima) ir spustelėto regiono visos reikšmės (atžymima
+  spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Pažymėjus vieną reikšmę, jos
+  regionai nudažomi vientisai; dryžiai atsiranda tik pažymėjus antrą ir tik iš pažymėtų reikšmių
+  spalvų. Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei
+  redagavimo, kopijavimo, ištrynimo ir grįžimo į sąrašą veiksmai (pagrindiniame ir įterpimui
+  skirtame puslapiuose nerodomi nei jie, nei autorius su data). Nepaskelbtas žemėlapis
+  neprisijungusiems neegzistuoja (404). Šaltiniai rodomi atskirame langelyje
+  (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`, `www.`) paverčiami
+  nuorodomis.
   Sugeneruotame žemėlapyje pagrindo SVG piešiamas virš nudažytų regionų (nepermatomas,
   nereaguoja į pelę); be įkeltos nuotraukos regionai dažomi nepermatomai.
   `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
@@ -88,12 +91,12 @@ perduodami per `globalThis.params` skriptą.
   įrašomas pavadinimas ir legenda, regionai nudažomi legendos reikšmėmis, peržiūrima
   (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
   perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
-  `/map/:id/copy` (mygtukas „Kopijuoti“ sąraše `/map/list` ir peržiūroje `/map/:id`)
+  `/map/:id/copy` (mygtukas „Kopijuoti“ sąraše `/map/list` ir puslapyje `/map/:id`)
   atveria tą patį vedlį su iš anksto įrašytomis kito žemėlapio reikšmėmis; išsaugojus
   sukuriamas naujas žemėlapis, o kopijuotasis nekeičiamas. Nerastas žemėlapis – 404.
   Jei jo pagrindas nebepaskelbtas, reikia pasirinkti kitą ir regionus nudažyti iš naujo.
   Rodomas visas pagrindo SVG: dažant – po regionais, o sugeneruotame žemėlapyje (vedlio peržiūra,
-  `/map/:id`, `/map/:id/view`, pagrindinis puslapis ir SVG eksportas) – virš jų. Dažyti galima tik regionus.
+  `/map/:id`, pagrindinis puslapis ir SVG eksportas) – virš jų. Dažyti galima tik regionus.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
   jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
   formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
@@ -106,11 +109,11 @@ perduodami per `globalThis.params` skriptą.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
   `/map/:id/embedded.html` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
-  tik `/map/:id/view` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
+  tik `/map/:id` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
   legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
-  `/map/:id/view` (taigi ir pagrindinio puslapio) bei persidengimų antraštė yra kortelė
+  `/map/:id` (taigi ir pagrindinio puslapio) bei persidengimų antraštė yra kortelė
   (`common/ViewerHeader.tsx`) su dalijimosi veiksmais: „Tiesioginė nuoroda“, „SVG“ ir „JSON“
-  naujoje kortelėje atveria `…/view`, `…/generated.svg` ir `…/data.json`, o „Įterpti (iframe)“
+  naujoje kortelėje atveria `…/view` (žemėlapio – `/map/:id`), `…/generated.svg` ir `…/data.json`, o „Įterpti (iframe)“
   kortelėje parodo (arba paslepia) `<iframe>`, rodančio `…/embedded.html`, kodą su kopijavimo
   mygtuku.
   Įterpimui skirtuose puslapiuose mygtukų nėra.
@@ -119,14 +122,7 @@ perduodami per `globalThis.params` skriptą.
   pagrindo SVG nuoroda ir regionai; `/map/:id/generated.svg` – sugeneruotas žemėlapis su
   legenda. SVG braižomas serveryje (`mapArtifacts.tsx`, tas pats `MapCanvas`), pagrindo SVG
   nuskaitant su `Bun.XML` (`base/readBaseSvg.ts`). Pagrindo paveikslas lieka išorine
-  nuoroda, todėl SVG įdėjus per `<img>` jis nerodomas. `/map/:id` mygtukas „Eksportuoti SVG“
-  atveria `generated.svg`.
-  `/map/:id` - žemėlapio peržiūra, pasiekiama visiems: pavadinimas, pagrindas, redagavimo data, autorius (vartotojo `disclosed_info`, o ne
-  prisijungimo vardas; jei jo nėra – „—“), žemėlapis su legenda (mastelis,
-  įkelto paveikslo slėpimas, SVG eksportas) ir legendos reikšmės su jų regionais.
-  Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei
-  redagavimo, ištrynimo ir grįžimo į sąrašą veiksmai. Nepaskelbtas žemėlapis
-  neprisijungusiems neegzistuoja (404).
+  nuoroda, todėl SVG įdėjus per `<img>` jis nerodomas.
   `/map/:id/edit` naudoja tuos pačius langus ir būseną, o išsaugotą žemėlapį ir jo
   pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
   tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
@@ -183,7 +179,7 @@ perduodami per `globalThis.params` skriptą.
   (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
   raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
   Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data.json` (tos pačios matomumo
-  taisyklės kaip `/map/:id/view`). Nepavykus įkelti, dar kartą spustelėjus tą patį
+  taisyklės kaip `/map/:id`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo.
 - `routes/group/` - persidengimai: kelių to paties pagrindo žemėlapių duomenys viename
   žemėlapyje, pasiekiami visiems. `/group` (`Groups.tsx`) – tas pats sąrašas ir filtrai kaip
@@ -198,7 +194,8 @@ perduodami per `globalThis.params` skriptą.
   juos galima išskleisti. Įterpimui skirtame puslapyje antraštės nėra.
   Žemėlapis, neturintis regione reikšmės, žymimas `∅`.
   Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
-  turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id/view`), o spustelėjus regioną –
+  turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id`), dryžiuojant, kaip `/map/:id`, tik pažymėtų derinių
+  spalvomis, o spustelėjus regioną –
   visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
   netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
   `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg`,

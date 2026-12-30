@@ -120,6 +120,14 @@ describe('MapList', () => {
     expect(rows().map((row) => cells(row)[0])).toEqual(['Žodžiai'])
   })
 
+  test('asks about deleting without the markup of the name', async () => {
+    await render([{...maps[0]!, name: '**Tarmės** a^^2^^'}])
+
+    await remove()
+
+    expect(confirm.mock.calls[0]![0]).toBe('Ištrinti žemėlapį „Tarmės a2“?')
+  })
+
   test('keeps the map when deletion is not confirmed', async () => {
     confirm.mockReturnValue(false)
     await render(maps)

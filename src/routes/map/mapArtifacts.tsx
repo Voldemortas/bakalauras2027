@@ -5,7 +5,7 @@ import {readBaseSvg} from 'src/routes/base/readBaseSvg.ts'
 import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {contentTypes, NO_STORE} from 'src/routes/common/responses.ts'
 import type {BunRequest} from 'src/routes/types.ts'
-import {getMapPreviewParams} from './getMapPreviewParams.ts'
+import {getVisibleMap} from './getMapViewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import type {MapBase} from './mapDraft.ts'
 import {mapOutlines} from './mapOutlines.ts'
@@ -61,7 +61,7 @@ export async function mapSvgResponse({regions, ...props}: MapSvgProps) {
 }
 
 export async function handleGeneratedSvg(req: BunRequest) {
-  const record = getMapPreviewParams(req)
+  const record = getVisibleMap(req)
   if (!record) return renderNotFound(req)
   const {map, base} = record
 

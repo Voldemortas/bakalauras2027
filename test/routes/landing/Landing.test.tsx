@@ -149,8 +149,10 @@ describe('Landing', () => {
     expect(title()).toBe('Antras')
     expect(
       container.querySelector('.share-buttons a')?.getAttribute('href')
-    ).toBe('/map/map00002/view')
+    ).toBe('/map/map00002')
     expect(cards()[1]!.getAttribute('aria-current')).toBe('true')
+    expect(container.querySelector('.map-viewer__facts')).toBeNull()
+    expect(container.querySelector('.map-viewer__actions')).toBeNull()
     expect(cards()[0]!.hasAttribute('aria-current')).toBe(false)
   })
 

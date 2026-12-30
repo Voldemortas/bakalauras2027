@@ -34,9 +34,9 @@ import {
   getMapCopyParams,
   getMapNewParams,
 } from 'src/routes/map/getMapNewParams.ts'
-import {getMapPreviewParams} from 'src/routes/map/getMapPreviewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import {
+  getMapPageParams,
   getMapViewParams,
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
@@ -135,12 +135,6 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS],
     }),
   },
-  '/map/:id/view': {
-    GET: renderReact('src/routes/map/MapView.tsx', {
-      params: getMapViewParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
-    }),
-  },
   '/map/:id/embedded.html': {
     GET: renderReact('src/routes/map/MapEmbedded.tsx', {
       params: getMapViewParams,
@@ -155,9 +149,9 @@ const appRoutes: Routes = {
     GET: handleGeneratedSvg,
   },
   '/map/:id': {
-    GET: renderReact('src/routes/map/MapPreview.tsx', {
-      params: getMapPreviewParams,
-      css: [ZOOM_CSS, MAP_CSS],
+    GET: renderReact('src/routes/map/MapView.tsx', {
+      params: getMapPageParams,
+      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
     PUT: handleMapPut,
     DELETE: handleMapDelete,

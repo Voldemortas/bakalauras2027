@@ -1,12 +1,13 @@
 import {useMemo, useRef, useState} from 'react'
 import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import type {MapViewRecord} from './getMapViewParams.ts'
+import type {MapPageRecord, MapViewRecord} from './getMapViewParams.ts'
 import {LegendFilter} from './LegendFilter.tsx'
 import {MapCanvas} from './MapCanvas.tsx'
+import {MapActions, MapFacts} from './MapPageInfo.tsx'
 import {MapSources} from './MapSources.tsx'
 import {plainText, renderMarkup} from './markup.tsx'
-import {paintedRegions} from './paintedRegions.ts'
+import {paintedRegions, pickedPainted} from './paintedRegions.ts'
 import {SelectedPoint} from './SelectedPoint.tsx'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
 import {SvgStatus} from './SvgStatus.tsx'
@@ -21,7 +22,7 @@ const LAYERS: {layer: Layer; label: string}[] = [
   {layer: 'photo', label: 'Originali nuotrauka'},
 ]
 
-export default function MapView(record: MapViewRecord) {
+export default function MapView(record: MapPageRecord) {
   return (
     <main className="container">
       <MapViewer {...record} />
@@ -34,7 +35,11 @@ export function MapViewer({
   map,
   base,
   isEmbedded,
-}: MapViewRecord & {isEmbedded?: boolean}) {
+  details,
+}: MapViewRecord & {
+  isEmbedded?: boolean
+  details?: MapPageRecord['details']
+}) {
   const [shown, setShown] = useState<Layer[]>(['generated'])
   const svgRef = useRef<SVGSVGElement>(null)
   const painted = useMemo(() => paintedRegions(map.legends), [map.legends])
@@ -106,7 +111,7 @@ export function MapViewer({
         viewBox={viewBox}
         transform={map.transform}
         outlines={outlines}
-        painted={painted}
+        painted={pickedPainted(painted, filters)}
         title={map.name}
         legends={map.legends}
         legendArea={null}
@@ -123,6 +128,7 @@ export function MapViewer({
       {isEmbedded ? null : (
         <ViewerHeader
           path={`/map/${id}`}
+          viewHref={`/map/${id}`}
           embedTitle={plainText(map.name)}
           meta={
             map.mapCode || map.tags.length ? (
@@ -141,9 +147,13 @@ export function MapViewer({
             ) : null
           }
         >
-          <h1 className="heading map-viewer__title">
-            {renderMarkup(map.name)}
-          </h1>
+          <div className="viewer-header__title-row map-viewer__heading">
+            <h1 className="heading map-viewer__title">
+              {renderMarkup(map.name)}
+            </h1>
+            {details?.canEdit ? <MapActions id={id} name={map.name} /> : null}
+          </div>
+          {details ? <MapFacts {...details} /> : null}
         </ViewerHeader>
       )}
       <div className="map-viewer__card">

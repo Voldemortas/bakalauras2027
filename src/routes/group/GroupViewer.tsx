@@ -3,6 +3,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {LegendFilter} from 'src/routes/map/LegendFilter.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
 import {MapSources} from 'src/routes/map/MapSources.tsx'
+import {pickedPainted} from 'src/routes/map/paintedRegions.ts'
 import {SelectedPoint} from 'src/routes/map/SelectedPoint.tsx'
 import {SvgStatus} from 'src/routes/map/SvgStatus.tsx'
 import {
@@ -57,7 +58,7 @@ export function GroupViewer({
         viewBox={viewBox}
         transform={UNTRANSFORMED}
         outlines={outlines}
-        painted={painted}
+        painted={pickedPainted(painted, filters)}
         title={base.name}
         legends={legends}
         legendArea={null}

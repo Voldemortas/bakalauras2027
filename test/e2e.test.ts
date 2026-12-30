@@ -278,12 +278,13 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   })
   expect(updated.status).toBe(204)
 
-  const mapPreview = await fetch(`${BASE}/map/${mapId}`)
-  expect(mapPreview.status).toBe(200)
-  expect(await mapPreview.text()).toContain(
-    "import Page from '/client/mappreview.js'"
+  const mapPage = await fetch(`${BASE}/map/${mapId}`)
+  expect(mapPage.status).toBe(200)
+  expect(await mapPage.text()).toContain(
+    "import Page from '/client/mapview.js'"
   )
-  expect((await fetch(`${BASE}/client/mappreview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/client/mapview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/map/${mapId}/view`)).status).toBe(404)
   const mapData = await fetch(`${BASE}/map/${mapId}/data.json`)
   expect(mapData.status).toBe(200)
   expect(await mapData.json()).toHaveProperty('base.svgUrl')
