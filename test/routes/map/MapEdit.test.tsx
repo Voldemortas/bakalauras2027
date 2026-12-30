@@ -214,6 +214,22 @@ describe('MapEdit', () => {
     expect(container.textContent).toContain('2 / 2')
   })
 
+  test('undoes painting back to the saved map', async () => {
+    const history = (name: 'Atšaukti' | 'Pakartoti') =>
+      container.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!
+    await click('Dažymas')
+    expect(history('Atšaukti').disabled).toBe(true)
+    expect(history('Pakartoti').disabled).toBe(true)
+
+    spyOn(window, 'confirm').mockReturnValue(true)
+    await click('Nužymėti visus')
+    expect(leaves()).toBe(false)
+
+    await click(history('Atšaukti'))
+    expect(leaves()).toBe(true)
+    expect(history('Atšaukti').disabled).toBe(true)
+  })
+
   test('warns before leaving only while there are unsaved changes', async () => {
     await click('Dažymas')
     const region = () => container.querySelector('path[data-region]')!

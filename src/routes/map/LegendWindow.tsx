@@ -1,5 +1,6 @@
 import {useRef, useState, type SyntheticEvent} from 'react'
 import type {Point} from 'src/routes/base/calibration.ts'
+import {forgetValue} from './paintHistory.ts'
 import {SpecialCharButtons} from './SpecialCharButtons.tsx'
 import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
 
@@ -24,13 +25,10 @@ export function LegendWindow() {
   }
 
   const removeValue = (id: string) => {
-    const painted = Object.fromEntries(
-      Object.entries(draft.painted).flatMap(([region, values]) => {
-        const kept = values.filter((value) => value !== id)
-        return kept.length ? [[region, kept]] : []
-      })
-    )
-    update({legends: legends.filter((value) => value.id !== id), painted})
+    update((previous) => ({
+      ...forgetValue(previous, id),
+      legends: previous.legends.filter((value) => value.id !== id),
+    }))
   }
 
   const updateValue = (
