@@ -149,11 +149,40 @@ const press = async (element: Element) => {
   await pointer('pointerup', element, 0)
 }
 
-const useTool = (name: 'Teptukas' | 'Trintukas') =>
+const pickTool = (name: 'Teptukas' | 'Trintukas' | 'Lasas' | 'Daugiakampis') =>
   click(container.querySelector(`[aria-label="${name}"]`)!)
 
 const toolName = () =>
   container.querySelector('.map-paint__workspace strong')?.textContent
+
+const drawPolygon = async (corners: readonly (readonly [number, number])[]) => {
+  await click(container.querySelector('[aria-label="Daugiakampis"]')!)
+  for (const [x, y] of corners) {
+    await click(svg(), {clientX: x, clientY: y})
+  }
+  await act(async () => {
+    svg().dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))
+  })
+}
+
+const AROUND_FIRST = [
+  [1, 1],
+  [20, 1],
+  [20, 20],
+  [1, 20],
+] as const
+
+const AROUND_BOTH = [
+  [1, 1],
+  [90, 1],
+  [90, 90],
+  [1, 90],
+] as const
+
+const placeRegions = () => {
+  regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+  regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
+}
 
 const paintFirst = async () => {
   await click('Dažymas')
@@ -398,7 +427,7 @@ describe('MapNew', () => {
     const legend = current.legends[0]!
     expect(current.painted).toEqual({reg00001: [legend.id]})
 
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     await press(regions()[0]!)
     expect(current.painted).toEqual({})
 
@@ -420,7 +449,7 @@ describe('MapNew', () => {
     expect(Object.keys(current.painted)).toEqual(['reg00001'])
   })
 
-  test('zooms the painting and still paints by polygon', async () => {
+  test('zooms the painting and still selects by polygon', async () => {
     await render()
     await pickBase()
     await click('Dažymas')
@@ -437,18 +466,23 @@ describe('MapNew', () => {
     canvas.getBoundingClientRect = rect(-10, -10, 120)
     regions()[0]!.getBoundingClientRect = rect(-10, -10, 12)
     regions()[1]!.getBoundingClientRect = rect(50, 50, 12)
-    await click('Pažymėti poligonu')
+    await click(container.querySelector('[aria-label="Daugiakampis"]')!)
     for (const [x, y] of [
       [-8, -8],
       [14, -8],
       [14, 14],
       [-8, 14],
+      [-8, -8],
     ] as const) {
       await click(canvas, {clientX: x, clientY: y})
     }
-    await click('Baigti')
 
-    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+    expect(container.querySelector('.region-search__loop')?.textContent).toBe(
+      'Kilpa aktyvi → 1 regionas (1)'
+    )
+    expect(
+      container.querySelector('.map-paint__loop')?.getAttribute('points')
+    ).toBe('1.667,1.667 20,1.667 20,20 1.667,20')
   })
 
   test.each([
@@ -475,48 +509,6 @@ describe('MapNew', () => {
       ).toContain('translate(0 0)')
     }
   )
-
-  test('paints and unpaints by polygon', async () => {
-    await render()
-    await pickBase()
-    await click('Dažymas')
-    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
-    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
-    const corner = [
-      [1, 1],
-      [20, 1],
-      [20, 20],
-      [1, 20],
-    ] as const
-
-    const draw = async () => {
-      for (const [x, y] of corner) {
-        await click(svg(), {clientX: x, clientY: y})
-      }
-      await click('Baigti')
-    }
-
-    await click('Pažymėti poligonu')
-    await draw()
-    expect(Object.keys(current.painted)).toEqual(['reg00001'])
-
-    await click('Nužymėti poligonu')
-    await draw()
-    expect(current.painted).toEqual({})
-
-    await click('Pažymėti poligonu')
-    await click(svg(), {clientX: 1, clientY: 1})
-    await act(async () => {
-      window.dispatchEvent(
-        new KeyboardEvent('keydown', {key: 'z', ctrlKey: true})
-      )
-    })
-    expect(container.querySelector('polygon')).toBeNull()
-    await act(async () => {
-      window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
-    })
-    expect(button('Baigti')).toBeUndefined()
-  })
 
   test('gives new legend values the palette colours in order', async () => {
     await render()
@@ -937,42 +929,18 @@ describe('MapNew palette', () => {
     await eye('Slėpti Reikšmė 1')
 
     await press(regions()[1]!)
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     await press(regions()[0]!)
 
     expect(current.painted).toEqual(painted)
     expect(container.textContent).toContain('Aktyvi reikšmė paslėpta')
     expect(
-      [
-        'Pažymėti visus',
-        'Nužymėti visus',
-        'Pažymėti poligonu',
-        'Nužymėti poligonu',
-      ].map((name) => button(name).disabled)
-    ).toEqual([true, true, true, true])
+      ['Pažymėti visus', 'Nužymėti visus'].map((name) => button(name).disabled)
+    ).toEqual([true, true])
 
     await eye('Rodyti Reikšmė 1')
     await press(regions()[0]!)
     expect(current.painted).toEqual({})
-  })
-
-  test('does not apply a polygon once its value is hidden', async () => {
-    await open()
-    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
-    await click('Pažymėti poligonu')
-    for (const [x, y] of [
-      [1, 1],
-      [20, 1],
-      [20, 20],
-    ] as const) {
-      await click(svg(), {clientX: x, clientY: y})
-    }
-    await eye('Slėpti Reikšmė 1')
-
-    await click('Baigti')
-
-    expect(current.painted).toEqual({})
-    expect(button('Baigti')).toBeUndefined()
   })
 
   test('disables a hidden value in the manual panel', async () => {
@@ -1027,21 +995,18 @@ describe('MapNew palette', () => {
     ]
     expect(hints()).toEqual(brush)
 
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     expect(hints()).toEqual(eraser)
 
-    await click('Pažymėti poligonu')
+    await pickTool('Lasas')
     expect(hints()).toEqual(brush)
-
-    await click('Nužymėti poligonu')
-    expect(hints()).toEqual(eraser)
   })
 
   test('erases every visible value when replacing', async () => {
     await open()
     await paintBoth()
     await click('Pilnas')
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
 
     await press(regions()[0]!)
 
@@ -1053,7 +1018,7 @@ describe('MapNew palette', () => {
     await paintBoth()
     await eye('Slėpti Reikšmė 1')
     await click('Pilnas')
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
 
     await press(regions()[0]!)
 
@@ -1063,23 +1028,6 @@ describe('MapNew palette', () => {
   test.each([
     ['the eraser', () => press(regions()[0]!)],
     ['erasing all', () => click('Nužymėti visus')],
-    [
-      'a polygon',
-      async () => {
-        regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
-        regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
-        await click('Nužymėti poligonu')
-        for (const [x, y] of [
-          [1, 1],
-          [20, 1],
-          [20, 20],
-          [1, 20],
-        ] as const) {
-          await click(svg(), {clientX: x, clientY: y})
-        }
-        await click('Baigti')
-      },
-    ],
   ])(
     'erases visible values in full mode with %s while the active one is hidden',
     async (_, erase) => {
@@ -1087,7 +1035,7 @@ describe('MapNew palette', () => {
       await open()
       await paintBoth()
       await click('Pilnas')
-      await useTool('Trintukas')
+      await pickTool('Trintukas')
       await eye('Slėpti Reikšmė 2')
       expect(container.textContent).not.toContain('Aktyvi reikšmė paslėpta')
 
@@ -1112,28 +1060,6 @@ describe('MapNew palette', () => {
     confirm.mockReturnValue(true)
     await click('Nužymėti visus')
     expect(current.painted).toEqual({})
-  })
-
-  test('replaces values by polygon', async () => {
-    await open()
-    await press(regions()[0]!)
-    await click('Reikšmė 2')
-    await click('Pilnas')
-    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
-    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
-
-    await click('Pažymėti poligonu')
-    for (const [x, y] of [
-      [1, 1],
-      [20, 1],
-      [20, 20],
-      [1, 20],
-    ] as const) {
-      await click(svg(), {clientX: x, clientY: y})
-    }
-    await click('Baigti')
-
-    expect(current.painted).toEqual({reg00001: [current.legends[1]!.id]})
   })
 
   test('names the eye button without the formatting marks', async () => {
@@ -1219,17 +1145,17 @@ describe('MapNew brush and eraser', () => {
     expect(toolName()).toBe('Teptukas')
     expect(pressed()).toEqual(['Teptukas'])
 
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     expect(toolName()).toBe('Trintukas')
     expect(pressed()).toEqual(['Trintukas'])
 
-    await click('Pažymėti poligonu')
-    expect(toolName()).toBe('Žymėjimas poligonu')
-    expect(pressed()).toEqual([])
+    await pickTool('Daugiakampis')
+    expect(toolName()).toBe('Daugiakampis')
+    expect(pressed()).toEqual(['Daugiakampis'])
 
-    await useTool('Teptukas')
-    expect(toolName()).toBe('Teptukas')
-    expect(button('Baigti')).toBeUndefined()
+    await pickTool('Lasas')
+    expect(toolName()).toBe('Lasas')
+    expect(pressed()).toEqual(['Lasas'])
   })
 
   test('paints and erases by dragging over regions', async () => {
@@ -1239,7 +1165,7 @@ describe('MapNew brush and eraser', () => {
     await drag()
     expect(current.painted).toEqual({reg00001: [id], reg00002: [id]})
 
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     await drag()
     expect(current.painted).toEqual({})
   })
@@ -1263,7 +1189,7 @@ describe('MapNew brush and eraser', () => {
     await press(regions()[0]!)
     expect(current.painted.reg00001).toEqual([first!.id, second!.id])
 
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     await press(regions()[0]!)
 
     expect(current.painted).toEqual({reg00001: [first!.id]})
@@ -1420,7 +1346,7 @@ describe('MapNew undo and redo', () => {
     await press(regions()[1]!)
     await click('Reikšmė 1')
     await press(regions()[1]!)
-    await useTool('Trintukas')
+    await pickTool('Trintukas')
     await press(regions()[0]!)
     await undo()
     await undo()
@@ -1436,28 +1362,6 @@ describe('MapNew undo and redo', () => {
     await redo()
     expect(current.painted).toEqual({reg00002: [first]})
     expect(disabled()).toEqual([false, true])
-  })
-
-  test('takes a polygon as one step', async () => {
-    await open()
-    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
-    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
-    await click('Pažymėti poligonu')
-    for (const [x, y] of [
-      [1, 1],
-      [90, 1],
-      [90, 90],
-      [1, 90],
-    ] as const) {
-      await click(svg(), {clientX: x, clientY: y})
-    }
-    await click('Baigti')
-    expect(Object.keys(current.painted)).toEqual(['reg00001', 'reg00002'])
-
-    await undo()
-
-    expect(current.painted).toEqual({})
-    expect(disabled()).toEqual([true, false])
   })
 
   test('takes a manual change of several regions as one step', async () => {
@@ -1596,25 +1500,6 @@ describe('MapNew manual region editing', () => {
 
     expect(current.painted).toEqual({reg00001: [first!.id]})
     expect(valueBoxes().map((box) => box.checked)).toEqual([true, false])
-  })
-
-  test('leaves undo to the search field while drawing a polygon', async () => {
-    await open()
-    await click('Pažymėti poligonu')
-    await click(svg(), {clientX: 1, clientY: 1})
-    const undo = new KeyboardEvent('keydown', {
-      key: 'z',
-      ctrlKey: true,
-      bubbles: true,
-      cancelable: true,
-    })
-
-    await act(async () => {
-      container.querySelector('input[type="search"]')!.dispatchEvent(undo)
-    })
-
-    expect(undo.defaultPrevented).toBe(false)
-    expect(container.querySelector('polygon')).not.toBeNull()
   })
 
   describe('of several regions', () => {
@@ -1769,5 +1654,320 @@ describe('MapNew manual region editing', () => {
 
       expect(picked()).toEqual(['Pašalinti 2 · Juodkrantė'])
     })
+  })
+})
+
+describe('MapNew selection', () => {
+  const open = async () => {
+    await render()
+    await pickBase()
+    await click('Dažymas')
+    placeRegions()
+  }
+
+  const loopText = () =>
+    container.querySelector('.region-search__loop')?.textContent
+
+  const loop = () => container.querySelector('.map-paint__loop')
+
+  const picked = () =>
+    Array.from(
+      container.querySelectorAll('.region-search__picked-item'),
+      (item) => item.getAttribute('aria-label')
+    )
+
+  const valueBox = () =>
+    container.querySelector<HTMLInputElement>('.region-search__values input')!
+
+  const move = (
+    type: 'pointermove' | 'pointerup' | 'pointercancel',
+    x = 0,
+    y = 0
+  ) =>
+    act(async () => {
+      window.dispatchEvent(
+        new PointerEvent(type, {bubbles: true, clientX: x, clientY: y})
+      )
+    })
+
+  const lasso = async (
+    corners: readonly (readonly [number, number])[],
+    end: 'pointerup' | 'pointercancel' = 'pointerup'
+  ) => {
+    await pickTool('Lasas')
+    const [first, ...rest] = corners
+    await act(async () => {
+      svg().dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          button: 0,
+          clientX: first![0],
+          clientY: first![1],
+        })
+      )
+    })
+    for (const [x, y] of rest) await move('pointermove', x, y)
+    await move(end)
+  }
+
+  test.each([
+    ['lasso', lasso],
+    ['polygon', drawPolygon],
+  ])('selects by %s without painting', async (_, draw) => {
+    await open()
+
+    await draw(AROUND_BOTH)
+
+    expect(current.painted).toEqual({})
+    expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+    expect(loop()?.getAttribute('stroke-dasharray')).toBeTruthy()
+    expect(picked()).toEqual(['Pašalinti 1 · Nida', 'Pašalinti 2 · Juodkrantė'])
+  })
+
+  test('closes and selects the polygon as points are added', async () => {
+    await open()
+    await pickTool('Daugiakampis')
+    const drawn = () => {
+      const shape = container.querySelector('.map-paint__loop')!
+      return [shape.tagName.toLowerCase(), shape.getAttribute('points')]
+    }
+
+    await click(svg(), {clientX: 1, clientY: 1})
+    await click(svg(), {clientX: 20, clientY: 1})
+    expect(loopText()).toBeUndefined()
+
+    await click(svg(), {clientX: 10, clientY: 20})
+    expect(drawn()).toEqual(['polygon', '1,1 20,1 10,20'])
+    expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (1)')
+
+    await click(svg(), {clientX: 90, clientY: 30})
+    await click(svg(), {clientX: 90, clientY: 90})
+    await click(svg(), {clientX: 1, clientY: 90})
+    expect(drawn()).toEqual(['polygon', '1,1 20,1 10,20 90,30 90,90 1,90'])
+    expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+    expect(container.querySelectorAll('.map-paint__outline')).toHaveLength(2)
+  })
+
+  const shape = () => loop()?.getAttribute('points')
+  const startPoint = () => container.querySelector('.map-paint__start')
+
+  test.each([
+    [
+      'clicking the first point',
+      () => click(svg(), {clientX: 2, clientY: 2, detail: 1}),
+    ],
+    [
+      'a double click',
+      () =>
+        act(async () => {
+          svg().dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))
+        }),
+    ],
+  ])('finishes the polygon by %s', async (_, finish) => {
+    await open()
+    await pickTool('Daugiakampis')
+    for (const [x, y] of AROUND_FIRST) {
+      await click(svg(), {clientX: x, clientY: y, detail: 1})
+    }
+    expect(startPoint()).not.toBeNull()
+
+    await finish()
+
+    expect(startPoint()).toBeNull()
+    expect(shape()).toBe('1,1 20,1 20,20 1,20')
+
+    await click(svg(), {clientX: 50, clientY: 50, detail: 1})
+    expect(shape()).toBe('50,50')
+  })
+
+  test('adds no point for the second click of a double click', async () => {
+    await open()
+    await pickTool('Daugiakampis')
+
+    await click(svg(), {clientX: 1, clientY: 1, detail: 1})
+    await click(svg(), {clientX: 1, clientY: 1, detail: 2})
+
+    expect(shape()).toBe('1,1')
+  })
+
+  test('shows a single selected region in its own view', async () => {
+    await open()
+    await click('Daug regionų')
+
+    await lasso(AROUND_FIRST)
+
+    expect(container.querySelector('.region-search__name')?.textContent).toBe(
+      '1 · Nida'
+    )
+  })
+
+  test('keeps the old selection after a cancelled or too short loop', async () => {
+    await open()
+    await lasso(AROUND_FIRST)
+
+    await lasso(AROUND_BOTH, 'pointercancel')
+    await lasso([[50, 50]])
+    await lasso([
+      [50, 50],
+      [51, 50],
+      [51, 51],
+    ])
+    await drawPolygon([
+      [1, 1],
+      [90, 90],
+    ])
+    await pickTool('Teptukas')
+
+    expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (1)')
+  })
+
+  test('limits the brush and eraser to the selection', async () => {
+    await open()
+    await click('Pažymėti visus')
+    await lasso(AROUND_FIRST)
+
+    await pickTool('Trintukas')
+    await press(regions()[0]!)
+    await press(regions()[1]!)
+
+    expect(Object.keys(current.painted)).toEqual(['reg00002'])
+    expect(container.textContent).toContain('Veikia tik kilpos viduje (1 reg.)')
+
+    await click('Išvalyti žymėjimą')
+    await press(regions()[1]!)
+
+    expect(current.painted).toEqual({})
+    expect(loop()).toBeNull()
+    expect(loopText()).toBeUndefined()
+  })
+
+  test('paints only the selected part of a brush stroke', async () => {
+    await open()
+    await lasso(AROUND_FIRST)
+    await pickTool('Teptukas')
+
+    await pointer('pointerdown', regions()[1]!)
+    await pointer('pointerover', regions()[0]!)
+    await pointer('pointerover', regions()[1]!)
+    await pointer('pointerup', window, 0)
+
+    expect(Object.keys(current.painted)).toEqual(['reg00001'])
+  })
+
+  test('draws the lasso as it is dragged', async () => {
+    await open()
+    await pickTool('Lasas')
+
+    await act(async () => {
+      svg().dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          button: 0,
+          clientX: 1,
+          clientY: 1,
+        })
+      )
+    })
+    await move('pointermove', 20, 1)
+    await move('pointermove', 20, 20)
+
+    expect(loop()?.tagName.toLowerCase()).toBe('polyline')
+    expect(loop()?.getAttribute('points')).toBe('1,1 20,1 20,20')
+    expect(loopText()).toBeUndefined()
+    await move('pointerup')
+    expect(loop()?.tagName.toLowerCase()).toBe('polygon')
+  })
+
+  test.each([
+    ['clicking the first point', {clientX: 1, clientY: 1}],
+    ['adding a point', {clientX: 1, clientY: 80}],
+  ])(
+    'keeps a removed region out of the drawn polygon when %s',
+    async (_, point) => {
+      await open()
+      await pickTool('Daugiakampis')
+      for (const [x, y] of AROUND_BOTH) {
+        await click(svg(), {clientX: x, clientY: y})
+      }
+      await click(container.querySelector('[aria-label="Pašalinti 1 · Nida"]')!)
+
+      await click(svg(), point)
+
+      expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (2)')
+
+      await click('Išvalyti žymėjimą')
+      await drawPolygon(AROUND_BOTH)
+      expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+    }
+  )
+
+  test('clears the region it showed in the single view', async () => {
+    await open()
+    await lasso(AROUND_FIRST)
+
+    await click('Išvalyti žymėjimą')
+
+    expect(container.querySelector('.region-search__name')).toBeNull()
+    expect(container.querySelector('.map-paint__outline')).toBeNull()
+  })
+
+  test('keeps hand picked regions when clearing an unfinished loop', async () => {
+    await open()
+    await click('Daug regionų')
+    await type('input[type="search"]', 'nida')
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+    await click('Pažymėti visus rastus')
+    await pickTool('Daugiakampis')
+    await click(svg(), {clientX: 50, clientY: 50})
+
+    await click('Išvalyti žymėjimą')
+
+    expect(loop()).toBeNull()
+    expect(picked()).toEqual(['Pašalinti 1 · Nida'])
+  })
+
+  test('selects nothing by an empty loop', async () => {
+    await open()
+
+    await lasso([
+      [20, 20],
+      [30, 20],
+      [30, 30],
+    ])
+    await pickTool('Teptukas')
+    await press(regions()[0]!)
+
+    expect(loopText()).toBe('Kilpa aktyvi → 0 regionų')
+    expect(current.painted).toEqual({})
+  })
+
+  test('keeps the selection when values change', async () => {
+    await open()
+    await drawPolygon(AROUND_BOTH)
+
+    await click(valueBox())
+    expect(Object.keys(current.painted)).toEqual(['reg00001', 'reg00002'])
+    expect(valueBox().checked).toBe(true)
+
+    await click(container.querySelector('[aria-label="Slėpti Reikšmė 1"]')!)
+    await click(valueBox())
+
+    expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
+  })
+
+  test('drops regions removed from the list out of the selection', async () => {
+    await open()
+    await drawPolygon(AROUND_BOTH)
+
+    await click(container.querySelector('[aria-label="Pašalinti 1 · Nida"]')!)
+    expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (2)')
+
+    await click('Atžymėti visus')
+    expect(loopText()).toBeUndefined()
+    expect(loop()).toBeNull()
   })
 })

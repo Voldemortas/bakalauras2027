@@ -1,12 +1,5 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-} from 'react'
-import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
+import {useEffect, useMemo, useRef, useState, type PointerEvent} from 'react'
+import {projectToViewBox, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
@@ -15,7 +8,8 @@ import {paintRegions, visiblePainted} from './paintedRegions.ts'
 import {Palette} from './Palette.tsx'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
-import {Toolbar, TOOL_NAMES, type PaintTool} from './Toolbar.tsx'
+import {centerOf, isPointInPolygon} from './selectionLoop.ts'
+import {Toolbar, TOOL_NAMES, type Tool} from './Toolbar.tsx'
 import {
   colorsOf,
   fillOf,
@@ -25,41 +19,18 @@ import {
   transformAttribute,
   viewBoxAttribute,
 } from './svgHelpers.tsx'
+import {CLOSING_DISTANCE_PX, useLoopDrawing} from './useLoopDrawing.ts'
 import {useMapDraft} from './useMapDraft.tsx'
-
-type PolygonMode = 'select-polygon' | 'unselect-polygon'
-
-function isPointInPolygon(point: Point, polygon: Point[]) {
-  let inside = false
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const xi = polygon[i]!.x
-    const yi = polygon[i]!.y
-    const xj = polygon[j]!.x
-    const yj = polygon[j]!.y
-    const intersects =
-      yi > point.y !== yj > point.y &&
-      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi + Number.EPSILON) + xi
-    if (intersects) inside = !inside
-  }
-  return inside
-}
-
-function centerOf(elements: Element[]): Point {
-  const rects = elements.map((element) => element.getBoundingClientRect())
-  const left = Math.min(...rects.map((r) => r.left))
-  const top = Math.min(...rects.map((r) => r.top))
-  const right = Math.max(...rects.map((r) => r.left + r.width))
-  const bottom = Math.max(...rects.map((r) => r.top + r.height))
-  return {x: (left + right) / 2, y: (top + bottom) / 2}
-}
 
 export function PaintingWindow() {
   const {draft, update, base, viewBox, outlines} = useMapDraft()
   const [selectedId, setSelectedId] = useState('')
-  const [tool, setTool] = useState<PaintTool>('brush')
-  const [mode, setMode] = useState<PolygonMode | null>(null)
+  const [tool, setTool] = useState<Tool>('brush')
   const strokeRef = useRef<object>(undefined)
-  const [polygon, setPolygon] = useState<Point[]>([])
+  const [selection, setSelection] = useState<{
+    loop: Point[]
+    ids: string[]
+  } | null>(null)
   const [hoveredId, setHoveredId] = useState('')
   const [searchedId, setSearchedId] = useState('')
   const [pickedIds, setPickedIds] = useState<string[]>([])
@@ -67,21 +38,20 @@ export function PaintingWindow() {
   const [hiddenIds, setHiddenIds] = useState<string[]>([])
   const [isReplacing, setReplacing] = useState(false)
   const svgRef = useRef<SVGSVGElement>(null)
+  const removedRef = useRef<string[]>([])
+  const loopSearchedRef = useRef('')
   const {viewportRef, ...zoomControls} = useZoom()
   const {legends, painted, photoUrl, transform} = draft
   const selected = legends.find((v) => v.id === selectedId) ?? legends[0]
   const colors = colorsOf(legends)
   const shown = visiblePainted(painted, hiddenIds)
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
-  const isPolygonMode = mode !== null
+  const isLoopTool = tool === 'lasso' || tool === 'polygon'
+  const paintTool = tool === 'eraser' ? 'eraser' : 'brush'
   const isActiveHidden = !!selected && hiddenIds.includes(selected.id)
   const isEraseBlocked = isActiveHidden && !isReplacing
-  const activeTool = mode
-    ? mode === 'select-polygon'
-      ? 'brush'
-      : 'eraser'
-    : tool
-  const isToolBlocked = activeTool === 'brush' ? isActiveHidden : isEraseBlocked
+  const isToolBlocked =
+    !isLoopTool && (tool === 'brush' ? isActiveHidden : isEraseBlocked)
   const isBlocked = (valueId: string, on: boolean, replace: boolean) =>
     hiddenIds.includes(valueId) && (on || !replace)
   const outlinedIds = isMultiple ? pickedIds : [searchedId]
@@ -90,24 +60,6 @@ export function PaintingWindow() {
     const outlined = new Set(outlines.map((outline) => outline.id))
     return sortRegions(base?.regions.filter(({id}) => outlined.has(id)) ?? [])
   }, [base, outlines])
-
-  useEffect(() => {
-    if (!isPolygonMode) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target
-      if (target instanceof HTMLInputElement && target.type === 'search') return
-      if (e.key === 'Escape') {
-        setPolygon([])
-        setMode(null)
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault()
-        setPolygon((previous) => previous.slice(0, -1))
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isPolygonMode])
 
   useEffect(() => {
     const endStroke = () => {
@@ -168,37 +120,66 @@ export function PaintingWindow() {
     paint(ids, on, valueId, replace)
   }
 
-  const toViewBox = (client: Point) =>
-    toViewBoxPoint(client, svgRef.current!.getBoundingClientRect(), viewBox!)
-
-  const applyPolygon = () => {
-    if (polygon.length >= 3) {
-      const inside = regionIds.filter((id) => {
-        const paths = svgRef.current!.querySelectorAll(`[data-region="${id}"]`)
-        const center = toViewBox(centerOf([...paths]))
-        return center !== null && isPointInPolygon(center, polygon)
-      })
-      paint(inside, mode === 'select-polygon')
+  const select = (loop: Point[]) => {
+    const svg = svgRef.current!
+    const rect = svg.getBoundingClientRect()
+    const ids = regionIds.filter((id) => {
+      if (removedRef.current.includes(id)) return false
+      const paths = svg.querySelectorAll(`[data-region="${id}"]`)
+      const center = projectToViewBox(centerOf([...paths]), rect, viewBox!)
+      return center !== null && isPointInPolygon(center, loop)
+    })
+    setSelection({loop, ids})
+    setPickedIds(ids)
+    if (ids.length === 1) {
+      loopSearchedRef.current = ids[0]!
+      setSearchedId(ids[0]!)
     }
-    setPolygon([])
-    setMode(null)
+    if (ids.length) setMultiple(ids.length > 1)
   }
 
-  const onSvgClick = (event: MouseEvent) => {
-    if (!isPolygonMode) return
-    const point = toViewBox({x: event.clientX, y: event.clientY})
-    if (point) setPolygon((previous) => [...previous, point])
+  const drawing = useLoopDrawing(
+    svgRef,
+    viewBox,
+    () => {
+      removedRef.current = []
+    },
+    select
+  )
+
+  const pick = (ids: string[]) => {
+    setPickedIds(ids)
+    if (!selection) return
+    const removed = pickedIds.filter((id) => !ids.includes(id))
+    if (!removed.length) return
+    removedRef.current.push(...removed)
+    const kept = selection.ids.filter((id) => !removed.includes(id))
+    setSelection(kept.length ? {...selection, ids: kept} : null)
+  }
+
+  const clearSelection = () => {
+    drawing.cancel()
+    if (!selection) return
+    setSelection(null)
+    setPickedIds([])
+    if (searchedId === loopSearchedRef.current) setSearchedId('')
   }
 
   const startStroke = (event: PointerEvent) => {
-    if (isPolygonMode || event.button !== 0) return
+    if (event.button !== 0) return
     event.preventDefault()
+    if (tool === 'lasso') return drawing.startDrag(event)
+    if (isLoopTool) return
     const target = event.target as Element
     target.releasePointerCapture?.(event.pointerId)
     strokeRef.current = {}
   }
 
-  const applyTool = (regionId: string) =>
+  const isPaintable = (regionId: string) =>
+    !isLoopTool && (!selection || selection.ids.includes(regionId))
+
+  const applyTool = (regionId: string) => {
+    if (!isPaintable(regionId)) return
     paint(
       [regionId],
       tool === 'brush',
@@ -206,28 +187,12 @@ export function PaintingWindow() {
       isReplacing,
       strokeRef.current
     )
-
-  const modeButton = (target: PolygonMode, label: string) => {
-    const isActive = mode === target
-    return (
-      <button
-        className="button"
-        type="button"
-        aria-pressed={isActive}
-        disabled={
-          !isActive &&
-          (target === 'select-polygon' ? isActiveHidden : isEraseBlocked)
-        }
-        onClick={() => {
-          if (isActive) return applyPolygon()
-          setMode(target)
-          setPolygon([])
-        }}
-      >
-        {isActive ? `Baigti: ${label}` : label}
-      </button>
-    )
   }
+
+  const Outline = tool === 'polygon' ? 'polygon' : 'polyline'
+
+  const loopPoints = (points: Point[]) =>
+    points.map(({x, y}) => `${x},${y}`).join(' ')
 
   if (!base || !viewBox) return null
 
@@ -241,7 +206,7 @@ export function PaintingWindow() {
       ) : (
         <>
           <Palette
-            tool={activeTool}
+            tool={paintTool}
             legends={legends}
             painted={painted}
             regionIds={regionIds}
@@ -270,8 +235,6 @@ export function PaintingWindow() {
               >
                 Nužymėti visus
               </button>
-              {modeButton('select-polygon', 'Pažymėti poligonu')}
-              {modeButton('unselect-polygon', 'Nužymėti poligonu')}
             </div>
           </div>
         </>
@@ -279,11 +242,10 @@ export function PaintingWindow() {
 
       <div className="map-paint__workspace">
         <Toolbar
-          activeTool={isPolygonMode ? null : tool}
+          activeTool={tool}
           onSelect={(next) => {
             setTool(next)
-            setMode(null)
-            setPolygon([])
+            drawing.cancel()
           }}
           canUndo={draft.past.length > 0}
           canRedo={draft.future.length > 0}
@@ -292,21 +254,36 @@ export function PaintingWindow() {
         />
         <div className="map-card">
           <p className="map-text" role="status">
-            Įrankis: <strong>{TOOL_NAMES[mode ?? tool]}</strong>
+            Įrankis: <strong>{TOOL_NAMES[tool]}</strong>
+            {selection && !isLoopTool
+              ? ` · Veikia tik kilpos viduje (${selection.ids.length} reg.)`
+              : null}
             {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
           </p>
-          <ZoomControls {...zoomControls} />
+          <div className="map-paint__bar">
+            <ZoomControls {...zoomControls} />
+            {selection || drawing.points.length ? (
+              <button className="button" type="button" onClick={clearSelection}>
+                × Išvalyti žymėjimą
+              </button>
+            ) : null}
+          </div>
           <div className="workspace__canvas" ref={viewportRef}>
             <svg
               ref={svgRef}
               className={
-                isPolygonMode
-                  ? 'map-canvas__svg'
+                isLoopTool
+                  ? 'map-canvas__svg map-canvas__svg--painting map-canvas__svg--marking'
                   : 'map-canvas__svg map-canvas__svg--painting'
               }
               viewBox={viewBoxAttribute(viewBox)}
               style={zoomedSize(zoomControls.zoom)}
-              onClick={onSvgClick}
+              onClick={
+                tool === 'polygon'
+                  ? (event) => drawing.addPoint(event)
+                  : undefined
+              }
+              onDoubleClick={tool === 'polygon' ? drawing.close : undefined}
               onPointerDownCapture={startStroke}
             >
               <BaseImage
@@ -319,7 +296,8 @@ export function PaintingWindow() {
               <g transform={transformAttribute(transform)}>
                 {outlines.map((region, index) => {
                   const values = shown[region.id] ?? []
-                  const isHovered = !isPolygonMode && hoveredId === region.id
+                  const isHovered =
+                    hoveredId === region.id && isPaintable(region.id)
                   const isPreview =
                     isHovered && tool === 'brush' && !isActiveHidden
                   return (
@@ -327,9 +305,9 @@ export function PaintingWindow() {
                       key={index}
                       data-region={region.id}
                       className={
-                        isPolygonMode
-                          ? 'map-paint__region'
-                          : 'map-paint__region map-paint__region--clickable'
+                        isPaintable(region.id)
+                          ? 'map-paint__region map-paint__region--clickable'
+                          : 'map-paint__region'
                       }
                       d={region.d}
                       transform={region.transform || undefined}
@@ -344,16 +322,12 @@ export function PaintingWindow() {
                       onMouseEnter={() => setHoveredId(region.id)}
                       onMouseLeave={() => setHoveredId('')}
                       onPointerDown={(event) => {
-                        if (!isPolygonMode && event.button === 0) {
+                        if (event.button === 0) {
                           applyTool(region.id)
                         }
                       }}
                       onPointerEnter={(event) => {
-                        if (
-                          !isPolygonMode &&
-                          strokeRef.current &&
-                          event.buttons & 1
-                        ) {
+                        if (strokeRef.current && event.buttons & 1) {
                           applyTool(region.id)
                         }
                       }}
@@ -380,14 +354,46 @@ export function PaintingWindow() {
                     />
                   ))}
               </g>
-              {polygon.length ? (
+              {drawing.points.length ? (
+                <>
+                  <Outline
+                    className="map-paint__loop"
+                    points={loopPoints(drawing.points)}
+                    fill="none"
+                    stroke="#000"
+                    strokeWidth={2}
+                    strokeDasharray="6 4"
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                  {tool === 'polygon'
+                    ? [
+                        {color: '#000', width: CLOSING_DISTANCE_PX * 2},
+                        {color: '#fff', width: CLOSING_DISTANCE_PX * 2 - 4},
+                      ].map(({color, width}) => (
+                        <path
+                          key={color}
+                          className="map-paint__start"
+                          d={`M${loopPoints([drawing.points[0]!])}h0`}
+                          stroke={color}
+                          strokeWidth={width}
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                          pointerEvents="none"
+                        />
+                      ))
+                    : null}
+                </>
+              ) : selection ? (
                 <polygon
-                  points={polygon.map((p) => `${p.x},${p.y}`).join(' ')}
-                  fill={selected?.color}
-                  fillOpacity={0.2}
-                  stroke={selected?.color}
+                  className="map-paint__loop"
+                  points={loopPoints(selection.loop)}
+                  fill="none"
+                  stroke="#000"
                   strokeWidth={2}
+                  strokeDasharray="6 4"
                   vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
                 />
               ) : null}
             </svg>
@@ -402,7 +408,12 @@ export function PaintingWindow() {
             selectedId={searchedId}
             onSelect={setSearchedId}
             pickedIds={pickedIds}
-            onPick={setPickedIds}
+            onPick={pick}
+            loopRegions={
+              selection
+                ? sortedRegions.filter(({id}) => selection.ids.includes(id))
+                : undefined
+            }
             isMultiple={isMultiple}
             onMultipleChange={setMultiple}
             onToggle={(ids, valueId, on) => paintMany(ids, on, valueId, false)}
