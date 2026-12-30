@@ -1,4 +1,4 @@
-import {useState, type FormEvent} from 'react'
+import {useState, type SubmitEvent} from 'react'
 import {DeleteButton} from 'src/routes/common/DeleteButton.tsx'
 import type {AdminRecord, AdminUser} from './getAdminParams.ts'
 
@@ -17,7 +17,7 @@ function NewUserForm({created, onCreated}: NewUserFormProps) {
   const [isSaving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const create = async (event: FormEvent) => {
+  const create = async (event: SubmitEvent) => {
     event.preventDefault()
     setSaving(true)
     setError('')
