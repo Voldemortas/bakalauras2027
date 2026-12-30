@@ -10,3 +10,16 @@ export function paintedRegions(
   }
   return painted
 }
+
+export function pickedPainted(
+  painted: PaintedRegions,
+  picked: string[]
+): PaintedRegions {
+  if (!picked.length) return painted
+  return Object.fromEntries(
+    Object.entries(painted).map(([region, values]) => [
+      region,
+      values.filter((value) => picked.includes(value)),
+    ])
+  )
+}

@@ -95,12 +95,14 @@ function EmbedCode({code, onClose}: {code: string; onClose: () => void}) {
 
 export function ViewerHeader({
   path,
+  viewHref = `${path}/view`,
   isDataOnly,
   embedTitle,
   meta,
   children,
 }: {
   path: string
+  viewHref?: string
   isDataOnly?: boolean
   embedTitle: string
   meta: ReactNode
@@ -121,7 +123,7 @@ export function ViewerHeader({
             >
               <a
                 className="share-buttons__action"
-                href={`${path}/view`}
+                href={viewHref}
                 target="_blank"
               >
                 <Icon path={LINK_ICON} />

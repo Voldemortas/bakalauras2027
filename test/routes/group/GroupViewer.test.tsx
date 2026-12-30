@@ -99,6 +99,22 @@ test('stripes a region of several combos and shows all its colors', async () => 
   ).toEqual(['#111111', '#222222'])
 })
 
+test('paints a single picked combo solid and stripes two', async () => {
+  const combos = [
+    {...record.combos[0]!, regions: ['reg00001', 'reg00002']},
+    record.combos[1]!,
+    {...record.combos[2]!, regions: ['reg00002']},
+  ]
+  await render(<GroupViewer {...record} combos={combos} />)
+
+  await filter(1)
+  expect(fills()).toEqual(['#222222'])
+
+  await filter(0)
+  expect(fills()).toEqual(['#111111', 'url(#stripe-combo-0-combo-1)'])
+  expect(container.querySelectorAll('pattern')).toHaveLength(1)
+})
+
 test('shows the values of all maps for a clicked region', async () => {
   await render()
 

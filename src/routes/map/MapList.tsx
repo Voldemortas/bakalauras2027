@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {DeleteButton} from 'src/routes/common/DeleteButton.tsx'
 import {ListPage} from 'src/routes/common/ListPage.tsx'
 import type {MapListItem} from './getMapListParams.ts'
+import {plainText} from './markup.tsx'
 
 export default function MapList({maps}: {maps: MapListItem[]}) {
   const [listed, setListed] = useState(maps)
@@ -29,7 +30,7 @@ export default function MapList({maps}: {maps: MapListItem[]}) {
         deleteButton: (
           <DeleteButton
             url={`/map/${map.id}`}
-            question={`Ištrinti žemėlapį „${map.name}“?`}
+            question={`Ištrinti žemėlapį „${plainText(map.name)}“?`}
             onDeleted={() => removeFromList(map.id)}
           />
         ),

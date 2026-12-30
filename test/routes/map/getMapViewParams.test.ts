@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, expect, mock, test} from 'bun:test'
 import {createMap} from 'src/routes/map/createMap.ts'
 import {
+  getMapPageParams,
   getMapViewParams,
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
@@ -17,10 +18,10 @@ beforeEach(async () => {
   seedBase(database.db)
   database.db
     .query(
-      "INSERT INTO users (username, password_hash, role) VALUES ('rasa', 'x', 'editor')"
+      "INSERT INTO users (username, password_hash, role, disclosed_info) VALUES ('rasa', 'x', 'editor', 'Rasa Rasaitė, VU')"
     )
     .run()
-  mockSessions({writer: 'editor'})
+  mockSessions({writer: 'editor', boss: 'admin'})
 })
 
 afterEach(async () => {
@@ -99,4 +100,64 @@ test('lets other sites read the JSON, including that a map is missing', () => {
 
   expect(origin(id)).toBe('*')
   expect(origin('nope')).toBe('*')
+})
+
+const page = (id: string, session?: string) =>
+  getMapPageParams({
+    params: {id},
+    headers: new Headers(session ? {cookie: `session=${session}`} : {}),
+  } as unknown as Request)
+
+test('has no page for an unknown map', () => {
+  expect(page('nope', 'boss')).toBeNull()
+})
+
+test('adds the author and edit date for the page, without editing', () => {
+  const id = createMap(map, 'rasa')
+
+  expect(page(id)).toEqual({
+    ...params(id)!,
+    details: {
+      editedAt: expect.any(Number),
+      author: 'Rasa Rasaitė, VU',
+      isPublished: true,
+      canEdit: false,
+    },
+  })
+})
+
+test.each(['writer', 'boss'])('lets %s edit', (session) => {
+  const id = createMap({...map, isPublished: false}, 'rasa')
+
+  expect(page(id, session)).toMatchObject({
+    details: {isPublished: false, canEdit: true},
+  })
+})
+
+test('hides the page of an unpublished map from those not signed in', () => {
+  const id = createMap({...map, isPublished: false}, 'rasa')
+
+  expect(page(id)).toBeNull()
+  expect(page(id, 'unknown')).toBeNull()
+})
+
+test('never sends the username or the tags of other maps', () => {
+  createMap({...map, isPublished: false, tags: ['slapta']}, 'rasa')
+  const id = createMap(map, 'rasa')
+
+  for (const session of [undefined, 'boss']) {
+    const sent = JSON.stringify(page(id, session))
+    expect(sent).not.toContain('"rasa"')
+    expect(sent).not.toContain('slapta')
+  }
+})
+
+test('has no author without disclosed info', () => {
+  const id = createMap(map, 'rasa')
+  database.db.query('UPDATE users SET disclosed_info = NULL').run()
+
+  expect(page(id)).toMatchObject({details: {author: null}})
+  database.db.query('DELETE FROM users').run()
+
+  expect(page(id)).toMatchObject({details: {author: null}})
 })
