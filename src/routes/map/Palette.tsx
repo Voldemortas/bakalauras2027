@@ -1,5 +1,6 @@
 import {Icon} from 'src/routes/common/Icon.tsx'
 import {plainText, renderMarkup} from './markup.tsx'
+import type {PaintTool} from './Toolbar.tsx'
 import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
 const EYE =
@@ -7,7 +8,19 @@ const EYE =
 const EYE_OFF =
   'M3.400 2 2 3.400l3.300 3.300C3.400 8.300 2.100 10.400 1.500 12c1.2 2.4 5 7 10.500 7 1.800 0 3.400-.5 4.800-1.3l3.800 3.900 1.4-1.4L3.400 2ZM12 16.500a4.500 4.500 0 0 1-4.200-6.100l1.700 1.700a2.500 2.500 0 0 0 2.400 2.400l1.700 1.700c-.5.200-1 .3-1.600.3Zm0-11.500c-1 0-2 .2-2.8.5l2 2h.8a4.500 4.500 0 0 1 4.500 4.500v.8l2.9 2.9c1.600-1.400 2.600-2.900 3.100-3.700-1.200-2.400-5-7-10.500-7Z'
 
+const MODE_HINTS = {
+  brush: {
+    partial: 'Prideda pasirinktą reikšmę, kitos lieka',
+    full: 'Palieka tik pasirinktą reikšmę',
+  },
+  eraser: {
+    partial: 'Pašalina pasirinktą reikšmę, kitos lieka',
+    full: 'Pašalina visas reikšmes',
+  },
+}
+
 export function Palette({
+  tool,
   legends,
   painted,
   regionIds,
@@ -18,6 +31,7 @@ export function Palette({
   isReplacing,
   onReplacingChange,
 }: {
+  tool: PaintTool
   legends: LegendValue[]
   painted: PaintedRegions
   regionIds: string[]
@@ -34,6 +48,7 @@ export function Palette({
     <button
       className="button"
       type="button"
+      title={MODE_HINTS[tool][target ? 'full' : 'partial']}
       aria-pressed={isReplacing === target}
       onClick={() => onReplacingChange(target)}
     >
@@ -96,9 +111,10 @@ export function Palette({
           )
         })}
       </ul>
-      <div className="palette__mode" role="group" aria-label="Dažymo būdas">
-        {modeButton(false, 'Pridėti')}
-        {modeButton(true, 'Pakeisti')}
+      <div className="palette__mode" role="group" aria-label="Režimas">
+        <span className="map-label">Režimas:</span>
+        {modeButton(false, 'Dalinis')}
+        {modeButton(true, 'Pilnas')}
       </div>
       <span
         className="palette__counter"

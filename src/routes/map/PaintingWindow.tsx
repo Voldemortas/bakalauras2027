@@ -1,12 +1,20 @@
-import {useEffect, useMemo, useRef, useState, type MouseEvent} from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react'
 import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import {visiblePainted} from './paintedRegions.ts'
+import {paintRegions, visiblePainted} from './paintedRegions.ts'
 import {Palette} from './Palette.tsx'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
+import {Toolbar, TOOL_NAMES, type PaintTool} from './Toolbar.tsx'
 import {
   colorsOf,
   fillOf,
@@ -18,8 +26,7 @@ import {
 } from './svgHelpers.tsx'
 import {useMapDraft} from './useMapDraft.tsx'
 
-type DrawMode =
-  'select-one' | 'unselect-one' | 'select-polygon' | 'unselect-polygon'
+type PolygonMode = 'select-polygon' | 'unselect-polygon'
 
 function isPointInPolygon(point: Point, polygon: Point[]) {
   let inside = false
@@ -48,7 +55,9 @@ function centerOf(elements: Element[]): Point {
 export function PaintingWindow() {
   const {draft, update, base, viewBox, outlines} = useMapDraft()
   const [selectedId, setSelectedId] = useState('')
-  const [mode, setMode] = useState<DrawMode | null>(null)
+  const [tool, setTool] = useState<PaintTool>('brush')
+  const [mode, setMode] = useState<PolygonMode | null>(null)
+  const isStroking = useRef(false)
   const [polygon, setPolygon] = useState<Point[]>([])
   const [hoveredId, setHoveredId] = useState('')
   const [searchedId, setSearchedId] = useState('')
@@ -63,8 +72,17 @@ export function PaintingWindow() {
   const colors = colorsOf(legends)
   const shown = visiblePainted(painted, hiddenIds)
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
-  const isPolygonMode = mode === 'select-polygon' || mode === 'unselect-polygon'
-  const isSingleMode = mode === 'select-one' || mode === 'unselect-one'
+  const isPolygonMode = mode !== null
+  const isActiveHidden = !!selected && hiddenIds.includes(selected.id)
+  const isEraseBlocked = isActiveHidden && !isReplacing
+  const activeTool = mode
+    ? mode === 'select-polygon'
+      ? 'brush'
+      : 'eraser'
+    : tool
+  const isToolBlocked = activeTool === 'brush' ? isActiveHidden : isEraseBlocked
+  const isBlocked = (valueId: string, on: boolean, replace: boolean) =>
+    hiddenIds.includes(valueId) && (on || !replace)
   const outlinedIds = isMultiple ? pickedIds : [searchedId]
 
   const sortedRegions = useMemo(() => {
@@ -90,24 +108,35 @@ export function PaintingWindow() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isPolygonMode])
 
+  useEffect(() => {
+    const endStroke = () => {
+      isStroking.current = false
+    }
+    window.addEventListener('pointerup', endStroke)
+    window.addEventListener('pointercancel', endStroke)
+    return () => {
+      window.removeEventListener('pointerup', endStroke)
+      window.removeEventListener('pointercancel', endStroke)
+    }
+  }, [])
+
   const paint = (
     ids: string[],
     on: boolean,
     valueId = selected?.id,
     replace = isReplacing
   ) => {
-    if (!valueId) return
-    const next = {...painted}
-    for (const id of ids) {
-      const others = (next[id] ?? []).filter((value) => value !== valueId)
-      if (on) next[id] = replace ? [valueId] : [...others, valueId]
-      else if (others.length) next[id] = others
-      else delete next[id]
-    }
-    update({painted: next})
-    if (ids.length) {
-      setHiddenIds((previous) => previous.filter((id) => id !== valueId))
-    }
+    if (!valueId || isBlocked(valueId, on, replace)) return
+    update((previous) => ({
+      painted: paintRegions(
+        previous.painted,
+        ids,
+        valueId,
+        on,
+        replace,
+        hiddenIds
+      ),
+    }))
   }
 
   const confirmationFor = (
@@ -117,12 +146,11 @@ export function PaintingWindow() {
     replace: boolean
   ) => {
     const removesOthers =
-      on &&
-      replace &&
-      ids.some((id) => painted[id]?.some((value) => value !== valueId))
+      replace && ids.some((id) => shown[id]?.some((value) => value !== valueId))
     if (removesOthers) {
-      return 'Kitos legendos reikšmės bus pašalintos iš regionų. Tęsti?'
+      return `${on ? 'Kitos' : 'Visos'} legendos reikšmės bus pašalintos iš regionų. Tęsti?`
     }
+    if (hiddenIds.includes(valueId)) return
     const count = ids.filter((id) => painted[id]?.includes(valueId)).length
     if (count > 0 && count < ids.length) {
       return `Dalis regionų jau pažymėta šia legenda. ${on ? 'Pažymėti' : 'Nužymėti'} visus?`
@@ -135,7 +163,7 @@ export function PaintingWindow() {
     valueId = selected?.id,
     replace = isReplacing
   ) => {
-    if (!valueId) return
+    if (!valueId || isBlocked(valueId, on, replace)) return
     const question = confirmationFor(ids, on, valueId, replace)
     if (question && !window.confirm(question)) return
     paint(ids, on, valueId, replace)
@@ -163,16 +191,30 @@ export function PaintingWindow() {
     if (point) setPolygon((previous) => [...previous, point])
   }
 
-  const modeButton = (target: DrawMode, label: string) => {
+  const startStroke = (event: PointerEvent) => {
+    if (isPolygonMode || event.button !== 0) return
+    event.preventDefault()
+    const target = event.target as Element
+    target.releasePointerCapture?.(event.pointerId)
+    isStroking.current = true
+  }
+
+  const applyTool = (regionId: string) => paint([regionId], tool === 'brush')
+
+  const modeButton = (target: PolygonMode, label: string) => {
     const isActive = mode === target
     return (
       <button
         className="button"
         type="button"
         aria-pressed={isActive}
+        disabled={
+          !isActive &&
+          (target === 'select-polygon' ? isActiveHidden : isEraseBlocked)
+        }
         onClick={() => {
-          if (isActive && isPolygonMode) return applyPolygon()
-          setMode(isActive ? null : target)
+          if (isActive) return applyPolygon()
+          setMode(target)
           setPolygon([])
         }}
       >
@@ -193,6 +235,7 @@ export function PaintingWindow() {
       ) : (
         <>
           <Palette
+            tool={activeTool}
             legends={legends}
             painted={painted}
             regionIds={regionIds}
@@ -208,6 +251,7 @@ export function PaintingWindow() {
               <button
                 className="button"
                 type="button"
+                disabled={isActiveHidden}
                 onClick={() => paintMany(regionIds, true)}
               >
                 Pažymėti visus
@@ -215,12 +259,11 @@ export function PaintingWindow() {
               <button
                 className="button"
                 type="button"
+                disabled={isEraseBlocked}
                 onClick={() => paintMany(regionIds, false)}
               >
                 Nužymėti visus
               </button>
-              {modeButton('select-one', 'Pažymėti vieną')}
-              {modeButton('unselect-one', 'Nužymėti vieną')}
               {modeButton('select-polygon', 'Pažymėti poligonu')}
               {modeButton('unselect-polygon', 'Nužymėti poligonu')}
             </div>
@@ -229,15 +272,32 @@ export function PaintingWindow() {
       )}
 
       <div className="map-paint__workspace">
+        <Toolbar
+          activeTool={isPolygonMode ? null : tool}
+          onSelect={(next) => {
+            setTool(next)
+            setMode(null)
+            setPolygon([])
+          }}
+        />
         <div className="map-card">
+          <p className="map-text" role="status">
+            Įrankis: <strong>{TOOL_NAMES[mode ?? tool]}</strong>
+            {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
+          </p>
           <ZoomControls {...zoomControls} />
           <div className="workspace__canvas" ref={viewportRef}>
             <svg
               ref={svgRef}
-              className="map-canvas__svg"
+              className={
+                isPolygonMode
+                  ? 'map-canvas__svg'
+                  : 'map-canvas__svg map-canvas__svg--painting'
+              }
               viewBox={viewBoxAttribute(viewBox)}
               style={zoomedSize(zoomControls.zoom)}
               onClick={onSvgClick}
+              onPointerDown={startStroke}
             >
               <BaseImage
                 url={base.svgUrl}
@@ -249,31 +309,42 @@ export function PaintingWindow() {
               <g transform={transformAttribute(transform)}>
                 {outlines.map((region, index) => {
                   const values = shown[region.id] ?? []
-                  const isHovered = isSingleMode && hoveredId === region.id
+                  const isHovered = !isPolygonMode && hoveredId === region.id
+                  const isPreview =
+                    isHovered && tool === 'brush' && !isActiveHidden
                   return (
                     <path
                       key={index}
                       data-region={region.id}
                       className={
-                        isSingleMode
-                          ? 'map-paint__region map-paint__region--clickable'
-                          : 'map-paint__region'
+                        isPolygonMode
+                          ? 'map-paint__region'
+                          : 'map-paint__region map-paint__region--clickable'
                       }
                       d={region.d}
                       transform={region.transform || undefined}
                       fillRule={region.fillRule}
                       fill={
-                        isHovered ? selected?.color : fillOf(values, colors)
+                        isPreview ? selected?.color : fillOf(values, colors)
                       }
-                      fillOpacity={values.length || isHovered ? 0.55 : 0}
+                      fillOpacity={values.length || isPreview ? 0.55 : 0}
                       stroke={isHovered ? '#000' : '#888'}
                       strokeWidth={isHovered ? 3 : 1}
                       vectorEffect="non-scaling-stroke"
                       onMouseEnter={() => setHoveredId(region.id)}
                       onMouseLeave={() => setHoveredId('')}
-                      onClick={() => {
-                        if (isSingleMode) {
-                          paint([region.id], mode === 'select-one')
+                      onPointerDown={(event) => {
+                        if (!isPolygonMode && event.button === 0) {
+                          applyTool(region.id)
+                        }
+                      }}
+                      onPointerEnter={(event) => {
+                        if (
+                          !isPolygonMode &&
+                          isStroking.current &&
+                          event.buttons & 1
+                        ) {
+                          applyTool(region.id)
                         }
                       }}
                     >
@@ -317,6 +388,7 @@ export function PaintingWindow() {
             regions={sortedRegions}
             legends={legends}
             painted={painted}
+            hiddenIds={hiddenIds}
             selectedId={searchedId}
             onSelect={setSearchedId}
             pickedIds={pickedIds}

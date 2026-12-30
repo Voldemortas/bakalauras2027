@@ -43,6 +43,9 @@ export type MapDraft = {
   painted: PaintedRegions
 }
 
+type DraftPatch =
+  Partial<MapDraft> | ((previous: MapDraft) => Partial<MapDraft>)
+
 type MapDraftContextValue = {
   bases: MapBase[]
   tagHints: string[]
@@ -51,7 +54,7 @@ type MapDraftContextValue = {
   hasSvgFailed: boolean
   outlines: MapRegionOutline[]
   draft: MapDraft
-  update: (patch: Partial<MapDraft>) => void
+  update: (patch: DraftPatch) => void
   selectBase: (id: string) => void
   resetAlignment: () => void
   payload: MapPayload
@@ -216,12 +219,18 @@ export function MapDraftProvider({
     [svg, base]
   )
 
-  const update = (patch: Partial<MapDraft>) => {
+  const update = (patch: DraftPatch) => {
     setSaveError('')
-    if (Object.keys(patch).some((key) => key !== 'currentWindow')) {
+    if (
+      typeof patch === 'function' ||
+      Object.keys(patch).some((key) => key !== 'currentWindow')
+    ) {
       setSaved(false)
     }
-    setDraft((previous) => ({...previous, ...patch}))
+    setDraft((previous) => ({
+      ...previous,
+      ...(typeof patch === 'function' ? patch(previous) : patch),
+    }))
   }
 
   const selectBase = (id: string) => {
