@@ -8,6 +8,7 @@ export function SingleRegion({
   regions,
   legends,
   painted,
+  hiddenIds,
   selectedId,
   onSelect,
   onToggle,
@@ -15,6 +16,7 @@ export function SingleRegion({
   regions: MapRegion[]
   legends: LegendValue[]
   painted: PaintedRegions
+  hiddenIds: string[]
   selectedId: string
   onSelect: (regionId: string) => void
   onToggle: (regionIds: string[], valueId: string, on: boolean) => void
@@ -94,6 +96,7 @@ export function SingleRegion({
             regionIds={[region.id]}
             legends={legends}
             painted={painted}
+            hiddenIds={hiddenIds}
             onToggle={onToggle}
           />
         </>

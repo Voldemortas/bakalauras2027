@@ -216,17 +216,22 @@ describe('MapEdit', () => {
 
   test('warns before leaving only while there are unsaved changes', async () => {
     await click('Dažymas')
-    await click('Pažymėti vieną')
     const region = () => container.querySelector('path[data-region]')!
+    const press = () =>
+      act(async () => {
+        region().dispatchEvent(
+          new PointerEvent('pointerdown', {bubbles: true, button: 0})
+        )
+      })
+    const tool = (name: string) =>
+      click(container.querySelector(`[aria-label="${name}"]`)!)
 
-    await click('Baigti')
-    await click('Nužymėti vieną')
-    await click(region())
+    await tool('Trintukas')
+    await press()
     expect(leaves()).toBe(false)
 
-    await click('Baigti')
-    await click('Pažymėti vieną')
-    await click(region())
+    await tool('Teptukas')
+    await press()
     expect(leaves()).toBe(true)
   })
 

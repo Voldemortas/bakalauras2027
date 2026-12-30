@@ -133,10 +133,31 @@ const svg = () => {
 const regions = () =>
   Array.from(container.querySelectorAll<SVGPathElement>('path[data-region]'))
 
+const pointer = (
+  type: 'pointerdown' | 'pointerover' | 'pointerup',
+  target: EventTarget,
+  buttons = 1
+) =>
+  act(async () => {
+    target.dispatchEvent(
+      new PointerEvent(type, {bubbles: true, button: 0, buttons})
+    )
+  })
+
+const press = async (element: Element) => {
+  await pointer('pointerdown', element)
+  await pointer('pointerup', element, 0)
+}
+
+const useTool = (name: 'Teptukas' | 'Trintukas') =>
+  click(container.querySelector(`[aria-label="${name}"]`)!)
+
+const toolName = () =>
+  container.querySelector('.map-paint__workspace strong')?.textContent
+
 const paintFirst = async () => {
   await click('Dažymas')
-  await click('Pažymėti vieną')
-  await click(regions()[0]!)
+  await press(regions()[0]!)
 }
 
 describe('MapNew without bases', () => {
@@ -377,9 +398,8 @@ describe('MapNew', () => {
     const legend = current.legends[0]!
     expect(current.painted).toEqual({reg00001: [legend.id]})
 
-    await click('Baigti')
-    await click('Nužymėti vieną')
-    await click(regions()[0]!)
+    await useTool('Trintukas')
+    await press(regions()[0]!)
     expect(current.painted).toEqual({})
 
     await click('Pažymėti visus')
@@ -567,7 +587,7 @@ describe('MapNew', () => {
     await click('Pridėti reikšmę')
     await paintFirst()
     await click('Reikšmė 2')
-    await click(regions()[0]!)
+    await press(regions()[0]!)
     await click('Peržiūra')
 
     expect(container.textContent).toContain('1 / 2')
@@ -854,7 +874,6 @@ describe('MapNew palette', () => {
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
     await click('Dažymas')
-    await click('Pažymėti vieną')
   }
 
   const values = () =>
@@ -872,9 +891,9 @@ describe('MapNew palette', () => {
     click(container.querySelector(`[aria-label="${label}"]`)!)
 
   const paintBoth = async () => {
-    await click(regions()[0]!)
+    await press(regions()[0]!)
     await click('Reikšmė 2')
-    await click(regions()[0]!)
+    await press(regions()[0]!)
   }
 
   test('counts the regions of every value and the painted ones', async () => {
@@ -911,46 +930,52 @@ describe('MapNew palette', () => {
     expect(fill()).toContain('url(#stripe-')
   })
 
-  test('shows a hidden value again once it is painted with', async () => {
+  test('neither paints nor erases a hidden value', async () => {
     await open()
+    await press(regions()[0]!)
+    const painted = current.painted
     await eye('Slėpti Reikšmė 1')
 
-    await click(regions()[0]!)
+    await press(regions()[1]!)
+    await useTool('Trintukas')
+    await press(regions()[0]!)
 
-    expect(fill()).toBe(current.legends[0]!.color)
+    expect(current.painted).toEqual(painted)
+    expect(container.textContent).toContain('Aktyvi reikšmė paslėpta')
     expect(
-      container.querySelector('[aria-label="Slėpti Reikšmė 1"]')
-    ).not.toBeNull()
+      [
+        'Pažymėti visus',
+        'Nužymėti visus',
+        'Pažymėti poligonu',
+        'Nužymėti poligonu',
+      ].map((name) => button(name).disabled)
+    ).toEqual([true, true, true, true])
+
+    await eye('Rodyti Reikšmė 1')
+    await press(regions()[0]!)
+    expect(current.painted).toEqual({})
   })
 
-  const isHidden = () =>
-    container.querySelector('.palette__item--hidden') !== null
-
-  test('shows a hidden value again once it is unmarked', async () => {
+  test('does not apply a polygon once its value is hidden', async () => {
     await open()
-    await click(regions()[0]!)
+    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+    await click('Pažymėti poligonu')
+    for (const [x, y] of [
+      [1, 1],
+      [20, 1],
+      [20, 20],
+    ] as const) {
+      await click(svg(), {clientX: x, clientY: y})
+    }
     await eye('Slėpti Reikšmė 1')
-    expect(isHidden()).toBe(true)
 
-    await click('Nužymėti vieną')
-    await click(regions()[0]!)
+    await click('Baigti')
 
     expect(current.painted).toEqual({})
-    expect(isHidden()).toBe(false)
+    expect(button('Baigti')).toBeUndefined()
   })
 
-  test('keeps a value hidden when painting all is cancelled', async () => {
-    spyOn(window, 'confirm').mockReturnValue(false)
-    await open()
-    await click(regions()[0]!)
-    await eye('Slėpti Reikšmė 1')
-
-    await click('Pažymėti visus')
-
-    expect(isHidden()).toBe(true)
-  })
-
-  test('shows a hidden value again when toggled in the panel', async () => {
+  test('disables a hidden value in the manual panel', async () => {
     await open()
     await eye('Slėpti Reikšmė 1')
     await type('input[type="search"]', 'nida')
@@ -961,16 +986,139 @@ describe('MapNew palette', () => {
     })
     await click('1 · Nida')
 
-    await click(container.querySelector('.region-search__values input')!)
+    expect(
+      Array.from(
+        container.querySelectorAll<HTMLInputElement>(
+          '.region-search__values input'
+        ),
+        (box) => box.disabled
+      )
+    ).toEqual([true, false])
+  })
 
-    expect(isHidden()).toBe(false)
+  test('keeps hidden values when replacing', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(true)
+    await open()
+    await press(regions()[0]!)
+    await eye('Slėpti Reikšmė 1')
+    await click('Reikšmė 2')
+    await click('Pilnas')
+
+    await press(regions()[0]!)
+    await click('Pažymėti visus')
+
+    const [first, second] = current.legends
+    expect(current.painted.reg00001).toEqual([first!.id, second!.id])
+    expect(confirm).not.toHaveBeenCalledWith(
+      'Kitos legendos reikšmės bus pašalintos iš regionų. Tęsti?'
+    )
+  })
+
+  test('explains both modes for the active tool', async () => {
+    await open()
+    const hints = () => [button('Dalinis').title, button('Pilnas').title]
+    const brush = [
+      'Prideda pasirinktą reikšmę, kitos lieka',
+      'Palieka tik pasirinktą reikšmę',
+    ]
+    const eraser = [
+      'Pašalina pasirinktą reikšmę, kitos lieka',
+      'Pašalina visas reikšmes',
+    ]
+    expect(hints()).toEqual(brush)
+
+    await useTool('Trintukas')
+    expect(hints()).toEqual(eraser)
+
+    await click('Pažymėti poligonu')
+    expect(hints()).toEqual(brush)
+
+    await click('Nužymėti poligonu')
+    expect(hints()).toEqual(eraser)
+  })
+
+  test('erases every visible value when replacing', async () => {
+    await open()
+    await paintBoth()
+    await click('Pilnas')
+    await useTool('Trintukas')
+
+    await press(regions()[0]!)
+
+    expect(current.painted).toEqual({})
+  })
+
+  test('keeps hidden values when erasing in replace mode', async () => {
+    await open()
+    await paintBoth()
+    await eye('Slėpti Reikšmė 1')
+    await click('Pilnas')
+    await useTool('Trintukas')
+
+    await press(regions()[0]!)
+
+    expect(current.painted).toEqual({reg00001: [current.legends[0]!.id]})
+  })
+
+  test.each([
+    ['the eraser', () => press(regions()[0]!)],
+    ['erasing all', () => click('Nužymėti visus')],
+    [
+      'a polygon',
+      async () => {
+        regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+        regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
+        await click('Nužymėti poligonu')
+        for (const [x, y] of [
+          [1, 1],
+          [20, 1],
+          [20, 20],
+          [1, 20],
+        ] as const) {
+          await click(svg(), {clientX: x, clientY: y})
+        }
+        await click('Baigti')
+      },
+    ],
+  ])(
+    'erases visible values in full mode with %s while the active one is hidden',
+    async (_, erase) => {
+      spyOn(window, 'confirm').mockReturnValue(true)
+      await open()
+      await paintBoth()
+      await click('Pilnas')
+      await useTool('Trintukas')
+      await eye('Slėpti Reikšmė 2')
+      expect(container.textContent).not.toContain('Aktyvi reikšmė paslėpta')
+
+      await erase()
+
+      expect(current.painted).toEqual({reg00001: [current.legends[1]!.id]})
+    }
+  )
+
+  test('asks before erasing the values of all regions', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+    await open()
+    await paintBoth()
+    await click('Pilnas')
+
+    await click('Nužymėti visus')
+    expect(confirm).toHaveBeenCalledWith(
+      'Visos legendos reikšmės bus pašalintos iš regionų. Tęsti?'
+    )
+    expect(current.painted.reg00001).toHaveLength(2)
+
+    confirm.mockReturnValue(true)
+    await click('Nužymėti visus')
+    expect(current.painted).toEqual({})
   })
 
   test('replaces values by polygon', async () => {
     await open()
-    await click(regions()[0]!)
+    await press(regions()[0]!)
     await click('Reikšmė 2')
-    await click('Pakeisti')
+    await click('Pilnas')
     regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
     regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
 
@@ -1001,7 +1149,7 @@ describe('MapNew palette', () => {
 
   test('removes the other values of a painted region when replacing', async () => {
     await open()
-    await click('Pakeisti')
+    await click('Pilnas')
 
     await paintBoth()
 
@@ -1011,9 +1159,9 @@ describe('MapNew palette', () => {
   test('asks before replacing the values of all regions', async () => {
     const confirm = spyOn(window, 'confirm').mockReturnValue(false)
     await open()
-    await click(regions()[0]!)
+    await press(regions()[0]!)
     await click('Reikšmė 2')
-    await click('Pakeisti')
+    await click('Pilnas')
     const [first, second] = current.legends
 
     await click('Pažymėti visus')
@@ -1029,8 +1177,8 @@ describe('MapNew palette', () => {
 
   test('keeps other values when toggling in the manual panel', async () => {
     await open()
-    await click(regions()[0]!)
-    await click('Pakeisti')
+    await press(regions()[0]!)
+    await click('Pilnas')
     await type('input[type="search"]', 'nida')
     await act(async () => {
       container
@@ -1042,6 +1190,108 @@ describe('MapNew palette', () => {
     await click(container.querySelectorAll('.region-search__values input')[1]!)
 
     expect(current.painted.reg00001).toHaveLength(2)
+  })
+})
+
+describe('MapNew brush and eraser', () => {
+  const open = async () => {
+    await render()
+    await pickBase()
+    await click('Pavadinimas ir legenda')
+    await click('Pridėti reikšmę')
+    await click('Dažymas')
+  }
+
+  const drag = async () => {
+    await pointer('pointerdown', svg())
+    await pointer('pointerover', regions()[0]!)
+    await pointer('pointerover', regions()[1]!)
+    await pointer('pointerup', window, 0)
+  }
+
+  test('has one active tool, named above the map', async () => {
+    await open()
+    const pressed = () =>
+      Array.from(
+        container.querySelectorAll('.toolbar [aria-pressed="true"]'),
+        (tool) => tool.getAttribute('aria-label')
+      )
+    expect(toolName()).toBe('Teptukas')
+    expect(pressed()).toEqual(['Teptukas'])
+
+    await useTool('Trintukas')
+    expect(toolName()).toBe('Trintukas')
+    expect(pressed()).toEqual(['Trintukas'])
+
+    await click('Pažymėti poligonu')
+    expect(toolName()).toBe('Žymėjimas poligonu')
+    expect(pressed()).toEqual([])
+
+    await useTool('Teptukas')
+    expect(toolName()).toBe('Teptukas')
+    expect(button('Baigti')).toBeUndefined()
+  })
+
+  test('paints and erases by dragging over regions', async () => {
+    await open()
+    const id = current.legends[0]!.id
+
+    await drag()
+    expect(current.painted).toEqual({reg00001: [id], reg00002: [id]})
+
+    await useTool('Trintukas')
+    await drag()
+    expect(current.painted).toEqual({})
+  })
+
+  test('does not paint by hovering or after the button is released', async () => {
+    await open()
+
+    await pointer('pointerover', regions()[0]!, 0)
+    await pointer('pointerdown', svg())
+    await pointer('pointerup', window, 0)
+    await pointer('pointerover', regions()[0]!)
+
+    expect(current.painted).toEqual({})
+  })
+
+  test('erases only the active value', async () => {
+    await open()
+    const [first, second] = current.legends
+    await press(regions()[0]!)
+    await click('Reikšmė 2')
+    await press(regions()[0]!)
+    expect(current.painted.reg00001).toEqual([first!.id, second!.id])
+
+    await useTool('Trintukas')
+    await press(regions()[0]!)
+
+    expect(current.painted).toEqual({reg00001: [first!.id]})
+  })
+
+  test('keeps the stripe order when brushing a value again', async () => {
+    await open()
+    const [first, second] = current.legends
+    await press(regions()[0]!)
+    await click('Reikšmė 2')
+    await press(regions()[0]!)
+
+    await click('Reikšmė 1')
+    await press(regions()[0]!)
+
+    expect(current.painted.reg00001).toEqual([first!.id, second!.id])
+  })
+
+  test('replaces the other values while dragging', async () => {
+    await open()
+    await drag()
+    await click('Reikšmė 2')
+    await click('Pilnas')
+
+    await drag()
+
+    const id = current.legends[1]!.id
+    expect(current.painted).toEqual({reg00001: [id], reg00002: [id]})
   })
 })
 

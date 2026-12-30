@@ -42,12 +42,14 @@ export function RegionValues({
   regionIds,
   legends,
   painted,
+  hiddenIds,
   onToggle,
 }: {
   title: string
   regionIds: string[]
   legends: LegendValue[]
   painted: PaintedRegions
+  hiddenIds: string[]
   onToggle: (regionIds: string[], valueId: string, on: boolean) => void
 }) {
   return (
@@ -68,6 +70,7 @@ export function RegionValues({
                 if (input) input.indeterminate = isPartial
               }}
               checked={isOnAll}
+              disabled={hiddenIds.includes(value.id)}
               onChange={(e) => {
                 e.target.indeterminate = isPartial
                 onToggle(regionIds, value.id, e.target.checked)

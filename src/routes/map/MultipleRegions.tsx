@@ -8,6 +8,7 @@ export function MultipleRegions({
   regions,
   legends,
   painted,
+  hiddenIds,
   pickedIds,
   onPick,
   onToggle,
@@ -15,6 +16,7 @@ export function MultipleRegions({
   regions: MapRegion[]
   legends: LegendValue[]
   painted: PaintedRegions
+  hiddenIds: string[]
   pickedIds: string[]
   onPick: (regionIds: string[]) => void
   onToggle: (regionIds: string[], valueId: string, on: boolean) => void
@@ -104,6 +106,7 @@ export function MultipleRegions({
             regionIds={ids}
             legends={legends}
             painted={painted}
+            hiddenIds={hiddenIds}
             onToggle={onToggle}
           />
         </>
