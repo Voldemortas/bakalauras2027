@@ -11,6 +11,31 @@ export function paintedRegions(
   return painted
 }
 
+export function paintRegions(
+  painted: PaintedRegions,
+  regionIds: string[],
+  valueId: string,
+  on: boolean,
+  replace: boolean,
+  hidden: string[]
+): PaintedRegions {
+  const next = {...painted}
+  for (const id of regionIds) {
+    const values = next[id] ?? []
+    const others = values.filter((value) =>
+      replace ? hidden.includes(value) : value !== valueId
+    )
+    if (on) {
+      const kept = replace
+        ? values.filter((value) => value === valueId || hidden.includes(value))
+        : values
+      next[id] = kept.includes(valueId) ? kept : [...kept, valueId]
+    } else if (others.length) next[id] = others
+    else delete next[id]
+  }
+  return next
+}
+
 export function visiblePainted(
   painted: PaintedRegions,
   hidden: string[]
