@@ -100,6 +100,12 @@ perduodami per `globalThis.params` skriptą.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
   jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
   formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
+  Dažymo lange aktyvi reikšmė pasirenkama paletėje (`Palette.tsx`): prie kiekvienos rodomas
+  regionų skaičius ir akies mygtukas, paslepiantis ją dažymo žemėlapyje (duomenys nekinta;
+  dažant ar nužymint paslėptą reikšmę, ji vėl parodoma).
+  „Pridėti“ aktyvią reikšmę prideda šalia esamų, „Pakeisti“ pašalina kitas to regiono
+  reikšmes (rankiniame skydelyje reikšmės tik pridedamos arba nuimamos). Skaitiklis rodo
+  nudažytus / visus regionus.
   Legendos lange pažymėta paveikslo sritis rodoma šalia reikšmių (`map-legend__columns`), o
   jei ji aiškiai horizontali (plotis daugiau nei 1,2 karto didesnis už aukštį) – virš jų (`map-legend__rows`).
   Peržiūroje legenda (`MapLegend.tsx`) braižoma `foreignObject` HTML pagrindo legendos

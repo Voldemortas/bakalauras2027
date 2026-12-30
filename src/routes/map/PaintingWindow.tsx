@@ -3,7 +3,8 @@ import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
-import {renderMarkup} from './markup.tsx'
+import {visiblePainted} from './paintedRegions.ts'
+import {Palette} from './Palette.tsx'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
 import {
@@ -53,11 +54,14 @@ export function PaintingWindow() {
   const [searchedId, setSearchedId] = useState('')
   const [pickedIds, setPickedIds] = useState<string[]>([])
   const [isMultiple, setMultiple] = useState(false)
+  const [hiddenIds, setHiddenIds] = useState<string[]>([])
+  const [isReplacing, setReplacing] = useState(false)
   const svgRef = useRef<SVGSVGElement>(null)
   const {viewportRef, ...zoomControls} = useZoom()
   const {legends, painted, photoUrl, transform} = draft
   const selected = legends.find((v) => v.id === selectedId) ?? legends[0]
   const colors = colorsOf(legends)
+  const shown = visiblePainted(painted, hiddenIds)
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
   const isPolygonMode = mode === 'select-polygon' || mode === 'unselect-polygon'
   const isSingleMode = mode === 'select-one' || mode === 'unselect-one'
@@ -86,25 +90,55 @@ export function PaintingWindow() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isPolygonMode])
 
-  const paint = (ids: string[], on: boolean, valueId = selected?.id) => {
+  const paint = (
+    ids: string[],
+    on: boolean,
+    valueId = selected?.id,
+    replace = isReplacing
+  ) => {
     if (!valueId) return
     const next = {...painted}
     for (const id of ids) {
       const others = (next[id] ?? []).filter((value) => value !== valueId)
-      if (on) next[id] = [...others, valueId]
+      if (on) next[id] = replace ? [valueId] : [...others, valueId]
       else if (others.length) next[id] = others
       else delete next[id]
     }
     update({painted: next})
+    if (ids.length) {
+      setHiddenIds((previous) => previous.filter((id) => id !== valueId))
+    }
   }
 
-  const paintMany = (ids: string[], on: boolean, valueId = selected?.id) => {
-    const count = ids.filter((id) => painted[id]?.includes(valueId!)).length
-    if (count > 0 && count < ids.length) {
-      const question = `Dalis regionų jau pažymėta šia legenda. ${on ? 'Pažymėti' : 'Nužymėti'} visus?`
-      if (!window.confirm(question)) return
+  const confirmationFor = (
+    ids: string[],
+    on: boolean,
+    valueId: string,
+    replace: boolean
+  ) => {
+    const removesOthers =
+      on &&
+      replace &&
+      ids.some((id) => painted[id]?.some((value) => value !== valueId))
+    if (removesOthers) {
+      return 'Kitos legendos reikšmės bus pašalintos iš regionų. Tęsti?'
     }
-    paint(ids, on, valueId)
+    const count = ids.filter((id) => painted[id]?.includes(valueId)).length
+    if (count > 0 && count < ids.length) {
+      return `Dalis regionų jau pažymėta šia legenda. ${on ? 'Pažymėti' : 'Nužymėti'} visus?`
+    }
+  }
+
+  const paintMany = (
+    ids: string[],
+    on: boolean,
+    valueId = selected?.id,
+    replace = isReplacing
+  ) => {
+    if (!valueId) return
+    const question = confirmationFor(ids, on, valueId, replace)
+    if (question && !window.confirm(question)) return
+    paint(ids, on, valueId, replace)
   }
 
   const toViewBox = (client: Point) =>
@@ -157,48 +191,41 @@ export function PaintingWindow() {
           Pirmiausia pridėk legendos reikšmes „Pavadinimas ir legenda“ lange.
         </p>
       ) : (
-        <div className="map-card map-paint__toolbar">
-          <label className="map-label map-paint__label">
-            Legenda
-            <select
-              className="input map-paint__select"
-              value={selected.id}
-              onChange={(e) => setSelectedId(e.target.value)}
-            >
-              {legends.map((value, index) => (
-                <option key={value.id} value={value.id}>
-                  {value.label || `Reikšmė ${index + 1}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p
-            className="map-text map-paint__active"
-            style={{'--swatch': selected.color} as React.CSSProperties}
-          >
-            Aktyvi reikšmė: <span>{renderMarkup(selected.label)}</span>
-          </p>
-          <div className="map-paint__modes">
-            <button
-              className="button"
-              type="button"
-              onClick={() => paintMany(regionIds, true)}
-            >
-              Pažymėti visus
-            </button>
-            <button
-              className="button"
-              type="button"
-              onClick={() => paintMany(regionIds, false)}
-            >
-              Nužymėti visus
-            </button>
-            {modeButton('select-one', 'Pažymėti vieną')}
-            {modeButton('unselect-one', 'Nužymėti vieną')}
-            {modeButton('select-polygon', 'Pažymėti poligonu')}
-            {modeButton('unselect-polygon', 'Nužymėti poligonu')}
+        <>
+          <Palette
+            legends={legends}
+            painted={painted}
+            regionIds={regionIds}
+            activeId={selected.id}
+            onActivate={setSelectedId}
+            hiddenIds={hiddenIds}
+            onHiddenChange={setHiddenIds}
+            isReplacing={isReplacing}
+            onReplacingChange={setReplacing}
+          />
+          <div className="map-card">
+            <div className="map-paint__modes">
+              <button
+                className="button"
+                type="button"
+                onClick={() => paintMany(regionIds, true)}
+              >
+                Pažymėti visus
+              </button>
+              <button
+                className="button"
+                type="button"
+                onClick={() => paintMany(regionIds, false)}
+              >
+                Nužymėti visus
+              </button>
+              {modeButton('select-one', 'Pažymėti vieną')}
+              {modeButton('unselect-one', 'Nužymėti vieną')}
+              {modeButton('select-polygon', 'Pažymėti poligonu')}
+              {modeButton('unselect-polygon', 'Nužymėti poligonu')}
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       <div className="map-paint__workspace">
@@ -218,10 +245,10 @@ export function PaintingWindow() {
                 transform={transform}
               />
               <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
-              <Stripes painted={painted} colors={colors} viewBox={viewBox} />
+              <Stripes painted={shown} colors={colors} viewBox={viewBox} />
               <g transform={transformAttribute(transform)}>
                 {outlines.map((region, index) => {
-                  const values = painted[region.id] ?? []
+                  const values = shown[region.id] ?? []
                   const isHovered = isSingleMode && hoveredId === region.id
                   return (
                     <path
@@ -296,7 +323,7 @@ export function PaintingWindow() {
             onPick={setPickedIds}
             isMultiple={isMultiple}
             onMultipleChange={setMultiple}
-            onToggle={(ids, valueId, on) => paintMany(ids, on, valueId)}
+            onToggle={(ids, valueId, on) => paintMany(ids, on, valueId, false)}
           />
         ) : null}
       </div>

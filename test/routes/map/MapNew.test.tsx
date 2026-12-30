@@ -566,7 +566,7 @@ describe('MapNew', () => {
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
     await paintFirst()
-    await type('select', current.legends[1]!.id)
+    await click('Reikšmė 2')
     await click(regions()[0]!)
     await click('Peržiūra')
 
@@ -844,6 +844,204 @@ describe('MapNew from a copy', () => {
         {label: 'Du', regions: []},
       ],
     })
+  })
+})
+
+describe('MapNew palette', () => {
+  const open = async () => {
+    await render()
+    await pickBase()
+    await click('Pavadinimas ir legenda')
+    await click('Pridėti reikšmę')
+    await click('Dažymas')
+    await click('Pažymėti vieną')
+  }
+
+  const values = () =>
+    Array.from(
+      container.querySelectorAll('.palette__value'),
+      (value) => value.textContent
+    )
+
+  const counter = () =>
+    container.querySelector('.palette__counter')?.textContent
+
+  const fill = () => regions()[0]!.getAttribute('fill')
+
+  const eye = (label: string) =>
+    click(container.querySelector(`[aria-label="${label}"]`)!)
+
+  const paintBoth = async () => {
+    await click(regions()[0]!)
+    await click('Reikšmė 2')
+    await click(regions()[0]!)
+  }
+
+  test('counts the regions of every value and the painted ones', async () => {
+    await open()
+    expect(values()).toEqual(['Reikšmė 10', 'Reikšmė 20'])
+    expect(counter()).toBe('0 / 2')
+
+    await paintBoth()
+
+    expect(values()).toEqual(['Reikšmė 11', 'Reikšmė 21'])
+    expect(counter()).toBe('1 / 2')
+    expect(button('Reikšmė 2').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  test('hides a value from the map without changing the painting', async () => {
+    await open()
+    await paintBoth()
+    const [first, second] = current.legends
+    expect(fill()).toContain('url(#stripe-')
+
+    await eye('Slėpti Reikšmė 1')
+    expect(fill()).toBe(second!.color)
+    expect(container.querySelector('pattern')).toBeNull()
+
+    await eye('Slėpti Reikšmė 2')
+    expect(regions()[0]!.getAttribute('fill-opacity')).toBe('0')
+
+    expect(current.painted).toEqual({reg00001: [first!.id, second!.id]})
+    expect(values()).toEqual(['Reikšmė 11', 'Reikšmė 21'])
+    expect(counter()).toBe('1 / 2')
+
+    await eye('Rodyti Reikšmė 1')
+    await eye('Rodyti Reikšmė 2')
+    expect(fill()).toContain('url(#stripe-')
+  })
+
+  test('shows a hidden value again once it is painted with', async () => {
+    await open()
+    await eye('Slėpti Reikšmė 1')
+
+    await click(regions()[0]!)
+
+    expect(fill()).toBe(current.legends[0]!.color)
+    expect(
+      container.querySelector('[aria-label="Slėpti Reikšmė 1"]')
+    ).not.toBeNull()
+  })
+
+  const isHidden = () =>
+    container.querySelector('.palette__item--hidden') !== null
+
+  test('shows a hidden value again once it is unmarked', async () => {
+    await open()
+    await click(regions()[0]!)
+    await eye('Slėpti Reikšmė 1')
+    expect(isHidden()).toBe(true)
+
+    await click('Nužymėti vieną')
+    await click(regions()[0]!)
+
+    expect(current.painted).toEqual({})
+    expect(isHidden()).toBe(false)
+  })
+
+  test('keeps a value hidden when painting all is cancelled', async () => {
+    spyOn(window, 'confirm').mockReturnValue(false)
+    await open()
+    await click(regions()[0]!)
+    await eye('Slėpti Reikšmė 1')
+
+    await click('Pažymėti visus')
+
+    expect(isHidden()).toBe(true)
+  })
+
+  test('shows a hidden value again when toggled in the panel', async () => {
+    await open()
+    await eye('Slėpti Reikšmė 1')
+    await type('input[type="search"]', 'nida')
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+    await click('1 · Nida')
+
+    await click(container.querySelector('.region-search__values input')!)
+
+    expect(isHidden()).toBe(false)
+  })
+
+  test('replaces values by polygon', async () => {
+    await open()
+    await click(regions()[0]!)
+    await click('Reikšmė 2')
+    await click('Pakeisti')
+    regions()[0]!.getBoundingClientRect = rect(0, 0, 10)
+    regions()[1]!.getBoundingClientRect = rect(50, 50, 10)
+
+    await click('Pažymėti poligonu')
+    for (const [x, y] of [
+      [1, 1],
+      [20, 1],
+      [20, 20],
+      [1, 20],
+    ] as const) {
+      await click(svg(), {clientX: x, clientY: y})
+    }
+    await click('Baigti')
+
+    expect(current.painted).toEqual({reg00001: [current.legends[1]!.id]})
+  })
+
+  test('names the eye button without the formatting marks', async () => {
+    await open()
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__value-input', '**Vie**nas')
+    await click('Dažymas')
+
+    const button = container.querySelector('[aria-label="Slėpti Vienas"]')
+
+    expect(button?.getAttribute('title')).toBe('Slėpti Vienas')
+  })
+
+  test('removes the other values of a painted region when replacing', async () => {
+    await open()
+    await click('Pakeisti')
+
+    await paintBoth()
+
+    expect(current.painted).toEqual({reg00001: [current.legends[1]!.id]})
+  })
+
+  test('asks before replacing the values of all regions', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+    await open()
+    await click(regions()[0]!)
+    await click('Reikšmė 2')
+    await click('Pakeisti')
+    const [first, second] = current.legends
+
+    await click('Pažymėti visus')
+    expect(current.painted).toEqual({reg00001: [first!.id]})
+
+    confirm.mockReturnValue(true)
+    await click('Pažymėti visus')
+    expect(current.painted).toEqual({
+      reg00001: [second!.id],
+      reg00002: [second!.id],
+    })
+  })
+
+  test('keeps other values when toggling in the manual panel', async () => {
+    await open()
+    await click(regions()[0]!)
+    await click('Pakeisti')
+    await type('input[type="search"]', 'nida')
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+    await click('1 · Nida')
+
+    await click(container.querySelectorAll('.region-search__values input')[1]!)
+
+    expect(current.painted.reg00001).toHaveLength(2)
   })
 })
 

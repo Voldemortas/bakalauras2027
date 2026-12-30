@@ -11,6 +11,19 @@ export function paintedRegions(
   return painted
 }
 
+export function visiblePainted(
+  painted: PaintedRegions,
+  hidden: string[]
+): PaintedRegions {
+  if (!hidden.length) return painted
+  return Object.fromEntries(
+    Object.entries(painted).map(([region, values]) => [
+      region,
+      values.filter((value) => !hidden.includes(value)),
+    ])
+  )
+}
+
 export function pickedPainted(
   painted: PaintedRegions,
   picked: string[]
