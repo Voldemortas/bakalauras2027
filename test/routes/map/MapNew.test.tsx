@@ -972,4 +972,158 @@ describe('MapNew manual region editing', () => {
     expect(undo.defaultPrevented).toBe(false)
     expect(container.querySelector('polygon')).not.toBeNull()
   })
+
+  describe('of several regions', () => {
+    const options = () =>
+      Array.from(
+        container.querySelectorAll<HTMLInputElement>(
+          '.region-search__results input'
+        )
+      )
+
+    const picked = () =>
+      Array.from(
+        container.querySelectorAll('.region-search__picked-item'),
+        (item) => item.getAttribute('aria-label')
+      )
+
+    const openMultiple = async () => {
+      await open()
+      await click('Daug regionų')
+    }
+
+    const pickBoth = async () => {
+      await search('nida; juod')
+      await click(options()[0]!)
+      await click(options()[1]!)
+    }
+
+    test('lists the variants of every term and keeps the chosen', async () => {
+      await openMultiple()
+
+      await search('nida; juod; zzz')
+
+      expect(results()).toEqual(['1 · Nida', '2 · Juodkrantė'])
+      expect(container.textContent).toContain('Nerasta: zzz')
+      expect(outlined()).toEqual([])
+
+      await click(options()[1]!)
+
+      expect(options().map((box) => box.checked)).toEqual([false, true])
+      expect(outlined()).toEqual(['M50 50h10v10z'])
+      expect(button('Kitas')).toBeUndefined()
+      expect(button('Ankst.')).toBeUndefined()
+
+      await search('nida')
+      await click(options()[0]!)
+
+      expect(picked()).toEqual([
+        'Pašalinti 1 · Nida',
+        'Pašalinti 2 · Juodkrantė',
+      ])
+      expect(outlined()).toHaveLength(2)
+    })
+
+    test('chooses all found, keeping earlier picks', async () => {
+      await openMultiple()
+      expect(button('Pažymėti visus rastus')).toBeUndefined()
+      await search('nida')
+      await click(options()[0]!)
+      await search('juod')
+
+      await click('Pažymėti visus rastus')
+
+      expect(picked()).toEqual([
+        'Pašalinti 1 · Nida',
+        'Pašalinti 2 · Juodkrantė',
+      ])
+      expect(options().map((box) => box.checked)).toEqual([true])
+      expect(button('Pažymėti visus rastus').disabled).toBe(true)
+    })
+
+    test('removes chosen regions one by one or all at once', async () => {
+      await openMultiple()
+      await pickBoth()
+
+      await click(options()[0]!)
+      expect(picked()).toEqual(['Pašalinti 2 · Juodkrantė'])
+
+      await click(options()[0]!)
+      await click(container.querySelector('[aria-label="Pašalinti 1 · Nida"]')!)
+      expect(picked()).toEqual(['Pašalinti 2 · Juodkrantė'])
+
+      await click('Atžymėti visus')
+      expect(picked()).toEqual([])
+      expect(valueBoxes()).toEqual([])
+    })
+
+    test('paints and unpaints all chosen regions', async () => {
+      await openMultiple()
+      await pickBoth()
+      const value = current.legends[0]!.id
+
+      await click(valueBoxes()[0]!)
+      expect(current.painted).toEqual({reg00001: [value], reg00002: [value]})
+      expect(valueBoxes()[0]!.checked).toBe(true)
+
+      await click(valueBoxes()[0]!)
+      expect(current.painted).toEqual({})
+    })
+
+    const shareValueWithOne = async () => {
+      await openMultiple()
+      await search('nida')
+      await click(options()[0]!)
+      await click(valueBoxes()[0]!)
+      await search('juod')
+      await click(options()[0]!)
+    }
+
+    test('keeps a partly shared value if not confirmed', async () => {
+      const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+      await shareValueWithOne()
+
+      await click(valueBoxes()[0]!)
+
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(Object.keys(current.painted)).toEqual(['reg00001'])
+      expect(valueBoxes()[0]!.checked).toBe(false)
+      expect(valueBoxes()[0]!.indeterminate).toBe(true)
+    })
+
+    test('shows a partly shared value and completes it', async () => {
+      spyOn(window, 'confirm').mockReturnValue(true)
+      await shareValueWithOne()
+
+      expect(valueBoxes()[0]!.checked).toBe(false)
+      expect(valueBoxes()[0]!.indeterminate).toBe(true)
+
+      await click(valueBoxes()[0]!)
+
+      expect(Object.keys(current.painted).sort()).toEqual([
+        'reg00001',
+        'reg00002',
+      ])
+      expect(valueBoxes()[0]!.indeterminate).toBe(false)
+    })
+
+    test('keeps each view its own selection', async () => {
+      await open()
+      await search('nida')
+      await click('1 · Nida')
+      await click('Daug regionų')
+      expect(outlined()).toEqual([])
+
+      await search('juod')
+      await click(options()[0]!)
+      await click('Vienas regionas')
+
+      expect(selection()).toBe('1 · Nida')
+      expect(outlined()).toEqual(['M0 0h10v10z'])
+
+      await click('Daug regionų')
+
+      expect(picked()).toEqual(['Pašalinti 2 · Juodkrantė'])
+    })
+  })
 })

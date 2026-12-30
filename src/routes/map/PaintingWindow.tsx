@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type MouseEvent} from 'react'
+import {useEffect, useMemo, useRef, useState, type MouseEvent} from 'react'
 import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
@@ -51,6 +51,8 @@ export function PaintingWindow() {
   const [polygon, setPolygon] = useState<Point[]>([])
   const [hoveredId, setHoveredId] = useState('')
   const [searchedId, setSearchedId] = useState('')
+  const [pickedIds, setPickedIds] = useState<string[]>([])
+  const [isMultiple, setMultiple] = useState(false)
   const svgRef = useRef<SVGSVGElement>(null)
   const {viewportRef, ...zoomControls} = useZoom()
   const {legends, painted, photoUrl, transform} = draft
@@ -59,6 +61,12 @@ export function PaintingWindow() {
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
   const isPolygonMode = mode === 'select-polygon' || mode === 'unselect-polygon'
   const isSingleMode = mode === 'select-one' || mode === 'unselect-one'
+  const outlinedIds = isMultiple ? pickedIds : [searchedId]
+
+  const sortedRegions = useMemo(() => {
+    const outlined = new Set(outlines.map((outline) => outline.id))
+    return sortRegions(base?.regions.filter(({id}) => outlined.has(id)) ?? [])
+  }, [base, outlines])
 
   useEffect(() => {
     if (!isPolygonMode) return
@@ -90,15 +98,13 @@ export function PaintingWindow() {
     update({painted: next})
   }
 
-  const setAll = (on: boolean) => {
-    const count = regionIds.filter((id) =>
-      painted[id]?.includes(selected!.id)
-    ).length
-    if (count > 0 && count < regionIds.length) {
+  const paintMany = (ids: string[], on: boolean, valueId = selected?.id) => {
+    const count = ids.filter((id) => painted[id]?.includes(valueId!)).length
+    if (count > 0 && count < ids.length) {
       const question = `Dalis regionų jau pažymėta šia legenda. ${on ? 'Pažymėti' : 'Nužymėti'} visus?`
       if (!window.confirm(question)) return
     }
-    paint(regionIds, on)
+    paint(ids, on, valueId)
   }
 
   const toViewBox = (client: Point) =>
@@ -176,14 +182,14 @@ export function PaintingWindow() {
             <button
               className="button"
               type="button"
-              onClick={() => setAll(true)}
+              onClick={() => paintMany(regionIds, true)}
             >
               Pažymėti visus
             </button>
             <button
               className="button"
               type="button"
-              onClick={() => setAll(false)}
+              onClick={() => paintMany(regionIds, false)}
             >
               Nužymėti visus
             </button>
@@ -251,7 +257,7 @@ export function PaintingWindow() {
               </g>
               <g transform={transformAttribute(transform)}>
                 {outlines
-                  .filter((region) => region.id === searchedId)
+                  .filter((region) => outlinedIds.includes(region.id))
                   .map((region, index) => (
                     <path
                       key={index}
@@ -281,14 +287,16 @@ export function PaintingWindow() {
         </div>
         {selected ? (
           <RegionSearch
-            regions={sortRegions(
-              base.regions.filter(({id}) => regionIds.includes(id))
-            )}
+            regions={sortedRegions}
             legends={legends}
-            values={painted[searchedId] ?? []}
+            painted={painted}
             selectedId={searchedId}
             onSelect={setSearchedId}
-            onToggle={(valueId, on) => paint([searchedId], on, valueId)}
+            pickedIds={pickedIds}
+            onPick={setPickedIds}
+            isMultiple={isMultiple}
+            onMultipleChange={setMultiple}
+            onToggle={(ids, valueId, on) => paintMany(ids, on, valueId)}
           />
         ) : null}
       </div>
