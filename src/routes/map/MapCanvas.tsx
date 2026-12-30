@@ -4,11 +4,13 @@ import {SVG_NAMESPACE, type ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import type {MapTransform} from './mapDraft.ts'
 import {MapLegend} from './MapLegend.tsx'
 import type {MapRegionOutline} from './mapOutlines.ts'
+import {selectionBorders} from './selectionBorders.ts'
 import {
   colorsOf,
   fillOf,
   BaseImage,
   Photo,
+  RegionGlow,
   Stripes,
   transformAttribute,
   viewBoxAttribute,
@@ -19,7 +21,8 @@ const PHOTO_OPACITY = 0.35
 const REGION_OPACITY_OVER_PHOTO = 0.55
 const REGION_BORDER_COLOR = '#888'
 const SELECTED_OUTLINE_COLOR = '#191c19'
-const SELECTED_OUTLINE_WIDTH = 3
+const SELECTED_OUTLINE_WIDTH = 2
+const SELECTED_OUTLINE_OPACITY = 0.6
 
 type MapCanvasProps = {
   ref?: Ref<SVGSVGElement>
@@ -58,6 +61,10 @@ export function MapCanvas({
 }: MapCanvasProps) {
   const colors = colorsOf(legends)
   const selected = outlines.filter(({id}) => id === selectedRegion)
+  const borders = selectionBorders(
+    outlines,
+    selected.map(({id}) => id)
+  )
   const regionOpacity = photoUrl ? REGION_OPACITY_OVER_PHOTO : 1
 
   return (
@@ -101,8 +108,9 @@ export function MapCanvas({
       <g pointerEvents="none" opacity={1}>
         <BaseImage url={svgUrl} viewBox={viewBox} transform={transform} />
       </g>
+      <RegionGlow regions={selected} transform={transform} />
       <g transform={transformAttribute(transform)}>
-        {selected.map((region, index) => (
+        {borders.map((region, index) => (
           <path
             key={`outline-${index}`}
             className="map-canvas__outline"
@@ -111,6 +119,7 @@ export function MapCanvas({
             fill="none"
             stroke={SELECTED_OUTLINE_COLOR}
             strokeWidth={SELECTED_OUTLINE_WIDTH}
+            strokeOpacity={SELECTED_OUTLINE_OPACITY}
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />

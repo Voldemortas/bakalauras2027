@@ -22,7 +22,7 @@ function sizeOf(segments: Segment[]) {
   )
 }
 
-function distanceTo({x, y}: Point, {from, to}: Segment) {
+export function distanceTo({x, y}: Point, {from, to}: Segment) {
   const dx = to.x - from.x
   const dy = to.y - from.y
   const along = ((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy)
@@ -30,32 +30,42 @@ function distanceTo({x, y}: Point, {from, to}: Segment) {
   return Math.hypot(x - from.x - dx * t, y - from.y - dy * t)
 }
 
-export function regionNeighbours(
+export function segmentsOf(id: string, lines: Point[][]): Segment[] {
+  return lines.flatMap((line) =>
+    line.slice(1).map((to, i) => ({id, from: line[i]!, to}))
+  )
+}
+
+function gapBetween(regions: Segment[][]) {
+  return (
+    median(regions.filter(({length}) => length).map(sizeOf)) *
+    GAP_PER_REGION_SIZE
+  )
+}
+
+function segmentsById(
   outlines: Pick<MapRegionOutline, 'id' | 'd' | 'transform'>[]
-): Map<string, Set<string>> {
+) {
   const regions = new Map<string, Segment[]>()
   for (const {id, d, transform} of outlines) {
     const segments = regions.get(id) ?? []
-    for (const line of pathPoints(d, transform)) {
-      for (let i = 1; i < line.length; i++) {
-        segments.push({id, from: line[i - 1]!, to: line[i]!})
-      }
-    }
+    segments.push(...segmentsOf(id, pathPoints(d, transform)))
     regions.set(id, segments)
   }
+  return regions
+}
 
-  const neighbours = new Map(
-    [...regions.keys()].map((id) => [id, new Set<string>()])
-  )
-  const gap =
-    median([...regions.values()].filter(({length}) => length).map(sizeOf)) *
-    GAP_PER_REGION_SIZE
-  if (!(gap > 0)) return neighbours
+export function gapOf(
+  outlines: Pick<MapRegionOutline, 'id' | 'd' | 'transform'>[]
+) {
+  return gapBetween([...segmentsById(outlines).values()])
+}
 
+export function segmentGrid(segments: Segment[], gap: number) {
   const cellSize = gap * 8
   const cells = new Map<string, Segment[]>()
   const cellOf = (value: number) => Math.floor(value / cellSize)
-  for (const segment of [...regions.values()].flat()) {
+  for (const segment of segments) {
     const {from, to} = segment
     const right = cellOf(Math.max(from.x, to.x) + gap)
     const bottom = cellOf(Math.max(from.y, to.y) + gap)
@@ -68,6 +78,21 @@ export function regionNeighbours(
       }
     }
   }
+  return ({x, y}: Point) => cells.get(`${cellOf(x)} ${cellOf(y)}`) ?? []
+}
+
+export function regionNeighbours(
+  outlines: Pick<MapRegionOutline, 'id' | 'd' | 'transform'>[]
+): Map<string, Set<string>> {
+  const regions = segmentsById(outlines)
+
+  const neighbours = new Map(
+    [...regions.keys()].map((id) => [id, new Set<string>()])
+  )
+  const gap = gapBetween([...regions.values()])
+  if (!(gap > 0)) return neighbours
+
+  const nearby = segmentGrid([...regions.values()].flat(), gap)
 
   for (const [id, segments] of regions) {
     const near = new Map<string, number>()
@@ -82,8 +107,7 @@ export function regionNeighbours(
           y: from.y + (to.y - from.y) * t,
         }
         const distances = new Map<string, number>()
-        const cell = cells.get(`${cellOf(point.x)} ${cellOf(point.y)}`)!
-        for (const other of cell) {
+        for (const other of nearby(point)) {
           if (other.id === id) continue
           const distance = distanceTo(point, other)
           if (distance <= (distances.get(other.id) ?? gap)) {

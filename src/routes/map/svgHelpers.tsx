@@ -1,5 +1,6 @@
 import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import type {MapTransform} from './mapDraft.ts'
+import type {MapRegionOutline} from './mapOutlines.ts'
 import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
 const STRIPES_PER_WIDTH = 200
@@ -51,6 +52,32 @@ export function Photo({
       opacity={opacity}
       preserveAspectRatio="none"
     />
+  )
+}
+
+export function RegionGlow({
+  regions,
+  transform,
+}: {
+  regions: MapRegionOutline[]
+  transform: MapTransform
+}) {
+  return (
+    <g
+      className="region-glow"
+      transform={transformAttribute(transform)}
+      fill="none"
+      pointerEvents="none"
+    >
+      {regions.map((region, index) => (
+        <path
+          key={index}
+          d={region.d}
+          transform={region.transform || undefined}
+          fillRule={region.fillRule}
+        />
+      ))}
+    </g>
   )
 }
 

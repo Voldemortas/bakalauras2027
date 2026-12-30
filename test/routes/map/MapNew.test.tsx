@@ -11,6 +11,7 @@ import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import MapNew, {MapWizard} from 'src/routes/map/MapNew.tsx'
 import type {MapBase, MapRecord} from 'src/routes/map/mapDraft.ts'
+import {pathPoints} from 'src/routes/map/pathPoints.ts'
 import {
   MapDraftProvider,
   useMapDraft,
@@ -474,17 +475,20 @@ describe('MapNew', () => {
       [14, -8],
       [14, 14],
       [-8, 14],
-      [-8, -8],
     ] as const) {
       await click(canvas, {clientX: x, clientY: y})
     }
+    const loop = () => container.querySelector('.map-paint__loop')
+    expect(loop()?.getAttribute('points')).toBe(
+      '1.667,1.667 20,1.667 20,20 1.667,20'
+    )
+
+    await click(canvas, {clientX: -8, clientY: -8})
 
     expect(container.querySelector('.region-search__loop')?.textContent).toBe(
       'Kilpa aktyvi → 1 regionas (1)'
     )
-    expect(
-      container.querySelector('.map-paint__loop')?.getAttribute('points')
-    ).toBe('1.667,1.667 20,1.667 20,20 1.667,20')
+    expect(loop()).toBeNull()
   })
 
   test.each([
@@ -1722,7 +1726,7 @@ describe('MapNew selection', () => {
 
     expect(current.painted).toEqual({})
     expect(loopText()).toBe('Kilpa aktyvi → 2 regionai (1, 2)')
-    expect(loop()?.getAttribute('stroke-dasharray')).toBeTruthy()
+    expect(container.querySelectorAll('.map-paint__outline')).toHaveLength(2)
     expect(picked()).toEqual(['Pašalinti 1 · Nida', 'Pašalinti 2 · Juodkrantė'])
   })
 
@@ -1773,10 +1777,12 @@ describe('MapNew selection', () => {
     }
     expect(startPoint()).not.toBeNull()
 
+    expect(loop()?.getAttribute('stroke-dasharray')).toBeTruthy()
+
     await finish()
 
     expect(startPoint()).toBeNull()
-    expect(shape()).toBe('1,1 20,1 20,20 1,20')
+    expect(loop()).toBeNull()
 
     await click(svg(), {clientX: 50, clientY: 50, detail: 1})
     expect(shape()).toBe('50,50')
@@ -1821,6 +1827,16 @@ describe('MapNew selection', () => {
     await pickTool('Teptukas')
 
     expect(loopText()).toBe('Kilpa aktyvi → 1 regionas (1)')
+  })
+
+  test('keeps a finished selection outlined in the single view', async () => {
+    await open()
+    await lasso(AROUND_BOTH)
+
+    await click('Vienas regionas')
+
+    expect(loop()).toBeNull()
+    expect(container.querySelectorAll('.map-paint__outline')).toHaveLength(2)
   })
 
   test('limits the brush and eraser to the selection', async () => {
@@ -1877,7 +1893,7 @@ describe('MapNew selection', () => {
     expect(loop()?.getAttribute('points')).toBe('1,1 20,1 20,20')
     expect(loopText()).toBeUndefined()
     await move('pointerup')
-    expect(loop()?.tagName.toLowerCase()).toBe('polygon')
+    expect(loop()).toBeNull()
   })
 
   test.each([
@@ -2025,6 +2041,28 @@ describe('MapNew magic wand', () => {
     await click('Išvalyti žymėjimą')
     expect(loopText()).toBeUndefined()
     expect(outlined()).toBe(0)
+  })
+
+  test('outlines the selected neighbours without their shared border', async () => {
+    await open()
+
+    await wand(0)
+
+    const borders = Array.from(
+      container.querySelectorAll('.map-paint__outline'),
+      (path) => pathPoints(path.getAttribute('d')!)
+    ).flat()
+    const isShared = borders.some((line) =>
+      line.some(
+        (to, i) =>
+          i > 0 &&
+          line[i - 1]!.x === 10 &&
+          to.x === 10 &&
+          Math.abs(to.y - line[i - 1]!.y) > 1
+      )
+    )
+    expect(borders.length).toBeGreaterThan(0)
+    expect(isShared).toBe(false)
   })
 
   test('compares only the visible values', async () => {

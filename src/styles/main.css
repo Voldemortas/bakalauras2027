@@ -39,6 +39,7 @@
   --inverse-on-surface: light-dark(#eff1eb, #2e312d);
   --inverse-primary: light-dark(#a1d494, #3b6934);
   --inverse-tertiary: light-dark(#ffb0cc, #60233e);
+  --selection-glow: #00b4ff;
 
   --font-display: 'Newsreader', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -586,5 +587,26 @@ input:-webkit-autofill:focus {
   .workspace__rail {
     border-right: none;
     border-bottom: var(--hairline);
+  }
+}
+
+.region-glow {
+  fill: var(--selection-glow);
+  opacity: 0.1;
+  animation: region-glow 1.6667s ease-in-out infinite alternate;
+}
+
+@keyframes region-glow {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-glow {
+    animation: none;
   }
 }
