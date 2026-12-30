@@ -4,6 +4,8 @@ import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {renderMarkup} from './markup.tsx'
+import {RegionSearch} from './RegionSearch.tsx'
+import {sortRegions} from './regionSearch.ts'
 import {
   colorsOf,
   fillOf,
@@ -48,6 +50,7 @@ export function PaintingWindow() {
   const [mode, setMode] = useState<DrawMode | null>(null)
   const [polygon, setPolygon] = useState<Point[]>([])
   const [hoveredId, setHoveredId] = useState('')
+  const [searchedId, setSearchedId] = useState('')
   const svgRef = useRef<SVGSVGElement>(null)
   const {viewportRef, ...zoomControls} = useZoom()
   const {legends, painted, photoUrl, transform} = draft
@@ -60,6 +63,8 @@ export function PaintingWindow() {
   useEffect(() => {
     if (!isPolygonMode) return
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target
+      if (target instanceof HTMLInputElement && target.type === 'search') return
       if (e.key === 'Escape') {
         setPolygon([])
         setMode(null)
@@ -73,12 +78,12 @@ export function PaintingWindow() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isPolygonMode])
 
-  const paint = (ids: string[], on: boolean) => {
-    if (!selected) return
+  const paint = (ids: string[], on: boolean, valueId = selected?.id) => {
+    if (!valueId) return
     const next = {...painted}
     for (const id of ids) {
-      const others = (next[id] ?? []).filter((value) => value !== selected.id)
-      if (on) next[id] = [...others, selected.id]
+      const others = (next[id] ?? []).filter((value) => value !== valueId)
+      if (on) next[id] = [...others, valueId]
       else if (others.length) next[id] = others
       else delete next[id]
     }
@@ -190,69 +195,102 @@ export function PaintingWindow() {
         </div>
       )}
 
-      <div className="map-card">
-        <ZoomControls {...zoomControls} />
-        <div className="workspace__canvas" ref={viewportRef}>
-          <svg
-            ref={svgRef}
-            className="map-canvas__svg"
-            viewBox={viewBoxAttribute(viewBox)}
-            style={zoomedSize(zoomControls.zoom)}
-            onClick={onSvgClick}
-          >
-            <BaseImage
-              url={base.svgUrl}
-              viewBox={viewBox}
-              transform={transform}
-            />
-            <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
-            <Stripes painted={painted} colors={colors} viewBox={viewBox} />
-            <g transform={transformAttribute(transform)}>
-              {outlines.map((region, index) => {
-                const values = painted[region.id] ?? []
-                const isHovered = isSingleMode && hoveredId === region.id
-                return (
-                  <path
-                    key={index}
-                    data-region={region.id}
-                    className={
-                      isSingleMode
-                        ? 'map-paint__region map-paint__region--clickable'
-                        : 'map-paint__region'
-                    }
-                    d={region.d}
-                    transform={region.transform || undefined}
-                    fillRule={region.fillRule}
-                    fill={isHovered ? selected?.color : fillOf(values, colors)}
-                    fillOpacity={values.length || isHovered ? 0.55 : 0}
-                    stroke={isHovered ? '#000' : '#888'}
-                    strokeWidth={isHovered ? 3 : 1}
-                    vectorEffect="non-scaling-stroke"
-                    onMouseEnter={() => setHoveredId(region.id)}
-                    onMouseLeave={() => setHoveredId('')}
-                    onClick={() => {
-                      if (isSingleMode) {
-                        paint([region.id], mode === 'select-one')
-                      }
-                    }}
-                  >
-                    <title>{region.name}</title>
-                  </path>
-                )
-              })}
-            </g>
-            {polygon.length ? (
-              <polygon
-                points={polygon.map((p) => `${p.x},${p.y}`).join(' ')}
-                fill={selected?.color}
-                fillOpacity={0.2}
-                stroke={selected?.color}
-                strokeWidth={2}
-                vectorEffect="non-scaling-stroke"
+      <div className="map-paint__workspace">
+        <div className="map-card">
+          <ZoomControls {...zoomControls} />
+          <div className="workspace__canvas" ref={viewportRef}>
+            <svg
+              ref={svgRef}
+              className="map-canvas__svg"
+              viewBox={viewBoxAttribute(viewBox)}
+              style={zoomedSize(zoomControls.zoom)}
+              onClick={onSvgClick}
+            >
+              <BaseImage
+                url={base.svgUrl}
+                viewBox={viewBox}
+                transform={transform}
               />
-            ) : null}
-          </svg>
+              <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
+              <Stripes painted={painted} colors={colors} viewBox={viewBox} />
+              <g transform={transformAttribute(transform)}>
+                {outlines.map((region, index) => {
+                  const values = painted[region.id] ?? []
+                  const isHovered = isSingleMode && hoveredId === region.id
+                  return (
+                    <path
+                      key={index}
+                      data-region={region.id}
+                      className={
+                        isSingleMode
+                          ? 'map-paint__region map-paint__region--clickable'
+                          : 'map-paint__region'
+                      }
+                      d={region.d}
+                      transform={region.transform || undefined}
+                      fillRule={region.fillRule}
+                      fill={
+                        isHovered ? selected?.color : fillOf(values, colors)
+                      }
+                      fillOpacity={values.length || isHovered ? 0.55 : 0}
+                      stroke={isHovered ? '#000' : '#888'}
+                      strokeWidth={isHovered ? 3 : 1}
+                      vectorEffect="non-scaling-stroke"
+                      onMouseEnter={() => setHoveredId(region.id)}
+                      onMouseLeave={() => setHoveredId('')}
+                      onClick={() => {
+                        if (isSingleMode) {
+                          paint([region.id], mode === 'select-one')
+                        }
+                      }}
+                    >
+                      <title>{region.name}</title>
+                    </path>
+                  )
+                })}
+              </g>
+              <g transform={transformAttribute(transform)}>
+                {outlines
+                  .filter((region) => region.id === searchedId)
+                  .map((region, index) => (
+                    <path
+                      key={index}
+                      className="map-paint__outline"
+                      d={region.d}
+                      transform={region.transform || undefined}
+                      fill="none"
+                      stroke="#000"
+                      strokeWidth={4}
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+                  ))}
+              </g>
+              {polygon.length ? (
+                <polygon
+                  points={polygon.map((p) => `${p.x},${p.y}`).join(' ')}
+                  fill={selected?.color}
+                  fillOpacity={0.2}
+                  stroke={selected?.color}
+                  strokeWidth={2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : null}
+            </svg>
+          </div>
         </div>
+        {selected ? (
+          <RegionSearch
+            regions={sortRegions(
+              base.regions.filter(({id}) => regionIds.includes(id))
+            )}
+            legends={legends}
+            values={painted[searchedId] ?? []}
+            selectedId={searchedId}
+            onSelect={setSearchedId}
+            onToggle={(valueId, on) => paint([searchedId], on, valueId)}
+          />
+        ) : null}
       </div>
     </section>
   )

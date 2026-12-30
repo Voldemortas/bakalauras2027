@@ -846,3 +846,130 @@ describe('MapNew from a copy', () => {
     })
   })
 })
+
+describe('MapNew manual region editing', () => {
+  const search = async (query: string) => {
+    await type('input[type="search"]', query)
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('form[role="search"]')!
+        .requestSubmit()
+    })
+  }
+
+  const results = () =>
+    Array.from(
+      container.querySelectorAll('.region-search__result'),
+      (result) => result.textContent
+    )
+
+  const selection = () =>
+    container.querySelector('.region-search__name')?.textContent
+
+  const outlined = () =>
+    Array.from(container.querySelectorAll('.map-paint__outline'), (path) =>
+      path.getAttribute('d')
+    )
+
+  const valueBoxes = () =>
+    Array.from(
+      container.querySelectorAll<HTMLInputElement>(
+        '.region-search__values input'
+      )
+    )
+
+  const open = async () => {
+    await render()
+    await pickBase()
+    await click('Dažymas')
+  }
+
+  test('lists matches and selects only the chosen one', async () => {
+    await open()
+    expect(selection()).toBeUndefined()
+
+    await search('d')
+
+    expect(results()).toEqual(['1 · Nida', '2 · Juodkrantė'])
+    expect(selection()).toBeUndefined()
+
+    await click('2 · Juodkrantė')
+
+    expect(selection()).toBe('2 · Juodkrantė')
+    expect(results()).toEqual([])
+    expect(outlined()).toEqual(['M50 50h10v10z'])
+  })
+
+  test('says when nothing is found', async () => {
+    await open()
+
+    await search('zzz')
+
+    expect(container.textContent).toContain('Regionų nerasta.')
+  })
+
+  test('hides stale matches once the query changes', async () => {
+    await open()
+    await search('nid')
+
+    await type('input[type="search"]', 'ni')
+
+    expect(results()).toEqual([])
+    expect(container.textContent).not.toContain('Regionų nerasta.')
+  })
+
+  test('moves backwards and forwards by code', async () => {
+    await open()
+    await search('1')
+    await click('1 · Nida')
+
+    expect(button('Ankst.').disabled).toBe(true)
+    await click('Kitas')
+
+    expect(selection()).toBe('2 · Juodkrantė')
+    expect(button('Kitas').disabled).toBe(true)
+    await click('Ankst.')
+
+    expect(selection()).toBe('1 · Nida')
+  })
+
+  test('paints and unpaints any legend value of the region', async () => {
+    await open()
+    await click('Pavadinimas ir legenda')
+    await click('Pridėti reikšmę')
+    await click('Dažymas')
+    await search('nida')
+    await click('1 · Nida')
+    const [first, second] = current.legends
+
+    await click(valueBoxes()[1]!)
+    await click(valueBoxes()[0]!)
+
+    expect(current.painted).toEqual({reg00001: [second!.id, first!.id]})
+    expect(valueBoxes().map((box) => box.checked)).toEqual([true, true])
+
+    await click(valueBoxes()[1]!)
+
+    expect(current.painted).toEqual({reg00001: [first!.id]})
+    expect(valueBoxes().map((box) => box.checked)).toEqual([true, false])
+  })
+
+  test('leaves undo to the search field while drawing a polygon', async () => {
+    await open()
+    await click('Pažymėti poligonu')
+    await click(svg(), {clientX: 1, clientY: 1})
+    const undo = new KeyboardEvent('keydown', {
+      key: 'z',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+
+    await act(async () => {
+      container.querySelector('input[type="search"]')!.dispatchEvent(undo)
+    })
+
+    expect(undo.defaultPrevented).toBe(false)
+    expect(container.querySelector('polygon')).not.toBeNull()
+  })
+})

@@ -1,8 +1,6 @@
+import {searchKey} from 'src/routes/common/searchKey.ts'
 import {plainText} from 'src/routes/map/markup.tsx'
 import type {BrowsedMap} from './getLandingParams.ts'
-
-const searchKey = (text: string) =>
-  text.normalize('NFC').toLocaleLowerCase('lt')
 
 export function searchMaps(
   maps: BrowsedMap[],

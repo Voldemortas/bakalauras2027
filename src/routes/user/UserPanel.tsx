@@ -1,4 +1,4 @@
-import {useState, type FormEvent, type ReactNode} from 'react'
+import {useState, type SubmitEvent, type ReactNode} from 'react'
 import type {UserRecord} from './getUserParams.ts'
 import {MIN_PASSWORD_LENGTH, passwordProblem} from './userChecks.ts'
 
@@ -47,7 +47,7 @@ type CardProps = {
 }
 
 function Card({title, action, success, state, onSubmit, children}: CardProps) {
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent) => {
     event.preventDefault()
     onSubmit()
   }
