@@ -120,7 +120,7 @@ describe('layout', () => {
     for (const render of [renderNotFound, renderInternalServerError]) {
       const html = await render(request('/base/x', 'session=boss')).text()
       expect(html).toContain('Administratorius')
-      expect(html).toContain('href="/base/list" aria-current="page"')
+      expect(html).toContain('href="/map/list" aria-current="true"')
       expect(await render().text()).toContain('Prisijungti')
     }
     restore()

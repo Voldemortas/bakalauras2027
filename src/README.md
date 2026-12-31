@@ -34,8 +34,10 @@ perduodami per `globalThis.params` skriptą.
   - `clientBundle.ts` - `/client/:file` atsakymas, saugomas to puslapio `guard`.
   - `Layout.tsx` - visų puslapių apvalkalas: antraštė (pavadinimas, navigacija, vartotojo
     rolė, prisijungimas arba atsijungimas) ir poraštė (autorius ir puslapio kelias).
-    `withLayout` juo apgaubia kliento puslapius. „Persidengimai“ veda į `/group`,
-    o „Pagrindai“ rodomi tik `admin`.
+    `withLayout` juo apgaubia kliento puslapius. „Žemėlapiai“ veda į `/`,
+    „Persidengimai“ – į `/group`, „Skaitmeninimas“ (`/map/list`) rodomas `admin` ir `editor`,
+    o „Administravimas“ – tik `admin`. `admin` sąrašuose `/map/list` ir `/base/list` po antrašte
+    rodomos kortelės „Žemėlapiai“ ir „Pagrindai“.
   - `viewer.ts` - `getViewer`: užklausos vartotojo rolė apvalkalui. Ji perduodama per
     `globalThis.viewer`; 404 ir 500 puslapiai apvalkalą gauna atvaizduotą serveryje.
   - `html.ts` - `renderHtml` (HTML karkasas su pasirenkamais `params`, `viewer` ir `script`),
