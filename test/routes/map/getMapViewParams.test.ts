@@ -93,7 +93,7 @@ test('lets other sites read the JSON, including that a map is missing', () => {
   const id = createMap(map, 'rasa')
   const origin = (mapId: string) =>
     handleMapData({
-      url: `http://localhost/map/${mapId}/data.json`,
+      url: `http://localhost/map/${mapId}/json`,
       params: {id: mapId},
       headers: new Headers(),
     } as unknown as BunRequest).headers.get('Access-Control-Allow-Origin')

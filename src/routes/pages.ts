@@ -65,41 +65,41 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
     }),
   },
-  '/group/:maps/all/data.json': {
+  '/group/:maps/all/json': {
     GET: handleGroupData,
   },
-  '/group/:maps/all/generated.svg': {
+  '/group/:maps/all/svg': {
     GET: handleGroupSvg,
   },
-  '/group/:maps/all/view': {
+  '/group/:maps/all': {
     GET: renderReact('src/routes/group/GroupView.tsx', {
       params: getGroupParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     }),
   },
-  '/group/:maps/all/embedded.html': {
+  '/group/:maps/all/embedded': {
     GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
       params: getGroupParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
       isBare: true,
     }),
   },
-  '/group/:maps/data.json': {
+  '/group/:maps/json': {
     GET: handleRegionsData,
   },
-  '/group/:maps/:region/data.json': {
+  '/group/:maps/:region/json': {
     GET: handleRegionData,
   },
-  '/group/:maps/:region/generated.svg': {
+  '/group/:maps/:region/svg': {
     GET: handleRegionSvg,
   },
-  '/group/:maps/:region/view': {
+  '/group/:maps/:region': {
     GET: renderReact('src/routes/group/RegionView.tsx', {
       params: getRegionParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     }),
   },
-  '/group/:maps/:region/embedded.html': {
+  '/group/:maps/:region/embedded': {
     GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
       params: getRegionParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
@@ -135,17 +135,17 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS],
     }),
   },
-  '/map/:id/embedded.html': {
+  '/map/:id/embedded': {
     GET: renderReact('src/routes/map/MapEmbedded.tsx', {
       params: getMapViewParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
       isBare: true,
     }),
   },
-  '/map/:id/data.json': {
+  '/map/:id/json': {
     GET: handleMapData,
   },
-  '/map/:id/generated.svg': {
+  '/map/:id/svg': {
     GET: handleGeneratedSvg,
   },
   '/map/:id': {

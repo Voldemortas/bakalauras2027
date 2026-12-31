@@ -82,8 +82,8 @@ test('hides maps of other bases and loads the selected group', async () => {
   await click(0)
 
   expect(requested).toEqual([
-    '/group/map00002/all/data.json',
-    '/group/map00002,map00001/all/data.json',
+    '/group/map00002/all/json',
+    '/group/map00002,map00001/all/json',
   ])
   expect(container.querySelector('.map-viewer__card')).not.toBeNull()
 
@@ -127,9 +127,7 @@ test('switches to the region view, which takes any number of maps', async () => 
 
   await mode('Panašumas')
 
-  expect(requested.at(-1)).toBe(
-    `/group/${many.map(({id}) => id).join()}/data.json`
-  )
+  expect(requested.at(-1)).toBe(`/group/${many.map(({id}) => id).join()}/json`)
   expect(container.textContent).toContain('Spustelk punktą, su kuriuo lyginti.')
 
   await mode('Deriniai')
@@ -206,4 +204,23 @@ test('keeps the point between views and while there are too many maps', async ()
   await click(0)
 
   expect(pointName()).toBe('Juodkrantė')
+})
+
+test('writes the shown mode after the hash', async () => {
+  expect(window.location.hash).toBe('#combos')
+
+  await mode('Panašumas')
+
+  expect(window.location.hash).toBe('#similarity')
+})
+
+test('opens the mode of the address', async () => {
+  await act(async () => root.unmount())
+  window.history.replaceState(null, '', '#similarity')
+  root = createRoot(container)
+  await act(async () => root.render(<Groups maps={maps} />))
+
+  await click(0)
+
+  expect(requested).toEqual(['/group/map00001/json'])
 })

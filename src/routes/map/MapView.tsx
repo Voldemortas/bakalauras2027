@@ -128,7 +128,6 @@ export function MapViewer({
       {isEmbedded ? null : (
         <ViewerHeader
           path={`/map/${id}`}
-          viewHref={`/map/${id}`}
           embedTitle={plainText(map.name)}
           meta={
             map.mapCode || map.tags.length ? (

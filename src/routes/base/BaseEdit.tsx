@@ -1,4 +1,5 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
+import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
@@ -16,6 +17,11 @@ const WINDOWS: Step<BaseWindow>[] = [
 function BaseEditor({title}: {title: string}) {
   const {currentWindow, setCurrentWindow, svgStatus, isSaving} = useBaseForm()
   const steps = WINDOWS.map((step) => ({...step, disabled: isSaving}))
+  useHashTab(
+    currentWindow,
+    steps.filter(({disabled}) => !disabled).map(({id}) => id),
+    setCurrentWindow
+  )
 
   return (
     <main className="base">

@@ -778,6 +778,29 @@ describe('MapNew from a copy', () => {
     return !event.defaultPrevented
   }
 
+  test('opens the legend of the address once the SVG arrives', async () => {
+    window.history.replaceState(null, '', '#legend')
+    await renderCopy()
+
+    expect(window.location.hash).toBe('#legend')
+    expect(container.querySelector('.map-legend__value-input')).not.toBeNull()
+  })
+
+  test.each(['#legend', '#painting', '#save'])(
+    'leaves %s of the address when the SVG fails',
+    async (hash) => {
+      spyOn(globalThis, 'fetch').mockImplementation(
+        (async () => new Response('', {status: 404})) as unknown as typeof fetch
+      )
+      window.history.replaceState(null, '', hash)
+      await renderCopy()
+
+      expect(window.location.hash).toBe('#adjust')
+      expect(container.textContent).toContain('Nepavyko įkelti SVG.')
+      expect(container.textContent).not.toContain('Įkeliama…')
+    }
+  )
+
   test('saves the copied values as a new map', async () => {
     const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
     await renderCopy()
@@ -2128,5 +2151,25 @@ describe('MapNew magic wand', () => {
     await press(svg())
 
     expect(loopText()).toBe(expected)
+  })
+})
+
+describe('MapNew tabs in the address', () => {
+  test('writes the open window after the hash', async () => {
+    await render()
+    expect(window.location.hash).toBe('#adjust')
+
+    await pickBase()
+    await click('Dažymas')
+
+    expect(window.location.hash).toBe('#painting')
+  })
+
+  test('stays on the first window when there is no base yet', async () => {
+    window.history.replaceState(null, '', '#painting')
+    await render()
+
+    expect(window.location.hash).toBe('#adjust')
+    expect(container.querySelector('.map-paint__workspace')).toBeNull()
   })
 })

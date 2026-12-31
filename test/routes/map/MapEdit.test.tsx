@@ -499,3 +499,64 @@ describe('MapEdit', () => {
     expect(container.querySelector('[role="status"]')).toBeNull()
   })
 })
+
+describe('MapEdit tabs in the address', () => {
+  const visit = async (hash: string) =>
+    act(async () => {
+      window.history.replaceState(null, '', hash)
+      window.dispatchEvent(new Event('hashchange'))
+    })
+  const step = () =>
+    container.querySelector('[aria-current="step"]')?.textContent
+  const broken = {...base, svgUrl: 'https://example.com/missing.svg'}
+
+  const reopen = async (hash: string, shownBase = base) => {
+    await act(async () => root.unmount())
+    window.history.replaceState(null, '', hash)
+    root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <MapEdit id="map00001" map={saved} base={shownBase} tagHints={[]} />
+      )
+    )
+    await settle()
+  }
+
+  test('opens the window of the address once the SVG arrives', async () => {
+    await reopen('#painting')
+
+    expect(window.location.hash).toBe('#painting')
+    expect(container.querySelector('.map-paint__workspace')).not.toBeNull()
+  })
+
+  test.each(['#painting', '#preview'])(
+    'leaves %s of the address when the SVG fails',
+    async (hash) => {
+      await reopen(hash, broken)
+
+      expect(window.location.hash).toBe('#adjust')
+      expect(container.textContent).toContain('Nepavyko įkelti SVG.')
+      expect(container.textContent).not.toContain('Įkeliama…')
+    }
+  )
+
+  test('rejects a window which needs the failed SVG', async () => {
+    await reopen('#legend', broken)
+
+    await visit('#painting')
+
+    expect(window.location.hash).toBe('#legend')
+    expect(step()).toBe('2. Pavadinimas ir legenda')
+  })
+
+  test('keeps the window while saving', async () => {
+    saveResponse = () => new Promise(() => {}) as unknown as Response
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+
+    await visit('#painting')
+
+    expect(window.location.hash).toBe('#save')
+    expect(step()).toBe('5. Išsaugojimas')
+  })
+})

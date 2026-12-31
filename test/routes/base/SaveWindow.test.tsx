@@ -230,6 +230,13 @@ describe('SaveWindow', () => {
     )
     expect(field('Paskelbtas').disabled).toBe(true)
     expect(posts).toHaveLength(1)
+
+    await act(async () => {
+      window.history.replaceState(null, '', '#source')
+      window.dispatchEvent(new Event('hashchange'))
+    })
+    expect(window.location.hash).toBe('#save')
+    expect(button('5. Išsaugojimas').getAttribute('aria-current')).toBe('step')
   })
 
   test('forgets the saving error once the data changes', async () => {

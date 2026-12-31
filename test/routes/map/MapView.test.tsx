@@ -579,9 +579,5 @@ test('shares the shown map', async () => {
     Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
       link.getAttribute('href')
     )
-  ).toEqual([
-    '/map/map00001',
-    '/map/map00001/generated.svg',
-    '/map/map00001/data.json',
-  ])
+  ).toEqual(['/map/map00001', '/map/map00001/svg', '/map/map00001/json'])
 })

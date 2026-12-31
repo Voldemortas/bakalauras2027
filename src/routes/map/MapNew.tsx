@@ -1,4 +1,6 @@
+import {useEffect} from 'react'
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
+import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {AdjustWindow} from './AdjustWindow.tsx'
 import {LegendWindow} from './LegendWindow.tsx'
 import type {MapBase, MapRecord} from './mapDraft.ts'
@@ -32,6 +34,7 @@ export function MapWizard({title}: {title: string}) {
     isEditing,
     isSaving,
     isCopyBaseMissing,
+    hasSvgFailed,
   } = useMapDraft()
   const isAwaitingSvg = (id: MapWindow) =>
     !viewBox &&
@@ -41,6 +44,19 @@ export function MapWizard({title}: {title: string}) {
     disabled: isSaving || !bases.length || isAwaitingSvg(step.id),
   }))
   const View = VIEWS[draft.currentWindow]
+  const isStranded = hasSvgFailed && isAwaitingSvg(draft.currentWindow)
+  useEffect(() => {
+    if (isStranded) update({currentWindow: 'adjust'})
+  })
+  const openable = WINDOWS.map(({id}) => id).filter(
+    (id) =>
+      !isSaving &&
+      bases.length &&
+      !(isAwaitingSvg(id) && (!draft.baseId || hasSvgFailed))
+  )
+  useHashTab(draft.currentWindow, openable, (currentWindow) =>
+    update({currentWindow})
+  )
 
   return (
     <main className="map">

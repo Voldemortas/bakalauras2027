@@ -8,7 +8,7 @@ import {MapBrowser} from './MapBrowser.tsx'
 export default function Landing({maps}: {maps: BrowsedMap[]}) {
   const [selectedId, setSelectedId] = useState(maps[0]?.id)
   const {result, retry} = useJson<MapViewRecord>(
-    selectedId && `/map/${selectedId}/data.json`
+    selectedId && `/map/${selectedId}/json`
   )
 
   const select = (id: string) => {

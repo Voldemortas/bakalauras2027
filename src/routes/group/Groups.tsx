@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {useJson} from 'src/routes/common/useJson.ts'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {MapBrowser} from 'src/routes/landing/MapBrowser.tsx'
@@ -7,14 +8,22 @@ import {MAX_GROUP_MAPS} from './groupCombos.ts'
 import {GroupViewer} from './GroupViewer.tsx'
 import {RegionViewer} from './RegionViewer.tsx'
 
-const MODES = [
-  {isRegion: false, label: 'Deriniai'},
-  {isRegion: true, label: 'Panašumas'},
+type Mode = 'combos' | 'similarity'
+
+const MODES: {id: Mode; label: string}[] = [
+  {id: 'combos', label: 'Deriniai'},
+  {id: 'similarity', label: 'Panašumas'},
 ]
 
 export default function Groups({maps}: {maps: BrowsedMap[]}) {
   const [selected, setSelected] = useState<string[]>([])
-  const [isRegionView, setRegionView] = useState(false)
+  const [currentMode, setMode] = useState<Mode>('combos')
+  useHashTab(
+    currentMode,
+    MODES.map(({id}) => id),
+    setMode
+  )
+  const isRegionView = currentMode === 'similarity'
   const selection = useState<string | null>(null)
   const [, setRegion] = selection
   const baseId = maps.find(({id}) => id === selected[0])?.baseId
@@ -22,7 +31,7 @@ export default function Groups({maps}: {maps: BrowsedMap[]}) {
   const path = isRegionView ? '' : '/all'
   const url =
     selected.length && !isTooMany
-      ? `/group/${selected.join()}${path}/data.json`
+      ? `/group/${selected.join()}${path}/json`
       : undefined
   const {result} = useJson<Group | GroupRecord>(url)
 
@@ -81,9 +90,9 @@ export default function Groups({maps}: {maps: BrowsedMap[]}) {
           <button
             className="map-viewer__mode"
             type="button"
-            aria-pressed={isRegionView === mode.isRegion}
-            onClick={() => setRegionView(mode.isRegion)}
-            key={mode.label}
+            aria-pressed={currentMode === mode.id}
+            onClick={() => setMode(mode.id)}
+            key={mode.id}
           >
             {mode.label}
           </button>

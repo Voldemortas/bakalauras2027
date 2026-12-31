@@ -44,7 +44,7 @@ const button = (label: string) =>
 const click = (label: string) => act(async () => button(label).click())
 const code = () => container.querySelector('textarea')
 const iframeOf = (path: string, title = 'Tarmės') =>
-  `<iframe src="${window.location.origin}${path}/embedded.html" width="100%" height="640" style="border:0;" loading="lazy" title="${title}"></iframe>`
+  `<iframe src="${window.location.origin}${path}/embedded" width="100%" height="640" style="border:0;" loading="lazy" title="${title}"></iframe>`
 
 test('shows what it is given', async () => {
   await render()
@@ -57,11 +57,7 @@ test('shows what it is given', async () => {
 test('opens the view, the SVG and the JSON in new tabs', async () => {
   await render()
 
-  expect(links()).toEqual([
-    `${PATH}/view`,
-    `${PATH}/generated.svg`,
-    `${PATH}/data.json`,
-  ])
+  expect(links()).toEqual([PATH, `${PATH}/svg`, `${PATH}/json`])
   expect(
     Array.from(container.querySelectorAll('a'), (link) => link.target)
   ).toEqual(['_blank', '_blank', '_blank'])
@@ -138,7 +134,7 @@ test('offers only the JSON when nothing else can be shared', async () => {
 
   await render('/group/map00001', true)
 
-  expect(links()).toEqual(['/group/map00001/data.json'])
+  expect(links()).toEqual(['/group/map00001/json'])
   expect(container.querySelector('button')).toBeNull()
   expect(code()).toBeNull()
 })
