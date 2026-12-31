@@ -285,66 +285,62 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   )
   expect((await fetch(`${BASE}/client/mapview.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/map/${mapId}/view`)).status).toBe(404)
-  const mapData = await fetch(`${BASE}/map/${mapId}/data.json`)
+  const mapData = await fetch(`${BASE}/map/${mapId}/json`)
   expect(mapData.status).toBe(200)
   expect(await mapData.json()).toHaveProperty('base.svgUrl')
-  const artifact = await fetch(`${BASE}/map/${mapId}/generated.svg`)
+  const artifact = await fetch(`${BASE}/map/${mapId}/svg`)
   expect(artifact.status).toBe(200)
   expect(artifact.headers.get('Content-Type')).toBe(
     'image/svg+xml; charset=utf-8'
   )
-  expect((await fetch(`${BASE}/map/nope/generated.svg`)).status).toBe(404)
-  expect((await fetch(`${BASE}/map/nope/data.json`)).status).toBe(404)
-  const embedded = await fetch(`${BASE}/map/${mapId}/embedded.html`)
+  expect((await fetch(`${BASE}/map/nope/svg`)).status).toBe(404)
+  expect((await fetch(`${BASE}/map/nope/json`)).status).toBe(404)
+  const embedded = await fetch(`${BASE}/map/${mapId}/embedded`)
   expect(embedded.status).toBe(200)
   expect(await embedded.text()).toContain(
     "import Page from '/client/mapembedded.js'"
   )
   const embeddedScript = await fetch(`${BASE}/client/mapembedded.js`)
   expect(await embeddedScript.text()).not.toContain('site-header')
-  expect((await fetch(`${BASE}/map/nope/embedded.html`)).status).toBe(404)
+  expect((await fetch(`${BASE}/map/nope/embedded`)).status).toBe(404)
   const group = `${BASE}/group/${mapId}/all`
   expect((await fetch(`${BASE}/group`)).status).toBe(200)
   expect((await fetch(`${BASE}/client/groups.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/group/group.css`)).status).toBe(200)
-  const groupData = await fetch(`${group}/data.json`)
+  const groupData = await fetch(`${group}/json`)
   expect(await groupData.json()).toHaveProperty('combos')
-  const groupSvg = await fetch(`${group}/generated.svg`)
+  const groupSvg = await fetch(`${group}/svg`)
   expect(groupSvg.headers.get('Content-Type')).toBe(
     'image/svg+xml; charset=utf-8'
   )
-  const groupEmbedded = await fetch(`${group}/embedded.html`)
+  const groupEmbedded = await fetch(`${group}/embedded`)
   expect(await groupEmbedded.text()).toContain(
     "import Page from '/client/groupembedded.js'"
   )
   expect((await fetch(`${BASE}/client/groupembedded.js`)).status).toBe(200)
-  expect((await fetch(`${BASE}/group/nope/all/embedded.html`)).status).toBe(404)
-  const groupView = await fetch(`${group}/view`)
+  expect((await fetch(`${BASE}/group/nope/all/embedded`)).status).toBe(404)
+  const groupView = await fetch(group)
   expect(await groupView.text()).toContain(
     "import Page from '/client/groupview.js'"
   )
   expect((await fetch(`${BASE}/client/groupview.js`)).status).toBe(200)
-  const similarity = await fetch(`${BASE}/group/${mapId}/data.json`)
+  const similarity = await fetch(`${BASE}/group/${mapId}/json`)
   const {base} = (await similarity.json()) as {
     base: {regions: {id: string}[]}
   }
   const region = `${BASE}/group/${mapId}/${base.regions[0]!.id}`
-  expect(await (await fetch(`${region}/data.json`)).json()).toHaveProperty(
-    'scores'
-  )
-  const regionSvg = await fetch(`${region}/generated.svg`)
+  expect(await (await fetch(`${region}/json`)).json()).toHaveProperty('scores')
+  const regionSvg = await fetch(`${region}/svg`)
   expect(regionSvg.headers.get('Content-Type')).toBe(
     'image/svg+xml; charset=utf-8'
   )
-  const regionEmbedded = await fetch(`${region}/embedded.html`)
+  const regionEmbedded = await fetch(`${region}/embedded`)
   expect(await regionEmbedded.text()).toContain(
     "import Page from '/client/regionembedded.js'"
   )
   expect((await fetch(`${BASE}/client/regionembedded.js`)).status).toBe(200)
-  expect((await fetch(`${BASE}/group/${mapId}/nope/data.json`)).status).toBe(
-    404
-  )
-  const regionView = await fetch(`${region}/view`)
+  expect((await fetch(`${BASE}/group/${mapId}/nope/json`)).status).toBe(404)
+  const regionView = await fetch(region)
   expect(await regionView.text()).toContain(
     "import Page from '/client/regionview.js'"
   )

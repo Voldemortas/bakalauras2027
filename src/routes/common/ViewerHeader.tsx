@@ -20,7 +20,7 @@ const escapeAttribute = (value: string) =>
     .replaceAll('<', '&lt;')
 
 const iframeOf = (url: string, title: string) =>
-  `<iframe src="${url}/embedded.html" width="100%" height="640" style="border:0;" loading="lazy" title="${escapeAttribute(title)}"></iframe>`
+  `<iframe src="${url}/embedded" width="100%" height="640" style="border:0;" loading="lazy" title="${escapeAttribute(title)}"></iframe>`
 
 function ExportLink({
   href,
@@ -95,14 +95,12 @@ function EmbedCode({code, onClose}: {code: string; onClose: () => void}) {
 
 export function ViewerHeader({
   path,
-  viewHref = `${path}/view`,
   isDataOnly,
   embedTitle,
   meta,
   children,
 }: {
   path: string
-  viewHref?: string
   isDataOnly?: boolean
   embedTitle: string
   meta: ReactNode
@@ -121,11 +119,7 @@ export function ViewerHeader({
               role="group"
               aria-label="Dalintis"
             >
-              <a
-                className="share-buttons__action"
-                href={viewHref}
-                target="_blank"
-              >
+              <a className="share-buttons__action" href={path} target="_blank">
                 <Icon path={LINK_ICON} />
                 Tiesioginė nuoroda
               </a>
@@ -146,17 +140,9 @@ export function ViewerHeader({
             aria-label="Eksportuoti"
           >
             {isDataOnly ? null : (
-              <ExportLink
-                href={`${path}/generated.svg`}
-                icon={SVG_ICON}
-                text="SVG"
-              />
+              <ExportLink href={`${path}/svg`} icon={SVG_ICON} text="SVG" />
             )}
-            <ExportLink
-              href={`${path}/data.json`}
-              icon={JSON_ICON}
-              text="JSON"
-            />
+            <ExportLink href={`${path}/json`} icon={JSON_ICON} text="JSON" />
           </div>
         </div>
       </div>

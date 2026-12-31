@@ -31,7 +31,7 @@ afterEach(async () => {
 
 const request = (id: string, session?: string) =>
   ({
-    url: `http://localhost/map/${id}/generated.svg`,
+    url: `http://localhost/map/${id}/svg`,
     params: {id},
     headers: new Headers(session ? {cookie: `session=${session}`} : {}),
   }) as unknown as BunRequest

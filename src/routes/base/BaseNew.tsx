@@ -1,4 +1,5 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
+import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
@@ -35,6 +36,11 @@ function BaseWizard() {
     disabled:
       isSaving || (step.id !== 'source' && (!viewBox || isPreviewBroken)),
   }))
+  useHashTab(
+    currentWindow,
+    steps.filter(({disabled}) => !disabled).map(({id}) => id),
+    setCurrentWindow
+  )
 
   return (
     <main className="base">

@@ -289,6 +289,21 @@ describe('BaseEdit saving', () => {
     expect(requests).toHaveLength(1)
   })
 
+  test('keeps the window of the address while saving', async () => {
+    respond = () => new Promise(() => {})
+    await save()
+
+    await act(async () => {
+      window.history.replaceState(null, '', '#regions')
+      window.dispatchEvent(new Event('hashchange'))
+    })
+
+    expect(window.location.hash).toBe('#save')
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
+      '4. Išsaugojimas'
+    )
+  })
+
   test('says when saving fails and keeps warning', async () => {
     respond = async () => Response.json({errors: ['Blogai.']}, {status: 400})
     await click('4. Išsaugojimas')
@@ -298,5 +313,22 @@ describe('BaseEdit saving', () => {
     expect(alert()).toBe('Nepavyko išsaugoti. Blogai.')
     expect(success()).toBeUndefined()
     expect(warnsOnLeave()).toBe(true)
+  })
+})
+
+describe('BaseEdit tabs in the address', () => {
+  test('writes and follows the hash', async () => {
+    expect(window.location.hash).toBe('#calibration')
+
+    await click('2. Peržiūra')
+    expect(window.location.hash).toBe('#regions')
+
+    await act(async () => {
+      window.history.replaceState(null, '', '#save')
+      window.dispatchEvent(new Event('hashchange'))
+    })
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
+      '4. Išsaugojimas'
+    )
   })
 })

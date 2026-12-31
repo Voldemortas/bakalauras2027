@@ -345,3 +345,17 @@ describe('SourceWindow', () => {
     )
   })
 })
+
+describe('BaseNew tabs in the address', () => {
+  test('stays on the source until there is an SVG', async () => {
+    await act(async () => {
+      window.history.replaceState(null, '', '#regions')
+      window.dispatchEvent(new Event('hashchange'))
+    })
+
+    expect(window.location.hash).toBe('#source')
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
+      '1. Šaltinis'
+    )
+  })
+})

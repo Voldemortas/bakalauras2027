@@ -111,18 +111,19 @@ perduodami per `globalThis.params` skriptą.
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
-  `/map/:id/embedded.html` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
+  `/map/:id/embedded` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
   tik `/map/:id` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
   legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
   `/map/:id` (taigi ir pagrindinio puslapio) bei persidengimų antraštė yra kortelė
   (`common/ViewerHeader.tsx`) su dalijimosi veiksmais: „Tiesioginė nuoroda“, „SVG“ ir „JSON“
-  naujoje kortelėje atveria `…/view` (žemėlapio – `/map/:id`), `…/generated.svg` ir `…/data.json`, o „Įterpti (iframe)“
-  kortelėje parodo (arba paslepia) `<iframe>`, rodančio `…/embedded.html`, kodą su kopijavimo
+  naujoje kortelėje atveria patį žiūryklės puslapį (`/map/:id`, `/group/:maps/all` arba
+  `/group/:maps/:region`), `…/svg` ir `…/json`, o „Įterpti (iframe)“
+  kortelėje parodo (arba paslepia) `<iframe>`, rodančio `…/embedded`, kodą su kopijavimo
   mygtuku.
   Įterpimui skirtuose puslapiuose mygtukų nėra.
   Dalijimuisi skirti adresai (nerasti ir neprisijungusiems nepaskelbti žemėlapiai – 404):
-  `/map/:id/data.json` (skaitomas ir iš kitų svetainių, CORS) – pavadinimas, kodas, šaltiniai, žymos, legenda su regionais,
-  pagrindo SVG nuoroda ir regionai; `/map/:id/generated.svg` – sugeneruotas žemėlapis su
+  `/map/:id/json` (skaitomas ir iš kitų svetainių, CORS) – pavadinimas, kodas, šaltiniai, žymos, legenda su regionais,
+  pagrindo SVG nuoroda ir regionai; `/map/:id/svg` – sugeneruotas žemėlapis su
   legenda. SVG braižomas serveryje (`mapArtifacts.tsx`, tas pats `MapCanvas`), pagrindo SVG
   nuskaitant su `Bun.XML` (`base/readBaseSvg.ts`). Pagrindo paveikslas lieka išorine
   nuoroda, todėl SVG įdėjus per `<img>` jis nerodomas.
@@ -181,7 +182,7 @@ perduodami per `globalThis.params` skriptą.
   gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Paieška
   (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
   raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
-  Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/data.json` (tos pačios matomumo
+  Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/json` (tos pačios matomumo
   taisyklės kaip `/map/:id`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo.
 - `routes/group/` - persidengimai: kelių to paties pagrindo žemėlapių duomenys viename
@@ -201,8 +202,8 @@ perduodami per `globalThis.params` skriptą.
   spalvomis, o spustelėjus regioną –
   visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
   netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
-  `/group/:maps/all/data.json` (su CORS), `…/all/generated.svg`,
-  `…/all/view` (`GroupView.tsx`) ir `…/all/embedded.html`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
+  `/group/:maps/all/json` (su CORS), `…/all/svg`,
+  `…/all` (`GroupView.tsx`) ir `…/all/embedded`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
   neprisijungusiems nepaskelbtas – 404. 404 grąžinama ir tada, kai žemėlapių daugiau nei 6
   arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio (tai galioja tik derinių
   rodiniui). Netilpusi SVG
@@ -217,13 +218,29 @@ perduodami per `globalThis.params` skriptą.
   daugiausia 255 (256 skirtingos reikšmės): didesnės pagrindinio punkto adresai grąžina 404.
   Pasirinktas punktas abiejuose rodiniuose išlieka pridedant ar pašalinant žemėlapius ir
   atžymimas tik pašalinus paskutinį.
-  Duomenys – `/group/:maps/data.json`, dalijimosi adresai (`:region` – punkto id):
-  `/group/:maps/:region/data.json`, `…/generated.svg`, `…/view` (`RegionView.tsx`) ir
-  `…/embedded.html`. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
-  `/group/:maps/data.json`.
+  Duomenys – `/group/:maps/json`, dalijimosi adresai (`:region` – punkto id):
+  `/group/:maps/:region/json`, `…/svg`, `/group/:maps/:region` (`RegionView.tsx`) ir
+  `…/embedded`. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
+  `/group/:maps/json`.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.
+
+## Kortelės adrese
+
+Jei puslapyje yra kortelės, atverta kortelė įrašoma po `#` (`routes/common/useHashTab.ts`), o
+atvėrus tokį adresą ar jį pakeitus, rodoma ta kortelė. Naršyklės istorija nepildoma.
+Neprieinama ar nežinoma reikšmė pakeičiama atvertos kortelės reikšme.
+
+| Puslapis                               | Reikšmės                                                  |
+| -------------------------------------- | --------------------------------------------------------- |
+| `/map/new`, `…/:id/copy`, `…/:id/edit` | `#adjust`, `#legend`, `#painting`, `#preview`, `#save`    |
+| `/base/new`                            | `#source`, `#calibration`, `#regions`, `#legend`, `#save` |
+| `/base/:id/edit`                       | `#calibration`, `#regions`, `#legend`, `#save`            |
+| `/group`                               | `#combos`, `#similarity`                                  |
+
+Juodraštis į adresą neįrašomas, tad `/map/new` ir `/base/new` atvėrus iš naujo rodoma pirma
+kortelė.
 
 ## Dažymo langas
 
