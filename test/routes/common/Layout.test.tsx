@@ -14,16 +14,23 @@ function render(role: Role | null, path = '/') {
 }
 
 const links = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll('nav a'), (a) => [
+  Array.from(root.querySelectorAll('.site-header__nav a'), (a) => [
     a.textContent,
     a.getAttribute('href'),
   ])
 
 const current = (root: HTMLElement) =>
   Array.from(
-    root.querySelectorAll('[aria-current="page"]'),
+    root.querySelectorAll('.site-header [aria-current]'),
     (a) => a.textContent
   )
+
+const tabs = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('.site-tabs a'), (a) => [
+    a.textContent,
+    a.getAttribute('href'),
+    a.getAttribute('aria-current'),
+  ])
 
 afterEach(() => {
   delete (globalThis as {viewer?: unknown}).viewer
@@ -60,7 +67,7 @@ describe('Layout', () => {
     ])
   })
 
-  test('lets editors sign out and open the map list', () => {
+  test('lets editors sign out and digitise maps', () => {
     const root = render('editor')
     expect(root.querySelector('.site-header__role')!.textContent).toBe(
       'Redaktorius'
@@ -71,20 +78,21 @@ describe('Layout', () => {
     expect(form.textContent).toBe('Atsijungti')
     expect(root.querySelector('a[href="/login"]')).toBeNull()
     expect(links(root)).toEqual([
-      ['Žemėlapiai', '/map/list'],
+      ['Žemėlapiai', '/'],
       ['Persidengimai', '/group'],
+      ['Skaitmeninimas', '/map/list'],
     ])
   })
 
-  test('links admins to the map bases too', () => {
+  test('links admins to the administration too', () => {
     const root = render('admin')
     expect(root.querySelector('.site-header__role')!.textContent).toBe(
       'Administratorius'
     )
     expect(links(root)).toEqual([
-      ['Žemėlapiai', '/map/list'],
+      ['Žemėlapiai', '/'],
       ['Persidengimai', '/group'],
-      ['Pagrindai', '/base/list'],
+      ['Skaitmeninimas', '/map/list'],
       ['Administravimas', '/admin'],
     ])
   })
@@ -113,15 +121,75 @@ describe('Layout', () => {
   )
 
   test('marks the section of the current address', () => {
-    for (const path of ['/', '/map/list', '/map/abc/edit']) {
-      expect(current(render('admin', path))).toEqual(['Žemėlapiai'])
+    const sections = {
+      Žemėlapiai: ['/', '/map/abc', '/map/abc/embedded.html'],
+      Persidengimai: ['/group', '/group/a,b/all/embedded.html'],
+      Skaitmeninimas: [
+        '/map/list',
+        '/map/new',
+        '/map/abc/edit',
+        '/map/abc/copy',
+        '/base/list',
+        '/base/new',
+        '/base/abc',
+        '/base/abc/edit',
+      ],
+      Administravimas: ['/admin'],
     }
-    for (const path of ['/group', '/group/a,b/all/embedded.html']) {
-      expect(current(render('admin', path))).toEqual(['Persidengimai'])
+    for (const [section, paths] of Object.entries(sections)) {
+      for (const path of paths) {
+        expect(current(render('admin', path))).toEqual([section])
+      }
     }
-    expect(current(render('admin', '/base/new'))).toEqual(['Pagrindai'])
-    expect(current(render('admin', '/admin'))).toEqual(['Administravimas'])
     expect(current(render('admin', '/login'))).toEqual([])
+  })
+
+  test.each(['/map/list', '/map/new', '/map/abc/edit', '/map/abc/copy'])(
+    'marks digitising for editors on %s',
+    (path) => {
+      expect(current(render('editor', path))).toEqual(['Skaitmeninimas'])
+    }
+  )
+
+  test.each([
+    ['/', 'page'],
+    ['/map/abc', 'true'],
+    ['/group', 'page'],
+    ['/group/a,b/all/view', 'true'],
+    ['/map/list', 'page'],
+    ['/base/list', 'true'],
+    ['/admin', 'page'],
+  ])(
+    'tells whether the section link of %s is the page itself',
+    (path, value) => {
+      expect(
+        render('admin', path)
+          .querySelector('.site-header__nav [aria-current]')!
+          .getAttribute('aria-current')
+      ).toBe(value)
+    }
+  )
+
+  test.each([
+    ['/map/list', 'page', null],
+    ['/base/list', null, 'page'],
+  ])('gives admins two tabs on %s', (path, maps, bases) => {
+    expect(tabs(render('admin', path))).toEqual([
+      ['Žemėlapiai', '/map/list', maps],
+      ['Pagrindai', '/base/list', bases],
+    ])
+  })
+
+  test.each([
+    ['editor', '/map/list'],
+    ['editor', '/base/list'],
+    [null, '/map/list'],
+    ['admin', '/'],
+    ['admin', '/admin'],
+    ['admin', '/map/new'],
+    ['admin', '/base/abc/edit'],
+  ] as const)('shows no tabs to %s on %s', (role, path) => {
+    expect(render(role, path).querySelector('.site-tabs')).toBeNull()
   })
 })
 

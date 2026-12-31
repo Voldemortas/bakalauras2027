@@ -167,7 +167,7 @@ a.site-header__link:not([aria-current]):hover {
   background: var(--surface-container);
 }
 
-.site-header__link[aria-current='page'] {
+.site-header__link[aria-current] {
   background: var(--surface-variant);
   color: var(--primary);
 }
@@ -215,6 +215,35 @@ a.site-header__link:not([aria-current]):hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.site-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter-xs);
+  padding: 0 var(--gutter-lg);
+  background: var(--surface-container-low);
+  border-bottom: var(--hairline);
+}
+
+.site-tabs__link {
+  padding: var(--gutter-sm) var(--gutter-md);
+  color: var(--on-surface-variant);
+  border-bottom: 2px solid transparent;
+  font-weight: var(--font-weight-semibold);
+}
+
+.site-tabs__link:hover {
+  text-decoration: none;
+}
+
+a.site-tabs__link:not([aria-current]):hover {
+  background: var(--surface-container);
+}
+
+.site-tabs__link[aria-current='page'] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
 }
 
 .site-footer {
