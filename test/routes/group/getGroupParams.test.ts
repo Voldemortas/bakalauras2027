@@ -41,7 +41,7 @@ const create = (changes: Partial<typeof map> = {}) =>
 
 test('accumulates the maps in the requested order, each once', () => {
   const first = create({name: 'Pirmas', source: 'Atlasas'})
-  const second = create({name: 'Antras'})
+  const second = create({name: 'Antras', showNoData: false})
 
   const record = getGroupParams(request(`${second},${first},${second}`))!
 
@@ -53,6 +53,7 @@ test('accumulates the maps in the requested order, each once', () => {
     regions: [{id: 'reg00001'}, {id: 'reg00002'}],
   })
   expect(record.maps.map(({id}) => id)).toEqual([second, first])
+  expect(record.maps.map(({showNoData}) => showNoData)).toEqual([false, true])
   expect(record.maps[1]).toMatchObject({
     name: 'Pirmas',
     source: 'Atlasas',

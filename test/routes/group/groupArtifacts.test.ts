@@ -57,6 +57,24 @@ test('serves the generated svg of a group, colored by combos', async () => {
   expect(() => Bun.XML.parse(svg)).not.toThrow()
 })
 
+test.each([
+  [true, true, true],
+  [true, false, false],
+])(
+  'stripes regions empty in all maps when they show no data: %s, %s',
+  async (first, second, isStriped) => {
+    const legends = [{label: 'Vienas', color: '#000000', regions: ['reg00001']}]
+    const ids = [first, second].map((showNoData) =>
+      createMap({...map, legends, showNoData}, 'editor')
+    )
+
+    const svg = await (await handleGroupSvg(request(ids.join()))).text()
+
+    expect(svg.includes('fill="url(#stripe-no-data)"')).toBe(isStriped)
+    expect(svg.includes('Nėra duomenų')).toBe(isStriped)
+  }
+)
+
 test('is not found for an unknown group', async () => {
   expect((await handleGroupSvg(request('nope'))).status).toBe(404)
 })

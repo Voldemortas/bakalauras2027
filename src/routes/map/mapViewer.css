@@ -332,6 +332,11 @@
   border-radius: var(--radius-xs);
 }
 
+.map-viewer__swatch--outlined {
+  box-sizing: border-box;
+  border: 1px solid #a9b0a2;
+}
+
 .map-viewer__legend-label,
 .map-viewer__value,
 .map-viewer__point-name {

@@ -3,6 +3,7 @@ export const map = {
   baseId: 'base0001',
   photoUrl: 'https://example.com/photo.png',
   isPublished: true,
+  showNoData: true,
   mapCode: '',
   source: '',
   tags: [] as string[],

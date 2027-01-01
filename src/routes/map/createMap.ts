@@ -12,8 +12,8 @@ export function createMap(
   const db = getDatabase()
   const insertMap = db.query(
     `INSERT INTO user_maps (id, name, map_base, map_photo_url, transform, alignment_points,
-      legend_area, created_by, edited_at, is_published, map_code, source)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      legend_area, created_by, edited_at, is_published, show_no_data, map_code, source)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
   return db.transaction(() => {
     const mapId = insertWithId(
@@ -29,6 +29,7 @@ export function createMap(
           username,
           Date.now(),
           Number(map.isPublished),
+          Number(map.showNoData),
           map.mapCode || null,
           map.source
         ),

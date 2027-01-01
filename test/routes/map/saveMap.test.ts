@@ -50,6 +50,7 @@ describe('createMap', () => {
         created_by: 'editor',
         edited_at: expect.any(Number),
         is_published: 1,
+        show_no_data: 1,
       },
     ])
     expect(
@@ -80,6 +81,14 @@ describe('createMap', () => {
     expect(rows('map_tags')).toEqual([
       {map: mapId, tag: 'b'},
       {map: mapId, tag: 'a'},
+    ])
+  })
+
+  test('saves that the regions without data are not shown', () => {
+    createMap({...map, showNoData: false}, 'editor')
+
+    expect(rows('user_maps')).toEqual([
+      expect.objectContaining({show_no_data: 0}),
     ])
   })
 

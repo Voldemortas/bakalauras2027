@@ -4,6 +4,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {LegendFilter} from 'src/routes/map/LegendFilter.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
 import {MapSources} from 'src/routes/map/MapSources.tsx'
+import {NO_DATA} from 'src/routes/map/noData.ts'
 import {pickedPainted} from 'src/routes/map/paintedRegions.ts'
 import {SelectedPoint} from 'src/routes/map/SelectedPoint.tsx'
 import {SvgStatus} from 'src/routes/map/SvgStatus.tsx'
@@ -12,7 +13,7 @@ import {
   type Selection,
 } from 'src/routes/map/useRegionViewer.ts'
 import type {GroupRecord} from './getGroupParams.ts'
-import {comboLegends, comboPainted} from './groupCombos.ts'
+import {shownCombos} from './groupCombos.ts'
 import {GroupHeader} from './GroupHeader.tsx'
 import {PointValues} from './PointValues.tsx'
 import {UNTRANSFORMED} from './untransformed.ts'
@@ -24,8 +25,10 @@ export function GroupViewer({
   isEmbedded,
   selection,
 }: GroupRecord & {isEmbedded?: boolean; selection?: Selection}) {
-  const painted = useMemo(() => comboPainted(combos), [combos])
-  const legends = useMemo(() => comboLegends(maps, combos), [maps, combos])
+  const {painted, legends, emptyCount} = useMemo(
+    () => shownCombos({base, maps, combos}),
+    [base, maps, combos]
+  )
   const {
     isLoaded,
     viewBox,
@@ -103,8 +106,9 @@ export function GroupViewer({
                   <LegendFilter
                     color={legend.color}
                     label={legend.label}
-                    count={combos[index]!.regions.length}
+                    count={combos[index]?.regions.length ?? emptyCount}
                     isPicked={filters.includes(legend.id)}
+                    isOutlined={legend.id === NO_DATA.id}
                     onClick={() => toggleFilter(legend.id)}
                   />
                 </li>
@@ -116,7 +120,7 @@ export function GroupViewer({
             onDeselect={deselect}
             marker={selectedColors.map(({id, color}) => (
               <span
-                className="map-viewer__swatch group-viewer__point-color"
+                className={`map-viewer__swatch group-viewer__point-color${id === NO_DATA.id ? ' map-viewer__swatch--outlined' : ''}`}
                 style={{background: color}}
                 key={id}
               />

@@ -2,22 +2,23 @@ import {renderNotFound} from 'src/routes/common/renderReact.tsx'
 import {mapSvgResponse} from 'src/routes/map/mapArtifacts.tsx'
 import type {BunRequest} from 'src/routes/types.ts'
 import {getGroupParams, getRegionParams} from './getGroupParams.ts'
-import {comboLegends, comboPainted} from './groupCombos.ts'
+import {shownCombos} from './groupCombos.ts'
 import {scoreKeys, scorePainted, scoreValues} from './regionScores.ts'
 import {UNTRANSFORMED} from './untransformed.ts'
 
 export async function handleGroupSvg(req: BunRequest) {
   const record = getGroupParams(req)
   if (!record) return renderNotFound(req)
-  const {base, maps, combos} = record
+  const {base} = record
+  const {painted, legends} = shownCombos(record)
 
   return mapSvgResponse({
     svgUrl: base.svgUrl,
     regions: base.regions,
     transform: UNTRANSFORMED,
-    painted: comboPainted(combos),
+    painted,
     title: base.name,
-    legends: comboLegends(maps, combos),
+    legends,
     legendArea: base.legendArea,
   })
 }

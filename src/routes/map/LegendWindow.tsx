@@ -3,6 +3,7 @@ import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {Point} from 'src/routes/base/calibration.ts'
 import {plural} from 'src/routes/common/plural.ts'
+import {NO_DATA} from './noData.ts'
 import {forgetValue} from './paintHistory.ts'
 import {SpecialCharButtons} from './SpecialCharButtons.tsx'
 import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
@@ -125,6 +126,16 @@ export function LegendWindow() {
       >
         Pridėti reikšmę
       </button>
+      <label className="map-label">
+        <input
+          className="map-checkbox"
+          type="checkbox"
+          name="showNoData"
+          checked={draft.showNoData}
+          onChange={(e) => update({showNoData: e.target.checked})}
+        />{' '}
+        Rodyti nenudažytus regionus kaip „{NO_DATA.label}“
+      </label>
     </>
   )
 

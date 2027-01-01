@@ -1,8 +1,9 @@
 import {plainText} from 'src/routes/map/markup.tsx'
+import {withNoData} from 'src/routes/map/noData.ts'
 import {paintedRegions} from 'src/routes/map/paintedRegions.ts'
 import type {LegendValue, PaintedRegions} from 'src/routes/map/useMapDraft.tsx'
 import {comboColor} from './comboColor.ts'
-import type {GroupMap} from './getGroupParams.ts'
+import type {GroupMap, GroupRecord} from './getGroupParams.ts'
 
 export const EMPTY_SET = '∅'
 export const MAX_GROUP_MAPS = 6
@@ -78,4 +79,13 @@ export function comboLegends(maps: GroupMap[], combos: Combo[]): LegendValue[] {
 
 export function comboPainted(combos: Combo[]): PaintedRegions {
   return paintedRegions(combos)
+}
+
+export function shownCombos({base, maps, combos}: GroupRecord) {
+  return withNoData({
+    isShown: maps.every(({showNoData}) => showNoData),
+    painted: comboPainted(combos),
+    legends: comboLegends(maps, combos),
+    regions: base.regions,
+  })
 }

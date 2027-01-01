@@ -111,6 +111,8 @@ perduodami per `globalThis.params` skriptą.
   srityje (ji apvedama rėmeliu): didesnis pavadinimas laužomas į eilutes, o reikšmės užpildo pirmą stulpelį, tada
   kitus. Netilpusi dalis nukerpama. Pavadinime ir reikšmėse galima formatuoti (`markup.tsx`):
   `**pusjuodis**`, `//kursyvas//`, `__pabrauktas__`, `^^viršutinis^^`, `,,apatinis,,`.
+  Po reikšmėmis varnele pasirenkama, ar nenudažytus regionus rodyti kaip „Nėra duomenų“
+  (žr. skyrių „Nėra duomenų“).
   `POST /map/new` patikrina duomenis ir vienoje transakcijoje įrašo žemėlapį, legendos
   reikšmes ir jų regionus. Išsaugojus naršyklė nukreipiama į `/map/:id`.
   `/map/:id/embedded` – įterpimui (pvz., `<iframe>`) skirtas puslapis (`MapEmbedded.tsx`):
@@ -355,6 +357,22 @@ išvaloma visa. Istorija neišsaugoma.
 
 Šalinant legendos reikšmę, kuria nudažytas bent vienas regionas, paprašoma patvirtinimo
 ir nurodoma, kiek regionų jos neteks. Pašalinimo atšaukti negalima.
+
+## Nėra duomenų
+
+Jei žemėlapyje yra bent vienas nenudažytas regionas, paskutinė legendos eilutė yra „Nėra
+duomenų“, o tokie regionai žemėlapyje dryžuojami pilkai (`noData.ts`). Tai rodoma peržiūroje,
+žiūryklėje, įterpimui skirtame puslapyje ir SVG; eilutę galima pažymėti kaip ir kitas. Tai nėra
+legendos reikšmė: ja negalima dažyti, jos negalima pervadinti ar pašalinti, o tokie regionai
+nelaikomi nudažytais.
+
+Rodymas įjungtas iš pradžių (ir seniems žemėlapiams), o išjungiamas varnele legendos lange
+(`user_maps.show_no_data`), pvz., izoglosių žemėlapiams. JSON pateikiama tik `showNoData`
+reikšmė.
+
+Persidengimų deriniuose dryžuojami regionai, kurie nenudažyti visuose pasirinktuose
+žemėlapiuose, jei rodymas įjungtas visuose juose. Derinių pavadinimuose ir pasirinkto punkto
+reikšmėse lieka `∅`. „Panašumo“ rodinyje „Nėra duomenų“ nerodoma.
 
 ## Mastelis ir stumdymas
 

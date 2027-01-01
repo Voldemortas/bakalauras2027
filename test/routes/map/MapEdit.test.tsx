@@ -34,6 +34,7 @@ const saved: MapRecord['map'] = {
   baseId: base.id,
   photoUrl: 'https://example.com/p.png',
   isPublished: false,
+  showNoData: false,
   mapCode: 'K-1',
   source: 'Atlasas',
   tags: ['tarmės', 'žemaičiai'],
@@ -166,6 +167,19 @@ describe('MapEdit', () => {
     await click('Išsaugoti')
 
     expect(document.title).toBe('Naujas – Kalbinių žemėlapių sistema')
+  })
+
+  test('turns the regions without data on and saves it', async () => {
+    await click('Pavadinimas ir legenda')
+    expect(input('input[name="showNoData"]').checked).toBe(false)
+
+    await click(input('input[name="showNoData"]'))
+
+    expect(leaves()).toBe(false)
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+    expect(requests[0]?.body).toMatchObject({showNoData: true})
+    expect(leaves()).toBe(true)
   })
 
   test('does not move a saved point by a stray click', async () => {

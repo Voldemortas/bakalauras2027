@@ -64,6 +64,34 @@ test('serves the generated svg of a map without the photo', async () => {
   expect(() => Bun.XML.parse(svg)).not.toThrow()
 })
 
+const partlyPainted = {
+  ...map,
+  legends: [{label: 'Vienas', color: '#ff0000', regions: ['reg00001']}],
+}
+
+test('stripes the regions without data and ends the legend with them', async () => {
+  const id = createMap(partlyPainted, 'editor')
+
+  const svg = await (await handleGeneratedSvg(request(id))).text()
+
+  expect(svg).toContain('<pattern id="stripe-no-data"')
+  expect(svg).toContain('fill="url(#stripe-no-data)"')
+  expect(svg.indexOf('Nėra duomenų')).toBeGreaterThan(svg.indexOf('>Vienas<'))
+  expect(() => Bun.XML.parse(svg)).not.toThrow()
+})
+
+test.each([
+  ['it is turned off', {...partlyPainted, showNoData: false}],
+  ['every region is painted', map],
+])('has no stripes or row for no data when %s', async (_, shown) => {
+  const id = createMap(shown, 'editor')
+
+  const svg = await (await handleGeneratedSvg(request(id))).text()
+
+  expect(svg).not.toContain('stripe-no-data')
+  expect(svg).not.toContain('Nėra duomenų')
+})
+
 test('stays well formed with unusual characters in the texts', async () => {
   const id = createMap(
     {

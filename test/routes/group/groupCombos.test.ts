@@ -13,6 +13,7 @@ const maps = [
     name: '**Pirmas**',
     mapCode: 'A-1',
     source: '',
+    showNoData: true,
     legends: [
       {id: 'a', label: 'Vienas', regions: ['r1', 'r2', 'r3']},
       {id: 'b', label: 'Du', regions: ['r3']},
@@ -23,6 +24,7 @@ const maps = [
     name: '**Antras**',
     mapCode: '',
     source: '',
+    showNoData: true,
     legends: [{id: 'c', label: 'Trys', regions: ['r3', 'r4']}],
   },
 ]
@@ -70,6 +72,7 @@ const valued = (id: string, count: number, regions: string[]) => ({
   name: id,
   mapCode: '',
   source: '',
+  showNoData: true,
   legends: Array.from({length: count}, (_, index) => ({
     id: `${id}-${index}`,
     label: '',

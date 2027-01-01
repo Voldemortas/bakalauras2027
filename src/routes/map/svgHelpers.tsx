@@ -1,9 +1,11 @@
 import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import type {MapTransform} from './mapDraft.ts'
 import type {MapRegionOutline} from './mapOutlines.ts'
+import {NO_DATA, NO_DATA_STRIPE} from './noData.ts'
 import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
 const STRIPES_PER_WIDTH = 200
+const NO_DATA_STRIPE_SHARE = 0.3
 
 export function viewBoxAttribute({x, y, width, height}: ViewBox): string {
   return `${x} ${y} ${width} ${height}`
@@ -87,7 +89,8 @@ export function colorsOf(legends: LegendValue[]) {
 
 export function fillOf(values: string[], colors: Map<string, string>) {
   if (!values.length) return 'transparent'
-  if (values.length === 1) return colors.get(values[0]!)
+  if (values.length === 1 && values[0] !== NO_DATA.id)
+    return colors.get(values[0]!)
   return `url(#stripe-${values.join('-')})`
 }
 
@@ -101,6 +104,9 @@ export function Stripes({
   viewBox: ViewBox
 }) {
   const size = viewBox.width / STRIPES_PER_WIDTH
+  const hasNoData = Object.values(painted).some((values) =>
+    values.includes(NO_DATA.id)
+  )
   const combos = new Map(
     Object.values(painted)
       .filter((values) => values.length > 1)
@@ -109,6 +115,21 @@ export function Stripes({
 
   return (
     <defs>
+      {hasNoData ? (
+        <pattern
+          id={`stripe-${NO_DATA.id}`}
+          patternUnits="userSpaceOnUse"
+          width={size}
+          height={size}
+          patternTransform="rotate(45)"
+        >
+          <rect
+            width={size}
+            height={size * NO_DATA_STRIPE_SHARE}
+            fill={NO_DATA_STRIPE}
+          />
+        </pattern>
+      ) : null}
       {Array.from(combos, ([id, values]) => (
         <pattern
           key={id}
