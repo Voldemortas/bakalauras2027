@@ -558,7 +558,47 @@ describe('MapNew', () => {
     ])
   })
 
+  test('asks before removing a painted value, naming the region count', async () => {
+    const confirm = spyOn(window, 'confirm').mockReturnValue(false)
+    await render()
+    await pickBase()
+    await paintFirst()
+    await click('Pavadinimas ir legenda')
+    const {legends, painted} = current
+
+    await click('Pašalinti')
+
+    expect(confirm).toHaveBeenCalledWith(
+      'Ši reikšmė bus pašalinta iš 1 regiono. Tęsti?'
+    )
+    expect(current).toMatchObject({legends, painted})
+
+    await click('Dažymas')
+    await click('Pažymėti visus')
+    confirm.mockReturnValue(true)
+    await click('Pažymėti visus')
+    confirm.mockReturnValue(false)
+    await click('Pavadinimas ir legenda')
+    await click('Pašalinti')
+    expect(confirm).toHaveBeenLastCalledWith(
+      'Ši reikšmė bus pašalinta iš 2 regionų. Tęsti?'
+    )
+  })
+
+  test('removes an unpainted value without asking', async () => {
+    const confirm = spyOn(window, 'confirm')
+    await render()
+    await pickBase()
+    await click('Pavadinimas ir legenda')
+
+    await click('Pašalinti')
+
+    expect(confirm).not.toHaveBeenCalled()
+    expect(current.legends).toEqual([])
+  })
+
   test('forgets the paint of a removed legend value', async () => {
+    spyOn(window, 'confirm').mockReturnValue(true)
     await render()
     await pickBase()
     await paintFirst()
@@ -1349,6 +1389,7 @@ describe('MapNew undo and redo', () => {
   })
 
   test('does not bring back a removed legend value', async () => {
+    spyOn(window, 'confirm').mockReturnValue(true)
     await open()
     const first = current.legends[0]!.id
     await press(regions()[0]!)
@@ -1368,6 +1409,7 @@ describe('MapNew undo and redo', () => {
   })
 
   test('keeps the redo order after a legend value is removed', async () => {
+    spyOn(window, 'confirm').mockReturnValue(true)
     await open()
     const first = current.legends[0]!.id
     await press(regions()[0]!)

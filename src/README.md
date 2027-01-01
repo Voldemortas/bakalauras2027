@@ -322,6 +322,9 @@ teptuko ar trintuko brūkšnys arba vienas masinis pakeitimas yra vienas žingsn
 pakeitimas po atšaukimo išvalo pakartojimo žingsnius, o pakeitus pagrindą istorija
 išvaloma visa. Istorija neišsaugoma.
 
+Šalinant legendos reikšmę, kuria nudažytas bent vienas regionas, paprašoma patvirtinimo
+ir nurodoma, kiek regionų jos neteks. Pašalinimo atšaukti negalima.
+
 ## Pažymėtų regionų paryškinimas
 
 Dažymo lange ir žiūryklėse (`/map/:id`, pagrindiniame, persidengimų ir įterpimui skirtuose
