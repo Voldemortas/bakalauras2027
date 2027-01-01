@@ -1,5 +1,6 @@
 import {useRef, useState, type SyntheticEvent} from 'react'
 import type {Point} from 'src/routes/base/calibration.ts'
+import {plural} from 'src/routes/common/plural.ts'
 import {forgetValue} from './paintHistory.ts'
 import {SpecialCharButtons} from './SpecialCharButtons.tsx'
 import {createLegendValue, useMapDraft} from './useMapDraft.tsx'
@@ -25,6 +26,17 @@ export function LegendWindow() {
   }
 
   const removeValue = (id: string) => {
+    const count = Object.values(draft.painted).filter((values) =>
+      values.includes(id)
+    ).length
+    if (
+      count &&
+      !window.confirm(
+        `Ši reikšmė bus pašalinta iš ${count} ${plural(count, 'regiono', 'regionų', 'regionų')}. Tęsti?`
+      )
+    ) {
+      return
+    }
     update((previous) => ({
       ...forgetValue(previous, id),
       legends: previous.legends.filter((value) => value.id !== id),
