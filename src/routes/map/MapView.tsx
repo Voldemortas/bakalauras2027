@@ -1,4 +1,5 @@
 import {useMemo, useRef, useState} from 'react'
+import {regionPath} from 'src/routes/common/regionPath.ts'
 import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {MapPageRecord, MapViewRecord} from './getMapViewParams.ts'
@@ -11,7 +12,7 @@ import {paintedRegions, pickedPainted} from './paintedRegions.ts'
 import {SelectedPoint} from './SelectedPoint.tsx'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
 import {SvgStatus} from './SvgStatus.tsx'
-import {useRegionViewer} from './useRegionViewer.ts'
+import {useRegionViewer, type Selection} from './useRegionViewer.ts'
 
 const PHOTO_LABEL = 'Originali žemėlapio nuotrauka'
 
@@ -22,21 +23,15 @@ const LAYERS: {layer: Layer; label: string}[] = [
   {layer: 'photo', label: 'Originali nuotrauka'},
 ]
 
-export default function MapView(record: MapPageRecord) {
-  return (
-    <main className="container">
-      <MapViewer {...record} />
-    </main>
-  )
-}
-
 export function MapViewer({
   id,
   map,
   base,
   isEmbedded,
   details,
+  selection,
 }: MapViewRecord & {
+  selection?: Selection
   isEmbedded?: boolean
   details?: MapPageRecord['details']
 }) {
@@ -57,7 +52,7 @@ export function MapViewer({
     selected,
     toggleSelected,
     deselect,
-  } = useRegionViewer({base, matches: hasAll})
+  } = useRegionViewer({base, matches: hasAll, selection})
   const countRegions = (values: string[]) =>
     base.regions.filter(({id}) => hasAll(id, values)).length
   const selectedValues = map.legends.filter(({regions}) =>
@@ -128,6 +123,7 @@ export function MapViewer({
       {isEmbedded ? null : (
         <ViewerHeader
           path={`/map/${id}`}
+          linkPath={regionPath(`/map/${id}`, selected?.id)}
           embedTitle={plainText(map.name)}
           meta={
             map.mapCode || map.tags.length ? (

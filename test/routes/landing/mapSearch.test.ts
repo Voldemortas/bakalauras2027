@@ -12,6 +12,9 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   baseName: 'Lietuva',
   regionCount: 0,
   paintedCount: 0,
+  author: null,
+  editedAt: 0,
+  isPublished: true,
   ...map,
 })
 

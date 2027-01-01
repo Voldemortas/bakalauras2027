@@ -37,7 +37,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(18)
+    expect(pageEntries).toHaveLength(15)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -60,18 +60,6 @@ describe('pages and routes', () => {
           isBare: true,
         },
         {
-          component: 'src/routes/group/GroupView.tsx',
-          jsPathname: 'groupview',
-          guard: expect.any(Function),
-          css: expect.any(Array),
-        },
-        {
-          component: 'src/routes/group/RegionView.tsx',
-          jsPathname: 'regionview',
-          guard: expect.any(Function),
-          css: expect.any(Array),
-        },
-        {
           component: 'src/routes/map/MapNew.tsx',
           jsPathname: 'mapnew',
           guard: isLoggedIn,
@@ -87,12 +75,6 @@ describe('pages and routes', () => {
           component: 'src/routes/map/MapEdit.tsx',
           jsPathname: 'mapedit',
           guard: isLoggedIn,
-          css: expect.any(Array),
-        },
-        {
-          component: 'src/routes/map/MapView.tsx',
-          jsPathname: 'mapview',
-          guard: expect.any(Function),
           css: expect.any(Array),
         },
         {
@@ -157,11 +139,14 @@ describe('pages and routes', () => {
         '/map/:id/svg',
         '/map/:id/embedded',
         '/group',
-        '/group/:maps/all/json',
-        '/group/:maps/all/svg',
-        '/group/:maps/all/embedded',
-        '/group/:maps/all',
-        '/group/:maps/:region',
+        '/overlay/:maps/json',
+        '/overlay/:maps/svg',
+        '/overlay/:maps/embedded',
+        '/overlay/:maps',
+        '/overlay/:maps/:region',
+        '/map/:id/:region',
+        '/similarity/:maps',
+        '/similarity/:maps/:region',
         '/group/group.css',
         '/user',
         '/user/info',
@@ -170,6 +155,41 @@ describe('pages and routes', () => {
         '/client/:file',
       ])
     )
+  })
+
+  test.each([
+    ['/group/:maps/all', '/overlay/:maps'],
+    ['/group/:maps/all/embedded', '/overlay/:maps/embedded'],
+    ['/group/:maps/all/json', '/overlay/:maps/json'],
+    ['/group/:maps/all/svg', '/overlay/:maps/svg'],
+    ['/group/:maps/json', '/similarity/:maps/json'],
+    ['/group/:maps/:region', '/similarity/:maps/:region'],
+    ['/group/:maps/:region/embedded', '/similarity/:maps/:region/embedded'],
+    ['/group/:maps/:region/json', '/similarity/:maps/:region/json'],
+    ['/group/:maps/:region/svg', '/similarity/:maps/:region/svg'],
+  ] as const)('keeps the old address %s working', async (old, current) => {
+    seedBase(database.db)
+    const maps = createMap(map, 'admin')
+    spyOn(globalThis, 'fetch').mockImplementation(
+      (async () =>
+        new Response(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"/>'
+        )) as unknown as typeof fetch
+    )
+    const answer = async (path: string) => {
+      const {GET} = routes[path as '/'] as unknown as Record<string, unknown>
+      const response = await call(GET, {
+        ...req(),
+        url: 'http://localhost/',
+        params: {maps, region: 'reg00001'},
+      } as unknown as Request)
+      return [response.status, await response.text()]
+    }
+
+    const expected = await answer(current)
+
+    expect(expected[0]).toBe(200)
+    expect(await answer(old)).toEqual(expected)
   })
 
   test('has no svg with the uploaded photo', () => {
@@ -190,21 +210,29 @@ describe('pages and routes', () => {
     for (const [path, params, name] of [
       ['/', {}, null],
       ['/group', {}, 'Persidengimai'],
-      ['/group/:maps/all', {maps: group}, 'Tarmės + Kirčiai'],
-      ['/group/:maps/all/embedded', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/overlay/:maps', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/similarity/:maps', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/similarity/:maps', {maps: 'nope'}, 'Persidengimai'],
+      ['/overlay/:maps/embedded', {maps: group}, 'Tarmės + Kirčiai'],
       [
-        '/group/:maps/:region',
+        '/similarity/:maps/:region',
         {maps: group, region: 'reg00001'},
         'Tarmės + Kirčiai',
       ],
       [
-        '/group/:maps/:region/embedded',
+        '/similarity/:maps/:region/embedded',
         {maps: group, region: 'reg00001'},
         'Tarmės + Kirčiai',
       ],
       ['/map/list', {}, 'Žemėlapiai'],
       ['/map/new', {}, 'Naujas žemėlapis'],
       ['/map/:id', {id: first}, 'Tarmės'],
+      ['/map/:id/:region', {id: first, region: 'reg00001'}, 'Tarmės'],
+      [
+        '/overlay/:maps/:region',
+        {maps: group, region: 'reg00001'},
+        'Tarmės + Kirčiai',
+      ],
       ['/map/:id/embedded', {id: first}, 'Tarmės'],
       ['/map/:id/edit', {id: first}, 'Tarmės'],
       ['/map/:id/copy', {id: first}, 'Naujas žemėlapis'],

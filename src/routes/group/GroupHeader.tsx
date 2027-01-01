@@ -29,10 +29,12 @@ function useOverflow(isMeasured: boolean) {
 export function GroupHeader({
   maps,
   path,
+  linkPath,
   isDataOnly,
 }: {
   maps: GroupMap[]
   path: string
+  linkPath?: string
   isDataOnly?: boolean
 }) {
   const [isExpanded, setExpanded] = useState(false)
@@ -49,6 +51,7 @@ export function GroupHeader({
   return (
     <ViewerHeader
       path={path}
+      linkPath={linkPath}
       isDataOnly={isDataOnly}
       embedTitle={isCombination ? combination : plainText(maps[0]!.name)}
       meta={

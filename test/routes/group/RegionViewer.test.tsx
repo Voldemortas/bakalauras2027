@@ -114,14 +114,14 @@ const shared = () =>
 
 test('shares the picked point, or only the data without one', async () => {
   await render()
-  expect(shared()).toEqual(['/group/map00001,map00002/json'])
+  expect(shared()).toEqual(['/similarity/map00001,map00002/json'])
 
   await click(1)
 
   expect(shared()).toEqual([
-    '/group/map00001,map00002/reg00002',
-    '/group/map00001,map00002/reg00002/svg',
-    '/group/map00001,map00002/reg00002/json',
+    '/similarity/map00001,map00002/reg00002',
+    '/similarity/map00001,map00002/reg00002/svg',
+    '/similarity/map00001,map00002/reg00002/json',
   ])
 })
 

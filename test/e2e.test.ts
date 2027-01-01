@@ -290,9 +290,9 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   const mapPage = await fetch(`${BASE}/map/${mapId}`)
   expect(mapPage.status).toBe(200)
   expect(await mapPage.text()).toContain(
-    "import Page from '/client/mapview.js'"
+    "import Page from '/client/landing.js'"
   )
-  expect((await fetch(`${BASE}/client/mapview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/client/landing.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/map/${mapId}/view`)).status).toBe(404)
   const mapData = await fetch(`${BASE}/map/${mapId}/json`)
   expect(mapData.status).toBe(200)
@@ -312,7 +312,7 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   const embeddedScript = await fetch(`${BASE}/client/mapembedded.js`)
   expect(await embeddedScript.text()).not.toContain('site-header')
   expect((await fetch(`${BASE}/map/nope/embedded`)).status).toBe(404)
-  const group = `${BASE}/group/${mapId}/all`
+  const group = `${BASE}/overlay/${mapId}`
   expect((await fetch(`${BASE}/group`)).status).toBe(200)
   expect((await fetch(`${BASE}/client/groups.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/group/group.css`)).status).toBe(200)
@@ -327,17 +327,16 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     "import Page from '/client/groupembedded.js'"
   )
   expect((await fetch(`${BASE}/client/groupembedded.js`)).status).toBe(200)
-  expect((await fetch(`${BASE}/group/nope/all/embedded`)).status).toBe(404)
+  expect((await fetch(`${BASE}/overlay/nope/embedded`)).status).toBe(404)
   const groupView = await fetch(group)
   expect(await groupView.text()).toContain(
-    "import Page from '/client/groupview.js'"
+    "import Page from '/client/groups.js'"
   )
-  expect((await fetch(`${BASE}/client/groupview.js`)).status).toBe(200)
-  const similarity = await fetch(`${BASE}/group/${mapId}/json`)
+  const similarity = await fetch(`${BASE}/similarity/${mapId}/json`)
   const {base} = (await similarity.json()) as {
     base: {regions: {id: string}[]}
   }
-  const region = `${BASE}/group/${mapId}/${base.regions[0]!.id}`
+  const region = `${BASE}/similarity/${mapId}/${base.regions[0]!.id}`
   expect(await (await fetch(`${region}/json`)).json()).toHaveProperty('scores')
   const regionSvg = await fetch(`${region}/svg`)
   expect(regionSvg.headers.get('Content-Type')).toBe(
@@ -348,12 +347,28 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     "import Page from '/client/regionembedded.js'"
   )
   expect((await fetch(`${BASE}/client/regionembedded.js`)).status).toBe(200)
-  expect((await fetch(`${BASE}/group/${mapId}/nope/json`)).status).toBe(404)
+  expect((await fetch(`${BASE}/similarity/${mapId}/nope/json`)).status).toBe(
+    404
+  )
+  for (const page of [
+    `${BASE}/map/${mapId}/${base.regions[0]!.id}`,
+    `${group}/${base.regions[0]!.id}`,
+  ]) {
+    expect(await (await fetch(page)).text()).toContain('"region":')
+  }
   const regionView = await fetch(region)
   expect(await regionView.text()).toContain(
-    "import Page from '/client/regionview.js'"
+    "import Page from '/client/groups.js'"
   )
-  expect((await fetch(`${BASE}/client/regionview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/similarity/${mapId}`)).status).toBe(200)
+  for (const old of [
+    `group/${mapId}/all`,
+    `group/${mapId}/all/json`,
+    `group/${mapId}/all/embedded`,
+    `group/${mapId}/${base.regions[0]!.id}`,
+  ]) {
+    expect((await fetch(`${BASE}/${old}`)).status).toBe(200)
+  }
   const home = await fetch(`${BASE}/`)
   expect(await home.text()).toContain(mapId)
   expect((await fetch(`${BASE}/landing/landing.css`)).status).toBe(200)

@@ -1,4 +1,5 @@
 import type {ComponentType, ReactNode} from 'react'
+import {useAddressPath} from 'src/routes/common/address.ts'
 import {Icon} from 'src/routes/common/Icon.tsx'
 import type {Role} from 'src/routes/login/auth.ts'
 
@@ -41,7 +42,8 @@ function navItems(role: Role | null, path: string) {
     {
       label: 'Persidengimai',
       href: '/group',
-      isCurrent: path === '/group' || path.startsWith('/group/'),
+      isCurrent:
+        path === '/group' || /^\/(group|overlay|similarity)\//.test(path),
     },
     ...(role
       ? [
@@ -146,8 +148,9 @@ export function Layout({
 export function withLayout<Props extends object>(Page: ComponentType<Props>) {
   return function PageWithLayout(props: Props) {
     const {viewer} = globalThis as {viewer?: Viewer}
+    const path = useAddressPath()
     return (
-      <Layout role={viewer?.role ?? null} path={window.location.pathname}>
+      <Layout role={viewer?.role ?? null} path={path}>
         <Page {...props} />
       </Layout>
     )

@@ -152,4 +152,11 @@
     border-right: none;
     border-bottom: var(--hairline);
   }
+
+  .map-browser--linked .map-browser__pane {
+    order: -1;
+    position: static;
+    max-height: none;
+    border-bottom: var(--hairline);
+  }
 }

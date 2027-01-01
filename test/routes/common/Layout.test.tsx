@@ -123,7 +123,7 @@ describe('Layout', () => {
   test('marks the section of the current address', () => {
     const sections = {
       Žemėlapiai: ['/', '/map/abc', '/map/abc/embedded'],
-      Persidengimai: ['/group', '/group/a,b/all/embedded'],
+      Persidengimai: ['/group', '/overlay/a,b/embedded'],
       Skaitmeninimas: [
         '/map/list',
         '/map/new',
@@ -155,6 +155,8 @@ describe('Layout', () => {
     ['/', 'page'],
     ['/map/abc', 'true'],
     ['/group', 'page'],
+    ['/overlay/a,b', 'true'],
+    ['/similarity/a,b', 'true'],
     ['/group/a,b/all', 'true'],
     ['/map/list', 'page'],
     ['/base/list', 'true'],

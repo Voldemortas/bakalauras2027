@@ -23,7 +23,16 @@ import {
   handleGroupSvg,
   handleRegionSvg,
 } from 'src/routes/group/groupArtifacts.tsx'
-import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
+import {
+  getCombosPageParams,
+  getSimilarityPageParams,
+  type GroupPageRecord,
+} from 'src/routes/group/getGroupPageParams.ts'
+import {groupTitle} from 'src/routes/group/groupTitle.ts'
+import {
+  getLandingParams,
+  getMapLandingParams,
+} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
@@ -37,7 +46,6 @@ import {
 } from 'src/routes/map/getMapNewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import {
-  getMapPageParams,
   getMapViewParams,
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
@@ -48,8 +56,17 @@ import {handlePasswordPut} from 'src/routes/user/updatePassword.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const mapTitle = ({map}: {map: {name: string}}) => plainText(map.name)
-const groupTitle = ({maps}: {maps: {name: string}[]}) =>
-  maps.map(({name}) => plainText(name)).join(' + ')
+const mapsTitle = ({maps}: {maps: {name: string}[]}) => groupTitle(maps)
+const linkedTitle = ({maps, selectedIds}: GroupPageRecord) =>
+  groupTitle(selectedIds!.map((id) => maps.find((map) => map.id === id)!)) ||
+  'Persidengimai'
+const landingTitle = ({
+  maps,
+  mapId,
+}: {
+  maps: {id: string; name: string}[]
+  mapId: string
+}) => plainText(maps.find(({id}) => id === mapId)!.name)
 const baseTitle = ({base}: {base: {name: string}}) => base.name
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
@@ -60,6 +77,25 @@ const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
 const LANDING_CSS = 'src/routes/landing/landing.css'
 const GROUP_CSS = 'src/routes/group/group.css'
 
+const LANDING_STYLES = [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS]
+const GROUPS_STYLES = [...LANDING_STYLES, GROUP_CSS]
+
+function groupsPage(params: (req: Request) => GroupPageRecord | null) {
+  return renderReact('src/routes/group/Groups.tsx', {
+    title: linkedTitle,
+    params,
+    css: GROUPS_STYLES,
+  })
+}
+
+function linkedMapPage() {
+  return renderReact('src/routes/landing/Landing.tsx', {
+    title: landingTitle,
+    params: getMapLandingParams,
+    css: LANDING_STYLES,
+  })
+}
+
 function loginPage(params?: {failed: boolean}) {
   return renderReact('src/routes/login/Login.tsx', {
     params,
@@ -68,63 +104,62 @@ function loginPage(params?: {failed: boolean}) {
   })
 }
 
+const overlayData = {GET: handleGroupData}
+const overlaySvg = {GET: handleGroupSvg}
+const overlayPage = {GET: groupsPage(getCombosPageParams)}
+const overlayEmbedded = {
+  GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
+    title: mapsTitle,
+    params: getGroupParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    isBare: true,
+  }),
+}
+const similarityData = {GET: handleRegionsData}
+const similarityPage = {GET: groupsPage(getSimilarityPageParams)}
+const regionData = {GET: handleRegionData}
+const regionSvg = {GET: handleRegionSvg}
+const regionEmbedded = {
+  GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
+    title: mapsTitle,
+    params: getRegionParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    isBare: true,
+  }),
+}
+
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx', {
     params: getLandingParams,
-    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS],
+    css: LANDING_STYLES,
   }),
   '/group': {
     GET: renderReact('src/routes/group/Groups.tsx', {
       title: 'Persidengimai',
       params: getLandingParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
+      css: GROUPS_STYLES,
     }),
   },
-  '/group/:maps/all/json': {
-    GET: handleGroupData,
-  },
-  '/group/:maps/all/svg': {
-    GET: handleGroupSvg,
-  },
-  '/group/:maps/all': {
-    GET: renderReact('src/routes/group/GroupView.tsx', {
-      title: groupTitle,
-      params: getGroupParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-    }),
-  },
-  '/group/:maps/all/embedded': {
-    GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
-      title: groupTitle,
-      params: getGroupParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-      isBare: true,
-    }),
-  },
-  '/group/:maps/json': {
-    GET: handleRegionsData,
-  },
-  '/group/:maps/:region/json': {
-    GET: handleRegionData,
-  },
-  '/group/:maps/:region/svg': {
-    GET: handleRegionSvg,
-  },
-  '/group/:maps/:region': {
-    GET: renderReact('src/routes/group/RegionView.tsx', {
-      title: groupTitle,
-      params: getRegionParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-    }),
-  },
-  '/group/:maps/:region/embedded': {
-    GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
-      title: groupTitle,
-      params: getRegionParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-      isBare: true,
-    }),
-  },
+  '/overlay/:maps/json': overlayData,
+  '/overlay/:maps/svg': overlaySvg,
+  '/overlay/:maps': overlayPage,
+  '/overlay/:maps/embedded': overlayEmbedded,
+  '/overlay/:maps/:region': overlayPage,
+  '/similarity/:maps/json': similarityData,
+  '/similarity/:maps': similarityPage,
+  '/similarity/:maps/:region': similarityPage,
+  '/similarity/:maps/:region/json': regionData,
+  '/similarity/:maps/:region/svg': regionSvg,
+  '/similarity/:maps/:region/embedded': regionEmbedded,
+  '/group/:maps/all': overlayPage,
+  '/group/:maps/all/json': overlayData,
+  '/group/:maps/all/svg': overlaySvg,
+  '/group/:maps/all/embedded': overlayEmbedded,
+  '/group/:maps/json': similarityData,
+  '/group/:maps/:region': similarityPage,
+  '/group/:maps/:region/json': regionData,
+  '/group/:maps/:region/svg': regionSvg,
+  '/group/:maps/:region/embedded': regionEmbedded,
   '/map/list': {
     GET: renderReact('src/routes/map/MapList.tsx', {
       title: 'Žemėlapiai',
@@ -172,12 +207,11 @@ const appRoutes: Routes = {
   '/map/:id/svg': {
     GET: handleGeneratedSvg,
   },
+  '/map/:id/:region': {
+    GET: linkedMapPage(),
+  },
   '/map/:id': {
-    GET: renderReact('src/routes/map/MapView.tsx', {
-      title: mapTitle,
-      params: getMapPageParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
-    }),
+    GET: linkedMapPage(),
     PUT: handleMapPut,
     DELETE: handleMapDelete,
   },

@@ -132,9 +132,9 @@ test('offers only the JSON when nothing else can be shared', async () => {
   await render()
   await click('Įterpti (iframe)')
 
-  await render('/group/map00001', true)
+  await render('/similarity/map00001', true)
 
-  expect(links()).toEqual(['/group/map00001/json'])
+  expect(links()).toEqual(['/similarity/map00001/json'])
   expect(container.querySelector('button')).toBeNull()
   expect(code()).toBeNull()
 })

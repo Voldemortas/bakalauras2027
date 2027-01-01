@@ -95,12 +95,14 @@ function EmbedCode({code, onClose}: {code: string; onClose: () => void}) {
 
 export function ViewerHeader({
   path,
+  linkPath = path,
   isDataOnly,
   embedTitle,
   meta,
   children,
 }: {
   path: string
+  linkPath?: string
   isDataOnly?: boolean
   embedTitle: string
   meta: ReactNode
@@ -119,7 +121,11 @@ export function ViewerHeader({
               role="group"
               aria-label="Dalintis"
             >
-              <a className="share-buttons__action" href={path} target="_blank">
+              <a
+                className="share-buttons__action"
+                href={linkPath}
+                target="_blank"
+              >
                 <Icon path={LINK_ICON} />
                 Tiesioginė nuoroda
               </a>

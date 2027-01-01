@@ -204,9 +204,9 @@ test('shares the combined maps', async () => {
   await render()
 
   expect(shared()).toEqual([
-    '/group/map00001,map00002/all',
-    '/group/map00001,map00002/all/svg',
-    '/group/map00001,map00002/all/json',
+    '/overlay/map00001,map00002',
+    '/overlay/map00001,map00002/svg',
+    '/overlay/map00001,map00002/json',
   ])
 })
 

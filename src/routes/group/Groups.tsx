@@ -1,39 +1,60 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
+import {writeAddress} from 'src/routes/common/address.ts'
+import {pageTitle} from 'src/routes/common/pageTitle.ts'
+import {regionPath} from 'src/routes/common/regionPath.ts'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {useJson} from 'src/routes/common/useJson.ts'
-import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {MapBrowser} from 'src/routes/landing/MapBrowser.tsx'
+import type {GroupMode, GroupPageRecord} from './getGroupPageParams.ts'
 import type {Group, GroupRecord} from './getGroupParams.ts'
 import {MAX_GROUP_MAPS} from './groupCombos.ts'
+import {groupTitle} from './groupTitle.ts'
 import {GroupViewer} from './GroupViewer.tsx'
 import {RegionViewer} from './RegionViewer.tsx'
 
-type Mode = 'combos' | 'similarity'
-
-const MODES: {id: Mode; label: string}[] = [
+const MODES: {id: GroupMode; label: string}[] = [
   {id: 'combos', label: 'Deriniai'},
   {id: 'similarity', label: 'Panašumas'},
 ]
 
-export default function Groups({maps}: {maps: BrowsedMap[]}) {
-  const [selected, setSelected] = useState<string[]>([])
-  const [currentMode, setMode] = useState<Mode>('combos')
+export default function Groups({
+  maps,
+  selectedIds = [],
+  mode: linkedMode,
+  region: linkedRegion,
+}: GroupPageRecord) {
+  const [selected, setSelected] = useState(selectedIds)
+  const [isLinked] = useState(selectedIds.length > 0)
+  const [currentMode, setMode] = useState<GroupMode>(
+    () =>
+      linkedMode ??
+      MODES.find(({id}) => `#${id}` === window.location.hash)?.id ??
+      'combos'
+  )
   useHashTab(
     currentMode,
     MODES.map(({id}) => id),
-    setMode
+    setMode,
+    !selected.length
   )
   const isRegionView = currentMode === 'similarity'
-  const selection = useState<string | null>(null)
-  const [, setRegion] = selection
+  const selection = useState<string | null>(linkedRegion ?? null)
+  const [region, setRegion] = selection
   const baseId = maps.find(({id}) => id === selected[0])?.baseId
   const isTooMany = !isRegionView && selected.length > MAX_GROUP_MAPS
-  const path = isRegionView ? '' : '/all'
-  const url =
-    selected.length && !isTooMany
-      ? `/group/${selected.join()}${path}/json`
-      : undefined
+  const path = `/${isRegionView ? 'similarity' : 'overlay'}/${selected.join()}`
+  const url = selected.length && !isTooMany ? `${path}/json` : undefined
   const {result} = useJson<Group | GroupRecord>(url)
+
+  useEffect(() => {
+    writeAddress(
+      selected.length ? regionPath(path, region) : `/group#${currentMode}`
+    )
+    const chosen = selected.map((id) => maps.find((map) => map.id === id)!)
+    document.title = pageTitle(
+      selected.length ? groupTitle(chosen) : 'Persidengimai'
+    )
+  }, [maps, selected, currentMode, path, region])
 
   const toggle = (id: string) => {
     const next = selected.includes(id)
@@ -82,6 +103,7 @@ export default function Groups({maps}: {maps: BrowsedMap[]}) {
     <MapBrowser
       maps={maps}
       lockedBaseId={baseId}
+      isLinked={isLinked}
       stateOf={(id) => ({'aria-pressed': selected.includes(id)})}
       onPick={toggle}
     >

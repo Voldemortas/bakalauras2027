@@ -4,6 +4,7 @@ import {createRoot, type Root} from 'react-dom/client'
 import {MAX_GROUP_MAPS} from 'src/routes/group/groupCombos.ts'
 import Groups from 'src/routes/group/Groups.tsx'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
+import {setURL} from 'test/setURL.ts'
 import {record, SVG} from './record.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
@@ -16,6 +17,9 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   baseName: 'Lietuva',
   regionCount: 3,
   paintedCount: 2,
+  author: null,
+  editedAt: 0,
+  isPublished: true,
   ...map,
 })
 
@@ -35,6 +39,7 @@ let root: Root
 let requested: string[]
 
 beforeEach(async () => {
+  setURL('http://localhost/group')
   requested = []
   spyOn(globalThis, 'fetch').mockImplementation((async (url: string) => {
     if (url.endsWith('.svg')) return new Response(SVG)
@@ -51,6 +56,7 @@ afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
   mock.restore()
+  setURL('about:blank')
 })
 
 const names = () =>
@@ -82,8 +88,8 @@ test('hides maps of other bases and loads the selected group', async () => {
   await click(0)
 
   expect(requested).toEqual([
-    '/group/map00002/all/json',
-    '/group/map00002,map00001/all/json',
+    '/overlay/map00002/json',
+    '/overlay/map00002,map00001/json',
   ])
   expect(container.querySelector('.map-viewer__card')).not.toBeNull()
 
@@ -127,7 +133,9 @@ test('switches to the region view, which takes any number of maps', async () => 
 
   await mode('Panašumas')
 
-  expect(requested.at(-1)).toBe(`/group/${many.map(({id}) => id).join()}/json`)
+  expect(requested.at(-1)).toBe(
+    `/similarity/${many.map(({id}) => id).join()}/json`
+  )
   expect(container.textContent).toContain('Spustelk punktą, su kuriuo lyginti.')
 
   await mode('Deriniai')
@@ -222,5 +230,93 @@ test('opens the mode of the address', async () => {
 
   await click(0)
 
-  expect(requested).toEqual(['/group/map00001/json'])
+  expect(requested).toEqual(['/similarity/map00001/json'])
+})
+
+type Linked = Omit<Parameters<typeof Groups>[0], 'maps'>
+
+const open = async (address: string, props: Linked = {}) => {
+  await act(async () => root.unmount())
+  setURL(`http://localhost${address}`)
+  root = createRoot(container)
+  await act(async () => root.render(<Groups maps={maps} {...props} />))
+  await act(async () => Bun.sleep(5))
+}
+const address = () => window.location.pathname + window.location.hash
+const pressed = () =>
+  Array.from(
+    container.querySelectorAll('.map-browser__card[aria-pressed="true"]'),
+    (card) => card.querySelector('.map-browser__name')!.textContent
+  )
+
+test('keeps the selected maps in the path and the title', async () => {
+  const {length} = window.history
+
+  await click(1)
+  await click(0)
+  expect(address()).toBe('/overlay/map00002,map00001')
+  expect(document.title).toBe(
+    'Priebalsiai + Balsiai – Kalbinių žemėlapių sistema'
+  )
+
+  await click(0)
+  await click(1)
+  expect(address()).toBe('/group#combos')
+  expect(document.title).toBe('Persidengimai – Kalbinių žemėlapių sistema')
+  expect(window.history.length).toBe(length)
+})
+
+test('tells the view and the point apart by the path', async () => {
+  await click(0)
+  await mode('Panašumas')
+  expect(address()).toBe('/similarity/map00001')
+
+  await pickRegion(1)
+  expect(address()).toBe('/similarity/map00001/reg00002')
+
+  await mode('Deriniai')
+  expect(address()).toBe('/overlay/map00001/reg00002')
+  expect(
+    container.querySelector('.share-buttons a')?.getAttribute('href')
+  ).toBe('/overlay/map00001,map00002/reg00002')
+  expect(
+    container
+      .querySelector('.share-buttons a[href$="/svg"]')
+      ?.getAttribute('href')
+  ).toBe('/overlay/map00001,map00002/svg')
+
+  await pickRegion(1)
+  expect(address()).toBe('/overlay/map00001')
+})
+
+test('opens the maps of a direct link', async () => {
+  await open('/overlay/map00002,map00001', {
+    selectedIds: ['map00002', 'map00001'],
+    mode: 'combos',
+  })
+
+  expect(pressed()).toEqual(['Balsiai', 'Priebalsiai'])
+  expect(baseSelect().value).toBe('base0001')
+  expect(requested).toEqual(['/overlay/map00002,map00001/json'])
+  expect(address()).toBe('/overlay/map00002,map00001')
+  expect(container.querySelector('.map-browser--linked')).not.toBeNull()
+})
+
+test('opens the point of a direct link', async () => {
+  await open('/similarity/map00001/reg00002', {
+    selectedIds: ['map00001'],
+    mode: 'similarity',
+    region: 'reg00002',
+  })
+
+  expect(requested).toEqual(['/similarity/map00001/json'])
+  expect(pointName()).toBe('Juodkrantė')
+  expect(address()).toBe('/similarity/map00001/reg00002')
+})
+
+test('cleans a link having no usable maps', async () => {
+  await open('/overlay/unknown1', {selectedIds: [], mode: 'combos'})
+
+  expect(requested).toEqual([])
+  expect(address()).toBe('/group#combos')
 })
