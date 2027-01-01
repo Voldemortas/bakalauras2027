@@ -54,6 +54,10 @@ test('accumulates the maps in the requested order, each once', () => {
   })
   expect(record.maps.map(({id}) => id)).toEqual([second, first])
   expect(record.maps.map(({showNoData}) => showNoData)).toEqual([false, true])
+  expect(record.maps[0]).toMatchObject({
+    photoUrl: map.photoUrl,
+    transform: map.transform,
+  })
   expect(record.maps[1]).toMatchObject({
     name: 'Pirmas',
     source: 'Atlasas',

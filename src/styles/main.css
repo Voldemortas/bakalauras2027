@@ -459,6 +459,32 @@ input:-webkit-autofill:focus {
   line-height: var(--line-height-headline-md);
 }
 
+.photo-slider {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--gutter-sm);
+  padding: var(--gutter-xs) var(--gutter-sm);
+  background: var(--surface-container-lowest);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.photo-slider__input {
+  width: 130px;
+  accent-color: var(--primary);
+}
+
+.photo-slider__value {
+  min-width: 4ch;
+  color: var(--on-surface-variant);
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
 .subheading {
   font-family: var(--font-body);
   font-size: var(--font-size-title-md);

@@ -5,8 +5,9 @@ import {MAX_GROUP_MAPS} from 'src/routes/group/groupCombos.ts'
 import Groups from 'src/routes/group/Groups.tsx'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {setURL} from 'test/setURL.ts'
-import {record, SVG} from './record.ts'
+import {record, SVG, withPhotos} from './record.ts'
 import {openDirectLink} from 'test/openDirectLink.ts'
+import {slideTo} from 'test/slideTo.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   id: 'map00001',
@@ -38,14 +39,16 @@ const maps = [
 let container: HTMLDivElement
 let root: Root
 let requested: string[]
+let served: typeof record
 
 beforeEach(async () => {
   setURL('http://localhost/group')
   requested = []
+  served = record
   spyOn(globalThis, 'fetch').mockImplementation((async (url: string) => {
     if (url.endsWith('.svg')) return new Response(SVG)
     requested.push(url)
-    return Response.json(record)
+    return Response.json(served)
   }) as unknown as typeof fetch)
   container = document.createElement('div')
   document.body.appendChild(container)
@@ -320,4 +323,19 @@ test('cleans a link having no usable maps', async () => {
 
   expect(requested).toEqual([])
   expect(address()).toBe('/group#combos')
+})
+
+test('keeps the photo slider value when changing maps and views', async () => {
+  const url = 'https://example.com/p.png'
+  served = {...record, maps: withPhotos(url, url)}
+  const slider = () =>
+    container.querySelector<HTMLInputElement>('input[type="range"]')!
+  await click(0)
+  await slideTo(slider(), 60)
+
+  await click(1)
+  expect(slider().value).toBe('60')
+
+  await mode('Panašumas')
+  expect(slider().value).toBe('60')
 })

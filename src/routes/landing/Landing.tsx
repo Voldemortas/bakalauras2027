@@ -20,6 +20,7 @@ export default function Landing({
   const selectedMap = maps.find(({id}) => id === selectedId)
   const selection = useState<string | null>(linkedRegion ?? null)
   const [region, setRegion] = selection
+  const photoValue = useState(0)
   useEffect(() => {
     const isShared = pickedId !== undefined || region !== null
     writeAddress(isShared ? regionPath(`/map/${selectedId}`, region) : '/')
@@ -51,6 +52,7 @@ export default function Landing({
         {...result.data}
         details={{author, editedAt, isPublished, canEdit}}
         selection={selection}
+        photoValue={photoValue}
         key={selectedId}
       />
     )

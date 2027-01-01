@@ -74,8 +74,11 @@ perduodami per `globalThis.params` skriptą.
   `/map/:id` - pagrindinis puslapis su pasirinktu šiuo žemėlapiu (žr. `routes/landing/`).
   Žemėlapio vaizdas (`MapViewer` faile `MapView.tsx`, `mapViewer.css`) pasiekiamas visiems:
   kodas ir žymos, pavadinimas, autorius (vartotojo `disclosed_info`, o ne prisijungimo vardas;
-  jei jo nėra – „—“), redagavimo data, sugeneruotas žemėlapis ir įkelta nuotrauka (galima
-  rodyti abu, tada jie užklojami; bent vienas lieka įjungtas), mastelis, legenda su kiekvienos
+  jei jo nėra – „—“), redagavimo data, sugeneruotas žemėlapis su slankikliu „Originali
+  nuotrauka“ (`PhotoSlider.tsx`; 0 % – tik sugeneruotas žemėlapis, 100 % – nuotrauka, o
+  sugeneruotas žemėlapis 0,1 nepermatomumo; regionai spustelimi esant bet kokiai reikšmei;
+  pagrindiniame puslapyje reikšmė išlieka keičiant žemėlapį; be nuotraukos slankiklio
+  nėra), mastelis, legenda su kiekvienos
   reikšmės regionų skaičiumi (pažymėjus reikšmes skaičiuojama, kiek regionų liktų pridėjus tą
   reikšmę; matomi tik regionai, turintys visas pažymėtas reikšmes; reikšmės, kurių kartu neturi
   nė vienas regionas, pažymėti negalima) ir spustelėto regiono visos reikšmės (atžymima
@@ -88,7 +91,7 @@ perduodami per `globalThis.params` skriptą.
   (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`, `www.`) paverčiami
   nuorodomis.
   Sugeneruotame žemėlapyje pagrindo SVG piešiamas virš nudažytų regionų (nepermatomas,
-  nereaguoja į pelę); be įkeltos nuotraukos regionai dažomi nepermatomai.
+  nereaguoja į pelę); regionai dažomi nepermatomai.
   `/map/new` - naujo žemėlapio vedlys ir `map.css`. Pirmiausia pasirenkamas paskelbtas
   pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
   kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
@@ -99,8 +102,8 @@ perduodami per `globalThis.params` skriptą.
   atveria tą patį vedlį su iš anksto įrašytomis kito žemėlapio reikšmėmis; išsaugojus
   sukuriamas naujas žemėlapis, o kopijuotasis nekeičiamas. Nerastas žemėlapis – 404.
   Jei jo pagrindas nebepaskelbtas, reikia pasirinkti kitą ir regionus nudažyti iš naujo.
-  Rodomas visas pagrindo SVG: dažant – po regionais, o sugeneruotame žemėlapyje (vedlio peržiūra,
-  `/map/:id`, pagrindinis puslapis ir SVG eksportas) – virš jų. Dažyti galima tik regionus.
+  Rodomas visas pagrindo SVG: dažymo lange ir sugeneruotame žemėlapyje (vedlio peržiūra,
+  `/map/:id`, pagrindinis puslapis ir SVG eksportas) – virš regionų. Dažyti galima tik regionus.
   Pagrindo specialieji rašmenys rodomi mygtukais (`SpecialCharButtons.tsx`) legendos lange;
   jie įterpiami į pasirinktą laukelį (nepasirinkus – į pavadinimą). Šalia jų yra
   formatavimo mygtukai, kurie pažymėtą tekstą apgaubia žymomis.
@@ -206,8 +209,11 @@ perduodami per `globalThis.params` skriptą.
   Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
   turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id`), dryžiuojant, kaip `/map/:id`, tik pažymėtų derinių
   spalvomis, o spustelėjus regioną –
-  visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
-  netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
+  visų pasirinktų žemėlapių reikšmės. Jei visi pasirinkti žemėlapiai
+  turi tą pačią įkeltos nuotraukos nuorodą (`sharedPhoto.ts`), abiejuose rodiniuose yra
+  toks pat slankiklis kaip `/map/:id`, o pagrindas transformuojamas kaip pirmajame
+  žemėlapyje; reikšmė išlieka keičiant žemėlapius ir rodinį. Kitaip nuotrauka nerodoma ir
+  pagrindas netransformuojamas, kaip ir SVG faile. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
   `/overlay/:maps/json` (su CORS), `…/svg`,
   `/overlay/:maps` ir `…/embedded`. `/overlay/:maps` yra `/group` puslapis su iš anksto pasirinktais
   žemėlapiais; jame nerasti, neprisijungusiems nepaskelbti ir kito nei pirmojo pagrindo
@@ -278,7 +284,8 @@ Siauruose ekranuose, atvėrus adresą su pasirinkimu, žemėlapis rodomas virš 
 
 `/map/new`, `/map/:id/copy` ir `/map/:id/edit` regionai dažomi tame pačiame lange
 (`PaintingWindow.tsx`): viršuje paletė, po ja – įrankių juosta, žemėlapis ir rankinio
-redagavimo skydelis. Regionas gali turėti kelias reikšmes, tada jis dryžuojamas.
+redagavimo skydelis. Po žemėlapiu, kai įkelta nuotrauka, yra toks pat slankiklis kaip
+žiūryklėje, tik iš pradžių ties 50 %. Regionas gali turėti kelias reikšmes, tada jis dryžuojamas.
 
 ### Paletė
 

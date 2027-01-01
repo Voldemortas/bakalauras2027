@@ -40,6 +40,7 @@ export default function Groups({
   const isRegionView = currentMode === 'similarity'
   const selection = useState<string | null>(linkedRegion ?? null)
   const [region, setRegion] = selection
+  const photoValue = useState(0)
   const baseId = maps.find(({id}) => id === selected[0])?.baseId
   const isTooMany = !isRegionView && selected.length > MAX_GROUP_MAPS
   const path = `/${isRegionView ? 'similarity' : 'overlay'}/${selected.join()}`
@@ -88,12 +89,20 @@ export default function Groups({
       )
     }
     if (isRegionView) {
-      return <RegionViewer {...result.data} selection={selection} key={url} />
+      return (
+        <RegionViewer
+          {...result.data}
+          selection={selection}
+          photoValue={photoValue}
+          key={url}
+        />
+      )
     }
     return (
       <GroupViewer
         {...(result.data as GroupRecord)}
         selection={selection}
+        photoValue={photoValue}
         key={url}
       />
     )

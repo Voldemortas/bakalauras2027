@@ -207,6 +207,10 @@
   border-radius: var(--radius-sm);
 }
 
+.map-viewer__stage .photo-slider {
+  margin: var(--gutter-sm);
+}
+
 .map-viewer__viewport {
   color-scheme: light;
   flex: 1;
@@ -397,7 +401,9 @@
     background: #323632;
   }
 
-  .map-viewer__viewport .map-canvas__outline {
+  .map-viewer__viewport
+    .map-canvas__svg:not(.map-canvas__svg--photo)
+    .map-canvas__outline {
     stroke: var(--white);
   }
 }

@@ -8,7 +8,7 @@ import {MAX_SCORE, regionScores} from './regionScores.ts'
 
 export type GroupMap = Pick<
   MapRecord['map'],
-  'name' | 'mapCode' | 'source' | 'showNoData'
+  'name' | 'mapCode' | 'source' | 'showNoData' | 'photoUrl' | 'transform'
 > & {
   id: string
   legends: Omit<MapRecord['map']['legends'][number], 'color'>[]
@@ -42,13 +42,16 @@ function selectGroup(req: Request, ids: string[]): Group | null {
   if (found.length !== records.length) return null
 
   const maps = records.map((record) => {
-    const {name, mapCode, source, showNoData, legends} = record!.map
+    const {name, mapCode, source, showNoData, photoUrl, transform, legends} =
+      record!.map
     return {
       id: record!.id,
       name,
       mapCode,
       source,
       showNoData,
+      photoUrl,
+      transform,
       legends: legends.map(({color, ...legend}) => legend),
     }
   }) as GroupMap[]

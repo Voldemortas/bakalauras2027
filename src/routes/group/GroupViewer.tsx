@@ -4,6 +4,11 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {LegendFilter} from 'src/routes/map/LegendFilter.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
 import {MapSources} from 'src/routes/map/MapSources.tsx'
+import {
+  PhotoSlider,
+  usePhotoValue,
+  type PhotoValue,
+} from 'src/routes/map/PhotoSlider.tsx'
 import {NO_DATA} from 'src/routes/map/noData.ts'
 import {pickedPainted} from 'src/routes/map/paintedRegions.ts'
 import {SelectedPoint} from 'src/routes/map/SelectedPoint.tsx'
@@ -16,6 +21,7 @@ import type {GroupRecord} from './getGroupParams.ts'
 import {shownCombos} from './groupCombos.ts'
 import {GroupHeader} from './GroupHeader.tsx'
 import {PointValues} from './PointValues.tsx'
+import {sharedPhoto} from './sharedPhoto.ts'
 import {UNTRANSFORMED} from './untransformed.ts'
 
 export function GroupViewer({
@@ -24,7 +30,14 @@ export function GroupViewer({
   combos,
   isEmbedded,
   selection,
-}: GroupRecord & {isEmbedded?: boolean; selection?: Selection}) {
+  photoValue,
+}: GroupRecord & {
+  isEmbedded?: boolean
+  selection?: Selection
+  photoValue?: PhotoValue
+}) {
+  const photo = sharedPhoto(maps)
+  const [pickedValue, setPickedValue] = usePhotoValue(photoValue)
   const {painted, legends, emptyCount} = useMemo(
     () => shownCombos({base, maps, combos}),
     [base, maps, combos]
@@ -60,9 +73,10 @@ export function GroupViewer({
     return (
       <MapCanvas
         svgUrl={base.svgUrl}
-        photoUrl=""
+        photoUrl={photo?.photoUrl ?? ''}
+        photoValue={photo ? pickedValue : undefined}
         viewBox={viewBox}
-        transform={UNTRANSFORMED}
+        transform={photo?.transform ?? UNTRANSFORMED}
         outlines={outlines}
         painted={pickedPainted(painted, filters)}
         title={base.name}
@@ -96,6 +110,9 @@ export function GroupViewer({
           >
             {canvas()}
           </div>
+          {photo ? (
+            <PhotoSlider value={pickedValue} onChange={setPickedValue} />
+          ) : null}
         </div>
         <aside className="map-viewer__side">
           <section className="map-viewer__panel">

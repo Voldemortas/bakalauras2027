@@ -3,8 +3,9 @@ import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import GroupEmbedded from 'src/routes/group/GroupEmbedded.tsx'
 import {GroupViewer} from 'src/routes/group/GroupViewer.tsx'
-import {record, SVG} from './record.ts'
+import {record, SVG, withPhotos} from './record.ts'
 import {openDirectLink} from 'test/openDirectLink.ts'
+import {slideTo} from 'test/slideTo.ts'
 
 let container: HTMLDivElement
 let root: Root
@@ -251,4 +252,35 @@ test('has no share buttons when embedded', async () => {
   await render(<GroupEmbedded {...record} />)
 
   expect(container.querySelector('.share-buttons')).toBeNull()
+})
+
+const PHOTO = 'https://example.com/p.png'
+const slider = () =>
+  container.querySelector<HTMLInputElement>('input[type="range"]')
+const photo = () => container.querySelector(`image[href="${PHOTO}"]`)
+
+test('fades into the photo shared by all the maps, aligned as the first', async () => {
+  await render(<GroupViewer {...record} maps={withPhotos(PHOTO, PHOTO)} />)
+
+  expect(slider()!.value).toBe('0')
+  expect(photo()).toBeNull()
+
+  await slideTo(slider()!, 100)
+
+  expect(photo()?.getAttribute('opacity')).toBe('1')
+  const generated = container.querySelector('.map-canvas__generated')!
+  expect(generated.getAttribute('opacity')).toBe('0.1')
+  expect(generated.querySelector('g')?.getAttribute('transform')).toContain(
+    'translate(5 0)'
+  )
+})
+
+test.each([
+  ['different photos', [PHOTO, 'https://example.com/q.png']],
+  ['a map without a photo', [PHOTO, '']],
+])('has no photo slider for %s', async (_, urls) => {
+  await render(<GroupViewer {...record} maps={withPhotos(...urls)} />)
+
+  expect(slider()).toBeNull()
+  expect(container.querySelector('.map-canvas__generated')).toBeNull()
 })

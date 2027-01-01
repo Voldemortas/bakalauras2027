@@ -17,6 +17,7 @@ import {
   useMapDraft,
   type MapDraft,
 } from 'src/routes/map/useMapDraft.tsx'
+import {slideTo} from 'test/slideTo.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/>
@@ -508,8 +509,61 @@ describe('MapNew', () => {
     expect(loop()).toBeNull()
   })
 
+  test('paints in the legend colors, under the lines of the base', async () => {
+    await render()
+    await pickBase()
+    await paintFirst()
+
+    const painted = container.querySelector(
+      '.map-paint__region:not([fill="transparent"])'
+    )!
+    expect(painted.getAttribute('fill-opacity')).toBe('1')
+    const lines = container.querySelector(
+      `.map-canvas__svg image[href="${base.svgUrl}"]`
+    )!
+    expect(
+      painted.compareDocumentPosition(lines) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(lines.closest('[pointer-events="none"]')).not.toBeNull()
+  })
+
+  test('starts painting half way between the base and the photo', async () => {
+    await render()
+    await pickBase()
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Dažymas')
+    const slider = () =>
+      container.querySelector<HTMLInputElement>('input[type="range"]')!
+    const photo = () =>
+      container.querySelector(
+        '.map-canvas__svg image[href="https://example.com/p.png"]'
+      )
+    const generated = () =>
+      container.querySelector('.map-canvas__generated')!.getAttribute('opacity')
+
+    expect(slider().value).toBe('50')
+    expect(photo()?.getAttribute('opacity')).toBe('0.5')
+    expect(generated()).toBe('0.55')
+
+    await slideTo(slider(), 100)
+    expect(photo()?.getAttribute('opacity')).toBe('1')
+    expect(generated()).toBe('0.1')
+
+    await slideTo(slider(), 0)
+    expect(photo()).toBeNull()
+    expect(generated()).toBe('1')
+  })
+
+  test('has no photo slider for painting without a photo', async () => {
+    await render()
+    await pickBase()
+    await click('Dažymas')
+
+    expect(container.querySelector('input[type="range"]')).toBeNull()
+  })
+
   test.each([
-    ['Dažymas', 0],
+    ['Dažymas', 1],
     ['Peržiūra', 1],
   ] as const)(
     'shows the whole base and the photo in %s',
