@@ -13,6 +13,7 @@ import {MapViewer} from 'src/routes/map/MapView.tsx'
 import type {MapPageRecord} from 'src/routes/map/getMapViewParams.ts'
 import {pathPoints} from 'src/routes/map/pathPoints.ts'
 import {openDirectLink} from 'test/openDirectLink.ts'
+import {slideTo} from 'test/slideTo.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/><path id="r_3" d="M80 80h10v10z"/>
@@ -96,6 +97,12 @@ const images = () =>
     image.getAttribute('href')
   )
 
+const slider = () =>
+  container.querySelector<HTMLInputElement>('input[type="range"]')!
+const slide = (value: number) => slideTo(slider(), value)
+const generatedOpacity = () =>
+  one('.map-canvas__generated')?.getAttribute('opacity') ?? '1'
+
 beforeEach(() => {
   loadSvg = async () => new Response(SVG)
   requests = []
@@ -138,74 +145,60 @@ describe('MapView', () => {
     expect(images()).toEqual([SVG_URL])
     expect(one('foreignObject')).toBeNull()
     expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
-    expect(button('Sugeneruotas').getAttribute('aria-pressed')).toBe('true')
+    expect(slider().value).toBe('0')
+    expect(one('.photo-slider__value')?.textContent).toBe('0%')
+    expect(generatedOpacity()).toBe('1')
   })
 
-  const isPressed = (label: string) =>
-    button(label).getAttribute('aria-pressed') === 'true'
+  test.each([
+    [33, '0.33', '0.7'],
+    [50, '0.5', '0.55'],
+    [100, '1', '0.1'],
+  ])(
+    'fades the generated map into the photo at %d%%',
+    async (value, photo, generated) => {
+      await render()
 
-  test('switches between the generated map and the original photo', async () => {
-    await render()
+      await slide(value)
 
-    await click(button('Originali nuotrauka'))
-    await click(button('Sugeneruotas'))
-
-    expect(images()).toEqual([PHOTO_URL])
-    expect(container.querySelectorAll('.map-canvas__svg path')).toHaveLength(0)
-    expect(isPressed('Originali nuotrauka')).toBe(true)
-    expect(isPressed('Sugeneruotas')).toBe(false)
-
-    await click(button('Sugeneruotas'))
-    await click(button('Originali nuotrauka'))
-
-    expect(images()).toEqual([SVG_URL])
-  })
-
-  test('places the photo alone exactly as in the overlay', async () => {
-    await render()
-    const placement = () => {
-      const svg = one('.map-canvas__svg')!
-      const photo = svg.querySelector(`image[href="${PHOTO_URL}"]`)!
-      return [
-        svg.getAttribute('viewBox'),
-        ...[
-          'x',
-          'y',
-          'width',
-          'height',
-          'preserveAspectRatio',
-          'transform',
-        ].map((name) => photo.getAttribute(name)),
-      ]
+      expect(images()).toEqual([PHOTO_URL, SVG_URL])
+      expect(one(`image[href="${PHOTO_URL}"]`)?.getAttribute('opacity')).toBe(
+        photo
+      )
+      expect(generatedOpacity()).toBe(generated)
+      expect(region('Nida').getAttribute('fill-opacity')).toBe('1')
+      expect(one('.photo-slider__value')?.textContent).toBe(`${value}%`)
     }
+  )
 
-    await click(button('Originali nuotrauka'))
-    const overlaid = placement()
-    await click(button('Sugeneruotas'))
-
-    expect(placement()).toEqual(overlaid)
-    expect(one(`image[href="${PHOTO_URL}"]`)?.getAttribute('opacity')).toBe('1')
-  })
-
-  test('overlays both when both are selected', async () => {
+  test('keeps the regions clickable over the photo', async () => {
     await render()
 
-    await click(button('Originali nuotrauka'))
+    await slide(100)
+    await click(region('Nida'))
 
-    expect(isPressed('Sugeneruotas')).toBe(true)
-    expect(isPressed('Originali nuotrauka')).toBe(true)
-    expect(images()).toEqual([PHOTO_URL, SVG_URL])
-    expect(one('.map-viewer__photo')).toBeNull()
-    expect(region('Nida').getAttribute('fill')).toBe('#ff0000')
+    expect(one('.map-viewer__point-name')?.textContent).toBe('Nida')
+    expect(one('.map-canvas__generated .map-canvas__outline')).toBeNull()
+    expect(one('.map-canvas__outline')).not.toBeNull()
   })
 
-  test('keeps at least one view selected', async () => {
+  test('marks the map once the photo prevails', async () => {
     await render()
+    const isPhoto = () =>
+      one('.map-canvas__svg')!.classList.contains('map-canvas__svg--photo')
 
-    await click(button('Sugeneruotas'))
+    await slide(49)
+    expect(isPhoto()).toBe(false)
 
-    expect(isPressed('Sugeneruotas')).toBe(true)
-    expect(one('.map-canvas__svg')).not.toBeNull()
+    await slide(50)
+    expect(isPhoto()).toBe(true)
+  })
+
+  test('has no slider for a map without a photo', async () => {
+    await render({photoUrl: ''})
+
+    expect(one('input[type="range"]')).toBeNull()
+    expect(images()).toEqual([SVG_URL])
   })
 
   test('zooms both views', async () => {
@@ -216,8 +209,7 @@ describe('MapView', () => {
     await click(button('Artinti'))
     expect(width('.map-canvas__svg')).toBe('120%')
     expect(one('.zoom__value')?.textContent).toBe('120%')
-    await click(button('Originali nuotrauka'))
-    await click(button('Sugeneruotas'))
+    await slide(100)
     expect(width('.map-canvas__svg')).toBe('120%')
     await click(button('Tolinti'))
     await click(button('Tolinti'))
@@ -316,12 +308,10 @@ describe('MapView', () => {
     expect(button('Atžymėti')).toBeUndefined()
 
     await click(region('Nida'))
-    await click(button('Originali nuotrauka'))
-    await click(button('Sugeneruotas'))
+    await slide(100)
     await click(button('Atžymėti'))
 
     expect(one('.map-viewer__point-name')).toBeNull()
-    await click(button('Sugeneruotas'))
     expect(one('.map-canvas__outline')).toBeNull()
   })
 
@@ -593,14 +583,6 @@ describe('MapView', () => {
     expect(region('Preila').getAttribute('fill-opacity')).toBe('0')
   })
 
-  test('lets the original photo show through the regions', async () => {
-    await render()
-
-    await click(button('Originali nuotrauka'))
-
-    expect(region('Nida').getAttribute('fill-opacity')).toBe('0.55')
-  })
-
   test('says that the svg is loading', async () => {
     loadSvg = () => new Promise(() => {})
     await render()
@@ -614,8 +596,8 @@ describe('MapView', () => {
     await render()
 
     expect(one('[role="alert"]')?.textContent).toBe('Nepavyko įkelti SVG.')
-    await click(button('Originali nuotrauka'))
-    await click(button('Sugeneruotas'))
+    expect(one('.map-viewer__photo')).toBeNull()
+    await slide(1)
     expect(one('.map-viewer__photo')).not.toBeNull()
   })
 })

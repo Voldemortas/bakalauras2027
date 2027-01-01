@@ -14,6 +14,7 @@ import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {withLayout} from 'src/routes/common/Layout.tsx'
 import {setURL} from 'test/setURL.ts'
 import {openDirectLink} from 'test/openDirectLink.ts'
+import {slideTo} from 'test/slideTo.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   id: 'map00001',
@@ -124,6 +125,28 @@ afterEach(async () => {
 })
 
 describe('Landing', () => {
+  test('keeps the photo slider value when switching maps', async () => {
+    respond = (url) => {
+      const {map, ...rest} = url.includes('map00002')
+        ? record('Antras', 'map00002')
+        : record('Pirmas')
+      return Response.json({
+        ...rest,
+        map: {...map, photoUrl: 'https://example.com/p.png'},
+      })
+    }
+    const slider = () =>
+      container.querySelector<HTMLInputElement>('input[type="range"]')!
+    await render()
+
+    await slideTo(slider(), 70)
+    await act(async () => cards()[1]!.click())
+    await act(async () => Bun.sleep(5))
+
+    expect(title()).toBe('Antras')
+    expect(slider().value).toBe('70')
+  })
+
   test('lists the maps with their code, name and counts', async () => {
     await render()
 

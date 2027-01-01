@@ -6,6 +6,12 @@ import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
 const STRIPES_PER_WIDTH = 200
 const NO_DATA_STRIPE_SHARE = 0.3
+const MIN_GENERATED_OPACITY = 0.1
+
+export function generatedOpacity(photoValue: number): number {
+  const faded = ((1 - MIN_GENERATED_OPACITY) * photoValue) / 100
+  return Number((1 - faded).toFixed(2))
+}
 
 export function viewBoxAttribute({x, y, width, height}: ViewBox): string {
   return `${x} ${y} ${width} ${height}`

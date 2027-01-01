@@ -6,6 +6,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {recordPaint, redoPaint, undoPaint} from './paintHistory.ts'
 import {paintRegions, visiblePainted} from './paintedRegions.ts'
 import {Palette} from './Palette.tsx'
+import {PhotoSlider} from './PhotoSlider.tsx'
 import {regionNeighbours, sameValuesArea} from './regionNeighbours.ts'
 import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
@@ -16,6 +17,7 @@ import {Toolbar, TOOL_NAMES} from './Toolbar.tsx'
 import {
   colorsOf,
   fillOf,
+  generatedOpacity,
   BaseImage,
   Photo,
   RegionGlow,
@@ -38,6 +40,7 @@ export function PaintingWindow() {
   const [isMultiple, setMultiple] = useState(false)
   const [hiddenIds, setHiddenIds] = useState<string[]>([])
   const [isReplacing, setReplacing] = useState(false)
+  const [photoValue, setPhotoValue] = useState(50)
   const svgRef = useRef<SVGSVGElement>(null)
   const removedRef = useRef<string[]>([])
   const loopSearchedRef = useRef('')
@@ -47,6 +50,7 @@ export function PaintingWindow() {
   const selected = legends.find((v) => v.id === selectedId) ?? legends[0]
   const colors = colorsOf(legends)
   const shown = visiblePainted(painted, hiddenIds)
+  const shownValue = photoUrl ? photoValue : 0
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
   const isLoopTool = tool === Tool.Lasso || tool === Tool.Polygon
   const isSelectTool = isLoopTool || tool === Tool.Wand
@@ -316,56 +320,67 @@ export function PaintingWindow() {
               onDoubleClick={tool === Tool.Polygon ? drawing.close : undefined}
               onPointerDownCapture={startStroke}
             >
-              <BaseImage
-                url={base.svgUrl}
+              <Photo
+                url={shownValue ? photoUrl : ''}
                 viewBox={viewBox}
-                transform={transform}
+                opacity={shownValue / 100}
               />
-              <Photo url={photoUrl} viewBox={viewBox} opacity={0.35} />
-              <Stripes painted={shown} colors={colors} viewBox={viewBox} />
-              <g transform={transformAttribute(transform)}>
-                {outlines.map((region, index) => {
-                  const values = shown[region.id] ?? []
-                  const isHovered =
-                    hoveredId === region.id && isClickable(region.id)
-                  const isPreview =
-                    isHovered && tool === Tool.Brush && !isActiveHidden
-                  return (
-                    <path
-                      key={index}
-                      data-region={region.id}
-                      className={
-                        isClickable(region.id)
-                          ? 'map-paint__region map-paint__region--clickable'
-                          : 'map-paint__region'
-                      }
-                      d={region.d}
-                      transform={region.transform || undefined}
-                      fillRule={region.fillRule}
-                      fill={
-                        isPreview ? selected?.color : fillOf(values, colors)
-                      }
-                      fillOpacity={values.length || isPreview ? 0.55 : 0}
-                      stroke={isHovered ? '#000' : '#888'}
-                      strokeWidth={isHovered ? 3 : 1}
-                      vectorEffect="non-scaling-stroke"
-                      onMouseEnter={() => setHoveredId(region.id)}
-                      onMouseLeave={() => setHoveredId('')}
-                      onPointerDown={(event) => {
-                        if (event.button === 0) {
-                          applyTool(region.id)
+              <g
+                className="map-canvas__generated"
+                opacity={generatedOpacity(shownValue)}
+              >
+                <Stripes painted={shown} colors={colors} viewBox={viewBox} />
+                <g transform={transformAttribute(transform)}>
+                  {outlines.map((region, index) => {
+                    const values = shown[region.id] ?? []
+                    const isHovered =
+                      hoveredId === region.id && isClickable(region.id)
+                    const isPreview =
+                      isHovered && tool === Tool.Brush && !isActiveHidden
+                    return (
+                      <path
+                        key={index}
+                        data-region={region.id}
+                        className={
+                          isClickable(region.id)
+                            ? 'map-paint__region map-paint__region--clickable'
+                            : 'map-paint__region'
                         }
-                      }}
-                      onPointerEnter={(event) => {
-                        if (strokeRef.current && event.buttons & 1) {
-                          applyTool(region.id)
+                        d={region.d}
+                        transform={region.transform || undefined}
+                        fillRule={region.fillRule}
+                        fill={
+                          isPreview ? selected?.color : fillOf(values, colors)
                         }
-                      }}
-                    >
-                      <title>{region.name}</title>
-                    </path>
-                  )
-                })}
+                        fillOpacity={values.length || isPreview ? 1 : 0}
+                        stroke={isHovered ? '#000' : '#888'}
+                        strokeWidth={isHovered ? 3 : 1}
+                        vectorEffect="non-scaling-stroke"
+                        onMouseEnter={() => setHoveredId(region.id)}
+                        onMouseLeave={() => setHoveredId('')}
+                        onPointerDown={(event) => {
+                          if (event.button === 0) {
+                            applyTool(region.id)
+                          }
+                        }}
+                        onPointerEnter={(event) => {
+                          if (strokeRef.current && event.buttons & 1) {
+                            applyTool(region.id)
+                          }
+                        }}
+                      >
+                        <title>{region.name}</title>
+                      </path>
+                    )
+                  })}
+                </g>
+                <g pointerEvents="none">
+                  <BaseImage
+                    url={base.svgUrl}
+                    viewBox={viewBox}
+                    transform={transform}
+                  />
+                </g>
               </g>
               <RegionGlow
                 regions={outlines.filter(({id}) => outlinedIds.includes(id))}
@@ -420,6 +435,9 @@ export function PaintingWindow() {
               ) : null}
             </svg>
           </div>
+          {photoUrl ? (
+            <PhotoSlider value={photoValue} onChange={setPhotoValue} />
+          ) : null}
         </div>
         {selected ? (
           <RegionSearch

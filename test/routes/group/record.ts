@@ -24,6 +24,8 @@ export const record: GroupRecord = {
       mapCode: 'A-1',
       source: 'Atlasas',
       showNoData: true,
+      photoUrl: '',
+      transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
       legends: [{id: 'a', label: 'Vienas', regions: ['reg00001', 'reg00002']}],
     },
     {
@@ -32,6 +34,8 @@ export const record: GroupRecord = {
       mapCode: '',
       source: '',
       showNoData: true,
+      photoUrl: '',
+      transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
       legends: [{id: 'b', label: 'Du', regions: ['reg00002', 'reg00003']}],
     },
   ],
@@ -46,3 +50,10 @@ export const record: GroupRecord = {
     {id: 'combo-2', color: '#333333', values: ['b'], regions: ['reg00003']},
   ],
 }
+
+export const withPhotos = (...urls: string[]) =>
+  record.maps.map((map, index) => ({
+    ...map,
+    photoUrl: urls[index]!,
+    transform: {...map.transform, xOffset: index + 5},
+  }))

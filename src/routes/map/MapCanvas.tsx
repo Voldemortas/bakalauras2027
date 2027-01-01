@@ -1,4 +1,4 @@
-import type {CSSProperties, Ref} from 'react'
+import {Fragment, type CSSProperties, type Ref} from 'react'
 import type {LegendArea} from 'src/routes/base/legendArea.ts'
 import {SVG_NAMESPACE, type ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import type {MapTransform} from './mapDraft.ts'
@@ -8,6 +8,7 @@ import {selectionBorders} from './selectionBorders.ts'
 import {
   colorsOf,
   fillOf,
+  generatedOpacity,
   BaseImage,
   Photo,
   RegionGlow,
@@ -18,6 +19,7 @@ import {
 import type {LegendValue, PaintedRegions} from './useMapDraft.tsx'
 
 const PHOTO_OPACITY = 0.35
+const PHOTO_PREVAILS_FROM = 50
 const REGION_OPACITY_OVER_PHOTO = 0.55
 const REGION_BORDER_COLOR = '#888'
 const SELECTED_OUTLINE_COLOR = '#191c19'
@@ -28,6 +30,7 @@ type MapCanvasProps = {
   ref?: Ref<SVGSVGElement>
   svgUrl: string
   photoUrl: string
+  photoValue?: number
   viewBox: ViewBox
   transform: MapTransform
   outlines: MapRegionOutline[]
@@ -46,6 +49,7 @@ export function MapCanvas({
   ref,
   svgUrl,
   photoUrl,
+  photoValue,
   viewBox,
   transform,
   outlines,
@@ -65,49 +69,67 @@ export function MapCanvas({
     outlines,
     selected.map(({id}) => id)
   )
-  const regionOpacity = photoUrl ? REGION_OPACITY_OVER_PHOTO : 1
+  const isFaded = photoValue !== undefined
+  const regionOpacity = photoUrl && !isFaded ? REGION_OPACITY_OVER_PHOTO : 1
+  const Generated = isFaded ? 'g' : Fragment
+  const generatedProps = isFaded
+    ? {
+        className: 'map-canvas__generated',
+        opacity: generatedOpacity(photoValue),
+      }
+    : {}
 
   return (
     <svg
       ref={ref}
-      className="map-canvas__svg"
+      className={
+        isFaded && photoValue >= PHOTO_PREVAILS_FROM
+          ? 'map-canvas__svg map-canvas__svg--photo'
+          : 'map-canvas__svg'
+      }
       xmlns={SVG_NAMESPACE}
       viewBox={viewBoxAttribute(viewBox)}
       width={viewBox.width}
       height={viewBox.height}
       style={style}
     >
-      <Photo url={photoUrl} viewBox={viewBox} opacity={PHOTO_OPACITY} />
-      <Stripes painted={painted} colors={colors} viewBox={viewBox} />
-      <g transform={transformAttribute(transform)}>
-        {outlines.map((region, index) => {
-          const values = painted[region.id] ?? []
-          return (
-            <path
-              key={index}
-              className={
-                onRegionClick
-                  ? 'map-paint__region map-paint__region--clickable'
-                  : undefined
-              }
-              aria-current={region.id === selectedRegion || undefined}
-              onClick={onRegionClick && (() => onRegionClick(region.id))}
-              d={region.d}
-              transform={region.transform || undefined}
-              fillRule={region.fillRule}
-              fill={fillOf(values, colors)}
-              fillOpacity={values.length ? regionOpacity : 0}
-              stroke={REGION_BORDER_COLOR}
-              vectorEffect="non-scaling-stroke"
-            >
-              <title>{region.name}</title>
-            </path>
-          )
-        })}
-      </g>
-      <g pointerEvents="none" opacity={1}>
-        <BaseImage url={svgUrl} viewBox={viewBox} transform={transform} />
-      </g>
+      <Photo
+        url={photoValue === 0 ? '' : photoUrl}
+        viewBox={viewBox}
+        opacity={isFaded ? photoValue / 100 : PHOTO_OPACITY}
+      />
+      <Generated {...generatedProps}>
+        <Stripes painted={painted} colors={colors} viewBox={viewBox} />
+        <g transform={transformAttribute(transform)}>
+          {outlines.map((region, index) => {
+            const values = painted[region.id] ?? []
+            return (
+              <path
+                key={index}
+                className={
+                  onRegionClick
+                    ? 'map-paint__region map-paint__region--clickable'
+                    : undefined
+                }
+                aria-current={region.id === selectedRegion || undefined}
+                onClick={onRegionClick && (() => onRegionClick(region.id))}
+                d={region.d}
+                transform={region.transform || undefined}
+                fillRule={region.fillRule}
+                fill={fillOf(values, colors)}
+                fillOpacity={values.length ? regionOpacity : 0}
+                stroke={REGION_BORDER_COLOR}
+                vectorEffect="non-scaling-stroke"
+              >
+                <title>{region.name}</title>
+              </path>
+            )
+          })}
+        </g>
+        <g pointerEvents="none" opacity={1}>
+          <BaseImage url={svgUrl} viewBox={viewBox} transform={transform} />
+        </g>
+      </Generated>
       <RegionGlow regions={selected} transform={transform} />
       <g transform={transformAttribute(transform)}>
         {borders.map((region, index) => (

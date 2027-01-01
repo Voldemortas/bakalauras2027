@@ -1,4 +1,4 @@
-import {useMemo, useRef, useState} from 'react'
+import {useMemo, useRef} from 'react'
 import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {regionPath} from 'src/routes/common/regionPath.ts'
 import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
@@ -11,19 +11,12 @@ import {MapSources} from './MapSources.tsx'
 import {plainText, renderMarkup} from './markup.tsx'
 import {NO_DATA, withNoData} from './noData.ts'
 import {paintedRegions, pickedPainted} from './paintedRegions.ts'
+import {PhotoSlider, usePhotoValue, type PhotoValue} from './PhotoSlider.tsx'
 import {SelectedPoint} from './SelectedPoint.tsx'
-import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
 import {SvgStatus} from './SvgStatus.tsx'
 import {useRegionViewer, type Selection} from './useRegionViewer.ts'
 
 const PHOTO_LABEL = 'Originali žemėlapio nuotrauka'
-
-type Layer = 'generated' | 'photo'
-
-const LAYERS: {layer: Layer; label: string}[] = [
-  {layer: 'generated', label: 'Sugeneruotas'},
-  {layer: 'photo', label: 'Originali nuotrauka'},
-]
 
 export function MapViewer({
   id,
@@ -32,12 +25,15 @@ export function MapViewer({
   isEmbedded,
   details,
   selection,
+  photoValue,
 }: MapViewRecord & {
   selection?: Selection
+  photoValue?: PhotoValue
   isEmbedded?: boolean
   details?: MapPageRecord['details']
 }) {
-  const [shown, setShown] = useState<Layer[]>(['generated'])
+  const [pickedValue, setPickedValue] = usePhotoValue(photoValue)
+  const shownValue = map.photoUrl ? pickedValue : undefined
   const svgRef = useRef<SVGSVGElement>(null)
   const {painted, legends} = useMemo(
     () =>
@@ -71,19 +67,10 @@ export function MapViewer({
     regions.includes(selected?.id ?? '')
   )
 
-  const toggle = (layer: Layer) =>
-    setShown((current) => {
-      if (!current.includes(layer)) return [...current, layer]
-      return current.length > 1
-        ? current.filter((other) => other !== layer)
-        : current
-    })
-
   const canvas = () => {
     if (!isLoaded) return <SvgStatus isLoaded={false} />
-    const isPhotoOnly = !shown.includes('generated')
     if (!viewBox) {
-      if (isPhotoOnly) {
+      if (shownValue) {
         return (
           <img
             className="map-viewer__photo"
@@ -95,26 +82,12 @@ export function MapViewer({
       }
       return <SvgStatus isLoaded />
     }
-    if (isPhotoOnly) {
-      return (
-        <svg
-          className="map-canvas__svg"
-          role="img"
-          aria-label={PHOTO_LABEL}
-          viewBox={viewBoxAttribute(viewBox)}
-          width={viewBox.width}
-          height={viewBox.height}
-          style={style}
-        >
-          <Photo url={map.photoUrl} viewBox={viewBox} opacity={1} />
-        </svg>
-      )
-    }
     return (
       <MapCanvas
         ref={svgRef}
         svgUrl={base.svgUrl}
-        photoUrl={shown.includes('photo') ? map.photoUrl : ''}
+        photoUrl={map.photoUrl}
+        photoValue={shownValue}
         viewBox={viewBox}
         transform={map.transform}
         outlines={outlines}
@@ -168,23 +141,6 @@ export function MapViewer({
           <div className="map-viewer__stage">
             <div className="map-viewer__toolbar">
               <ZoomControls {...zoomControls} />
-              <div
-                className="map-viewer__modes"
-                role="group"
-                aria-label="Vaizdas"
-              >
-                {LAYERS.map(({layer, label}) => (
-                  <button
-                    className="map-viewer__mode"
-                    type="button"
-                    aria-pressed={shown.includes(layer)}
-                    onClick={() => toggle(layer)}
-                    key={layer}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
             </div>
             <div
               className="map-viewer__viewport zoom__viewport"
@@ -192,6 +148,9 @@ export function MapViewer({
             >
               {canvas()}
             </div>
+            {map.photoUrl ? (
+              <PhotoSlider value={pickedValue} onChange={setPickedValue} />
+            ) : null}
           </div>
           <aside className="map-viewer__side">
             <section className="map-viewer__panel">

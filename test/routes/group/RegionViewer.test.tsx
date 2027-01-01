@@ -5,8 +5,9 @@ import getCividisValue from 'src/routes/group/cividis.ts'
 import RegionEmbedded from 'src/routes/group/RegionEmbedded.tsx'
 import {MAX_SCORE} from 'src/routes/group/regionScores.ts'
 import {RegionViewer} from 'src/routes/group/RegionViewer.tsx'
-import {record, SVG} from './record.ts'
+import {record, SVG, withPhotos} from './record.ts'
 import {openDirectLink} from 'test/openDirectLink.ts'
+import {slideTo} from 'test/slideTo.ts'
 
 const {base, maps} = record
 let container: HTMLDivElement
@@ -138,4 +139,35 @@ test('shares only the data of a point whose sum is above the maximum', async () 
   await click(0)
 
   expect(shared()).toHaveLength(1)
+})
+
+const PHOTO = 'https://example.com/p.png'
+const slider = () =>
+  container.querySelector<HTMLInputElement>('input[type="range"]')
+const photo = () => container.querySelector(`image[href="${PHOTO}"]`)
+
+test('fades into the photo shared by all the maps, aligned as the first', async () => {
+  await render(<RegionViewer base={base} maps={withPhotos(PHOTO, PHOTO)} />)
+
+  expect(slider()!.value).toBe('0')
+  expect(photo()).toBeNull()
+
+  await slideTo(slider()!, 100)
+
+  expect(photo()?.getAttribute('opacity')).toBe('1')
+  const generated = container.querySelector('.map-canvas__generated')!
+  expect(generated.getAttribute('opacity')).toBe('0.1')
+  expect(generated.querySelector('g')?.getAttribute('transform')).toContain(
+    'translate(5 0)'
+  )
+})
+
+test.each([
+  ['different photos', [PHOTO, 'https://example.com/q.png']],
+  ['a map without a photo', [PHOTO, '']],
+])('has no photo slider for %s', async (_, urls) => {
+  await render(<RegionViewer base={base} maps={withPhotos(...urls)} />)
+
+  expect(slider()).toBeNull()
+  expect(container.querySelector('.map-canvas__generated')).toBeNull()
 })

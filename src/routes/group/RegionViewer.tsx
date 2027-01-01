@@ -1,6 +1,11 @@
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
 import {MapSources} from 'src/routes/map/MapSources.tsx'
+import {
+  PhotoSlider,
+  usePhotoValue,
+  type PhotoValue,
+} from 'src/routes/map/PhotoSlider.tsx'
 import {SelectedPoint} from 'src/routes/map/SelectedPoint.tsx'
 import {SvgStatus} from 'src/routes/map/SvgStatus.tsx'
 import {
@@ -17,6 +22,7 @@ import {
   scorePainted,
   scoreValues,
 } from './regionScores.ts'
+import {sharedPhoto} from './sharedPhoto.ts'
 import {UNTRANSFORMED} from './untransformed.ts'
 
 export function RegionViewer({
@@ -25,11 +31,15 @@ export function RegionViewer({
   region,
   isEmbedded,
   selection,
+  photoValue,
 }: Group & {
   region?: string
   isEmbedded?: boolean
   selection?: Selection
+  photoValue?: PhotoValue
 }) {
+  const photo = sharedPhoto(maps)
+  const [pickedValue, setPickedValue] = usePhotoValue(photoValue)
   const {
     isLoaded,
     viewBox,
@@ -73,9 +83,10 @@ export function RegionViewer({
     return (
       <MapCanvas
         svgUrl={base.svgUrl}
-        photoUrl=""
+        photoUrl={photo?.photoUrl ?? ''}
+        photoValue={photo ? pickedValue : undefined}
         viewBox={viewBox}
-        transform={UNTRANSFORMED}
+        transform={photo?.transform ?? UNTRANSFORMED}
         outlines={outlines.map((outline) =>
           selected
             ? {
@@ -116,6 +127,9 @@ export function RegionViewer({
           >
             {canvas()}
           </div>
+          {photo ? (
+            <PhotoSlider value={pickedValue} onChange={setPickedValue} />
+          ) : null}
         </div>
         <aside className="map-viewer__side">
           <section className="map-viewer__panel">
