@@ -13,6 +13,7 @@ import Landing from 'src/routes/landing/Landing.tsx'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {withLayout} from 'src/routes/common/Layout.tsx'
 import {setURL} from 'test/setURL.ts'
+import {openDirectLink} from 'test/openDirectLink.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   id: 'map00001',
@@ -166,9 +167,7 @@ describe('Landing', () => {
     await act(async () => Bun.sleep(5))
 
     expect(title()).toBe('Antras')
-    expect(
-      container.querySelector('.share-buttons a')?.getAttribute('href')
-    ).toBe('/map/map00002')
+    expect(await openDirectLink(container)).toBe('/map/map00002')
     expect(cards()[1]!.getAttribute('aria-current')).toBe('true')
     expect(container.querySelector('.map-viewer__actions')).toBeNull()
     expect(cards()[0]!.hasAttribute('aria-current')).toBe(false)
@@ -306,15 +305,13 @@ describe('Landing', () => {
         .querySelector('.map-paint__region')!
         .dispatchEvent(new MouseEvent('click', {bubbles: true}))
     })
-  const directLink = () =>
-    container.querySelector('.share-buttons a')?.getAttribute('href')
 
   test('keeps the selected region in the address and the direct link', async () => {
     await render()
 
     await clickRegion()
     expect(window.location.pathname).toBe('/map/map00001/reg00001')
-    expect(directLink()).toBe('/map/map00001/reg00001')
+    expect(await openDirectLink(container)).toBe('/map/map00001/reg00001')
     expect(
       container
         .querySelector('.share-buttons a[href$="/svg"]')
@@ -323,7 +320,7 @@ describe('Landing', () => {
 
     await clickRegion()
     expect(window.location.pathname).toBe('/')
-    expect(directLink()).toBe('/map/map00001')
+    expect(await openDirectLink(container)).toBe('/map/map00001')
   })
 
   test('opens the region of a direct link', async () => {

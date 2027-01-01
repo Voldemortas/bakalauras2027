@@ -1,17 +1,4 @@
-import {useRef, useState, type ReactNode} from 'react'
-import {Icon} from './Icon.tsx'
-
-const LINK_ICON =
-  'M11 17H7a5 5 0 0 1 0-10h4v2H7a3 3 0 0 0 0 6h4Zm-3-4v-2h8v2Zm5 4v-2h4a3 3 0 0 0 0-6h-4V7h4a5 5 0 0 1 0 10Z'
-const CODE_ICON =
-  'M8 18l-6-6 6-6 1.4 1.4L4.8 12l4.6 4.6Zm8 0-1.4-1.4 4.6-4.6-4.6-4.6L16 6l6 6Z'
-const SVG_ICON = 'M12 2l10 10-10 10L2 12Zm0 2.8L4.8 12l7.2 7.2 7.2-7.2Z'
-const JSON_ICON =
-  'M14 20v-2h3a1 1 0 0 0 1-1v-2a3 3 0 0 1 2.2-2.9v-.2A3 3 0 0 1 18 9V7a1 1 0 0 0-1-1h-3V4h3a3 3 0 0 1 3 3v2a1 1 0 0 0 1 1h1v4h-1a1 1 0 0 0-1 1v2a3 3 0 0 1-3 3Zm-7 0a3 3 0 0 1-3-3v-2a1 1 0 0 0-1-1H2v-4h1a1 1 0 0 0 1-1V7a3 3 0 0 1 3-3h3v2H7a1 1 0 0 0-1 1v2a3 3 0 0 1-2.2 2.9v.2A3 3 0 0 1 6 15v2a1 1 0 0 0 1 1h3v2Z'
-const COPY_ICON =
-  'M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2Zm0-2h9V4H9Zm-4 6a2 2 0 0 1-2-2V6h2v14h11v2Z'
-const CLOSE_ICON =
-  'M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6Z'
+import {useEffect, useRef, useState, type ReactNode} from 'react'
 
 const escapeAttribute = (value: string) =>
   value
@@ -19,77 +6,134 @@ const escapeAttribute = (value: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
 
+const urlOf = (path: string) => `${window.location.origin}${path}`
+
 const iframeOf = (url: string, title: string) =>
   `<iframe src="${url}/embedded" width="100%" height="640" style="border:0;" loading="lazy" title="${escapeAttribute(title)}"></iframe>`
 
-function ExportLink({
-  href,
-  icon,
-  text,
-}: {
-  href: string
-  icon: string
-  text: string
-}) {
+function ExportLink({href, text}: {href: string; text: string}) {
   return (
-    <a
-      className="share-buttons__action share-buttons__action--code"
-      href={href}
-      target="_blank"
-    >
-      <Icon path={icon} />
+    <a className="button share-buttons__export" href={href} target="_blank">
       {text}
     </a>
   )
 }
 
-function EmbedCode({code, onClose}: {code: string; onClose: () => void}) {
-  const [copied, setCopied] = useState('')
-  const fieldRef = useRef<HTMLTextAreaElement>(null)
+function ShareField({
+  label,
+  value,
+  isPrimary,
+  isCopied,
+  onCopied,
+}: {
+  label: string
+  value: string
+  isPrimary?: boolean
+  isCopied: boolean
+  onCopied: (value: string) => void
+}) {
+  const fieldRef = useRef<HTMLInputElement>(null)
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(code)
-      setCopied(code)
+      await navigator.clipboard.writeText(value)
+      onCopied(value)
     } catch {
       fieldRef.current!.select()
     }
   }
 
   return (
-    <section className="embed-code">
-      <div className="embed-code__bar">
-        <h2 className="embed-code__title">
-          <Icon path={CODE_ICON} />
-          Įterpimo kodas (iframe)
-        </h2>
+    <div className="share-popup__section">
+      <h2 className="share-popup__label">{label}</h2>
+      <div className="share-popup__row">
+        <input
+          className="input share-popup__field"
+          ref={fieldRef}
+          aria-label={label}
+          readOnly
+          value={value}
+          onFocus={(event) => event.target.select()}
+        />
         <button
-          className="button embed-code__copy"
+          className={`button share-popup__copy${isPrimary ? ' button--primary' : ''}`}
           type="button"
           onClick={copy}
         >
-          <Icon path={COPY_ICON} />
-          {copied === code ? 'Nukopijuota' : 'Kopijuoti kodą'}
-        </button>
-        <button
-          className="embed-code__close"
-          type="button"
-          aria-label="Uždaryti"
-          onClick={onClose}
-        >
-          <Icon path={CLOSE_ICON} />
+          {isCopied ? 'Nukopijuota' : 'Kopijuoti'}
         </button>
       </div>
-      <textarea
-        className="input embed-code__field"
-        ref={fieldRef}
-        aria-label="Įterpimo kodas"
-        rows={2}
-        readOnly
-        value={code}
-        onFocus={(event) => event.target.select()}
+    </div>
+  )
+}
+
+function SharePopup({link, code}: {link: string; code: string}) {
+  const [copied, setCopied] = useState('')
+
+  return (
+    <div className="share-popup" role="dialog" aria-label="Dalintis">
+      <ShareField
+        label="Tiesioginė nuoroda"
+        value={link}
+        isPrimary
+        isCopied={copied === link}
+        onCopied={setCopied}
       />
-    </section>
+      <ShareField
+        label="Įterpti (iframe)"
+        value={code}
+        isCopied={copied === code}
+        onCopied={setCopied}
+      />
+    </div>
+  )
+}
+
+function Share({link, code}: {link: string; code: string}) {
+  const [isOpen, setOpen] = useState(false)
+  const shareRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onPress = (event: Event) => {
+      if (!shareRef.current!.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current!.focus()
+    }
+    document.addEventListener('pointerdown', onPress, true)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPress, true)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [isOpen])
+
+  return (
+    <div
+      className="share-buttons__share"
+      ref={shareRef}
+      onBlur={({currentTarget, relatedTarget}) => {
+        if (relatedTarget && !currentTarget.contains(relatedTarget)) {
+          setOpen(false)
+        }
+      }}
+    >
+      <button
+        className="button share-buttons__toggle"
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
+      >
+        Dalintis
+      </button>
+      {isOpen ? <SharePopup link={link} code={code} /> : null}
+    </div>
   )
 }
 
@@ -108,57 +152,24 @@ export function ViewerHeader({
   meta: ReactNode
   children: ReactNode
 }) {
-  const [isCodeShown, setCodeShown] = useState(false)
-
   return (
     <header className="viewer-header">
       <div className="viewer-header__bar">
         <div className="viewer-header__meta">{meta}</div>
         <div className="share-buttons">
           {isDataOnly ? null : (
-            <div
-              className="share-buttons__group"
-              role="group"
-              aria-label="Dalintis"
-            >
-              <a
-                className="share-buttons__action"
-                href={linkPath}
-                target="_blank"
-              >
-                <Icon path={LINK_ICON} />
-                Tiesioginė nuoroda
-              </a>
-              <button
-                className="share-buttons__action share-buttons__action--embed"
-                type="button"
-                aria-expanded={isCodeShown}
-                onClick={() => setCodeShown(!isCodeShown)}
-              >
-                <Icon path={CODE_ICON} />
-                Įterpti (iframe)
-              </button>
-            </div>
+            <>
+              <Share
+                link={urlOf(linkPath)}
+                code={iframeOf(urlOf(path), embedTitle)}
+              />
+              <ExportLink href={`${path}/svg`} text="SVG" />
+            </>
           )}
-          <div
-            className="share-buttons__group"
-            role="group"
-            aria-label="Eksportuoti"
-          >
-            {isDataOnly ? null : (
-              <ExportLink href={`${path}/svg`} icon={SVG_ICON} text="SVG" />
-            )}
-            <ExportLink href={`${path}/json`} icon={JSON_ICON} text="JSON" />
-          </div>
+          <ExportLink href={`${path}/json`} text="JSON" />
         </div>
       </div>
       {children}
-      {isCodeShown && !isDataOnly ? (
-        <EmbedCode
-          code={iframeOf(`${window.location.origin}${path}`, embedTitle)}
-          onClose={() => setCodeShown(false)}
-        />
-      ) : null}
     </header>
   )
 }

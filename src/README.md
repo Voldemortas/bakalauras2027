@@ -117,11 +117,11 @@ perduodami per `globalThis.params` skriptą.
   tik `/map/:id` žemėlapio kortelė, be svetainės antraštės, poraštės ir šaltinių, o
   legenda pavadinta žemėlapio vardu. Matomumo taisyklės tos pačios.
   `/map/:id` (taigi ir pagrindinio puslapio) bei persidengimų antraštė yra kortelė
-  (`common/ViewerHeader.tsx`) su dalijimosi veiksmais: „Tiesioginė nuoroda“, „SVG“ ir „JSON“
-  naujoje kortelėje atveria patį žiūryklės puslapį (`/map/:id`, `/overlay/:maps` arba
-  `/similarity/:maps/:region`), `…/svg` ir `…/json`, o „Įterpti (iframe)“
-  kortelėje parodo (arba paslepia) `<iframe>`, rodančio `…/embedded`, kodą su kopijavimo
-  mygtuku.
+  (`common/ViewerHeader.tsx`) su dalijimosi veiksmais. „Dalintis“ atveria langelį su
+  tiesiogine nuoroda (laukelis „Tiesioginė nuoroda“) į patį žiūryklės puslapį (`/map/:id`, `/overlay/:maps` arba
+  `/similarity/:maps/:region`) ir „Įterpti (iframe)“ kodu, rodančiu `…/embedded`; abu
+  turi kopijavimo mygtukus. Langelis užsidaro dar kartą paspaudus „Dalintis“, `Esc`,
+  spustelėjus šalia arba fokusui perėjus už langelio. „SVG“ ir „JSON“ naujoje kortelėje atveria `…/svg` ir `…/json`.
   Įterpimui skirtuose puslapiuose mygtukų nėra.
   Dalijimuisi skirti adresai (nerasti ir neprisijungusiems nepaskelbti žemėlapiai – 404):
   `/map/:id/json` (skaitomas ir iš kitų svetainių, CORS) – pavadinimas, kodas, šaltiniai, žymos, legenda su regionais,
