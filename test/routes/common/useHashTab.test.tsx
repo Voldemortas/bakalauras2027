@@ -106,3 +106,22 @@ test('stops listening when removed', async () => {
   expect(window.location.hash).toBe('#second')
   expect(current).toBe('first')
 })
+
+function Disabled() {
+  useHashTab<Tab>(
+    'first',
+    ['first', 'second'],
+    (tab) => selected.push(tab),
+    false
+  )
+  return null
+}
+
+test('leaves the address alone when disabled', async () => {
+  window.history.replaceState(null, '', '#second')
+  await act(async () => root.render(<Disabled />))
+  await visit('#nothing')
+
+  expect(window.location.hash).toBe('#nothing')
+  expect(selected).toEqual([])
+})

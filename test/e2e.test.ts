@@ -330,9 +330,8 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/overlay/nope/embedded`)).status).toBe(404)
   const groupView = await fetch(group)
   expect(await groupView.text()).toContain(
-    "import Page from '/client/groupview.js'"
+    "import Page from '/client/groups.js'"
   )
-  expect((await fetch(`${BASE}/client/groupview.js`)).status).toBe(200)
   const similarity = await fetch(`${BASE}/similarity/${mapId}/json`)
   const {base} = (await similarity.json()) as {
     base: {regions: {id: string}[]}
@@ -351,13 +350,17 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/similarity/${mapId}/nope/json`)).status).toBe(
     404
   )
-  const linked = await fetch(`${BASE}/map/${mapId}/${base.regions[0]!.id}`)
-  expect(await linked.text()).toContain('"region":')
+  for (const page of [
+    `${BASE}/map/${mapId}/${base.regions[0]!.id}`,
+    `${group}/${base.regions[0]!.id}`,
+  ]) {
+    expect(await (await fetch(page)).text()).toContain('"region":')
+  }
   const regionView = await fetch(region)
   expect(await regionView.text()).toContain(
-    "import Page from '/client/regionview.js'"
+    "import Page from '/client/groups.js'"
   )
-  expect((await fetch(`${BASE}/client/regionview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/similarity/${mapId}`)).status).toBe(200)
   for (const old of [
     `group/${mapId}/all`,
     `group/${mapId}/all/json`,

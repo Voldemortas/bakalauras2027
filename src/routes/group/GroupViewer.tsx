@@ -1,4 +1,5 @@
 import {useMemo} from 'react'
+import {regionPath} from 'src/routes/common/regionPath.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {LegendFilter} from 'src/routes/map/LegendFilter.tsx'
 import {MapCanvas} from 'src/routes/map/MapCanvas.tsx'
@@ -49,6 +50,8 @@ export function GroupViewer({
   )
   const sources = [...new Set(maps.map(({source}) => source).filter(Boolean))]
 
+  const groupPath = `/overlay/${maps.map(({id}) => id).join()}`
+
   const canvas = () => {
     if (!viewBox) return <SvgStatus isLoaded={isLoaded} />
     return (
@@ -75,7 +78,8 @@ export function GroupViewer({
       {isEmbedded ? null : (
         <GroupHeader
           maps={maps}
-          path={`/overlay/${maps.map(({id}) => id).join()}`}
+          path={groupPath}
+          linkPath={regionPath(groupPath, selected?.id)}
         />
       )}
       <div className="map-viewer__card">

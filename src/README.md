@@ -207,9 +207,11 @@ perduodami per `globalThis.params` skriptą.
   visų pasirinktų žemėlapių reikšmės. Įkeltos nuotraukos nerodomos, todėl pagrindas
   netransformuojamas. Dalijimosi adresai (`:maps` – žemėlapių id, atskirti kableliais):
   `/overlay/:maps/json` (su CORS), `…/svg`,
-  `/overlay/:maps` (`GroupView.tsx`) ir `…/embedded`. Jei bent vienas žemėlapis nerastas, yra kito pagrindo arba
-  neprisijungusiems nepaskelbtas – 404. 404 grąžinama ir tada, kai žemėlapių daugiau nei 6
-  arba derinių daugiau nei 500, kad viena užklausa neapkrautų serverio (tai galioja tik derinių
+  `/overlay/:maps` ir `…/embedded`. `/overlay/:maps` yra `/group` puslapis su iš anksto pasirinktais
+  žemėlapiais; jame nerasti, neprisijungusiems nepaskelbti ir kito nei pirmojo pagrindo
+  žemėlapiai praleidžiami. Kituose adresuose dėl tokio žemėlapio grąžinama 404. 404
+  grąžinama ir tada, kai žemėlapių daugiau nei 6 arba derinių daugiau nei 500 (`/overlay/:maps`
+  puslapis vietoj to parodo pranešimą), kad viena užklausa neapkrautų serverio (tai galioja tik derinių
   rodiniui). Netilpusi SVG
   legendos dalis nukerpama.
   Antrasis rodinys – „Panašumas“ (`RegionViewer.tsx`): spustelėtas punktas tampa pagrindiniu,
@@ -223,8 +225,9 @@ perduodami per `globalThis.params` skriptą.
   Pasirinktas punktas abiejuose rodiniuose išlieka pridedant ar pašalinant žemėlapius ir
   atžymimas tik pašalinus paskutinį.
   Duomenys – `/similarity/:maps/json`, dalijimosi adresai (`:region` – punkto id):
-  `/similarity/:maps/:region/json`, `…/svg`, `/similarity/:maps/:region` (`RegionView.tsx`) ir
-  `…/embedded`. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
+  `/similarity/:maps/:region/json`, `…/svg`, `/similarity/:maps/:region` ir
+  `…/embedded`. `/similarity/:maps/:region` yra `/group` puslapis su pasirinktais žemėlapiais ir
+  punktu, o `/similarity/:maps` – be punkto. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
   `/similarity/:maps/json`. Seni adresai `/group/:maps/all…` ir `/group/:maps/…` tebeveikia
   ir atiduoda tą patį, ką ir nauji.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
@@ -242,24 +245,29 @@ Neprieinama ar nežinoma reikšmė pakeičiama atvertos kortelės reikšme.
 | `/map/new`, `…/:id/copy`, `…/:id/edit` | `#adjust`, `#legend`, `#painting`, `#preview`, `#save`    |
 | `/base/new`                            | `#source`, `#calibration`, `#regions`, `#legend`, `#save` |
 | `/base/:id/edit`                       | `#calibration`, `#regions`, `#legend`, `#save`            |
-| `/group`                               | `#combos`, `#similarity`                                  |
+| `/group` (nieko nepasirinkus)          | `#combos`, `#similarity`                                  |
 
 Juodraštis į adresą neįrašomas, tad `/map/new` ir `/base/new` atvėrus iš naujo rodoma pirma
 kortelė.
 
 ## Pasirinkti žemėlapiai adrese
 
-Pagrindiniame puslapyje pasirinkus žemėlapį sąraše, adresas pakeičiamas neperkraunant puslapio ir nepildant
+Pasirinkus žemėlapius sąraše, adresas pakeičiamas neperkraunant puslapio ir nepildant
 naršyklės istorijos (`routes/common/address.ts`), tad pasirinkimas išlieka perkrovus
 puslapį ar grįžus atgal, o toks adresas atveria tą patį vaizdą su sąrašu.
 
-| Vaizdas               | Adresas            |
-| --------------------- | ------------------ |
-| Pasirinktas žemėlapis | `/map/:id`         |
-| Žemėlapis su punktu   | `/map/:id/:region` |
+| Vaizdas                     | Adresas                     |
+| --------------------------- | --------------------------- |
+| Pasirinktas žemėlapis       | `/map/:id`                  |
+| Žemėlapis su punktu         | `/map/:id/:region`          |
+| Persidengimų deriniai       | `/overlay/:maps`            |
+| Deriniai su punktu          | `/overlay/:maps/:region`    |
+| Panašumas be punkto         | `/similarity/:maps`         |
+| Panašumas su punktu         | `/similarity/:maps/:region` |
+| `/group` nieko nepasirinkus | `/group#combos` ir kt.      |
 
 Pasirinktas punktas įrašomas ir į „Tiesioginę nuorodą“; SVG, JSON ir įterpimo kodas lieka
-be jo. Pagrindiniame puslapyje pasirinkus kitą žemėlapį punktas
+be jo, išskyrus „Panašumo“ rodinį. Pagrindiniame puslapyje pasirinkus kitą žemėlapį punktas
 atžymimas.
 
 Siauruose ekranuose, atvėrus adresą su pasirinkimu, žemėlapis rodomas virš sąrašo.

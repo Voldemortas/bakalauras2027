@@ -24,6 +24,12 @@ import {
   handleRegionSvg,
 } from 'src/routes/group/groupArtifacts.tsx'
 import {
+  getCombosPageParams,
+  getSimilarityPageParams,
+  type GroupPageRecord,
+} from 'src/routes/group/getGroupPageParams.ts'
+import {groupTitle} from 'src/routes/group/groupTitle.ts'
+import {
   getLandingParams,
   getMapLandingParams,
 } from 'src/routes/landing/getLandingParams.ts'
@@ -50,8 +56,10 @@ import {handlePasswordPut} from 'src/routes/user/updatePassword.ts'
 import type {Routes} from 'src/routes/types.ts'
 
 const mapTitle = ({map}: {map: {name: string}}) => plainText(map.name)
-const groupTitle = ({maps}: {maps: {name: string}[]}) =>
-  maps.map(({name}) => plainText(name)).join(' + ')
+const mapsTitle = ({maps}: {maps: {name: string}[]}) => groupTitle(maps)
+const linkedTitle = ({maps, selectedIds}: GroupPageRecord) =>
+  groupTitle(selectedIds!.map((id) => maps.find((map) => map.id === id)!)) ||
+  'Persidengimai'
 const landingTitle = ({
   maps,
   mapId,
@@ -70,6 +78,15 @@ const LANDING_CSS = 'src/routes/landing/landing.css'
 const GROUP_CSS = 'src/routes/group/group.css'
 
 const LANDING_STYLES = [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS]
+const GROUPS_STYLES = [...LANDING_STYLES, GROUP_CSS]
+
+function groupsPage(params: (req: Request) => GroupPageRecord | null) {
+  return renderReact('src/routes/group/Groups.tsx', {
+    title: linkedTitle,
+    params,
+    css: GROUPS_STYLES,
+  })
+}
 
 function linkedMapPage() {
   return renderReact('src/routes/landing/Landing.tsx', {
@@ -89,34 +106,22 @@ function loginPage(params?: {failed: boolean}) {
 
 const overlayData = {GET: handleGroupData}
 const overlaySvg = {GET: handleGroupSvg}
-const overlayPage = {
-  GET: renderReact('src/routes/group/GroupView.tsx', {
-    title: groupTitle,
-    params: getGroupParams,
-    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-  }),
-}
+const overlayPage = {GET: groupsPage(getCombosPageParams)}
 const overlayEmbedded = {
   GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
-    title: groupTitle,
+    title: mapsTitle,
     params: getGroupParams,
     css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     isBare: true,
   }),
 }
 const similarityData = {GET: handleRegionsData}
+const similarityPage = {GET: groupsPage(getSimilarityPageParams)}
 const regionData = {GET: handleRegionData}
 const regionSvg = {GET: handleRegionSvg}
-const regionPage = {
-  GET: renderReact('src/routes/group/RegionView.tsx', {
-    title: groupTitle,
-    params: getRegionParams,
-    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-  }),
-}
 const regionEmbedded = {
   GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
-    title: groupTitle,
+    title: mapsTitle,
     params: getRegionParams,
     css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     isBare: true,
@@ -132,15 +137,17 @@ const appRoutes: Routes = {
     GET: renderReact('src/routes/group/Groups.tsx', {
       title: 'Persidengimai',
       params: getLandingParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
+      css: GROUPS_STYLES,
     }),
   },
   '/overlay/:maps/json': overlayData,
   '/overlay/:maps/svg': overlaySvg,
   '/overlay/:maps': overlayPage,
   '/overlay/:maps/embedded': overlayEmbedded,
+  '/overlay/:maps/:region': overlayPage,
   '/similarity/:maps/json': similarityData,
-  '/similarity/:maps/:region': regionPage,
+  '/similarity/:maps': similarityPage,
+  '/similarity/:maps/:region': similarityPage,
   '/similarity/:maps/:region/json': regionData,
   '/similarity/:maps/:region/svg': regionSvg,
   '/similarity/:maps/:region/embedded': regionEmbedded,
@@ -149,7 +156,7 @@ const appRoutes: Routes = {
   '/group/:maps/all/svg': overlaySvg,
   '/group/:maps/all/embedded': overlayEmbedded,
   '/group/:maps/json': similarityData,
-  '/group/:maps/:region': regionPage,
+  '/group/:maps/:region': similarityPage,
   '/group/:maps/:region/json': regionData,
   '/group/:maps/:region/svg': regionSvg,
   '/group/:maps/:region/embedded': regionEmbedded,

@@ -37,7 +37,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(17)
+    expect(pageEntries).toHaveLength(15)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -58,18 +58,6 @@ describe('pages and routes', () => {
           guard: expect.any(Function),
           css: expect.any(Array),
           isBare: true,
-        },
-        {
-          component: 'src/routes/group/GroupView.tsx',
-          jsPathname: 'groupview',
-          guard: expect.any(Function),
-          css: expect.any(Array),
-        },
-        {
-          component: 'src/routes/group/RegionView.tsx',
-          jsPathname: 'regionview',
-          guard: expect.any(Function),
-          css: expect.any(Array),
         },
         {
           component: 'src/routes/map/MapNew.tsx',
@@ -155,8 +143,10 @@ describe('pages and routes', () => {
         '/overlay/:maps/svg',
         '/overlay/:maps/embedded',
         '/overlay/:maps',
-        '/similarity/:maps/:region',
+        '/overlay/:maps/:region',
         '/map/:id/:region',
+        '/similarity/:maps',
+        '/similarity/:maps/:region',
         '/group/group.css',
         '/user',
         '/user/info',
@@ -221,6 +211,8 @@ describe('pages and routes', () => {
       ['/', {}, null],
       ['/group', {}, 'Persidengimai'],
       ['/overlay/:maps', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/similarity/:maps', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/similarity/:maps', {maps: 'nope'}, 'Persidengimai'],
       ['/overlay/:maps/embedded', {maps: group}, 'Tarmės + Kirčiai'],
       [
         '/similarity/:maps/:region',
@@ -236,6 +228,11 @@ describe('pages and routes', () => {
       ['/map/new', {}, 'Naujas žemėlapis'],
       ['/map/:id', {id: first}, 'Tarmės'],
       ['/map/:id/:region', {id: first, region: 'reg00001'}, 'Tarmės'],
+      [
+        '/overlay/:maps/:region',
+        {maps: group, region: 'reg00001'},
+        'Tarmės + Kirčiai',
+      ],
       ['/map/:id/embedded', {id: first}, 'Tarmės'],
       ['/map/:id/edit', {id: first}, 'Tarmės'],
       ['/map/:id/copy', {id: first}, 'Naujas žemėlapis'],
