@@ -37,7 +37,7 @@ describe('pages and routes', () => {
     (value as (req: Request) => Promise<Response>)(request)
 
   test('pageEntries lists client bundles and guards from all pages', () => {
-    expect(pageEntries).toHaveLength(18)
+    expect(pageEntries).toHaveLength(17)
     expect(pageEntries).toEqual(
       expect.arrayContaining([
         {
@@ -87,12 +87,6 @@ describe('pages and routes', () => {
           component: 'src/routes/map/MapEdit.tsx',
           jsPathname: 'mapedit',
           guard: isLoggedIn,
-          css: expect.any(Array),
-        },
-        {
-          component: 'src/routes/map/MapView.tsx',
-          jsPathname: 'mapview',
-          guard: expect.any(Function),
           css: expect.any(Array),
         },
         {
@@ -162,6 +156,7 @@ describe('pages and routes', () => {
         '/overlay/:maps/embedded',
         '/overlay/:maps',
         '/similarity/:maps/:region',
+        '/map/:id/:region',
         '/group/group.css',
         '/user',
         '/user/info',
@@ -240,6 +235,7 @@ describe('pages and routes', () => {
       ['/map/list', {}, 'Žemėlapiai'],
       ['/map/new', {}, 'Naujas žemėlapis'],
       ['/map/:id', {id: first}, 'Tarmės'],
+      ['/map/:id/:region', {id: first, region: 'reg00001'}, 'Tarmės'],
       ['/map/:id/embedded', {id: first}, 'Tarmės'],
       ['/map/:id/edit', {id: first}, 'Tarmės'],
       ['/map/:id/copy', {id: first}, 'Naujas žemėlapis'],

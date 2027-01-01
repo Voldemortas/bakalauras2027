@@ -11,6 +11,8 @@ import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import Landing from 'src/routes/landing/Landing.tsx'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
+import {withLayout} from 'src/routes/common/Layout.tsx'
+import {setURL} from 'test/setURL.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   id: 'map00001',
@@ -22,6 +24,9 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   baseName: 'Lietuva',
   regionCount: 714,
   paintedCount: 482,
+  author: 'Rasa Rasaitė, VU',
+  editedAt: Date.UTC(2026, 4, 17, 12),
+  isPublished: true,
   ...map,
 })
 
@@ -55,11 +60,19 @@ const record = (name: string, id = 'map00001') => ({
     transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
     legends: [],
   },
-  base: {svgUrl: 'https://example.com/a.svg', regions: []},
+  base: {
+    svgUrl: 'https://example.com/a.svg',
+    regions: [{id: 'reg00001', code: 'r_1', name: 'Nida'}],
+  },
 })
 
-const render = async (listed = maps) => {
-  await act(async () => root.render(<Landing maps={listed} />))
+const render = async (
+  listed = maps,
+  props: {mapId?: string; region?: string; canEdit?: boolean} = {}
+) => {
+  await act(async () =>
+    root.render(<Landing maps={listed} canEdit={false} {...props} />)
+  )
   await act(async () => Bun.sleep(5))
 }
 const text = (selector: string) =>
@@ -82,13 +95,18 @@ const change = async (selector: string, value: string) => {
 const search = (query: string) => change('input[type="search"]', query)
 
 beforeEach(() => {
+  setURL('http://localhost/')
   requested = []
   respond = (url) =>
     Response.json(
       url.includes('map00002') ? record('Antras', 'map00002') : record('Pirmas')
     )
   spyOn(globalThis, 'fetch').mockImplementation((async (url: string) => {
-    if (url.endsWith('.svg')) return new Response('<svg/>')
+    if (url.endsWith('.svg')) {
+      return new Response(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path id="r_1" d="M0 0h9v9z"/></svg>'
+      )
+    }
     requested.push(url)
     return respond(url)
   }) as unknown as typeof fetch)
@@ -101,6 +119,7 @@ afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
   mock.restore()
+  setURL('about:blank')
 })
 
 describe('Landing', () => {
@@ -151,7 +170,6 @@ describe('Landing', () => {
       container.querySelector('.share-buttons a')?.getAttribute('href')
     ).toBe('/map/map00002')
     expect(cards()[1]!.getAttribute('aria-current')).toBe('true')
-    expect(container.querySelector('.map-viewer__facts')).toBeNull()
     expect(container.querySelector('.map-viewer__actions')).toBeNull()
     expect(cards()[0]!.hasAttribute('aria-current')).toBe(false)
   })
@@ -225,5 +243,103 @@ describe('Landing', () => {
 
     expect(container.textContent).toContain('Žemėlapių dar nėra.')
     expect(requested).toEqual([])
+  })
+
+  test('shows the author and date of the shown map', async () => {
+    await render()
+
+    expect(text('.map-viewer__fact')).toEqual([
+      'Rasa Rasaitė, VU',
+      '2026-05-17',
+    ])
+  })
+
+  test('offers the actions of the shown map to editors', async () => {
+    await render(maps, {canEdit: true})
+
+    expect(
+      container.querySelector('.map-viewer__actions a[href$="/edit"]')
+    ).not.toBeNull()
+  })
+
+  test('puts the chosen map in the address and the title', async () => {
+    await render()
+    expect(window.location.pathname).toBe('/')
+    const {length} = window.history
+
+    await act(async () => cards()[1]!.click())
+
+    expect(window.location.pathname).toBe('/map/map00002')
+    expect(window.history.length).toBe(length)
+    expect(document.title).toBe('Priebalsiai – Kalbinių žemėlapių sistema')
+  })
+
+  test('opens the map of a direct link', async () => {
+    await render(maps, {mapId: 'map00002'})
+
+    expect(requested).toEqual(['/map/map00002/json'])
+    expect(cards()[1]!.getAttribute('aria-current')).toBe('true')
+    expect(container.querySelector('.map-browser--linked')).not.toBeNull()
+  })
+
+  test('is not linked without a direct link, even after a pick', async () => {
+    await render()
+    await act(async () => cards()[1]!.click())
+
+    expect(container.querySelector('.map-browser--linked')).toBeNull()
+  })
+
+  test('updates the path of the page footer', async () => {
+    const Page = withLayout(Landing)
+    await act(async () => root.render(<Page maps={maps} canEdit={false} />))
+
+    await act(async () => cards()[1]!.click())
+
+    expect(
+      container.querySelector('.site-footer__text--mono')?.textContent
+    ).toBe('/map/map00002')
+  })
+
+  const clickRegion = () =>
+    act(async () => {
+      container
+        .querySelector('.map-paint__region')!
+        .dispatchEvent(new MouseEvent('click', {bubbles: true}))
+    })
+  const directLink = () =>
+    container.querySelector('.share-buttons a')?.getAttribute('href')
+
+  test('keeps the selected region in the address and the direct link', async () => {
+    await render()
+
+    await clickRegion()
+    expect(window.location.pathname).toBe('/map/map00001/reg00001')
+    expect(directLink()).toBe('/map/map00001/reg00001')
+    expect(
+      container
+        .querySelector('.share-buttons a[href$="/svg"]')
+        ?.getAttribute('href')
+    ).toBe('/map/map00001/svg')
+
+    await clickRegion()
+    expect(window.location.pathname).toBe('/')
+    expect(directLink()).toBe('/map/map00001')
+  })
+
+  test('opens the region of a direct link', async () => {
+    await render(maps, {mapId: 'map00001', region: 'reg00001'})
+
+    expect(
+      container.querySelector('.map-viewer__point-name')?.textContent
+    ).toBe('Nida')
+    expect(window.location.pathname).toBe('/map/map00001/reg00001')
+  })
+
+  test('drops the region when another map is picked', async () => {
+    await render(maps, {mapId: 'map00001', region: 'reg00001'})
+
+    await act(async () => cards()[1]!.click())
+
+    expect(window.location.pathname).toBe('/map/map00002')
   })
 })

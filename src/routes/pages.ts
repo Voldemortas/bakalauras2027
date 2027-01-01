@@ -23,7 +23,10 @@ import {
   handleGroupSvg,
   handleRegionSvg,
 } from 'src/routes/group/groupArtifacts.tsx'
-import {getLandingParams} from 'src/routes/landing/getLandingParams.ts'
+import {
+  getLandingParams,
+  getMapLandingParams,
+} from 'src/routes/landing/getLandingParams.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
@@ -37,7 +40,6 @@ import {
 } from 'src/routes/map/getMapNewParams.ts'
 import {handleMapPost} from 'src/routes/map/saveMap.ts'
 import {
-  getMapPageParams,
   getMapViewParams,
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
@@ -50,6 +52,13 @@ import type {Routes} from 'src/routes/types.ts'
 const mapTitle = ({map}: {map: {name: string}}) => plainText(map.name)
 const groupTitle = ({maps}: {maps: {name: string}[]}) =>
   maps.map(({name}) => plainText(name)).join(' + ')
+const landingTitle = ({
+  maps,
+  mapId,
+}: {
+  maps: {id: string; name: string}[]
+  mapId: string
+}) => plainText(maps.find(({id}) => id === mapId)!.name)
 const baseTitle = ({base}: {base: {name: string}}) => base.name
 
 const ZOOM_CSS = 'src/routes/common/zoom.css'
@@ -59,6 +68,16 @@ const MAP_CSS = 'src/routes/map/map.css'
 const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
 const LANDING_CSS = 'src/routes/landing/landing.css'
 const GROUP_CSS = 'src/routes/group/group.css'
+
+const LANDING_STYLES = [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS]
+
+function linkedMapPage() {
+  return renderReact('src/routes/landing/Landing.tsx', {
+    title: landingTitle,
+    params: getMapLandingParams,
+    css: LANDING_STYLES,
+  })
+}
 
 function loginPage(params?: {failed: boolean}) {
   return renderReact('src/routes/login/Login.tsx', {
@@ -107,7 +126,7 @@ const regionEmbedded = {
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx', {
     params: getLandingParams,
-    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS],
+    css: LANDING_STYLES,
   }),
   '/group': {
     GET: renderReact('src/routes/group/Groups.tsx', {
@@ -181,12 +200,11 @@ const appRoutes: Routes = {
   '/map/:id/svg': {
     GET: handleGeneratedSvg,
   },
+  '/map/:id/:region': {
+    GET: linkedMapPage(),
+  },
   '/map/:id': {
-    GET: renderReact('src/routes/map/MapView.tsx', {
-      title: mapTitle,
-      params: getMapPageParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
-    }),
+    GET: linkedMapPage(),
     PUT: handleMapPut,
     DELETE: handleMapDelete,
   },

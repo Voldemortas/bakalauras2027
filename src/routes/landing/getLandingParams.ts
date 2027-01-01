@@ -1,5 +1,6 @@
 import {getDatabase} from 'src/db/connection.ts'
 import {getSessionFromRequest} from 'src/routes/login/auth.ts'
+import type {BunRequest} from 'src/routes/types.ts'
 
 export type BrowsedMap = {
   id: string
@@ -11,16 +12,29 @@ export type BrowsedMap = {
   baseName: string
   regionCount: number
   paintedCount: number
+  author: string | null
+  editedAt: number
+  isPublished: boolean
 }
 
-type MapRow = Omit<BrowsedMap, 'tags' | 'legends'>
+export type LandingRecord = {maps: BrowsedMap[]; canEdit: boolean}
+
+type MapRow = Omit<BrowsedMap, 'tags' | 'legends' | 'isPublished'> & {
+  isPublished: number
+}
 
 const byCodeThenName = (a: BrowsedMap, b: BrowsedMap) =>
   Number(!a.mapCode) - Number(!b.mapCode) ||
   a.mapCode.localeCompare(b.mapCode, 'lt', {numeric: true}) ||
   a.name.localeCompare(b.name, 'lt')
 
-export function getLandingParams(req: Request): {maps: BrowsedMap[]} {
+export const isRegionOf = (baseId: string, region: string) =>
+  getDatabase()
+    .query('SELECT 1 FROM regions WHERE map_base = ? AND id = ?')
+    .get(baseId, region) !== null
+
+export function getLandingParams(req: Request): LandingRecord {
+  const canEdit = getSessionFromRequest(req) !== null
   const db = getDatabase()
   const rows = db
     .query<MapRow, [number]>(
@@ -31,11 +45,14 @@ export function getLandingParams(req: Request): {maps: BrowsedMap[]} {
           WHERE regions.map_base = user_maps.map_base) AS regionCount,
         (SELECT count(DISTINCT region) FROM region_legends
           JOIN legends ON legends.id = legend
-          WHERE map = user_maps.id) AS paintedCount
+          WHERE map = user_maps.id) AS paintedCount,
+        disclosed_info AS author, edited_at AS editedAt,
+        user_maps.is_published AS isPublished
       FROM user_maps JOIN map_bases ON map_bases.id = user_maps.map_base
+      LEFT JOIN users ON username = created_by
       WHERE user_maps.is_published OR ?`
     )
-    .all(Number(getSessionFromRequest(req) !== null))
+    .all(Number(canEdit))
   const tags = db.query<{tag: string}, [string]>(
     'SELECT tag FROM map_tags WHERE map = ? ORDER BY rowid'
   )
@@ -44,12 +61,23 @@ export function getLandingParams(req: Request): {maps: BrowsedMap[]} {
   )
 
   return {
+    canEdit,
     maps: rows
       .map((row) => ({
         ...row,
+        isPublished: Boolean(row.isPublished),
         tags: tags.all(row.id).map(({tag}) => tag),
         legends: legends.all(row.id).map(({label}) => label),
       }))
       .sort(byCodeThenName),
   }
+}
+
+export function getMapLandingParams(req: Request) {
+  const {id, region} = (req as BunRequest).params
+  const params = getLandingParams(req)
+  const linked = params.maps.find((map) => map.id === id)
+  if (!linked || (region && !isRegionOf(linked.baseId, region))) return null
+
+  return {...params, mapId: linked.id, ...(region && {region})}
 }

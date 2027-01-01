@@ -1,19 +1,38 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
+import {writeAddress} from 'src/routes/common/address.ts'
+import {pageTitle} from 'src/routes/common/pageTitle.ts'
+import {regionPath} from 'src/routes/common/regionPath.ts'
 import {useJson} from 'src/routes/common/useJson.ts'
 import type {MapViewRecord} from 'src/routes/map/getMapViewParams.ts'
+import {plainText} from 'src/routes/map/markup.tsx'
 import {MapViewer} from 'src/routes/map/MapView.tsx'
-import type {BrowsedMap} from './getLandingParams.ts'
+import type {LandingRecord} from './getLandingParams.ts'
 import {MapBrowser} from './MapBrowser.tsx'
 
-export default function Landing({maps}: {maps: BrowsedMap[]}) {
-  const [selectedId, setSelectedId] = useState(maps[0]?.id)
+export default function Landing({
+  maps,
+  canEdit,
+  mapId,
+  region: linkedRegion,
+}: LandingRecord & {mapId?: string; region?: string}) {
+  const [pickedId, setPickedId] = useState(mapId)
+  const selectedId = pickedId ?? maps[0]?.id
+  const selectedMap = maps.find(({id}) => id === selectedId)
+  const selection = useState<string | null>(linkedRegion ?? null)
+  const [region, setRegion] = selection
+  useEffect(() => {
+    const isShared = pickedId !== undefined || region !== null
+    writeAddress(isShared ? regionPath(`/map/${selectedId}`, region) : '/')
+    if (isShared) document.title = pageTitle(plainText(selectedMap!.name))
+  }, [pickedId, selectedId, selectedMap, region])
   const {result, retry} = useJson<MapViewRecord>(
     selectedId && `/map/${selectedId}/json`
   )
 
   const select = (id: string) => {
     if (id === selectedId && result && !result.data) retry()
-    setSelectedId(id)
+    if (id !== selectedId) setRegion(null)
+    setPickedId(id)
   }
 
   const view = () => {
@@ -26,12 +45,21 @@ export default function Landing({maps}: {maps: BrowsedMap[]}) {
         </p>
       )
     }
-    return <MapViewer {...result.data} key={selectedId} />
+    const {author, editedAt, isPublished} = selectedMap!
+    return (
+      <MapViewer
+        {...result.data}
+        details={{author, editedAt, isPublished, canEdit}}
+        selection={selection}
+        key={selectedId}
+      />
+    )
   }
 
   return (
     <MapBrowser
       maps={maps}
+      isLinked={mapId !== undefined}
       stateOf={(id) => ({'aria-current': id === selectedId || undefined})}
       onPick={select}
     >

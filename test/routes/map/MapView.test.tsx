@@ -9,7 +9,7 @@ import {
 } from 'bun:test'
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
-import MapView from 'src/routes/map/MapView.tsx'
+import {MapViewer} from 'src/routes/map/MapView.tsx'
 import type {MapPageRecord} from 'src/routes/map/getMapViewParams.ts'
 import {pathPoints} from 'src/routes/map/pathPoints.ts'
 
@@ -65,7 +65,7 @@ const render = async (
 ) => {
   await act(async () =>
     root.render(
-      <MapView
+      <MapViewer
         {...record}
         map={{...record.map, ...map}}
         details={{...record.details, ...details}}

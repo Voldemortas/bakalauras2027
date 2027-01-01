@@ -290,9 +290,9 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   const mapPage = await fetch(`${BASE}/map/${mapId}`)
   expect(mapPage.status).toBe(200)
   expect(await mapPage.text()).toContain(
-    "import Page from '/client/mapview.js'"
+    "import Page from '/client/landing.js'"
   )
-  expect((await fetch(`${BASE}/client/mapview.js`)).status).toBe(200)
+  expect((await fetch(`${BASE}/client/landing.js`)).status).toBe(200)
   expect((await fetch(`${BASE}/map/${mapId}/view`)).status).toBe(404)
   const mapData = await fetch(`${BASE}/map/${mapId}/json`)
   expect(mapData.status).toBe(200)
@@ -351,6 +351,8 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
   expect((await fetch(`${BASE}/similarity/${mapId}/nope/json`)).status).toBe(
     404
   )
+  const linked = await fetch(`${BASE}/map/${mapId}/${base.regions[0]!.id}`)
+  expect(await linked.text()).toContain('"region":')
   const regionView = await fetch(region)
   expect(await regionView.text()).toContain(
     "import Page from '/client/regionview.js'"
