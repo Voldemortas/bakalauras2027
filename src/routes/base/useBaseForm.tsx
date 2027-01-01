@@ -1,3 +1,4 @@
+import {pageTitle} from 'src/routes/common/pageTitle.ts'
 import {
   createContext,
   useContext,
@@ -275,6 +276,7 @@ export function BaseFormProvider({
       }
       if (response.ok && record) {
         setBaseline(draft)
+        document.title = pageTitle(draft.name)
         setSaved(true)
         setSaving(false)
         return

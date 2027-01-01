@@ -9,9 +9,12 @@ import {
 } from 'bun:test'
 import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
 import * as auth from 'src/routes/login/auth.ts'
+import {createMap} from 'src/routes/map/createMap.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
 import {mockSessions} from 'test/routes/login/mockSessions.ts'
+import {map} from 'test/routes/map/map.ts'
+import {seedBase} from 'test/routes/map/seedBase.ts'
 
 let database: Awaited<ReturnType<typeof useTestDatabase>>
 
@@ -175,6 +178,55 @@ describe('pages and routes', () => {
 
   test('has no separate view route for a map', () => {
     expect(Object.keys(routes)).not.toContain('/map/:id/view')
+  })
+
+  test('titles every page with its name', async () => {
+    mockSessions({boss: 'admin'})
+    seedBase(database.db)
+    const first = createMap({...map, name: '//Tarmės//'}, 'admin')
+    const second = createMap({...map, name: 'Kirčiai'}, 'admin')
+    const group = `${first},${second}`
+
+    for (const [path, params, name] of [
+      ['/', {}, null],
+      ['/group', {}, 'Persidengimai'],
+      ['/group/:maps/all', {maps: group}, 'Tarmės + Kirčiai'],
+      ['/group/:maps/all/embedded', {maps: group}, 'Tarmės + Kirčiai'],
+      [
+        '/group/:maps/:region',
+        {maps: group, region: 'reg00001'},
+        'Tarmės + Kirčiai',
+      ],
+      [
+        '/group/:maps/:region/embedded',
+        {maps: group, region: 'reg00001'},
+        'Tarmės + Kirčiai',
+      ],
+      ['/map/list', {}, 'Žemėlapiai'],
+      ['/map/new', {}, 'Naujas žemėlapis'],
+      ['/map/:id', {id: first}, 'Tarmės'],
+      ['/map/:id/embedded', {id: first}, 'Tarmės'],
+      ['/map/:id/edit', {id: first}, 'Tarmės'],
+      ['/map/:id/copy', {id: first}, 'Naujas žemėlapis'],
+      ['/base/list', {}, 'Žemėlapių pagrindai'],
+      ['/base/new', {}, 'Naujas žemėlapio pagrindas'],
+      ['/base/:id', {id: 'base0001'}, 'Lietuva'],
+      ['/base/:id/edit', {id: 'base0001'}, 'Lietuva'],
+      ['/admin', {}, 'Administravimas'],
+      ['/user', {}, 'Vartotojo nustatymai'],
+      ['/login', {}, 'Prisijungimas'],
+    ] as const) {
+      const route = routes[path as '/'] as unknown as Record<string, unknown>
+      const response = await call(route.GET ?? route, {
+        ...req('session=boss'),
+        url: 'http://localhost/',
+        params,
+      } as unknown as Request)
+      const title = name ? `${name} – ` : ''
+      expect(await response.text()).toContain(
+        `<title>${title}Kalbinių žemėlapių sistema</title>`
+      )
+    }
   })
 
   test('serves the public landing page', async () => {
