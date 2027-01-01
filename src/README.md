@@ -53,7 +53,8 @@ perduodami per `globalThis.params` skriptą.
   - `defineRoutes.ts` - maršrutų handlerių klaidų apdorojimas (500 puslapis).
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
-  sukūrimas (`admin.ts`).
+  sukūrimas (`admin.ts`). Nepavykus prisijungti, `POST /login` atsako `401` ir prisijungimo
+  puslapiu su klaidos pranešimu.
 - `routes/user/` - vartotojo skydelis `/user` (prisijungusiems `admin` ir `editor`, kitiems
   404), atveriamas paspaudus antraštės rolės ženklelį. Jame keičiama vieša informacija
   (`disclosed_info`, rodoma kaip žemėlapių autorius; tuščia – pašalinama) ir slaptažodis

@@ -1,6 +1,6 @@
 import {createSession, findUser, sessionCookie} from 'src/routes/login/auth.ts'
 
-export async function handleLoginPost(req: Request): Promise<Response> {
+async function logIn(req: Request): Promise<Response | null> {
   const form = await req.formData()
   const username = String(form.get('username') ?? '')
   const password = String(form.get('password') ?? '')
@@ -17,8 +17,17 @@ export async function handleLoginPost(req: Request): Promise<Response> {
     })
   }
 
-  return new Response(null, {
-    status: 303,
-    headers: {Location: '/login?error=1'},
-  })
+  return null
+}
+
+export function handleLoginPost(
+  failedPage: (req: Request) => Promise<Response>
+) {
+  return async (req: Request): Promise<Response> => {
+    const loggedIn = await logIn(req)
+    if (loggedIn) return loggedIn
+
+    const page = await failedPage(req)
+    return new Response(page.body, {status: 401, headers: page.headers})
+  }
 }

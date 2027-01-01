@@ -1,10 +1,15 @@
-export default function Login() {
+export default function Login({failed}: {failed?: boolean}) {
   return (
     <main className="login">
       <section className="login__card" aria-labelledby="login-heading">
         <h1 className="login__title" id="login-heading">
           Prisijungimas
         </h1>
+        {failed && (
+          <p className="login__error" role="alert">
+            Neteisingas vartotojo vardas arba slaptažodis.
+          </p>
+        )}
         <form className="login__form" method="post" action="/login">
           <label className="login__label">
             Vartotojo vardas

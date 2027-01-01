@@ -60,6 +60,14 @@ const MAP_VIEWER_CSS = 'src/routes/map/mapViewer.css'
 const LANDING_CSS = 'src/routes/landing/landing.css'
 const GROUP_CSS = 'src/routes/group/group.css'
 
+function loginPage(params?: {failed: boolean}) {
+  return renderReact('src/routes/login/Login.tsx', {
+    params,
+    css: ['src/routes/login/login.css'],
+    title: 'Prisijungimas',
+  })
+}
+
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx', {
     params: getLandingParams,
@@ -236,11 +244,8 @@ const appRoutes: Routes = {
     PUT: handlePasswordPut,
   },
   '/login': {
-    GET: renderReact('src/routes/login/Login.tsx', {
-      title: 'Prisijungimas',
-      css: ['src/routes/login/login.css'],
-    }),
-    POST: handleLoginPost,
+    GET: loginPage(),
+    POST: handleLoginPost(loginPage({failed: true})),
   },
   '/logout': {
     GET: handleLogout,

@@ -10,6 +10,19 @@ import {
 import * as auth from 'src/routes/login/auth.ts'
 import {handleLoginPost} from 'src/routes/login/login.ts'
 
+const post = handleLoginPost(
+  async () =>
+    new Response('failed page', {headers: {'Content-Type': 'text/html'}})
+)
+
+async function expectFailure(res: Response) {
+  expect(res.status).toBe(401)
+  expect(res.headers.get('location')).toBeNull()
+  expect(res.headers.get('set-cookie')).toBeNull()
+  expect(res.headers.get('content-type')).toBe('text/html')
+  expect(await res.text()).toBe('failed page')
+}
+
 const passwords: Record<string, string> = {admin: 'admin', editor: 'pass'}
 const hashes = new Map<string, string>()
 for (const [username, password] of Object.entries(passwords)) {
@@ -44,38 +57,31 @@ function makeReq(username?: string, password?: string) {
 
 describe('handleLoginPost', () => {
   test('redirects to / on valid credentials', async () => {
-    const res = await handleLoginPost(makeReq('admin', 'admin'))
+    const res = await post(makeReq('admin', 'admin'))
     expect(res.status).toBe(303)
     expect(res.headers.get('location')).toBe('/')
   })
 
   test('redirects to / on valid non-admin credentials', async () => {
-    const res = await handleLoginPost(makeReq('editor', 'pass'))
+    const res = await post(makeReq('editor', 'pass'))
     expect(res.status).toBe(303)
     expect(res.headers.get('location')).toBe('/')
   })
 
   test('creates a session and sets its cookie', async () => {
-    await handleLoginPost(makeReq('admin', 'admin'))
+    await post(makeReq('admin', 'admin'))
 
     expect(createSession).toHaveBeenCalledWith('admin')
     expect(sessionCookie).toHaveBeenCalledWith('token')
   })
 
   test('rejects wrong password', async () => {
-    const res = await handleLoginPost(makeReq('admin', 'wrong'))
-    expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('/login?error=1')
+    await expectFailure(await post(makeReq('admin', 'wrong')))
     expect(createSession).not.toHaveBeenCalled()
   })
 
   test('rejects unknown user and missing fields', async () => {
-    const res = await handleLoginPost(makeReq('nobody', 'pass'))
-    expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('/login?error=1')
-
-    const res2 = await handleLoginPost(makeReq())
-    expect(res2.status).toBe(303)
-    expect(res2.headers.get('location')).toBe('/login?error=1')
+    await expectFailure(await post(makeReq('nobody', 'pass')))
+    await expectFailure(await post(makeReq()))
   })
 })
