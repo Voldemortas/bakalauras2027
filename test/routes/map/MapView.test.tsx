@@ -34,6 +34,7 @@ const record: MapPageRecord = {
     source: '',
     tags: ['Fonetika', 'Dvibalsiai'],
     photoUrl: PHOTO_URL,
+    showNoData: false,
     transform: {xOffset: 0, yOffset: 0, scaleX: 1, scaleY: 1, rotation: 0},
     legends: [
       {
@@ -453,6 +454,52 @@ describe('MapView', () => {
     await click(region('Juodkrantė'))
 
     expect(text('.map-viewer__value')).toEqual(['Vienas', 'Du'])
+  })
+
+  test('ends the legend with the regions without data and stripes them', async () => {
+    await render({showNoData: true})
+
+    expect(text('.map-viewer__legend-label')).toEqual([
+      'Vienas',
+      'Du',
+      'Nėra duomenų',
+    ])
+    expect(text('.map-viewer__count')).toEqual(['2', '1', '1'])
+    expect(region('Preila').getAttribute('fill')).toBe('url(#stripe-no-data)')
+    expect(region('Preila').getAttribute('fill-opacity')).toBe('1')
+    expect(one('pattern#stripe-no-data')).not.toBeNull()
+  })
+
+  test('has no row for no data when every region is painted', async () => {
+    await render({showNoData: true, legends: filterable})
+
+    expect(legend('Nėra duomenų')).toBeUndefined()
+    expect(one('pattern#stripe-no-data')).toBeNull()
+  })
+
+  test('has no row or stripes for no data when it is turned off', async () => {
+    await render({showNoData: false})
+
+    expect(legend('Nėra duomenų')).toBeUndefined()
+    expect(region('Preila').getAttribute('fill')).toBe('transparent')
+  })
+
+  test('shows only the regions without data when they are picked', async () => {
+    await render({showNoData: true})
+    await click(region('Nida'))
+
+    await click(legend('Nėra duomenų'))
+
+    expect(shownRegions()).toEqual(['Preila'])
+    expect(region('Preila').getAttribute('fill')).toBe('url(#stripe-no-data)')
+    expect(one('.map-viewer__point-name')).toBeNull()
+    expect(legend('Vienas').disabled).toBe(true)
+
+    await click(region('Preila'))
+    expect(text('.map-viewer__value')).toEqual(['—'])
+
+    await click(legend('Nėra duomenų'))
+    expect(shownRegions()).toEqual(['Nida', 'Juodkrantė', 'Preila'])
   })
 
   const link = (label: string) =>

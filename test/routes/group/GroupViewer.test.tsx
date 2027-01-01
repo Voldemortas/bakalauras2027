@@ -138,6 +138,42 @@ test('shows the empty set for a map without a value at the point', async () => {
   expect(text('.map-viewer__value')).toEqual(['Vienas', '∅'])
 })
 
+const withEmptyRegion = {
+  ...record,
+  maps: [
+    record.maps[0]!,
+    {
+      ...record.maps[1]!,
+      legends: [{id: 'b', label: 'Du', regions: ['reg00002']}],
+    },
+  ],
+  combos: record.combos.slice(0, 2),
+}
+
+test('stripes and lists the regions empty in all maps', async () => {
+  await render(<GroupViewer {...withEmptyRegion} />)
+
+  expect(fills()).toEqual(['#111111', '#222222', 'url(#stripe-no-data)'])
+  expect(text('.map-viewer__filter').at(-1)).toBe('Nėra duomenų1')
+
+  await click(2)
+  expect(text('.map-viewer__value')).toEqual(['∅', '∅'])
+
+  await filter(2)
+  expect(fills()).toEqual(['url(#stripe-no-data)'])
+  await filter(0)
+  expect(fills()).toEqual(['#111111', 'url(#stripe-no-data)'])
+})
+
+test('leaves the empty regions blank when a map does not show no data', async () => {
+  const [first, second] = withEmptyRegion.maps
+  const maps = [first!, {...second!, showNoData: false}]
+  await render(<GroupViewer {...withEmptyRegion} maps={maps} />)
+
+  expect(fills()).toEqual(['#111111', '#222222', 'transparent'])
+  expect(text('.map-viewer__filter')).toHaveLength(2)
+})
+
 test('deselects a region which gets filtered out', async () => {
   await render()
   await click(0)

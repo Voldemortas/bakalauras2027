@@ -3,6 +3,7 @@ import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {exportSvg} from './exportSvg.ts'
 import {MapCanvas} from './MapCanvas.tsx'
+import {withNoData} from './noData.ts'
 import {useMapDraft} from './useMapDraft.tsx'
 
 export function PreviewWindow() {
@@ -13,6 +14,13 @@ export function PreviewWindow() {
   const {name, legends, painted, photoUrl, transform} = draft
 
   if (!base || !viewBox) return null
+
+  const shown = withNoData({
+    isShown: draft.showNoData,
+    painted,
+    legends,
+    regions: base.regions,
+  })
 
   return (
     <section className="map-panel" aria-label="Peržiūra">
@@ -55,9 +63,9 @@ export function PreviewWindow() {
             viewBox={viewBox}
             transform={transform}
             outlines={outlines}
-            painted={painted}
+            painted={shown.painted}
             title={name}
-            legends={legends}
+            legends={shown.legends}
             legendArea={base.legendArea}
             style={{width: `${zoomControls.zoom * 100}%`}}
           />

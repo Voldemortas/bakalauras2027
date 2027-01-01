@@ -34,6 +34,7 @@ export type MapDraft = {
   name: string
   photoUrl: string
   isPublished: boolean
+  showNoData: boolean
   mapCode: string
   source: string
   tags: string[]
@@ -111,6 +112,7 @@ function emptyDraft(): MapDraft {
     name: '',
     photoUrl: '',
     isPublished: true,
+    showNoData: true,
     mapCode: '',
     source: '',
     tags: [],
@@ -150,13 +152,14 @@ function copiedDraft(map: MapRecord['map'], bases: MapBase[]): MapDraft {
 
 function toPayload(draft: MapDraft): MapPayload {
   const {name, baseId, photoUrl, isPublished, transform} = draft
-  const {mapCode, source, tags} = draft
+  const {showNoData, mapCode, source, tags} = draft
   const {alignmentPoints, legendArea, legends, painted} = draft
   return {
     name,
     baseId,
     photoUrl,
     isPublished,
+    showNoData,
     mapCode,
     source,
     tags,

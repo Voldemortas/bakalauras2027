@@ -668,6 +668,26 @@ describe('MapNew', () => {
     ).toEqual([base.svgUrl])
   })
 
+  test('previews the regions without data only when they are shown', async () => {
+    await render()
+    await pickBase()
+    await paintFirst()
+    await click('Peržiūra')
+    const stripes = () =>
+      container.querySelectorAll('[fill="url(#stripe-no-data)"]').length
+
+    expect(stripes()).toBe(1)
+    expect(container.textContent).toContain('Nėra duomenų')
+    expect(container.textContent).toContain('1 / 2')
+
+    await click('Pavadinimas ir legenda')
+    await click(container.querySelector('input[name="showNoData"]')!)
+    await click('Peržiūra')
+
+    expect(stripes()).toBe(0)
+    expect(container.textContent).not.toContain('Nėra duomenų')
+  })
+
   test('saves the map and opens its page', async () => {
     const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
     await render()
@@ -692,6 +712,7 @@ describe('MapNew', () => {
         baseId: base.id,
         photoUrl: 'https://example.com/p.png',
         isPublished: false,
+        showNoData: true,
         mapCode: 'K-1',
         source: 'Atlasas',
         tags: ['tarmės'],
@@ -800,6 +821,7 @@ describe('MapNew from a copy', () => {
     baseId: base.id,
     photoUrl: 'https://example.com/p.png',
     isPublished: false,
+    showNoData: false,
     mapCode: 'K-1',
     source: 'Atlasas',
     tags: ['tarmės'],

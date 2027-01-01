@@ -9,6 +9,7 @@ type MapRow = {
   baseId: string
   photoUrl: string
   isPublished: number
+  showNoData: number
   mapCode: string
   source: string
   transform: string
@@ -32,7 +33,8 @@ export function selectMap(id: string): (MapRecord & {base: MapBase}) | null {
   const row = db
     .query<MapRow, [string]>(
       `SELECT name, map_base AS baseId, map_photo_url AS photoUrl,
-        is_published AS isPublished, coalesce(map_code, '') AS mapCode, source,
+        is_published AS isPublished, show_no_data AS showNoData,
+        coalesce(map_code, '') AS mapCode, source,
         transform,
         alignment_points AS alignmentPoints, legend_area AS legendArea
       FROM user_maps WHERE id = ?`
@@ -67,6 +69,7 @@ export function selectMap(id: string): (MapRecord & {base: MapBase}) | null {
     map: {
       ...row,
       isPublished: Boolean(row.isPublished),
+      showNoData: Boolean(row.showNoData),
       transform: JSON.parse(row.transform),
       alignmentPoints: JSON.parse(row.alignmentPoints),
       legendArea: row.legendArea ? JSON.parse(row.legendArea) : null,

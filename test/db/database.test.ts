@@ -68,7 +68,7 @@ describe('migrations', () => {
     const db = await open()
 
     expect(await Bun.file(path).exists()).toBe(true)
-    expect(version(db)).toBe(4)
+    expect(version(db)).toBe(5)
     expect(tables(db)).toEqual([
       'legends',
       'map_bases',
@@ -94,7 +94,7 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(4)
+    expect(version(db)).toBe(5)
     expect(count(db, 'users')).toBe(1)
   })
 
@@ -161,13 +161,13 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(4)
+    expect(version(db)).toBe(5)
     for (const table of tables(db)) {
       expect(count(db, table)).toBe(table === 'map_tags' ? 0 : 1)
     }
-    expect(db.query('SELECT source, map_code FROM user_maps').all()).toEqual([
-      {source: '', map_code: null},
-    ])
+    expect(
+      db.query('SELECT source, map_code, show_no_data FROM user_maps').all()
+    ).toEqual([{source: '', map_code: null, show_no_data: 1}])
     db.run(
       "INSERT INTO map_bases (id, name, svg_url, calibration_points) VALUES ('new', 'n', 'u', '[]')"
     )
@@ -206,7 +206,7 @@ describe('migrations', () => {
   })
 
   test('rejects a database newer than the known migrations', async () => {
-    ;(await open()).run('PRAGMA user_version = 5')
+    ;(await open()).run('PRAGMA user_version = 6')
 
     await expect(openDatabase(path)).rejects.toThrow('newer')
   })
@@ -241,6 +241,7 @@ describe('schema', () => {
     "UPDATE user_maps SET transform = 'oops'",
     'UPDATE map_bases SET is_published = 2',
     'UPDATE user_maps SET is_published = 2',
+    'UPDATE user_maps SET show_no_data = 2',
     "UPDATE map_bases SET legend_area = 'oops'",
   ])('rejects %s', (sql) => {
     expect(() => db.run(sql)).toThrow('CHECK')

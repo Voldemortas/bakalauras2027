@@ -17,7 +17,8 @@ export function updateMap(
   db.transaction(() => {
     db.query(
       `UPDATE user_maps SET name = ?, map_photo_url = ?, transform = ?, alignment_points = ?,
-        legend_area = ?, edited_at = ?, is_published = ?, map_code = ?, source = ?
+        legend_area = ?, edited_at = ?, is_published = ?, show_no_data = ?,
+        map_code = ?, source = ?
       WHERE id = ?`
     ).run(
       map.name,
@@ -27,6 +28,7 @@ export function updateMap(
       map.legendArea && JSON.stringify(map.legendArea),
       Date.now(),
       Number(map.isPublished),
+      Number(map.showNoData),
       map.mapCode || null,
       map.source,
       id

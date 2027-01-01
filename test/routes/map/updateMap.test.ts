@@ -33,6 +33,7 @@ const changed = {
   name: 'Naujas',
   photoUrl: 'https://example.com/new.png',
   isPublished: false,
+  showNoData: false,
   transform: {...map.transform, rotation: 5},
   alignmentPoints: [],
   legendArea: null,
@@ -64,6 +65,7 @@ describe('handleMapPut', () => {
         legend_area: null,
         created_by: 'editor',
         is_published: 0,
+        show_no_data: 0,
       }),
     ])
     expect(

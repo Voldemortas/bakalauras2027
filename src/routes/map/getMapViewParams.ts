@@ -13,6 +13,7 @@ export type MapViewRecord = {
     | 'source'
     | 'tags'
     | 'photoUrl'
+    | 'showNoData'
     | 'transform'
     | 'legends'
   >
@@ -42,12 +43,30 @@ function toViewRecord({
   map,
   base,
 }: MapRecord & {base: MapBase}): MapViewRecord {
-  const {name, mapCode, source, tags, photoUrl, transform, legends} = map
+  const {
+    name,
+    mapCode,
+    source,
+    tags,
+    photoUrl,
+    showNoData,
+    transform,
+    legends,
+  } = map
   const {svgUrl, regions} = base
 
   return {
     id,
-    map: {name, mapCode, source, tags, photoUrl, transform, legends},
+    map: {
+      name,
+      mapCode,
+      source,
+      tags,
+      photoUrl,
+      showNoData,
+      transform,
+      legends,
+    },
     base: {svgUrl, regions},
   }
 }

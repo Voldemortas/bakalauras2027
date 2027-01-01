@@ -23,6 +23,7 @@ export const record: GroupRecord = {
       name: 'Balsiai',
       mapCode: 'A-1',
       source: 'Atlasas',
+      showNoData: true,
       legends: [{id: 'a', label: 'Vienas', regions: ['reg00001', 'reg00002']}],
     },
     {
@@ -30,6 +31,7 @@ export const record: GroupRecord = {
       name: 'Priebalsiai',
       mapCode: '',
       source: '',
+      showNoData: true,
       legends: [{id: 'b', label: 'Du', regions: ['reg00002', 'reg00003']}],
     },
   ],

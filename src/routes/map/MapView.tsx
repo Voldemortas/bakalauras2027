@@ -9,6 +9,7 @@ import {MapCanvas} from './MapCanvas.tsx'
 import {MapActions, MapFacts} from './MapPageInfo.tsx'
 import {MapSources} from './MapSources.tsx'
 import {plainText, renderMarkup} from './markup.tsx'
+import {NO_DATA, withNoData} from './noData.ts'
 import {paintedRegions, pickedPainted} from './paintedRegions.ts'
 import {SelectedPoint} from './SelectedPoint.tsx'
 import {Photo, viewBoxAttribute} from './svgHelpers.tsx'
@@ -38,7 +39,16 @@ export function MapViewer({
 }) {
   const [shown, setShown] = useState<Layer[]>(['generated'])
   const svgRef = useRef<SVGSVGElement>(null)
-  const painted = useMemo(() => paintedRegions(map.legends), [map.legends])
+  const {painted, legends} = useMemo(
+    () =>
+      withNoData({
+        isShown: map.showNoData,
+        painted: paintedRegions(map.legends),
+        legends: map.legends,
+        regions: base.regions,
+      }),
+    [map.showNoData, map.legends, base.regions]
+  )
   const hasAll = (regionId: string, values: string[]) =>
     values.every((value) => painted[regionId]?.includes(value))
   const {
@@ -110,7 +120,7 @@ export function MapViewer({
         outlines={outlines}
         painted={pickedPainted(painted, filters)}
         title={map.name}
-        legends={map.legends}
+        legends={legends}
         legendArea={null}
         isLegendHidden
         selectedRegion={selected?.id}
@@ -189,7 +199,7 @@ export function MapViewer({
                 {isEmbedded ? renderMarkup(map.name) : 'Žemėlapio legenda'}
               </h2>
               <ul className="map-viewer__list">
-                {map.legends.map((legend) => {
+                {legends.map((legend) => {
                   const isPicked = filters.includes(legend.id)
                   const count = countRegions([...filters, legend.id])
                   return (
@@ -199,6 +209,7 @@ export function MapViewer({
                         label={legend.label}
                         count={count}
                         isPicked={isPicked}
+                        isOutlined={legend.id === NO_DATA.id}
                         disabled={!isPicked && !count}
                         onClick={() => toggleFilter(legend.id)}
                       />

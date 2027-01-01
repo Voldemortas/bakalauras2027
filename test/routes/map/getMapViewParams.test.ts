@@ -67,6 +67,13 @@ test('sends the sources to anyone', () => {
   expect(params(id)).toMatchObject({map: {source: 'Atlasas\nArchyvas'}})
 })
 
+test.each([true, false])('tells that no data is shown: %s', (showNoData) => {
+  const id = createMap({...map, showNoData}, 'rasa')
+
+  expect(params(id)?.map.showNoData).toBe(showNoData)
+  expect(params(id)?.map.legends).toHaveLength(map.legends.length)
+})
+
 test('hides an unpublished map from those not signed in', () => {
   const id = createMap({...map, isPublished: false}, 'rasa')
 

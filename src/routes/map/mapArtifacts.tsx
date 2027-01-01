@@ -9,6 +9,7 @@ import {getVisibleMap} from './getMapViewParams.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import type {MapBase} from './mapDraft.ts'
 import {mapOutlines} from './mapOutlines.ts'
+import {withNoData} from './noData.ts'
 import {paintedRegions} from './paintedRegions.ts'
 
 const XHTML_NAMESPACE = 'http://www.w3.org/1999/xhtml'
@@ -64,14 +65,20 @@ export async function handleGeneratedSvg(req: BunRequest) {
   const record = getVisibleMap(req)
   if (!record) return renderNotFound(req)
   const {map, base} = record
+  const {painted, legends} = withNoData({
+    isShown: map.showNoData,
+    painted: paintedRegions(map.legends),
+    legends: map.legends,
+    regions: base.regions,
+  })
 
   return mapSvgResponse({
     svgUrl: base.svgUrl,
     regions: base.regions,
     transform: map.transform,
-    painted: paintedRegions(map.legends),
+    painted,
     title: map.name,
-    legends: map.legends,
+    legends,
     legendArea: base.legendArea,
   })
 }

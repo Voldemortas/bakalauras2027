@@ -43,6 +43,8 @@ describe('parseMapPayload', () => {
     'text',
     {...map, name: 1},
     {...map, isPublished: 'yes'},
+    {...map, showNoData: 1},
+    {...map, showNoData: undefined},
     {...map, mapCode: null},
     {...map, source: 1},
     {...map, tags: 'a'},
