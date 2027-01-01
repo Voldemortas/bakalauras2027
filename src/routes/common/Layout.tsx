@@ -41,7 +41,8 @@ function navItems(role: Role | null, path: string) {
     {
       label: 'Persidengimai',
       href: '/group',
-      isCurrent: path === '/group' || path.startsWith('/group/'),
+      isCurrent:
+        path === '/group' || /^\/(group|overlay|similarity)\//.test(path),
     },
     ...(role
       ? [

@@ -32,7 +32,7 @@ afterEach(async () => {
 
 const request = (maps: string) =>
   ({
-    url: `http://localhost/group/${maps}/all/svg`,
+    url: `http://localhost/overlay/${maps}/svg`,
     params: {maps},
     headers: new Headers(),
   }) as unknown as BunRequest

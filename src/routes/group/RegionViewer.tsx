@@ -65,7 +65,7 @@ export function RegionViewer({
     .filter(({count}) => count)
     .reverse()
   const sources = [...new Set(maps.map(({source}) => source).filter(Boolean))]
-  const groupPath = `/group/${maps.map(({id}) => id).join()}`
+  const groupPath = `/similarity/${maps.map(({id}) => id).join()}`
   const isPointShared = selected !== undefined && !isTooHigh
 
   const canvas = () => {

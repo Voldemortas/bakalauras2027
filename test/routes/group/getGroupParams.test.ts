@@ -31,7 +31,7 @@ afterEach(async () => {
 
 const request = (maps: string, session?: string) =>
   ({
-    url: `http://localhost/group/${maps}/all/json`,
+    url: `http://localhost/overlay/${maps}/json`,
     params: {maps},
     headers: new Headers(session ? {cookie: `session=${session}`} : {}),
   }) as unknown as BunRequest

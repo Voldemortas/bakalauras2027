@@ -28,11 +28,8 @@ export default function Groups({maps}: {maps: BrowsedMap[]}) {
   const [, setRegion] = selection
   const baseId = maps.find(({id}) => id === selected[0])?.baseId
   const isTooMany = !isRegionView && selected.length > MAX_GROUP_MAPS
-  const path = isRegionView ? '' : '/all'
-  const url =
-    selected.length && !isTooMany
-      ? `/group/${selected.join()}${path}/json`
-      : undefined
+  const path = `/${isRegionView ? 'similarity' : 'overlay'}/${selected.join()}`
+  const url = selected.length && !isTooMany ? `${path}/json` : undefined
   const {result} = useJson<Group | GroupRecord>(url)
 
   const toggle = (id: string) => {

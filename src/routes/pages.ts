@@ -68,6 +68,42 @@ function loginPage(params?: {failed: boolean}) {
   })
 }
 
+const overlayData = {GET: handleGroupData}
+const overlaySvg = {GET: handleGroupSvg}
+const overlayPage = {
+  GET: renderReact('src/routes/group/GroupView.tsx', {
+    title: groupTitle,
+    params: getGroupParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+  }),
+}
+const overlayEmbedded = {
+  GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
+    title: groupTitle,
+    params: getGroupParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    isBare: true,
+  }),
+}
+const similarityData = {GET: handleRegionsData}
+const regionData = {GET: handleRegionData}
+const regionSvg = {GET: handleRegionSvg}
+const regionPage = {
+  GET: renderReact('src/routes/group/RegionView.tsx', {
+    title: groupTitle,
+    params: getRegionParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+  }),
+}
+const regionEmbedded = {
+  GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
+    title: groupTitle,
+    params: getRegionParams,
+    css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
+    isBare: true,
+  }),
+}
+
 const appRoutes: Routes = {
   '/': renderReact('src/routes/landing/Landing.tsx', {
     params: getLandingParams,
@@ -80,51 +116,24 @@ const appRoutes: Routes = {
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
     }),
   },
-  '/group/:maps/all/json': {
-    GET: handleGroupData,
-  },
-  '/group/:maps/all/svg': {
-    GET: handleGroupSvg,
-  },
-  '/group/:maps/all': {
-    GET: renderReact('src/routes/group/GroupView.tsx', {
-      title: groupTitle,
-      params: getGroupParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-    }),
-  },
-  '/group/:maps/all/embedded': {
-    GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
-      title: groupTitle,
-      params: getGroupParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-      isBare: true,
-    }),
-  },
-  '/group/:maps/json': {
-    GET: handleRegionsData,
-  },
-  '/group/:maps/:region/json': {
-    GET: handleRegionData,
-  },
-  '/group/:maps/:region/svg': {
-    GET: handleRegionSvg,
-  },
-  '/group/:maps/:region': {
-    GET: renderReact('src/routes/group/RegionView.tsx', {
-      title: groupTitle,
-      params: getRegionParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-    }),
-  },
-  '/group/:maps/:region/embedded': {
-    GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
-      title: groupTitle,
-      params: getRegionParams,
-      css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
-      isBare: true,
-    }),
-  },
+  '/overlay/:maps/json': overlayData,
+  '/overlay/:maps/svg': overlaySvg,
+  '/overlay/:maps': overlayPage,
+  '/overlay/:maps/embedded': overlayEmbedded,
+  '/similarity/:maps/json': similarityData,
+  '/similarity/:maps/:region': regionPage,
+  '/similarity/:maps/:region/json': regionData,
+  '/similarity/:maps/:region/svg': regionSvg,
+  '/similarity/:maps/:region/embedded': regionEmbedded,
+  '/group/:maps/all': overlayPage,
+  '/group/:maps/all/json': overlayData,
+  '/group/:maps/all/svg': overlaySvg,
+  '/group/:maps/all/embedded': overlayEmbedded,
+  '/group/:maps/json': similarityData,
+  '/group/:maps/:region': regionPage,
+  '/group/:maps/:region/json': regionData,
+  '/group/:maps/:region/svg': regionSvg,
+  '/group/:maps/:region/embedded': regionEmbedded,
   '/map/list': {
     GET: renderReact('src/routes/map/MapList.tsx', {
       title: 'Žemėlapiai',

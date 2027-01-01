@@ -75,7 +75,7 @@ export function GroupViewer({
       {isEmbedded ? null : (
         <GroupHeader
           maps={maps}
-          path={`/group/${maps.map(({id}) => id).join()}/all`}
+          path={`/overlay/${maps.map(({id}) => id).join()}`}
         />
       )}
       <div className="map-viewer__card">

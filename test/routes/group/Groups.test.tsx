@@ -82,8 +82,8 @@ test('hides maps of other bases and loads the selected group', async () => {
   await click(0)
 
   expect(requested).toEqual([
-    '/group/map00002/all/json',
-    '/group/map00002,map00001/all/json',
+    '/overlay/map00002/json',
+    '/overlay/map00002,map00001/json',
   ])
   expect(container.querySelector('.map-viewer__card')).not.toBeNull()
 
@@ -127,7 +127,9 @@ test('switches to the region view, which takes any number of maps', async () => 
 
   await mode('Panašumas')
 
-  expect(requested.at(-1)).toBe(`/group/${many.map(({id}) => id).join()}/json`)
+  expect(requested.at(-1)).toBe(
+    `/similarity/${many.map(({id}) => id).join()}/json`
+  )
   expect(container.textContent).toContain('Spustelk punktą, su kuriuo lyginti.')
 
   await mode('Deriniai')
@@ -222,5 +224,5 @@ test('opens the mode of the address', async () => {
 
   await click(0)
 
-  expect(requested).toEqual(['/group/map00001/json'])
+  expect(requested).toEqual(['/similarity/map00001/json'])
 })

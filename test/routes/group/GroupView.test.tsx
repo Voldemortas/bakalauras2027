@@ -46,5 +46,5 @@ test('starts the similarity view at the region of its address', async () => {
   expect(container.querySelector('.map-viewer__title')).not.toBeNull()
   expect(
     container.querySelector('.share-buttons a')?.getAttribute('href')
-  ).toBe('/group/map00001,map00002/reg00002')
+  ).toBe('/similarity/map00001,map00002/reg00002')
 })
