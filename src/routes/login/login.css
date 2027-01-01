@@ -27,6 +27,15 @@
   color: var(--on-surface);
 }
 
+.login__error {
+  padding: 8px 12px;
+  background: var(--error-container);
+  color: var(--on-error-container);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
 .login__form {
   display: flex;
   flex-direction: column;

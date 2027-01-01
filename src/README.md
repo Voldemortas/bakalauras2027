@@ -52,6 +52,7 @@ perduodami per `globalThis.params` skriptą.
   - `pageName.ts` - iš komponento kelio išveda kliento modulio pavadinimą.
   - `defineRoutes.ts` - maršrutų handlerių klaidų apdorojimas (500 puslapis).
 - `routes/login/` - prisijungimo forma, `handleLoginPost`, `handleLogout`,
+  nepavykus prisijungti `POST /login` atsako `401` ir tuo pačiu puslapiu su klaidos pranešimu,
   `login.css`, sesijos duomenų bazėje (`auth.ts`) ir pirmojo administratoriaus
   sukūrimas (`admin.ts`).
 - `routes/user/` - vartotojo skydelis `/user` (prisijungusiems `admin` ir `editor`, kitiems

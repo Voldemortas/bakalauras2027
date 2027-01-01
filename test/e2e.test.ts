@@ -126,8 +126,13 @@ test('POST /login sets session cookie and unlocks guarded page and bundle', asyn
     body: new URLSearchParams({username: 'admin', password: 'wrong'}),
     redirect: 'manual',
   })
-  expect(wrong.status).toBe(303)
-  expect(wrong.headers.get('location')).toBe('/login?error=1')
+  expect(wrong.status).toBe(401)
+  expect(wrong.headers.get('location')).toBeNull()
+  expect(wrong.headers.get('set-cookie')).toBeNull()
+  const failedPage = await wrong.text()
+  expect(failedPage).toContain('globalThis.params = {"failed":true}')
+  expect(failedPage).toContain("import Page from '/client/login.js'")
+  expect(failedPage).toContain('href="/login/login.css"')
 
   const login = await fetch(`${BASE}/login`, {
     method: 'POST',
