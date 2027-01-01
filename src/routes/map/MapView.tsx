@@ -1,4 +1,5 @@
 import {useMemo, useRef, useState} from 'react'
+import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {regionPath} from 'src/routes/common/regionPath.ts'
 import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
@@ -45,7 +46,7 @@ export function MapViewer({
     viewBox,
     viewportRef,
     zoomControls,
-    style,
+    style: limitedStyle,
     filters,
     toggleFilter,
     outlines,
@@ -53,6 +54,7 @@ export function MapViewer({
     toggleSelected,
     deselect,
   } = useRegionViewer({base, matches: hasAll, selection})
+  const style = isEmbedded ? limitedStyle : zoomedFill(zoomControls.zoom)
   const countRegions = (values: string[]) =>
     base.regions.filter(({id}) => hasAll(id, values)).length
   const selectedValues = map.legends.filter(({regions}) =>
@@ -120,108 +122,110 @@ export function MapViewer({
 
   return (
     <div className="map-viewer">
-      {isEmbedded ? null : (
-        <ViewerHeader
-          path={`/map/${id}`}
-          linkPath={regionPath(`/map/${id}`, selected?.id)}
-          embedTitle={plainText(map.name)}
-          meta={
-            map.mapCode || map.tags.length ? (
-              <p className="map-viewer__breadcrumb">
-                {map.mapCode ? (
-                  <span className="map-viewer__code viewer-header__chip">
-                    {map.mapCode}
-                  </span>
-                ) : null}
-                {map.tags.length ? (
-                  <span className="map-viewer__tags">
-                    {map.tags.join(' · ')}
-                  </span>
-                ) : null}
-              </p>
-            ) : null
-          }
-        >
-          <div className="viewer-header__title-row map-viewer__heading">
-            <h1 className="heading map-viewer__title">
-              {renderMarkup(map.name)}
-            </h1>
-            {details?.canEdit ? <MapActions id={id} name={map.name} /> : null}
-          </div>
-          {details ? <MapFacts {...details} /> : null}
-        </ViewerHeader>
-      )}
-      <div className="map-viewer__card">
-        <div className="map-viewer__stage">
-          <div className="map-viewer__toolbar">
-            <ZoomControls {...zoomControls} />
-            <div
-              className="map-viewer__modes"
-              role="group"
-              aria-label="Vaizdas"
-            >
-              {LAYERS.map(({layer, label}) => (
-                <button
-                  className="map-viewer__mode"
-                  type="button"
-                  aria-pressed={shown.includes(layer)}
-                  onClick={() => toggle(layer)}
-                  key={layer}
-                >
-                  {label}
-                </button>
-              ))}
+      <div className="map-viewer__main">
+        {isEmbedded ? null : (
+          <ViewerHeader
+            path={`/map/${id}`}
+            linkPath={regionPath(`/map/${id}`, selected?.id)}
+            embedTitle={plainText(map.name)}
+            meta={
+              map.mapCode || map.tags.length ? (
+                <p className="map-viewer__breadcrumb">
+                  {map.mapCode ? (
+                    <span className="map-viewer__code viewer-header__chip">
+                      {map.mapCode}
+                    </span>
+                  ) : null}
+                  {map.tags.length ? (
+                    <span className="map-viewer__tags">
+                      {map.tags.join(' · ')}
+                    </span>
+                  ) : null}
+                </p>
+              ) : null
+            }
+          >
+            <div className="viewer-header__title-row map-viewer__heading">
+              <h1 className="heading map-viewer__title">
+                {renderMarkup(map.name)}
+              </h1>
+              {details?.canEdit ? <MapActions id={id} name={map.name} /> : null}
+            </div>
+            {details ? <MapFacts {...details} /> : null}
+          </ViewerHeader>
+        )}
+        <div className="map-viewer__card">
+          <div className="map-viewer__stage">
+            <div className="map-viewer__toolbar">
+              <ZoomControls {...zoomControls} />
+              <div
+                className="map-viewer__modes"
+                role="group"
+                aria-label="Vaizdas"
+              >
+                {LAYERS.map(({layer, label}) => (
+                  <button
+                    className="map-viewer__mode"
+                    type="button"
+                    aria-pressed={shown.includes(layer)}
+                    onClick={() => toggle(layer)}
+                    key={layer}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="map-viewer__viewport" ref={viewportRef}>
+              {canvas()}
             </div>
           </div>
-          <div className="map-viewer__viewport" ref={viewportRef}>
-            {canvas()}
-          </div>
+          <aside className="map-viewer__side">
+            <section className="map-viewer__panel">
+              <h2 className="subheading">
+                {isEmbedded ? renderMarkup(map.name) : 'Žemėlapio legenda'}
+              </h2>
+              <ul className="map-viewer__list">
+                {map.legends.map((legend) => {
+                  const isPicked = filters.includes(legend.id)
+                  const count = countRegions([...filters, legend.id])
+                  return (
+                    <li key={legend.id}>
+                      <LegendFilter
+                        color={legend.color}
+                        label={legend.label}
+                        count={count}
+                        isPicked={isPicked}
+                        disabled={!isPicked && !count}
+                        onClick={() => toggleFilter(legend.id)}
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+            <SelectedPoint region={selected} onDeselect={deselect}>
+              <p className="map-viewer__values-title">Reikšmės:</p>
+              <ul className="map-viewer__list">
+                {selectedValues.length ? (
+                  selectedValues.map((value) => (
+                    <li className="map-viewer__legend" key={value.id}>
+                      <span
+                        className="map-viewer__swatch"
+                        style={{background: value.color}}
+                      />
+                      <span className="map-viewer__value">
+                        {renderMarkup(value.label)}
+                      </span>
+                    </li>
+                  ))
+                ) : (
+                  <li className="map-viewer__value">—</li>
+                )}
+              </ul>
+            </SelectedPoint>
+          </aside>
         </div>
-        <aside className="map-viewer__side">
-          <section className="map-viewer__panel">
-            <h2 className="subheading">
-              {isEmbedded ? renderMarkup(map.name) : 'Žemėlapio legenda'}
-            </h2>
-            <ul className="map-viewer__list">
-              {map.legends.map((legend) => {
-                const isPicked = filters.includes(legend.id)
-                const count = countRegions([...filters, legend.id])
-                return (
-                  <li key={legend.id}>
-                    <LegendFilter
-                      color={legend.color}
-                      label={legend.label}
-                      count={count}
-                      isPicked={isPicked}
-                      disabled={!isPicked && !count}
-                      onClick={() => toggleFilter(legend.id)}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-          <SelectedPoint region={selected} onDeselect={deselect}>
-            <p className="map-viewer__values-title">Reikšmės:</p>
-            <ul className="map-viewer__list">
-              {selectedValues.length ? (
-                selectedValues.map((value) => (
-                  <li className="map-viewer__legend" key={value.id}>
-                    <span
-                      className="map-viewer__swatch"
-                      style={{background: value.color}}
-                    />
-                    <span className="map-viewer__value">
-                      {renderMarkup(value.label)}
-                    </span>
-                  </li>
-                ))
-              ) : (
-                <li className="map-viewer__value">—</li>
-              )}
-            </ul>
-          </SelectedPoint>
-        </aside>
       </div>
       {isEmbedded ? null : <MapSources source={map.source} />}
     </div>

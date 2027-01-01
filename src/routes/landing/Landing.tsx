@@ -60,6 +60,7 @@ export default function Landing({
     <MapBrowser
       maps={maps}
       isLinked={mapId !== undefined}
+      isFilling
       stateOf={(id) => ({'aria-current': id === selectedId || undefined})}
       onPick={select}
     >

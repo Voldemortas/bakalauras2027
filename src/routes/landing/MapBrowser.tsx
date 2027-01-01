@@ -19,6 +19,7 @@ type MapBrowserProps = {
   maps: BrowsedMap[]
   lockedBaseId?: string
   isLinked?: boolean
+  isFilling?: boolean
   stateOf: (id: string) => {'aria-current'?: true; 'aria-pressed'?: boolean}
   onPick: (id: string) => void
   children: ReactNode
@@ -28,6 +29,7 @@ export function MapBrowser({
   maps,
   lockedBaseId,
   isLinked,
+  isFilling,
   stateOf,
   onPick,
   children,
@@ -36,9 +38,16 @@ export function MapBrowser({
   const [chosenBaseId, setBaseId] = useState('')
   const baseId = lockedBaseId ?? chosenBaseId
   const shown = searchMaps(maps, query, baseId)
+  const className = [
+    'map-browser',
+    isLinked && 'map-browser--linked',
+    isFilling && 'map-browser--filling',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <main className={`map-browser${isLinked ? ' map-browser--linked' : ''}`}>
+    <main className={className}>
       <div className="map-browser__toolbar">
         <input
           className="input map-browser__search"

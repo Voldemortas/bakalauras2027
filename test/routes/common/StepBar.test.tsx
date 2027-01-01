@@ -49,6 +49,15 @@ describe('StepBar', () => {
     await act(async () => root.unmount())
   })
 
+  test('shows the full title on hover', async () => {
+    const root = await render('a', () => {})
+
+    expect(container.querySelector('h1')?.getAttribute('title')).toBe(
+      'Antraštė'
+    )
+    await act(async () => root.unmount())
+  })
+
   test('selects a step directly, backwards and forwards', async () => {
     const onSelect = mock((_id: string) => {})
     const root = await render('b', onSelect)
