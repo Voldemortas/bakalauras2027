@@ -60,6 +60,25 @@ describe('html helpers', () => {
     expect(html).not.toContain('<script type="module">')
   })
 
+  test('renderHtml marks the page as Lithuanian', () => {
+    expect(renderHtml()).toContain('<html lang="lt">')
+  })
+
+  test('renderHtml titles the tab with the site name only by default', () => {
+    expect(renderHtml()).toContain('<title>Kalbinių žemėlapių sistema</title>')
+  })
+
+  test('renderHtml puts the page name before the site name', () => {
+    expect(renderHtml({title: 'Prisijungimas'})).toContain(
+      '<title>Prisijungimas – Kalbinių žemėlapių sistema</title>'
+    )
+  })
+
+  test('renderHtml escapes the page name', () => {
+    const html = renderHtml({title: '</title><script>'})
+    expect(html).toContain('<title>&lt;/title&gt;&lt;script&gt; – ')
+  })
+
   test('safeJson escapes < as \\u003c', () => {
     const html = renderHtml({params: {x: '<div>'}})
     expect(html).toContain('\\u003cdiv>')

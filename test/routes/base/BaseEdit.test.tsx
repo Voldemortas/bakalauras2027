@@ -220,6 +220,7 @@ describe('BaseEdit saving', () => {
       regions: [{code: '1', name: 'Preila'}, draft.regions[1]],
     })
     expect(success()).toBe('Išsaugota.')
+    expect(document.title).toBe('Latvija – Kalbinių žemėlapių sistema')
     expect(button('Išsaugoti').disabled).toBe(false)
     expect(warnsOnLeave()).toBe(false)
 
