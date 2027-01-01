@@ -12,6 +12,7 @@ import {createRoot, type Root} from 'react-dom/client'
 import {MapViewer} from 'src/routes/map/MapView.tsx'
 import type {MapPageRecord} from 'src/routes/map/getMapViewParams.ts'
 import {pathPoints} from 'src/routes/map/pathPoints.ts'
+import {openDirectLink} from 'test/openDirectLink.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <path id="r_1" d="M0 0h10v10z"/><path id="r_2" d="M50 50h10v10z"/><path id="r_3" d="M80 80h10v10z"/>
@@ -579,5 +580,6 @@ test('shares the shown map', async () => {
     Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
       link.getAttribute('href')
     )
-  ).toEqual(['/map/map00001', '/map/map00001/svg', '/map/map00001/json'])
+  ).toEqual(['/map/map00001/svg', '/map/map00001/json'])
+  expect(await openDirectLink(container)).toBe('/map/map00001')
 })

@@ -6,6 +6,7 @@ import RegionEmbedded from 'src/routes/group/RegionEmbedded.tsx'
 import {MAX_SCORE} from 'src/routes/group/regionScores.ts'
 import {RegionViewer} from 'src/routes/group/RegionViewer.tsx'
 import {record, SVG} from './record.ts'
+import {openDirectLink} from 'test/openDirectLink.ts'
 
 const {base, maps} = record
 let container: HTMLDivElement
@@ -118,8 +119,10 @@ test('shares the picked point, or only the data without one', async () => {
 
   await click(1)
 
+  expect(await openDirectLink(container)).toBe(
+    '/similarity/map00001,map00002/reg00002'
+  )
   expect(shared()).toEqual([
-    '/similarity/map00001,map00002/reg00002',
     '/similarity/map00001,map00002/reg00002/svg',
     '/similarity/map00001,map00002/reg00002/json',
   ])

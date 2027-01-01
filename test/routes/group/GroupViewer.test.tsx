@@ -4,6 +4,7 @@ import {createRoot, type Root} from 'react-dom/client'
 import GroupEmbedded from 'src/routes/group/GroupEmbedded.tsx'
 import {GroupViewer} from 'src/routes/group/GroupViewer.tsx'
 import {record, SVG} from './record.ts'
+import {openDirectLink} from 'test/openDirectLink.ts'
 
 let container: HTMLDivElement
 let root: Root
@@ -203,8 +204,8 @@ const shared = () =>
 test('shares the combined maps', async () => {
   await render()
 
+  expect(await openDirectLink(container)).toBe('/overlay/map00001,map00002')
   expect(shared()).toEqual([
-    '/overlay/map00001,map00002',
     '/overlay/map00001,map00002/svg',
     '/overlay/map00001,map00002/json',
   ])

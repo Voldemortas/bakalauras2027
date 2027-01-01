@@ -6,6 +6,7 @@ import Groups from 'src/routes/group/Groups.tsx'
 import type {BrowsedMap} from 'src/routes/landing/getLandingParams.ts'
 import {setURL} from 'test/setURL.ts'
 import {record, SVG} from './record.ts'
+import {openDirectLink} from 'test/openDirectLink.ts'
 
 const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   id: 'map00001',
@@ -276,9 +277,9 @@ test('tells the view and the point apart by the path', async () => {
 
   await mode('Deriniai')
   expect(address()).toBe('/overlay/map00001/reg00002')
-  expect(
-    container.querySelector('.share-buttons a')?.getAttribute('href')
-  ).toBe('/overlay/map00001,map00002/reg00002')
+  expect(await openDirectLink(container)).toBe(
+    '/overlay/map00001,map00002/reg00002'
+  )
   expect(
     container
       .querySelector('.share-buttons a[href$="/svg"]')
