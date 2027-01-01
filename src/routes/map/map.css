@@ -157,8 +157,7 @@
 
 .map-legend__source {
   position: relative;
-  align-self: center;
-  width: min(900px, 100%);
+  margin-inline: auto;
   background: var(--white);
   border: var(--hairline);
   cursor: crosshair;

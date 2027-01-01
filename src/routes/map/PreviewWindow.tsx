@@ -1,4 +1,6 @@
 import {useRef, useState} from 'react'
+import {useZoom} from 'src/routes/common/useZoom.ts'
+import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {exportSvg} from './exportSvg.ts'
 import {MapCanvas} from './MapCanvas.tsx'
 import {useMapDraft} from './useMapDraft.tsx'
@@ -7,6 +9,7 @@ export function PreviewWindow() {
   const {draft, base, viewBox, outlines} = useMapDraft()
   const [showPhoto, setShowPhoto] = useState(true)
   const svgRef = useRef<SVGSVGElement>(null)
+  const {viewportRef, ...zoomControls} = useZoom()
   const {name, legends, painted, photoUrl, transform} = draft
 
   if (!base || !viewBox) return null
@@ -43,18 +46,22 @@ export function PreviewWindow() {
       </div>
 
       <div className="map-card">
-        <MapCanvas
-          ref={svgRef}
-          svgUrl={base.svgUrl}
-          photoUrl={showPhoto ? photoUrl : ''}
-          viewBox={viewBox}
-          transform={transform}
-          outlines={outlines}
-          painted={painted}
-          title={name}
-          legends={legends}
-          legendArea={base.legendArea}
-        />
+        <ZoomControls {...zoomControls} />
+        <div className="map-preview__viewport zoom__viewport" ref={viewportRef}>
+          <MapCanvas
+            ref={svgRef}
+            svgUrl={base.svgUrl}
+            photoUrl={showPhoto ? photoUrl : ''}
+            viewBox={viewBox}
+            transform={transform}
+            outlines={outlines}
+            painted={painted}
+            title={name}
+            legends={legends}
+            legendArea={base.legendArea}
+            style={{width: `${zoomControls.zoom * 100}%`}}
+          />
+        </div>
       </div>
     </section>
   )

@@ -176,7 +176,10 @@ export function MapViewer({
                 ))}
               </div>
             </div>
-            <div className="map-viewer__viewport" ref={viewportRef}>
+            <div
+              className="map-viewer__viewport zoom__viewport"
+              ref={viewportRef}
+            >
               {canvas()}
             </div>
           </div>

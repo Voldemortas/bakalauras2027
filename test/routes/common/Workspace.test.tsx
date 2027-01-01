@@ -21,6 +21,6 @@ describe('Workspace', () => {
     expect(find('.workspace__rail')?.textContent).toBe('Šonas')
     expect(find('.workspace__header h2')?.textContent).toBe('Antraštė')
     expect(find('.workspace__header button')?.textContent).toBe('Valdiklis')
-    expect(find('.workspace__canvas img')).not.toBeNull()
+    expect(find('.workspace__canvas.zoom__viewport img')).not.toBeNull()
   })
 })

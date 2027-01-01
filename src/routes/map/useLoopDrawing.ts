@@ -6,8 +6,6 @@ import {
 } from 'src/routes/base/calibration.ts'
 import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 
-export type LoopTool = 'lasso' | 'polygon'
-
 const MIN_LOOP_POINTS = 3
 export const CLOSING_DISTANCE_PX = 8
 

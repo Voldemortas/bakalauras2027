@@ -34,7 +34,7 @@ function BaseMap({
   return (
     <div className="base-preview__map">
       <ZoomControls {...zoomControls} />
-      <div className="workspace__canvas" ref={viewportRef}>
+      <div className="workspace__canvas zoom__viewport" ref={viewportRef}>
         <svg
           className="base-preview__canvas"
           viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}

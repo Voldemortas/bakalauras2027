@@ -303,6 +303,8 @@ patvirtinimo.
 Vienu metu aktyvus tik vienas įrankis (`Toolbar.tsx`), jo pavadinimas rodomas virš
 žemėlapio.
 
+- „Stumdymas“ (pasirinktas iš pradžių) – tempiant stumdomas žemėlapis, regionai
+  nedažomi ir nežymimi.
 - „Teptukas“ ir „Trintukas“ – spustelėjus regioną arba tempiant per regionus.
 - „Stebuklinga lazdelė“ – pažymi spustelėtą regioną ir visus per kaimynus su juo
   susisiekiančius regionus, kurių matomų reikšmių rinkinys toks pat (tvarka nesvarbi).
@@ -353,6 +355,18 @@ išvaloma visa. Istorija neišsaugoma.
 
 Šalinant legendos reikšmę, kuria nudažytas bent vienas regionas, paprašoma patvirtinimo
 ir nurodoma, kiek regionų jos neteks. Pašalinimo atšaukti negalima.
+
+## Mastelis ir stumdymas
+
+Visuose žemėlapio vaizduose (`useZoom.ts`, taip pat vedlio peržiūroje ir žymint legendos
+sritį) mastelį keičia ir pelės ratukas:
+artinama ties žymekliu, o puslapis tuo metu neslenka. Tempiant pele žemėlapis
+stumdomas bet kuriuo masteliu (dalis jo visada lieka matoma), ir toks tempimas nelaikomas
+paspaudimu. Slinkties juostų nėra – poslinkis taikomas CSS `translate`, o mygtukas „100%“
+grąžina žemėlapį į pradinę vietą.
+Keičiant mastelį rėmo aukštis nekinta; pakeitus lango dydį jis perskaičiuojamas. Pakeitus
+pagrindą, mastelis ir poslinkis atstatomi. Viduriniu
+pelės mygtuku stumdoma visada, o dažymo lange kairiuoju – tik pasirinkus „Stumdymas“.
 
 ## Pažymėtų regionų paryškinimas
 
