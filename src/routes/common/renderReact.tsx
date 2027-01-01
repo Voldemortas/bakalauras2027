@@ -16,10 +16,11 @@ import {cssHref} from 'src/routes/common/cssHref.ts'
 
 const PLACEHOLDER_ORIGIN = 'http://localhost'
 
-export type RenderReactOptions = {
+export type RenderReactOptions<Params extends object = object> = {
   jsPathname?: string
   guard?: Guard
-  params?: object | ((req: Request) => object | null | Promise<object | null>)
+  params?: Params | ((req: Request) => Params | null | Promise<Params | null>)
+  title?: string | ((params: Params) => string)
   css?: string[]
   isBare?: boolean
 }
@@ -30,6 +31,7 @@ export function renderStatic(Component: ComponentType): string {
 
 function renderErrorPage(
   Page: ComponentType,
+  title: string,
   status: number,
   req?: Request
 ): Response {
@@ -40,26 +42,27 @@ function renderErrorPage(
       <Page />
     </Layout>
   ))
-  return htmlResponse(renderHtml({body}), status)
+  return htmlResponse(renderHtml({title, body}), status)
 }
 
 export function renderNotFound(req?: Request): Response {
-  return renderErrorPage(NotFound, 404, req)
+  return renderErrorPage(NotFound, 'Puslapis nerastas', 404, req)
 }
 
 export function renderInternalServerError(req?: Request): Response {
-  return renderErrorPage(InternalServerError, 500, req)
+  return renderErrorPage(InternalServerError, 'Įvyko klaida', 500, req)
 }
 
-export function renderReact(
+export function renderReact<Params extends object>(
   component: string,
   {
     jsPathname = pageName(component),
     guard = () => true,
     params,
+    title,
     css = [],
     isBare,
-  }: RenderReactOptions = {}
+  }: RenderReactOptions<Params> = {}
 ): PageRouteHandler {
   const script = [
     "import {createRoot} from 'react-dom/client'",
@@ -78,6 +81,7 @@ export function renderReact(
     }
     return htmlResponse(
       renderHtml({
+        title: typeof title === 'function' ? title(resolved as Params) : title,
         params: resolved,
         viewer: isBare ? undefined : getViewer(req),
         script,

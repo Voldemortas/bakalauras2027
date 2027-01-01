@@ -1,4 +1,5 @@
 import {afterAll, beforeAll, expect, test} from 'bun:test'
+import {NOT_FOUND_MESSAGE} from 'test/errorMessages.ts'
 import {draft} from 'test/routes/base/draft.ts'
 import {map} from 'test/routes/map/map.ts'
 
@@ -78,7 +79,7 @@ test('GET /nope returns 404 with the NotFound page', async () => {
   const res = await fetch(`${BASE}/nope`)
   expect(res.status).toBe(404)
   const html = await res.text()
-  expect(html).toContain('404 - NOT FOUND')
+  expect(html).toContain(NOT_FOUND_MESSAGE)
 })
 
 test('GET /styles/main.css returns 200 with css content type', async () => {
@@ -110,11 +111,11 @@ test('public client bundle is served without session', async () => {
 test('guarded map page and its client bundle return 404 without session', async () => {
   const page = await fetch(`${BASE}/map/new`)
   expect(page.status).toBe(404)
-  expect(await page.text()).toContain('404 - NOT FOUND')
+  expect(await page.text()).toContain(NOT_FOUND_MESSAGE)
 
   const script = await fetch(`${BASE}/client/mapnew.js`)
   expect(script.status).toBe(404)
-  expect(await script.text()).toContain('404 - NOT FOUND')
+  expect(await script.text()).toContain(NOT_FOUND_MESSAGE)
 
   const unknown = await fetch(`${BASE}/client/nope.js`)
   expect(unknown.status).toBe(404)

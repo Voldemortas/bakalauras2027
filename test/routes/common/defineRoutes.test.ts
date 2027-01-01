@@ -3,6 +3,7 @@ import {defineRoutes, safe} from 'src/routes/common/defineRoutes.ts'
 import {isPageRouteHandler} from 'src/routes/common/pageConfig.ts'
 import {renderReact} from 'src/routes/common/renderReact.tsx'
 import type {BunRequest} from 'src/routes/types.ts'
+import {SERVER_ERROR_MESSAGE} from 'test/errorMessages.ts'
 
 const req = new Request('http://localhost/') as BunRequest
 
@@ -29,7 +30,7 @@ describe('defineRoutes', () => {
       const handler = routes['/boom'] as (req: Request) => Promise<Response>
       const res = await handler(req)
       expect(res.status).toBe(500)
-      expect(await res.text()).toContain('500 - INTERNAL SERVER ERROR')
+      expect(await res.text()).toContain(SERVER_ERROR_MESSAGE)
       expect(errorMock).toHaveBeenCalled()
     } finally {
       console.error = original
@@ -46,7 +47,7 @@ describe('defineRoutes', () => {
       })
       const res = await handler(req)
       expect(res.status).toBe(500)
-      expect(await res.text()).toContain('500 - INTERNAL SERVER ERROR')
+      expect(await res.text()).toContain(SERVER_ERROR_MESSAGE)
       expect(errorMock).toHaveBeenCalled()
     } finally {
       console.error = original

@@ -8,6 +8,7 @@ import {
   renderStatic,
 } from 'src/routes/common/renderReact.tsx'
 import * as auth from 'src/routes/login/auth.ts'
+import {NOT_FOUND_MESSAGE, SERVER_ERROR_MESSAGE} from 'test/errorMessages.ts'
 import {mockSessions} from 'test/routes/login/mockSessions.ts'
 
 describe('renderReact', () => {
@@ -52,7 +53,7 @@ describe('renderReact', () => {
     const denied = await handler(new Request('http://localhost/'))
     expect(denied.status).toBe(404)
     const deniedHtml = await denied.text()
-    expect(deniedHtml).toContain('404 - NOT FOUND')
+    expect(deniedHtml).toContain(NOT_FOUND_MESSAGE)
     expect(deniedHtml).not.toContain('/client/secret-bundle.js')
 
     const allowed = await handler(
@@ -72,6 +73,15 @@ describe('renderReact', () => {
     expect(html).toContain('<link rel="stylesheet" href="/login/login.css" />')
   })
 
+  test('titles the page from its params', async () => {
+    const handler = renderReact('src/routes/landing/Landing.tsx', {
+      params: () => ({name: 'Tarmės'}),
+      title: ({name}) => name,
+    })
+    const html = await (await handler(new Request('http://localhost/'))).text()
+    expect(html).toContain('<title>Tarmės – Kalbinių žemėlapių sistema</title>')
+  })
+
   test('resolves params callback per request', async () => {
     const handler = renderReact('src/routes/landing/Landing.tsx', {
       params: async (req) => ({header: req.headers.get('x-name') ?? 'none'}),
@@ -84,16 +94,30 @@ describe('renderReact', () => {
 })
 
 describe('error pages', () => {
+  test.each([
+    [renderNotFound, NOT_FOUND_MESSAGE],
+    [renderInternalServerError, SERVER_ERROR_MESSAGE],
+  ])('are titled, in Lithuanian and link home', async (render, name) => {
+    const html = await render().text()
+    expect(html).toContain(
+      `<title>${name} – Kalbinių žemėlapių sistema</title>`
+    )
+    expect(html.match(/<title>/g)).toHaveLength(1)
+    expect(html).toContain(`>${name}</h1>`)
+    expect(html).toContain('<a href="/">Grįžti į pradžią</a>')
+    expect(html).not.toMatch(/Better luck|Sadge/)
+  })
+
   test('renderNotFound returns 404 html', async () => {
     const res = renderNotFound()
     expect(res.status).toBe(404)
-    expect(await res.text()).toContain('404 - NOT FOUND')
+    expect(await res.text()).toContain(NOT_FOUND_MESSAGE)
   })
 
   test('renderInternalServerError returns 500 html', async () => {
     const res = renderInternalServerError()
     expect(res.status).toBe(500)
-    expect(await res.text()).toContain('500 - INTERNAL SERVER ERROR')
+    expect(await res.text()).toContain(SERVER_ERROR_MESSAGE)
   })
 })
 
@@ -143,11 +167,11 @@ describe('layout', () => {
 describe('renderStatic', () => {
   test('renders NotFound', () => {
     const html = renderStatic(NotFound)
-    expect(html).toContain('404 - NOT FOUND')
+    expect(html).toContain(NOT_FOUND_MESSAGE)
   })
 
   test('renders InternalServerError', () => {
     const html = renderStatic(InternalServerError)
-    expect(html).toContain('500 - INTERNAL SERVER ERROR')
+    expect(html).toContain(SERVER_ERROR_MESSAGE)
   })
 })

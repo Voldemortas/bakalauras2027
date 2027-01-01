@@ -156,6 +156,16 @@ describe('MapEdit', () => {
     await click('Išsaugoti')
 
     expect(title()).toBe('Redaguojama: Naujas')
+    expect(document.title).toBe('Naujas – Kalbinių žemėlapių sistema')
+  })
+
+  test('leaves formatting marks out of the tab title after saving', async () => {
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', '//Naujas//')
+    await click('Išsaugojimas')
+    await click('Išsaugoti')
+
+    expect(document.title).toBe('Naujas – Kalbinių žemėlapių sistema')
   })
 
   test('does not move a saved point by a stray click', async () => {

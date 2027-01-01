@@ -29,6 +29,7 @@ import {handleLogout} from 'src/routes/login/logout.ts'
 import {handleMapDelete} from 'src/routes/map/deleteMap.ts'
 import {handleGeneratedSvg} from 'src/routes/map/mapArtifacts.tsx'
 import {getMapEditPageParams} from 'src/routes/map/getMapEditParams.ts'
+import {plainText} from 'src/routes/map/markup.tsx'
 import {getMapListParams} from 'src/routes/map/getMapListParams.ts'
 import {
   getMapCopyParams,
@@ -46,6 +47,11 @@ import {handleInfoPut} from 'src/routes/user/updateInfo.ts'
 import {handlePasswordPut} from 'src/routes/user/updatePassword.ts'
 import type {Routes} from 'src/routes/types.ts'
 
+const mapTitle = ({map}: {map: {name: string}}) => plainText(map.name)
+const groupTitle = ({maps}: {maps: {name: string}[]}) =>
+  maps.map(({name}) => plainText(name)).join(' + ')
+const baseTitle = ({base}: {base: {name: string}}) => base.name
+
 const ZOOM_CSS = 'src/routes/common/zoom.css'
 const BASE_CSS = 'src/routes/base/base.css'
 const LIST_CSS = 'src/routes/common/list.css'
@@ -61,6 +67,7 @@ const appRoutes: Routes = {
   }),
   '/group': {
     GET: renderReact('src/routes/group/Groups.tsx', {
+      title: 'Persidengimai',
       params: getLandingParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, LANDING_CSS, GROUP_CSS],
     }),
@@ -73,12 +80,14 @@ const appRoutes: Routes = {
   },
   '/group/:maps/all': {
     GET: renderReact('src/routes/group/GroupView.tsx', {
+      title: groupTitle,
       params: getGroupParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     }),
   },
   '/group/:maps/all/embedded': {
     GET: renderReact('src/routes/group/GroupEmbedded.tsx', {
+      title: groupTitle,
       params: getGroupParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
       isBare: true,
@@ -95,12 +104,14 @@ const appRoutes: Routes = {
   },
   '/group/:maps/:region': {
     GET: renderReact('src/routes/group/RegionView.tsx', {
+      title: groupTitle,
       params: getRegionParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
     }),
   },
   '/group/:maps/:region/embedded': {
     GET: renderReact('src/routes/group/RegionEmbedded.tsx', {
+      title: groupTitle,
       params: getRegionParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS, GROUP_CSS],
       isBare: true,
@@ -108,6 +119,7 @@ const appRoutes: Routes = {
   },
   '/map/list': {
     GET: renderReact('src/routes/map/MapList.tsx', {
+      title: 'Žemėlapiai',
       guard: isLoggedIn,
       params: getMapListParams,
       css: [LIST_CSS],
@@ -115,6 +127,7 @@ const appRoutes: Routes = {
   },
   '/map/new': {
     GET: renderReact('src/routes/map/MapNew.tsx', {
+      title: 'Naujas žemėlapis',
       guard: isLoggedIn,
       params: getMapNewParams,
       css: [ZOOM_CSS, MAP_CSS],
@@ -123,6 +136,7 @@ const appRoutes: Routes = {
   },
   '/map/:id/edit': {
     GET: renderReact('src/routes/map/MapEdit.tsx', {
+      title: mapTitle,
       guard: isLoggedIn,
       params: getMapEditPageParams,
       css: [ZOOM_CSS, MAP_CSS],
@@ -130,6 +144,7 @@ const appRoutes: Routes = {
   },
   '/map/:id/copy': {
     GET: renderReact('src/routes/map/MapNew.tsx', {
+      title: 'Naujas žemėlapis',
       guard: isLoggedIn,
       params: getMapCopyParams,
       css: [ZOOM_CSS, MAP_CSS],
@@ -137,6 +152,7 @@ const appRoutes: Routes = {
   },
   '/map/:id/embedded': {
     GET: renderReact('src/routes/map/MapEmbedded.tsx', {
+      title: mapTitle,
       params: getMapViewParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
       isBare: true,
@@ -150,6 +166,7 @@ const appRoutes: Routes = {
   },
   '/map/:id': {
     GET: renderReact('src/routes/map/MapView.tsx', {
+      title: mapTitle,
       params: getMapPageParams,
       css: [ZOOM_CSS, MAP_CSS, MAP_VIEWER_CSS],
     }),
@@ -158,6 +175,7 @@ const appRoutes: Routes = {
   },
   '/base/list': {
     GET: renderReact('src/routes/base/BaseList.tsx', {
+      title: 'Žemėlapių pagrindai',
       guard: hasRole('admin'),
       params: getBaseListParams,
       css: [LIST_CSS],
@@ -165,6 +183,7 @@ const appRoutes: Routes = {
   },
   '/base/new': {
     GET: renderReact('src/routes/base/BaseNew.tsx', {
+      title: 'Naujas žemėlapio pagrindas',
       guard: hasRole('admin'),
       css: [ZOOM_CSS, BASE_CSS],
     }),
@@ -172,6 +191,7 @@ const appRoutes: Routes = {
   },
   '/base/:id/edit': {
     GET: renderReact('src/routes/base/BaseEdit.tsx', {
+      title: baseTitle,
       guard: hasRole('admin'),
       params: getBaseParams,
       css: [ZOOM_CSS, BASE_CSS],
@@ -179,6 +199,7 @@ const appRoutes: Routes = {
   },
   '/base/:id': {
     GET: renderReact('src/routes/base/BasePreview.tsx', {
+      title: baseTitle,
       guard: hasRole('admin'),
       params: getBaseParams,
       css: [ZOOM_CSS, BASE_CSS],
@@ -188,6 +209,7 @@ const appRoutes: Routes = {
   },
   '/admin': {
     GET: renderReact('src/routes/admin/AdminPanel.tsx', {
+      title: 'Administravimas',
       guard: hasRole('admin'),
       params: getAdminParams,
       css: [LIST_CSS, 'src/routes/admin/admin.css'],
@@ -201,6 +223,7 @@ const appRoutes: Routes = {
   },
   '/user': {
     GET: renderReact('src/routes/user/UserPanel.tsx', {
+      title: 'Vartotojo nustatymai',
       guard: isLoggedIn,
       params: getUserParams,
       css: ['src/routes/user/user.css'],
@@ -214,6 +237,7 @@ const appRoutes: Routes = {
   },
   '/login': {
     GET: renderReact('src/routes/login/Login.tsx', {
+      title: 'Prisijungimas',
       css: ['src/routes/login/login.css'],
     }),
     POST: handleLoginPost,
