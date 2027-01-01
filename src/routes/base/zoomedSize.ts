@@ -9,3 +9,7 @@ export function zoomedSize(
     maxHeight: `${zoom * fullHeightVh}vh`,
   }
 }
+
+export function zoomedFill(zoom: number) {
+  return {width: `${zoom * 100}%`, height: `${zoom * 100}%`}
+}

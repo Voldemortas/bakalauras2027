@@ -320,8 +320,17 @@
   gap: 6px;
 }
 
+.map-paint__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
 .map-paint__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gutter-sm);
@@ -350,6 +359,10 @@
 
 .map-paint__region--clickable {
   cursor: pointer;
+}
+
+.map-paint__bar .map-text {
+  margin-right: auto;
 }
 
 .map-paint__workspace {
@@ -615,4 +628,80 @@
 
 .map-sources__link {
   color: var(--primary);
+}
+
+@media (min-width: 1025px) {
+  .layout:has(.map-paint) {
+    height: 100dvh;
+    min-height: 750px;
+  }
+
+  .layout:has(.map-paint) .layout__content,
+  .map:has(> .map-paint) {
+    min-height: 0;
+  }
+
+  .map:has(> .map-paint) {
+    flex: 1 1 0;
+  }
+
+  .map-paint {
+    flex: 1;
+    min-height: 0;
+    max-width: none;
+    gap: var(--gutter-sm);
+    padding: var(--gutter-sm) var(--gutter-md);
+  }
+
+  .map-paint .palette {
+    flex-shrink: 0;
+    max-height: 20dvh;
+    overflow-y: auto;
+    padding: var(--gutter-sm);
+  }
+
+  .map-paint .palette__list {
+    gap: var(--gutter-xs);
+  }
+
+  .map-paint .palette__value,
+  .map-paint .palette__eye {
+    padding-block: 3px;
+  }
+
+  .map-paint__workspace {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--gutter-sm);
+    min-height: 0;
+  }
+
+  .map-paint__workspace > * {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .map-paint__workspace > * > * {
+    flex-shrink: 0;
+  }
+
+  .map-paint__workspace > .map-card:not(.toolbar) {
+    gap: var(--gutter-sm);
+    padding: var(--gutter-sm);
+  }
+
+  .map-paint__workspace .workspace__canvas {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: var(--gutter-sm);
+  }
+}
+
+@media (max-width: 1024px) {
+  .map-paint .workspace__canvas {
+    flex: none;
+    height: 70dvh;
+    min-height: 0;
+  }
 }

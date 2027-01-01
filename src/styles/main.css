@@ -331,6 +331,12 @@ input:-webkit-autofill:focus {
 }
 
 .step-bar__title {
+  flex: 1 1 0;
+  min-width: 8rem;
+  max-width: max-content;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding-right: var(--gutter-md);
   border-right: var(--hairline);
   font-size: var(--font-size-headline-md);
@@ -338,7 +344,7 @@ input:-webkit-autofill:focus {
 }
 
 .step-bar__nav {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

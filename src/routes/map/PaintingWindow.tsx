@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState, type PointerEvent} from 'react'
 import {projectToViewBox, type Point} from 'src/routes/base/calibration.ts'
-import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
+import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {recordPaint, redoPaint, undoPaint} from './paintHistory.ts'
@@ -224,47 +224,47 @@ export function PaintingWindow() {
   if (!base || !viewBox) return null
 
   return (
-    <section className="map-panel" aria-label="Dažymas">
-      <h2 className="heading">Dažymas</h2>
+    <section className="map-panel map-paint" aria-label="Dažymas">
+      <div className="map-paint__header">
+        <h2 className="heading">Dažymas</h2>
+        {selected ? (
+          <div className="map-paint__modes">
+            <button
+              className="button"
+              type="button"
+              disabled={isActiveHidden}
+              onClick={() => paintMany(regionIds, true)}
+            >
+              Pažymėti visus
+            </button>
+            <button
+              className="button"
+              type="button"
+              disabled={isEraseBlocked}
+              onClick={() => paintMany(regionIds, false)}
+            >
+              Nužymėti visus
+            </button>
+          </div>
+        ) : null}
+      </div>
       {!selected ? (
         <p className="map-text">
           Pirmiausia pridėk legendos reikšmes „Pavadinimas ir legenda“ lange.
         </p>
       ) : (
-        <>
-          <Palette
-            tool={paintTool}
-            legends={legends}
-            painted={painted}
-            regionIds={regionIds}
-            activeId={selected.id}
-            onActivate={setSelectedId}
-            hiddenIds={hiddenIds}
-            onHiddenChange={setHiddenIds}
-            isReplacing={isReplacing}
-            onReplacingChange={setReplacing}
-          />
-          <div className="map-card">
-            <div className="map-paint__modes">
-              <button
-                className="button"
-                type="button"
-                disabled={isActiveHidden}
-                onClick={() => paintMany(regionIds, true)}
-              >
-                Pažymėti visus
-              </button>
-              <button
-                className="button"
-                type="button"
-                disabled={isEraseBlocked}
-                onClick={() => paintMany(regionIds, false)}
-              >
-                Nužymėti visus
-              </button>
-            </div>
-          </div>
-        </>
+        <Palette
+          tool={paintTool}
+          legends={legends}
+          painted={painted}
+          regionIds={regionIds}
+          activeId={selected.id}
+          onActivate={setSelectedId}
+          hiddenIds={hiddenIds}
+          onHiddenChange={setHiddenIds}
+          isReplacing={isReplacing}
+          onReplacingChange={setReplacing}
+        />
       )}
 
       <div className="map-paint__workspace">
@@ -280,20 +280,20 @@ export function PaintingWindow() {
           onRedo={() => update(redoPaint)}
         />
         <div className="map-card">
-          <p className="map-text" role="status">
-            Įrankis: <strong>{TOOL_NAMES[tool]}</strong>
-            {selection && !isSelectTool
-              ? ` · Veikia tik kilpos viduje (${selection.ids.length} reg.)`
-              : null}
-            {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
-          </p>
           <div className="map-paint__bar">
-            <ZoomControls {...zoomControls} />
+            <p className="map-text" role="status">
+              Įrankis: <strong>{TOOL_NAMES[tool]}</strong>
+              {selection && !isSelectTool
+                ? ` · Veikia tik kilpos viduje (${selection.ids.length} reg.)`
+                : null}
+              {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
+            </p>
             {selection || drawing.points.length ? (
               <button className="button" type="button" onClick={clearSelection}>
                 × Išvalyti žymėjimą
               </button>
             ) : null}
+            <ZoomControls {...zoomControls} />
           </div>
           <div className="workspace__canvas" ref={viewportRef}>
             <svg
@@ -304,7 +304,7 @@ export function PaintingWindow() {
                   : 'map-canvas__svg map-canvas__svg--painting'
               }
               viewBox={viewBoxAttribute(viewBox)}
-              style={zoomedSize(zoomControls.zoom)}
+              style={zoomedFill(zoomControls.zoom)}
               onClick={
                 tool === 'polygon'
                   ? (event) => drawing.addPoint(event)

@@ -21,7 +21,9 @@ export function StepBar<Id extends string>({
 
   return (
     <div className="step-bar">
-      <h1 className="step-bar__title">{title}</h1>
+      <h1 className="step-bar__title" title={title}>
+        {title}
+      </h1>
       <nav className="step-bar__nav" aria-label="Žingsniai">
         <ul className="step-bar__steps">
           {steps.map((step, index) => (
