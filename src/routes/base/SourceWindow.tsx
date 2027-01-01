@@ -27,8 +27,8 @@ export function SourceWindow() {
     setPreviewBroken,
   } = useBaseForm()
 
-  const {viewportRef, ...zoomControls} = useZoom()
   const url = svgUrl.trim()
+  const {viewportRef, ...zoomControls} = useZoom({source: url})
   const hasPreview = !['empty', 'typing', 'invalid-url'].includes(svgStatus)
   const svgError = SVG_ERRORS[svgStatus]
   const hasNoMatches =

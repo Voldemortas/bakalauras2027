@@ -11,7 +11,8 @@ import {RegionSearch} from './RegionSearch.tsx'
 import {sortRegions} from './regionSearch.ts'
 import {selectionBorders} from './selectionBorders.ts'
 import {centerOf, isPointInPolygon} from './selectionLoop.ts'
-import {Toolbar, TOOL_NAMES, type Tool} from './Toolbar.tsx'
+import {Tool} from './tool.ts'
+import {Toolbar, TOOL_NAMES} from './Toolbar.tsx'
 import {
   colorsOf,
   fillOf,
@@ -28,7 +29,7 @@ import {useMapDraft} from './useMapDraft.tsx'
 export function PaintingWindow() {
   const {draft, update, base, viewBox, outlines} = useMapDraft()
   const [selectedId, setSelectedId] = useState('')
-  const [tool, setTool] = useState<Tool>('brush')
+  const [tool, setTool] = useState<Tool>(Tool.Pan)
   const strokeRef = useRef<object>(undefined)
   const [selection, setSelection] = useState<{ids: string[]} | null>(null)
   const [hoveredId, setHoveredId] = useState('')
@@ -40,19 +41,21 @@ export function PaintingWindow() {
   const svgRef = useRef<SVGSVGElement>(null)
   const removedRef = useRef<string[]>([])
   const loopSearchedRef = useRef('')
-  const {viewportRef, ...zoomControls} = useZoom()
+  const isPanTool = tool === Tool.Pan
+  const {viewportRef, ...zoomControls} = useZoom({canPan: isPanTool})
   const {legends, painted, photoUrl, transform} = draft
   const selected = legends.find((v) => v.id === selectedId) ?? legends[0]
   const colors = colorsOf(legends)
   const shown = visiblePainted(painted, hiddenIds)
   const regionIds = [...new Set(outlines.map((outline) => outline.id))]
-  const isLoopTool = tool === 'lasso' || tool === 'polygon'
-  const isSelectTool = isLoopTool || tool === 'wand'
-  const paintTool = tool === 'eraser' ? 'eraser' : 'brush'
+  const isLoopTool = tool === Tool.Lasso || tool === Tool.Polygon
+  const isSelectTool = isLoopTool || tool === Tool.Wand
+  const paintTool = tool === Tool.Eraser ? Tool.Eraser : Tool.Brush
   const isActiveHidden = !!selected && hiddenIds.includes(selected.id)
   const isEraseBlocked = isActiveHidden && !isReplacing
+  const isPaintTool = tool === Tool.Brush || tool === Tool.Eraser
   const isToolBlocked =
-    !isSelectTool && (tool === 'brush' ? isActiveHidden : isEraseBlocked)
+    isPaintTool && (tool === Tool.Brush ? isActiveHidden : isEraseBlocked)
   const isBlocked = (valueId: string, on: boolean, replace: boolean) =>
     hiddenIds.includes(valueId) && (on || !replace)
   const outlinedIds = [
@@ -185,9 +188,9 @@ export function PaintingWindow() {
   }
 
   const startStroke = (event: PointerEvent) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || isPanTool) return
     event.preventDefault()
-    if (tool === 'lasso') return drawing.startDrag(event)
+    if (tool === Tool.Lasso) return drawing.startDrag(event)
     if (isSelectTool) return
     const target = event.target as Element
     target.releasePointerCapture?.(event.pointerId)
@@ -195,13 +198,13 @@ export function PaintingWindow() {
   }
 
   const isPaintable = (regionId: string) =>
-    !isSelectTool && (!selection || selection.ids.includes(regionId))
+    isPaintTool && (!selection || selection.ids.includes(regionId))
 
   const isClickable = (regionId: string) =>
-    tool === 'wand' || isPaintable(regionId)
+    tool === Tool.Wand || isPaintable(regionId)
 
   const applyTool = (regionId: string) => {
-    if (tool === 'wand') {
+    if (tool === Tool.Wand) {
       removedRef.current = []
       setSearchedId('')
       return applySelection(sameValuesArea(regionId, neighboursOf(), shown))
@@ -209,14 +212,14 @@ export function PaintingWindow() {
     if (!isPaintable(regionId)) return
     paint(
       [regionId],
-      tool === 'brush',
+      tool === Tool.Brush,
       selected?.id,
       isReplacing,
       strokeRef.current
     )
   }
 
-  const Outline = tool === 'polygon' ? 'polygon' : 'polyline'
+  const Outline = tool === Tool.Polygon ? 'polygon' : 'polyline'
 
   const loopPoints = (points: Point[]) =>
     points.map(({x, y}) => `${x},${y}`).join(' ')
@@ -283,7 +286,7 @@ export function PaintingWindow() {
           <div className="map-paint__bar">
             <p className="map-text" role="status">
               Įrankis: <strong>{TOOL_NAMES[tool]}</strong>
-              {selection && !isSelectTool
+              {selection && isPaintTool
                 ? ` · Veikia tik kilpos viduje (${selection.ids.length} reg.)`
                 : null}
               {isToolBlocked ? ' · Aktyvi reikšmė paslėpta' : null}
@@ -295,7 +298,7 @@ export function PaintingWindow() {
             ) : null}
             <ZoomControls {...zoomControls} />
           </div>
-          <div className="workspace__canvas" ref={viewportRef}>
+          <div className="workspace__canvas zoom__viewport" ref={viewportRef}>
             <svg
               ref={svgRef}
               className={
@@ -306,11 +309,11 @@ export function PaintingWindow() {
               viewBox={viewBoxAttribute(viewBox)}
               style={zoomedFill(zoomControls.zoom)}
               onClick={
-                tool === 'polygon'
+                tool === Tool.Polygon
                   ? (event) => drawing.addPoint(event)
                   : undefined
               }
-              onDoubleClick={tool === 'polygon' ? drawing.close : undefined}
+              onDoubleClick={tool === Tool.Polygon ? drawing.close : undefined}
               onPointerDownCapture={startStroke}
             >
               <BaseImage
@@ -326,7 +329,7 @@ export function PaintingWindow() {
                   const isHovered =
                     hoveredId === region.id && isClickable(region.id)
                   const isPreview =
-                    isHovered && tool === 'brush' && !isActiveHidden
+                    isHovered && tool === Tool.Brush && !isActiveHidden
                   return (
                     <path
                       key={index}
@@ -396,7 +399,7 @@ export function PaintingWindow() {
                     vectorEffect="non-scaling-stroke"
                     pointerEvents="none"
                   />
-                  {tool === 'polygon'
+                  {tool === Tool.Polygon
                     ? [
                         {color: '#000', width: CLOSING_DISTANCE_PX * 2},
                         {color: '#fff', width: CLOSING_DISTANCE_PX * 2 - 4},

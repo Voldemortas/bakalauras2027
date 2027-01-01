@@ -23,7 +23,7 @@ export function Workspace({
           <h2 className="heading">{title}</h2>
           {controls}
         </div>
-        <div className="workspace__canvas" ref={canvasRef}>
+        <div className="workspace__canvas zoom__viewport" ref={canvasRef}>
           {children}
         </div>
       </div>

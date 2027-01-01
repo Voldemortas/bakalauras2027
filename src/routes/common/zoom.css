@@ -45,3 +45,17 @@
   color: var(--on-surface-variant);
   font-size: var(--font-size-label-md);
 }
+
+.zoom__viewport {
+  overflow: hidden;
+}
+
+[data-pan] {
+  cursor: grab;
+  user-select: none;
+}
+
+[data-pan='dragging'],
+[data-pan='dragging'] * {
+  cursor: grabbing;
+}

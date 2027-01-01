@@ -34,7 +34,7 @@ export function AdjustWindow() {
   const [activeIndex, setActiveIndex] = useState<number | null>(
     hasSavedAlignment ? null : 0
   )
-  const {viewportRef, ...zoomControls} = useZoom()
+  const {viewportRef, ...zoomControls} = useZoom({source: base?.svgUrl})
   const {zoom} = zoomControls
   const {alignmentPoints: points, transform, photoUrl} = draft
 

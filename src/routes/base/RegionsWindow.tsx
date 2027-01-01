@@ -57,7 +57,10 @@ export function RegionsWindow() {
           {viewBox ? (
             <div className="base-regions__map">
               <ZoomControls {...zoomControls} />
-              <div className="workspace__canvas" ref={viewportRef}>
+              <div
+                className="workspace__canvas zoom__viewport"
+                ref={viewportRef}
+              >
                 <svg
                   className="base-regions__canvas"
                   viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}

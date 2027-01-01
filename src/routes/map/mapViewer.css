@@ -263,14 +263,17 @@
   flex: 1;
   min-width: 0;
   max-height: 80vh;
-  overflow: auto;
   padding: var(--gutter-md);
+  background: var(--white);
+  border-radius: var(--radius-sm);
 }
 
 .map-viewer__viewport .map-canvas__svg,
 .map-viewer__photo {
   display: block;
   margin-inline: auto;
+  background: none;
+  border: none;
 }
 
 .map-viewer__photo {
@@ -436,9 +439,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .map-viewer__viewport .map-canvas__svg {
+  .map-viewer__viewport {
     background: #323632;
-    border-color: #42493e;
   }
 
   .map-viewer__viewport .map-canvas__outline {

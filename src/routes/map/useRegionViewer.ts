@@ -21,7 +21,7 @@ export function useRegionViewer({
   selection,
 }: Options) {
   const loaded = useLoadSvg(base.svgUrl)
-  const {viewportRef, ...zoomControls} = useZoom()
+  const {viewportRef, ...zoomControls} = useZoom({source: base.svgUrl})
   const [filters, setFilters] = useState<string[]>([])
   const ownSelection = useState<string | null>(initialSelected ?? null)
   const [selectedId, setSelectedId] = selection ?? ownSelection

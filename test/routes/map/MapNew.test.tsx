@@ -152,8 +152,18 @@ const press = async (element: Element) => {
 
 const pickTool = (
   name:
-    'Teptukas' | 'Trintukas' | 'Stebuklinga lazdelė' | 'Lasas' | 'Daugiakampis'
+    | 'Stumdymas'
+    | 'Teptukas'
+    | 'Trintukas'
+    | 'Stebuklinga lazdelė'
+    | 'Lasas'
+    | 'Daugiakampis'
 ) => click(container.querySelector(`[aria-label="${name}"]`)!)
+
+const openPainting = async () => {
+  await click('Dažymas')
+  await pickTool('Teptukas')
+}
 
 const toolName = () =>
   container.querySelector('.map-paint__workspace strong')?.textContent
@@ -188,7 +198,7 @@ const placeRegions = () => {
 }
 
 const paintFirst = async () => {
-  await click('Dažymas')
+  await openPainting()
   await press(regions()[0]!)
 }
 
@@ -340,11 +350,18 @@ describe('MapNew', () => {
       )
     })
     expect(container.querySelector('.map-legend__overlay rect')).not.toBeNull()
+    const picker = source.closest<HTMLElement>('.map-legend__viewport')!
+    expect(picker.dataset.pan).toBe('ready')
+    await click(container.querySelector('[aria-label="Artinti"]')!)
+    expect(source.style.width).toContain('1.2')
     await click(source, {clientX: 30, clientY: 40})
     expect(current.legendArea).toHaveLength(2)
 
     await click('Atstatyti taškus')
     expect(current.legendArea).toEqual([])
+    expect(
+      container.querySelector<HTMLElement>('.map-legend__source')!.style.width
+    ).toBe('calc(min(900px, 100%) * 1)')
   })
 
   test('offers the special characters of the base', async () => {
@@ -455,7 +472,7 @@ describe('MapNew', () => {
   test('zooms the painting and still selects by polygon', async () => {
     await render()
     await pickBase()
-    await click('Dažymas')
+    await openPainting()
     const zoomIn = container.querySelector('[aria-label="Artinti"]')!
 
     await click(zoomIn)
@@ -573,7 +590,7 @@ describe('MapNew', () => {
     )
     expect(current).toMatchObject({legends, painted})
 
-    await click('Dažymas')
+    await openPainting()
     await click('Pažymėti visus')
     confirm.mockReturnValue(true)
     await click('Pažymėti visus')
@@ -607,7 +624,7 @@ describe('MapNew', () => {
     await click('Pašalinti')
 
     expect(current).toMatchObject({legends: [], painted: {}})
-    await click('Dažymas')
+    await openPainting()
     expect(container.textContent).toContain('Pirmiausia pridėk legendos')
   })
 
@@ -630,6 +647,12 @@ describe('MapNew', () => {
 
     expect(container.textContent).toContain('1 / 2')
     expect(container.querySelector('pattern')).not.toBeNull()
+    const preview = container.querySelector<HTMLElement>(
+      '.map-preview__viewport'
+    )!
+    expect(preview.dataset.pan).toBe('ready')
+    await click(container.querySelector('[aria-label="Artinti"]')!)
+    expect(preview.querySelector('svg')!.style.width).toBe('120%')
     await click('Eksportuoti SVG')
 
     expect(open).toHaveBeenCalledWith('blob:x', '_blank')
@@ -934,7 +957,7 @@ describe('MapNew palette', () => {
     await pickBase()
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
-    await click('Dažymas')
+    await openPainting()
   }
 
   const values = () =>
@@ -1135,7 +1158,7 @@ describe('MapNew palette', () => {
     await open()
     await click('Pavadinimas ir legenda')
     await type('.map-legend__value-input', '**Vie**nas')
-    await click('Dažymas')
+    await openPainting()
 
     const button = container.querySelector('[aria-label="Slėpti Vienas"]')
 
@@ -1194,7 +1217,7 @@ describe('MapNew brush and eraser', () => {
     await pickBase()
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
-    await click('Dažymas')
+    await openPainting()
   }
 
   const drag = async () => {
@@ -1206,11 +1229,17 @@ describe('MapNew brush and eraser', () => {
 
   test('has one active tool, named above the map', async () => {
     await open()
+    await click('Pavadinimas ir legenda')
+    await click('Dažymas')
     const pressed = () =>
       Array.from(
         container.querySelectorAll('.toolbar [aria-pressed="true"]'),
         (tool) => tool.getAttribute('aria-label')
       )
+    expect(toolName()).toBe('Stumdymas')
+    expect(pressed()).toEqual(['Stumdymas'])
+
+    await pickTool('Teptukas')
     expect(toolName()).toBe('Teptukas')
     expect(pressed()).toEqual(['Teptukas'])
 
@@ -1225,6 +1254,62 @@ describe('MapNew brush and eraser', () => {
     await pickTool('Lasas')
     expect(toolName()).toBe('Lasas')
     expect(pressed()).toEqual(['Lasas'])
+  })
+
+  test('pans instead of painting until another tool is picked', async () => {
+    await open()
+    await pickTool('Stumdymas')
+    const viewport = container.querySelector<HTMLElement>(
+      '.map-paint .workspace__canvas'
+    )!
+
+    await drag()
+    await press(regions()[0]!)
+
+    expect(current.painted).toEqual({})
+    expect(viewport.dataset.pan).toBe('ready')
+    expect(container.querySelector('.map-paint__region--clickable')).toBeNull()
+
+    await pickTool('Teptukas')
+    expect(viewport.dataset.pan).toBeUndefined()
+  })
+
+  test('pans with the middle button whichever tool is picked', async () => {
+    await open()
+    const viewport = container.querySelector<HTMLElement>(
+      '.map-paint .workspace__canvas'
+    )!
+    const map = viewport.querySelector('svg')!
+
+    for (const tool of [
+      'Stumdymas',
+      'Teptukas',
+      'Trintukas',
+      'Stebuklinga lazdelė',
+      'Lasas',
+      'Daugiakampis',
+    ] as const) {
+      await pickTool(tool)
+      map.style.translate = ''
+      const move = (type: string, target: EventTarget, x: number) =>
+        act(async () => {
+          target.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              button: 1,
+              buttons: 4,
+              clientX: x,
+            })
+          )
+        })
+
+      await move('pointerdown', regions()[0]!, 0)
+      await move('pointermove', window, 30)
+      await move('pointerup', window, 30)
+
+      expect(map.style.translate).not.toBe('')
+    }
+    expect(current.painted).toEqual({})
   })
 
   test('paints and erases by dragging over regions', async () => {
@@ -1296,7 +1381,7 @@ describe('MapNew undo and redo', () => {
     await pickBase()
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
-    await click('Dažymas')
+    await openPainting()
   }
 
   const history = (name: 'Atšaukti' | 'Pakartoti') =>
@@ -1381,7 +1466,7 @@ describe('MapNew undo and redo', () => {
     await open()
     await press(regions()[0]!)
     await click('Peržiūra')
-    await click('Dažymas')
+    await openPainting()
 
     await undo()
 
@@ -1397,7 +1482,7 @@ describe('MapNew undo and redo', () => {
     await press(regions()[1]!)
     await click('Pavadinimas ir legenda')
     await click(container.querySelectorAll('.map-legend__remove')[1]!)
-    await click('Dažymas')
+    await openPainting()
 
     await undo()
 
@@ -1424,7 +1509,7 @@ describe('MapNew undo and redo', () => {
     await undo()
     await click('Pavadinimas ir legenda')
     await click(container.querySelectorAll('.map-legend__remove')[1]!)
-    await click('Dažymas')
+    await openPainting()
     expect(current.painted).toEqual({reg00001: [first]})
 
     await redo()
@@ -1460,7 +1545,7 @@ describe('MapNew undo and redo', () => {
     await press(regions()[0]!)
     await click('Įkėlimas ir derinimas')
     await pickBase(other.id)
-    await click('Dažymas')
+    await openPainting()
 
     expect(disabled()).toEqual([true, true])
   })
@@ -1500,7 +1585,7 @@ describe('MapNew manual region editing', () => {
   const open = async () => {
     await render()
     await pickBase()
-    await click('Dažymas')
+    await openPainting()
   }
 
   test('lists matches and selects only the chosen one', async () => {
@@ -1556,7 +1641,7 @@ describe('MapNew manual region editing', () => {
     await open()
     await click('Pavadinimas ir legenda')
     await click('Pridėti reikšmę')
-    await click('Dažymas')
+    await openPainting()
     await search('nida')
     await click('1 · Nida')
     const [first, second] = current.legends
@@ -1732,7 +1817,7 @@ describe('MapNew selection', () => {
   const open = async () => {
     await render()
     await pickBase()
-    await click('Dažymas')
+    await openPainting()
     placeRegions()
   }
 
@@ -2064,7 +2149,7 @@ describe('MapNew magic wand', () => {
       },
     ])
     await pickBase()
-    await click('Dažymas')
+    await openPainting()
   }
 
   const wand = async (index: number) => {
@@ -2202,7 +2287,7 @@ describe('MapNew tabs in the address', () => {
     expect(window.location.hash).toBe('#adjust')
 
     await pickBase()
-    await click('Dažymas')
+    await openPainting()
 
     expect(window.location.hash).toBe('#painting')
   })

@@ -601,7 +601,6 @@ input:-webkit-autofill:focus {
   position: relative;
   flex: 1;
   min-height: 500px;
-  overflow: auto;
   padding: var(--gutter-md);
   background: var(--white);
   border: var(--hairline);

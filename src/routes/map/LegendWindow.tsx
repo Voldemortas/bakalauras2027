@@ -1,4 +1,6 @@
 import {useRef, useState, type SyntheticEvent} from 'react'
+import {useZoom} from 'src/routes/common/useZoom.ts'
+import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {Point} from 'src/routes/base/calibration.ts'
 import {plural} from 'src/routes/common/plural.ts'
 import {forgetValue} from './paintHistory.ts'
@@ -57,6 +59,8 @@ export function LegendWindow() {
   const labels = legends.map((value) => value.label.trim()).filter(Boolean)
   const hasDuplicateLabels = new Set(labels).size !== labels.length
 
+  const {viewportRef, ...zoomControls} = useZoom()
+
   const addPoint = (point: Point) => {
     update({legendArea: [...points, point]})
     if (points.length === 1) setHover(null)
@@ -65,6 +69,7 @@ export function LegendWindow() {
   const resetPoints = () => {
     update({legendArea: []})
     setHover(null)
+    zoomControls.resetZoom()
   }
 
   const previewRect = (() => {
@@ -187,49 +192,65 @@ export function LegendWindow() {
             Pažymėk 2 priešingus kampus legendos srityje paveikslėlyje.
           </p>
           {photoUrl ? (
-            <div
-              className="map-legend__source"
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                addPoint({
-                  x: ((e.clientX - rect.left) / rect.width) * 100,
-                  y: ((e.clientY - rect.top) / rect.height) * 100,
-                })
-              }}
-              onMouseMove={(e) => {
-                if (points.length !== 1) return
-                const rect = e.currentTarget.getBoundingClientRect()
-                setHover({
-                  x: ((e.clientX - rect.left) / rect.width) * 100,
-                  y: ((e.clientY - rect.top) / rect.height) * 100,
-                })
-              }}
-              onMouseLeave={() => setHover(null)}
-            >
-              <img
-                src={photoUrl}
-                className="map-legend__image"
-                onLoad={measure}
-                alt="Legendos šaltinis"
-                style={{width: '100%', display: 'block', userSelect: 'none'}}
-                draggable={false}
-              />
-              <svg
-                className="map-legend__overlay"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
+            <>
+              <ZoomControls {...zoomControls} />
+              <div
+                className="map-legend__viewport zoom__viewport"
+                ref={viewportRef}
               >
-                {previewRect ? (
-                  <rect
-                    x={previewRect.x}
-                    y={previewRect.y}
-                    width={previewRect.width}
-                    height={previewRect.height}
-                    fill="rgba(255,255,0,0.25)"
+                <div
+                  className="map-legend__source"
+                  data-map=""
+                  style={{
+                    width: `calc(min(900px, 100%) * ${zoomControls.zoom})`,
+                  }}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    addPoint({
+                      x: ((e.clientX - rect.left) / rect.width) * 100,
+                      y: ((e.clientY - rect.top) / rect.height) * 100,
+                    })
+                  }}
+                  onMouseMove={(e) => {
+                    if (points.length !== 1) return
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    setHover({
+                      x: ((e.clientX - rect.left) / rect.width) * 100,
+                      y: ((e.clientY - rect.top) / rect.height) * 100,
+                    })
+                  }}
+                  onMouseLeave={() => setHover(null)}
+                >
+                  <img
+                    src={photoUrl}
+                    className="map-legend__image"
+                    onLoad={measure}
+                    alt="Legendos šaltinis"
+                    style={{
+                      width: '100%',
+                      display: 'block',
+                      userSelect: 'none',
+                    }}
+                    draggable={false}
                   />
-                ) : null}
-              </svg>
-            </div>
+                  <svg
+                    className="map-legend__overlay"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                  >
+                    {previewRect ? (
+                      <rect
+                        x={previewRect.x}
+                        y={previewRect.y}
+                        width={previewRect.width}
+                        height={previewRect.height}
+                        fill="rgba(255,255,0,0.25)"
+                      />
+                    ) : null}
+                  </svg>
+                </div>
+              </div>
+            </>
           ) : (
             <p className="map-text">
               Nėra paveikslo URL (nustatyk „Įkėlimas ir derinimas“ lange).
