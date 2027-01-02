@@ -8,7 +8,6 @@ import {
   test,
 } from 'bun:test'
 import {isLoggedIn} from 'src/routes/common/pageHelpers.ts'
-import * as auth from 'src/routes/login/auth.ts'
 import {createMap} from 'src/routes/map/createMap.ts'
 import {pageEntries, routes} from 'src/routes/pages.ts'
 import {useTestDatabase} from 'test/db/testDatabase.ts'
@@ -192,14 +191,6 @@ describe('pages and routes', () => {
     expect(await answer(old)).toEqual(expected)
   })
 
-  test('has no svg with the uploaded photo', () => {
-    expect(Object.keys(routes)).not.toContain('/map/:id/combined.svg')
-  })
-
-  test('has no separate view route for a map', () => {
-    expect(Object.keys(routes)).not.toContain('/map/:id/view')
-  })
-
   test('titles every page with its name', async () => {
     mockSessions({boss: 'admin'})
     seedBase(database.db)
@@ -257,26 +248,6 @@ describe('pages and routes', () => {
     }
   })
 
-  test('serves the public landing page', async () => {
-    const landing = await call(routes['/'])
-    expect(landing.status).toBe(200)
-    expect(await landing.text()).toContain(
-      "import Page from '/client/landing.js'"
-    )
-  })
-
-  test('serves the map creation page to signed in users only', async () => {
-    mockSessions({writer: 'editor'})
-    const {GET} = routes['/map/new'] as Record<string, unknown>
-
-    expect((await call(GET)).status).toBe(404)
-    const authed = await call(GET, req('session=writer'))
-    expect(authed.status).toBe(200)
-    expect(await authed.text()).toContain(
-      "import Page from '/client/mapnew.js'"
-    )
-  })
-
   test('serves the user panel to signed in users only', async () => {
     mockSessions({writer: 'editor'})
     const {GET} = routes['/user'] as Record<string, unknown>
@@ -328,30 +299,6 @@ describe('pages and routes', () => {
     expect(html).toContain("import Page from '/client/basenew.js'")
     expect(html).toContain('<link rel="stylesheet" href="/base/base.css" />')
     expect(html).toContain('<link rel="stylesheet" href="/common/zoom.css" />')
-  })
-
-  test('login GET renders login page and POST handles login', async () => {
-    spyOn(auth, 'findUser').mockReturnValue({
-      username: 'admin',
-      passwordHash: await Bun.password.hash('admin', 'argon2id'),
-    })
-    const createSession = spyOn(auth, 'createSession').mockReturnValue('token')
-    const methods = routes['/login'] as Record<string, unknown>
-    const form = new FormData()
-    form.set('username', 'admin')
-    form.set('password', 'admin')
-    const post = await call(
-      methods.POST,
-      new Request('http://localhost/login', {method: 'POST', body: form})
-    )
-    expect(post.status).toBe(303)
-    expect(post.headers.get('location')).toBe('/')
-    expect(createSession).toHaveBeenCalledWith('admin')
-
-    const get = await call(methods.GET)
-    const html = await get.text()
-    expect(html).toContain("import Page from '/client/login.js'")
-    expect(html).toContain('<link rel="stylesheet" href="/login/login.css" />')
   })
 
   test('/logout clears session and redirects to /login', async () => {

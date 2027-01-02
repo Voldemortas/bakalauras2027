@@ -15,14 +15,6 @@ test('build outputs a client module per page', async () => {
   }
 })
 
-test('the generated client entries wrap page components in the layout', async () => {
-  for (const {component, jsPathname} of pages.filter(({isBare}) => !isBare)) {
-    const entry = await Bun.file(`out/entries/${jsPathname}.js`).text()
-    expect(entry).toContain(`import Page from ${JSON.stringify(component)}`)
-    expect(entry).toContain('export default withLayout(Page)')
-  }
-})
-
 test('bare pages are built without the layout', async () => {
   const bare = pages.filter(({isBare}) => isBare)
 

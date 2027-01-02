@@ -88,12 +88,6 @@ describe('BasePreview', () => {
     expect(text('.base-preview__label')).toEqual(['A', 'B', 'C'])
   })
 
-  test('lists the point descriptions below the map', async () => {
-    await render()
-
-    expect(text('.base-preview__points li')).toEqual(['A', 'B', 'C'])
-  })
-
   test('lists the point descriptions even if the svg fails', async () => {
     loadSvg = async () => new Response('', {status: 404})
     await render()

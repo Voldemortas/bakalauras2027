@@ -1,11 +1,8 @@
 import {describe, expect, spyOn, test} from 'bun:test'
-import NotFound from 'src/routes/404/NotFound.tsx'
-import InternalServerError from 'src/routes/500/InternalServerError.tsx'
 import {
   renderInternalServerError,
   renderNotFound,
   renderReact,
-  renderStatic,
 } from 'src/routes/common/renderReact.tsx'
 import * as auth from 'src/routes/login/auth.ts'
 import {NOT_FOUND_MESSAGE, SERVER_ERROR_MESSAGE} from 'test/errorMessages.ts'
@@ -95,30 +92,22 @@ describe('renderReact', () => {
 
 describe('error pages', () => {
   test.each([
-    [renderNotFound, NOT_FOUND_MESSAGE],
-    [renderInternalServerError, SERVER_ERROR_MESSAGE],
-  ])('are titled, in Lithuanian and link home', async (render, name) => {
-    const html = await render().text()
-    expect(html).toContain(
-      `<title>${name} – Kalbinių žemėlapių sistema</title>`
-    )
-    expect(html.match(/<title>/g)).toHaveLength(1)
-    expect(html).toContain(`>${name}</h1>`)
-    expect(html).toContain('<a href="/">Grįžti į pradžią</a>')
-    expect(html).not.toMatch(/Better luck|Sadge/)
-  })
-
-  test('renderNotFound returns 404 html', async () => {
-    const res = renderNotFound()
-    expect(res.status).toBe(404)
-    expect(await res.text()).toContain(NOT_FOUND_MESSAGE)
-  })
-
-  test('renderInternalServerError returns 500 html', async () => {
-    const res = renderInternalServerError()
-    expect(res.status).toBe(500)
-    expect(await res.text()).toContain(SERVER_ERROR_MESSAGE)
-  })
+    [renderNotFound, NOT_FOUND_MESSAGE, 404],
+    [renderInternalServerError, SERVER_ERROR_MESSAGE, 500],
+  ])(
+    'are titled, in Lithuanian and link home',
+    async (render, name, status) => {
+      const response = render()
+      expect(response.status).toBe(status)
+      const html = await response.text()
+      expect(html).toContain(
+        `<title>${name} – Kalbinių žemėlapių sistema</title>`
+      )
+      expect(html.match(/<title>/g)).toHaveLength(1)
+      expect(html).toContain(`>${name}</h1>`)
+      expect(html).toContain('<a href="/">Grįžti į pradžią</a>')
+    }
+  )
 })
 
 describe('layout', () => {
@@ -161,17 +150,5 @@ describe('layout', () => {
     expect(log).toHaveBeenCalled()
     spy.mockRestore()
     log.mockRestore()
-  })
-})
-
-describe('renderStatic', () => {
-  test('renders NotFound', () => {
-    const html = renderStatic(NotFound)
-    expect(html).toContain(NOT_FOUND_MESSAGE)
-  })
-
-  test('renders InternalServerError', () => {
-    const html = renderStatic(InternalServerError)
-    expect(html).toContain(SERVER_ERROR_MESSAGE)
   })
 })

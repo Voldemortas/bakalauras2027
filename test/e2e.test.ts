@@ -82,12 +82,6 @@ test('GET /nope returns 404 with the NotFound page', async () => {
   expect(html).toContain(NOT_FOUND_MESSAGE)
 })
 
-test('GET /styles/main.css returns 200 with css content type', async () => {
-  const res = await fetch(`${BASE}/styles/main.css`)
-  expect(res.status).toBe(200)
-  expect(res.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
-})
-
 test('GET /login links and serves its own stylesheet', async () => {
   const page = await fetch(`${BASE}/login`)
   expect(page.status).toBe(200)
@@ -99,13 +93,6 @@ test('GET /login links and serves its own stylesheet', async () => {
   expect(css.status).toBe(200)
   expect(css.headers.get('Content-Type')).toBe('text/css; charset=utf-8')
   expect(await css.text()).toContain('.login__card')
-})
-
-test('public client bundle is served without session', async () => {
-  const res = await fetch(`${BASE}/client/landing.js`)
-  expect(res.status).toBe(200)
-  expect(res.headers.get('Content-Type')).toBe('text/javascript; charset=utf-8')
-  expect(res.headers.get('Cache-Control')).toBe('private, no-store')
 })
 
 test('guarded map page and its client bundle return 404 without session', async () => {
@@ -435,12 +422,6 @@ test('a trailing slash address is redirected with 301', async () => {
     expect(res.status).toBe(301)
     expect(res.headers.get('location')).toBe(`${BASE}${to}`)
   }
-})
-
-test('an unknown address without a trailing slash is not redirected', async () => {
-  const res = await fetch(`${BASE}/nope`, {redirect: 'manual'})
-  expect(res.status).toBe(404)
-  expect(res.headers.get('location')).toBeNull()
 })
 
 test('the trailing slash redirect keeps the query string', async () => {

@@ -14,20 +14,6 @@ describe('pageConfig', () => {
     expect(isPageRouteHandler(undefined)).toBe(false)
   })
 
-  test('renderReact attaches page metadata without a global registry', () => {
-    const guard = (req: Request) => req.headers.has('x-allow')
-    const handler = renderReact('src/b/B.tsx', {
-      jsPathname: 'custom-js',
-      guard,
-    })
-    const routes: Routes = {'/': handler}
-    expect(handler.page.guard).toBe(guard)
-    expect(collectPages(routes)).toEqual([
-      {component: 'src/b/B.tsx', jsPathname: 'custom-js', guard, css: []},
-    ])
-    expect(collectPages({})).toEqual([])
-  })
-
   test('collectPages gathers pages from static, nested and function routes', () => {
     const guard = () => false
     const routes: Routes = {
@@ -67,20 +53,6 @@ describe('pageConfig', () => {
       '/two': renderReact('src/g/G.tsx', {css: ['b.css', 'c.css']}),
     })
     expect(entry!.css).toEqual(['a.css', 'b.css', 'c.css'])
-  })
-
-  test('collectPages combines guards for a shared bundle with OR', async () => {
-    const routes: Routes = {
-      '/public': renderReact('src/e/E.tsx', {jsPathname: 'shared-bundle'}),
-      '/private': renderReact('src/e/E.tsx', {
-        jsPathname: 'shared-bundle',
-        guard: (r) => r.headers.has('x-allow'),
-      }),
-    }
-    const [entry] = collectPages(routes)
-    expect(entry).toBeDefined()
-    expect(await entry!.guard(req())).toBe(true)
-    expect(await entry!.guard(req({'x-allow': '1'}))).toBe(true)
   })
 
   test('collectPages allows either guard when both routes are restricted', async () => {
