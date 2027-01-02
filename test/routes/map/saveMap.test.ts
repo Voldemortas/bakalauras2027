@@ -50,6 +50,7 @@ describe('createMap', () => {
         created_by: 'editor',
         edited_at: expect.any(Number),
         is_published: 1,
+        is_default: 0,
         show_no_data: 1,
       },
     ])

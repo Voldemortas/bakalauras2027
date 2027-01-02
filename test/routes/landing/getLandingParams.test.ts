@@ -39,6 +39,7 @@ test('lists a map with what it can be searched and described by', () => {
 
   expect(params()).toEqual({
     canEdit: false,
+    defaultBaseId: null,
     maps: [
       {
         id,
@@ -53,6 +54,7 @@ test('lists a map with what it can be searched and described by', () => {
         author: 'Rasa Rasaitė, VU',
         editedAt: expect.any(Number),
         isPublished: true,
+        isDefault: false,
       },
     ],
   })
@@ -86,6 +88,15 @@ test('orders by code naturally, then by name, with uncoded maps last', () => {
     'Antra',
     'Žalia',
   ])
+})
+
+test('tells the default base and the default maps', () => {
+  const id = createMap(map, 'editor')
+  database.db.run('UPDATE user_maps SET is_default = 1')
+  database.db.run('UPDATE map_bases SET is_default = 1')
+
+  expect(params().defaultBaseId).toBe('base0001')
+  expect(params().maps).toMatchObject([{id, isDefault: true}])
 })
 
 test('lists unpublished maps only to those signed in', () => {

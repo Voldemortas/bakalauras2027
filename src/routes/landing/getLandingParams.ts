@@ -15,13 +15,19 @@ export type BrowsedMap = {
   author: string | null
   editedAt: number
   isPublished: boolean
+  isDefault: boolean
 }
 
-export type LandingRecord = {maps: BrowsedMap[]; canEdit: boolean}
-
-type MapRow = Omit<BrowsedMap, 'tags' | 'legends' | 'isPublished'> & {
-  isPublished: number
+export type LandingRecord = {
+  maps: BrowsedMap[]
+  canEdit: boolean
+  defaultBaseId: string | null
 }
+
+type MapRow = Omit<
+  BrowsedMap,
+  'tags' | 'legends' | 'isPublished' | 'isDefault'
+> & {isPublished: number; isDefault: number}
 
 const byCodeThenName = (a: BrowsedMap, b: BrowsedMap) =>
   Number(!a.mapCode) - Number(!b.mapCode) ||
@@ -47,7 +53,8 @@ export function getLandingParams(req: Request): LandingRecord {
           JOIN legends ON legends.id = legend
           WHERE map = user_maps.id) AS paintedCount,
         disclosed_info AS author, edited_at AS editedAt,
-        user_maps.is_published AS isPublished
+        user_maps.is_published AS isPublished,
+        user_maps.is_default AS isDefault
       FROM user_maps JOIN map_bases ON map_bases.id = user_maps.map_base
       LEFT JOIN users ON username = created_by
       WHERE user_maps.is_published OR ?`
@@ -60,12 +67,18 @@ export function getLandingParams(req: Request): LandingRecord {
     'SELECT label FROM legends WHERE map = ? ORDER BY position'
   )
 
+  const defaultBase = db
+    .query<{id: string}, []>('SELECT id FROM map_bases WHERE is_default')
+    .get()
+
   return {
     canEdit,
+    defaultBaseId: defaultBase?.id ?? null,
     maps: rows
       .map((row) => ({
         ...row,
         isPublished: Boolean(row.isPublished),
+        isDefault: Boolean(row.isDefault),
         tags: tags.all(row.id).map(({tag}) => tag),
         legends: legends.all(row.id).map(({label}) => label),
       }))

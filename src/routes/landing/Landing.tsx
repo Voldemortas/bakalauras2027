@@ -8,15 +8,18 @@ import {plainText} from 'src/routes/map/markup.tsx'
 import {MapViewer} from 'src/routes/map/MapView.tsx'
 import type {LandingRecord} from './getLandingParams.ts'
 import {MapBrowser} from './MapBrowser.tsx'
+import {openingMap} from './openingMap.ts'
 
 export default function Landing({
   maps,
   canEdit,
+  defaultBaseId,
   mapId,
   region: linkedRegion,
 }: LandingRecord & {mapId?: string; region?: string}) {
   const [pickedId, setPickedId] = useState(mapId)
-  const selectedId = pickedId ?? maps[0]?.id
+  const defaultMap = defaultBaseId ? openingMap(maps, defaultBaseId) : undefined
+  const selectedId = pickedId ?? (defaultMap ?? maps[0])?.id
   const selectedMap = maps.find(({id}) => id === selectedId)
   const selection = useState<string | null>(linkedRegion ?? null)
   const [region, setRegion] = selection
@@ -34,6 +37,11 @@ export default function Landing({
     if (id === selectedId && result && !result.data) retry()
     if (id !== selectedId) setRegion(null)
     setPickedId(id)
+  }
+
+  const selectBase = (baseId: string) => {
+    const opening = openingMap(maps, baseId)
+    if (opening) select(opening.id)
   }
 
   const view = () => {
@@ -63,8 +71,10 @@ export default function Landing({
       maps={maps}
       isLinked={mapId !== undefined}
       isFilling
+      showsDefaults
       stateOf={(id) => ({'aria-current': id === selectedId || undefined})}
       onPick={select}
+      onPickBase={selectBase}
     >
       {view()}
     </MapBrowser>

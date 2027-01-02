@@ -51,3 +51,7 @@
 .list__empty {
   margin: 0;
 }
+
+.list__default {
+  margin-left: var(--gutter-sm);
+}

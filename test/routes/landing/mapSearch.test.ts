@@ -15,6 +15,7 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   author: null,
   editedAt: 0,
   isPublished: true,
+  isDefault: false,
   ...map,
 })
 

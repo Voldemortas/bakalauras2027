@@ -125,6 +125,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.map-browser__default {
+  align-self: flex-start;
+}
+
 .map-browser__meta,
 .map-browser__status {
   margin: 0;

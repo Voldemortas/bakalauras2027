@@ -22,6 +22,7 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   author: null,
   editedAt: 0,
   isPublished: true,
+  isDefault: false,
   ...map,
 })
 
@@ -80,6 +81,15 @@ test('starts with nothing selected', () => {
   expect(names()).toEqual(['Balsiai', 'Priebalsiai', 'Latviai'])
   expect(container.textContent).toContain('Pasirink bent vieną žemėlapį.')
   expect(requested).toEqual([])
+})
+
+test('has no default badges', async () => {
+  await act(async () =>
+    root.render(<Groups maps={[browsed({isDefault: true})]} />)
+  )
+
+  expect(container.querySelector('.map-browser__card')).not.toBeNull()
+  expect(container.querySelector('.map-browser__default')).toBeNull()
 })
 
 test('hides maps of other bases and loads the selected group', async () => {
