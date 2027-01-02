@@ -75,7 +75,8 @@ const nameInput = (code: string) =>
   container.querySelector<HTMLInputElement>(
     `[aria-label="Regiono ${code} pavadinimas"]`
   )!
-const status = () => container.querySelector('[role="status"]')?.textContent
+const status = () =>
+  container.querySelector('.base__content [role="status"]')?.textContent
 
 beforeEach(async () => {
   jest.useFakeTimers()

@@ -154,7 +154,7 @@ describe('BaseEdit saving', () => {
     container.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!
   const alert = () => container.querySelector('[role="alert"]')?.textContent
   const success = () =>
-    container.querySelector('.base-save__success')?.textContent
+    container.querySelector('.save-bar__status[role="status"]')?.textContent
   const sent = () => JSON.parse(requests.at(-1)!.body)
   const points = () => values('.point-list__item input')
   const removeFirstPoint = () =>
@@ -225,7 +225,7 @@ describe('BaseEdit saving', () => {
     expect(warnsOnLeave()).toBe(false)
 
     await act(async () => field('Paskelbtas').click())
-    expect(success()).toBeUndefined()
+    expect(success()).toBe('Neišsaugoti pakeitimai.')
     expect(warnsOnLeave()).toBe(true)
   })
 
@@ -303,6 +303,36 @@ describe('BaseEdit saving', () => {
     expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
       '4. Išsaugojimas'
     )
+  })
+
+  test('saves from any window and stays there', async () => {
+    await click('2. Peržiūra')
+    await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
+    expect(success()).toBe('Neišsaugoti pakeitimai.')
+
+    await click('Išsaugoti')
+
+    expect(requests).toHaveLength(1)
+    expect(success()).toBe('Išsaugota.')
+    expect(values('.base-regions__input')).toEqual(['Preila', 'Juodkrantė'])
+  })
+
+  test('says what is missing on any window', async () => {
+    await removeFirstPoint()
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(container.querySelector('.save-bar__problems')?.textContent).toBe(
+      'Reikia dar taškų: 1.'
+    )
+  })
+
+  test('locks the window while saving', async () => {
+    respond = () => new Promise(() => {})
+    await click('Išsaugoti')
+
+    expect(
+      container.querySelector('.base__content')!.hasAttribute('inert')
+    ).toBe(true)
   })
 
   test('says when saving fails and keeps warning', async () => {

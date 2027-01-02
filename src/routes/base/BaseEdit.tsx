@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
+import {BaseSaveBar} from './BaseSaveBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
@@ -30,21 +31,25 @@ function BaseEditor({title}: {title: string}) {
         steps={steps}
         current={currentWindow}
         onSelect={setCurrentWindow}
-      />
+      >
+        <BaseSaveBar />
+      </StepBar>
       {svgStatus === 'failed' || svgStatus === 'invalid-svg' ? (
         <p className="error-message" role="alert">
           Nepavyko įkelti SVG.
         </p>
       ) : null}
-      {currentWindow === 'calibration' ? (
-        <CalibrationWindow />
-      ) : currentWindow === 'legend' ? (
-        <LegendAreaWindow />
-      ) : (
-        <div className="base__window container">
-          {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
-        </div>
-      )}
+      <div className="base__content" inert={isSaving}>
+        {currentWindow === 'calibration' ? (
+          <CalibrationWindow />
+        ) : currentWindow === 'legend' ? (
+          <LegendAreaWindow />
+        ) : (
+          <div className="base__window container">
+            {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
+          </div>
+        )}
+      </div>
     </main>
   )
 }

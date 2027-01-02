@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
+import {BaseSaveBar} from './BaseSaveBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
 import {RegionsWindow} from './RegionsWindow.tsx'
@@ -49,8 +50,12 @@ function BaseWizard() {
         steps={steps}
         current={currentWindow}
         onSelect={setCurrentWindow}
-      />
-      <BaseWindowView />
+      >
+        <BaseSaveBar />
+      </StepBar>
+      <div className="base__content" inert={isSaving}>
+        <BaseWindowView />
+      </div>
     </main>
   )
 }

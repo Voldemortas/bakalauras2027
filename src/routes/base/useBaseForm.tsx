@@ -68,6 +68,7 @@ type BaseFormContextValue = {
   hasPointChanges: boolean
   restorePoints: () => void
   isSaved: boolean
+  hasUnsavedChanges: boolean
   legendArea: LegendArea
   setLegendArea: (next: LegendArea) => void
   specialCharacters: string
@@ -321,6 +322,7 @@ export function BaseFormProvider({
         hasPointChanges,
         restorePoints,
         isSaved,
+        hasUnsavedChanges,
         legendArea,
         setLegendArea: (area) => setAreaForUrl({url: typedUrl, area}),
         specialCharacters,

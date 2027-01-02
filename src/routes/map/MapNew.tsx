@@ -1,9 +1,12 @@
 import {useEffect} from 'react'
+import {SaveBar} from 'src/routes/common/SaveBar.tsx'
+import {pageTitle} from 'src/routes/common/pageTitle.ts'
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {AdjustWindow} from './AdjustWindow.tsx'
 import {LegendWindow} from './LegendWindow.tsx'
-import type {MapBase, MapRecord} from './mapDraft.ts'
+import {mapProblems, type MapBase, type MapRecord} from './mapDraft.ts'
+import {plainText} from './markup.tsx'
 import {PaintingWindow} from './PaintingWindow.tsx'
 import {PreviewWindow} from './PreviewWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
@@ -25,14 +28,20 @@ const VIEWS: Record<MapWindow, () => React.ReactNode> = {
   save: SaveWindow,
 }
 
-export function MapWizard({title}: {title: string}) {
+export function MapWizard() {
   const {
     bases,
     draft,
     update,
     viewBox,
     isEditing,
+    savedName,
     isSaving,
+    isSaved,
+    hasUnsavedChanges,
+    saveError,
+    save,
+    payload,
     isCopyBaseMissing,
     hasSvgFailed,
   } = useMapDraft()
@@ -44,6 +53,10 @@ export function MapWizard({title}: {title: string}) {
     disabled: isSaving || !bases.length || isAwaitingSvg(step.id),
   }))
   const View = VIEWS[draft.currentWindow]
+  const svgProblems =
+    isEditing || !payload.baseId || viewBox
+      ? []
+      : [hasSvgFailed ? 'Nepavyko įkelti SVG.' : 'Dar įkeliamas pagrindo SVG.']
   const isStranded = hasSvgFailed && isAwaitingSvg(draft.currentWindow)
   useEffect(() => {
     if (isStranded) update({currentWindow: 'adjust'})
@@ -58,14 +71,27 @@ export function MapWizard({title}: {title: string}) {
     update({currentWindow})
   )
 
+  useEffect(() => {
+    if (isEditing) document.title = pageTitle(plainText(savedName))
+  }, [isEditing, savedName])
+
   return (
     <main className="map">
       <StepBar
-        title={title}
+        title={isEditing ? `Redaguojama: ${savedName}` : 'Naujas žemėlapis'}
         steps={steps}
         current={draft.currentWindow}
         onSelect={(currentWindow) => update({currentWindow})}
-      />
+      >
+        <SaveBar
+          problems={[...mapProblems(payload), ...svgProblems]}
+          isSaving={isSaving}
+          isSaved={isSaved}
+          hasUnsavedChanges={hasUnsavedChanges}
+          error={saveError}
+          onSave={() => void save()}
+        />
+      </StepBar>
       {isCopyBaseMissing && bases.length && !draft.baseId ? (
         <p className="map-status" role="status">
           Kopijuojamo žemėlapio pagrindas nebepaskelbtas, tad pasirink kitą.
@@ -77,7 +103,9 @@ export function MapWizard({title}: {title: string}) {
       ) : isAwaitingSvg(draft.currentWindow) ? (
         <p className="map-status">Įkeliama…</p>
       ) : (
-        <View />
+        <div className="map__window" inert={isSaving}>
+          <View />
+        </div>
       )}
     </main>
   )
@@ -94,7 +122,7 @@ export default function MapNew({
 }) {
   return (
     <MapDraftProvider bases={bases} tagHints={tagHints} copy={copy}>
-      <MapWizard title="Naujas žemėlapis" />
+      <MapWizard />
     </MapDraftProvider>
   )
 }

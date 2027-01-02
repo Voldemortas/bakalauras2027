@@ -72,7 +72,8 @@ const markers = () =>
     m.querySelector('circle')?.getAttribute('cy'),
     m.querySelector('text')?.textContent,
   ])
-const status = () => container.querySelector('[role="status"]')?.textContent
+const status = () =>
+  container.querySelector('.base__content [role="status"]')?.textContent
 
 let zoom: ReturnType<typeof useZoomModule.useZoom>
 

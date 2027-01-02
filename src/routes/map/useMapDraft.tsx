@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import {writeAddress} from 'src/routes/common/address.ts'
 import type {Point} from 'src/routes/base/calibration.ts'
 import type {ViewBox} from 'src/routes/base/parseBaseSvg.ts'
 import {useLoadSvg} from 'src/routes/base/useLoadSvg.ts'
@@ -64,6 +65,7 @@ type MapDraftContextValue = {
   hasSavedAlignment: boolean
   isCopyBaseMissing: boolean
   savedName: string
+  hasUnsavedChanges: boolean
   isSaved: boolean
   isSaving: boolean
   saveError: string
@@ -212,6 +214,8 @@ export function MapDraftProvider({
   const [draft, setDraft] = useState(initialDraft)
   const [baseline, setBaseline] = useState(initialDraft)
   const [isSaved, setSaved] = useState(false)
+  const [savedId, setSavedId] = useState(record?.id)
+  const isEditing = savedId !== undefined
   const isLeavingSaved = useRef(false)
   const [isSaving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -227,11 +231,11 @@ export function MapDraftProvider({
   )
 
   const update = (patch: DraftPatch) => {
-    setSaveError('')
     if (
       typeof patch === 'function' ||
       Object.keys(patch).some((key) => key !== 'currentWindow')
     ) {
+      setSaveError('')
       setSaved(false)
     }
     setDraft((previous) => ({
@@ -257,7 +261,7 @@ export function MapDraftProvider({
     })
   }
 
-  const hasSavedAlignment = record !== undefined || copy !== undefined
+  const hasSavedAlignment = isEditing || copy !== undefined
 
   const resetAlignment = () => {
     const {alignmentPoints, transform} =
@@ -290,8 +294,8 @@ export function MapDraftProvider({
     }
     let response: Response
     try {
-      response = await fetch(record ? `/map/${record.id}` : '/map/new', {
-        method: record ? 'PUT' : 'POST',
+      response = await fetch(isEditing ? `/map/${savedId}` : '/map/new', {
+        method: isEditing ? 'PUT' : 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload),
       })
@@ -302,11 +306,16 @@ export function MapDraftProvider({
       id?: string
       errors?: string[]
     }
-    if (response.ok && record) {
+    const keepEditing = () => {
       setBaseline(draft)
       setSaved(true)
       setSaving(false)
-      return
+    }
+    if (response.ok && isEditing) return keepEditing()
+    if (response.ok && result.id && copy) {
+      setSavedId(result.id)
+      writeAddress(`/map/${result.id}/edit${window.location.hash}`)
+      return keepEditing()
     }
     if (response.ok && result.id) {
       isLeavingSaved.current = true
@@ -315,7 +324,7 @@ export function MapDraftProvider({
     }
     if (response.status === 404) {
       return fail(
-        record
+        isEditing
           ? 'Baigėsi prisijungimo sesija arba žemėlapis nebeegzistuoja. Prisijunk kitoje kortelėje ir bandyk dar kartą.'
           : 'Baigėsi prisijungimo sesija – prisijunk kitoje kortelėje ir bandyk dar kartą.'
       )
@@ -338,10 +347,11 @@ export function MapDraftProvider({
         resetAlignment,
         payload,
         save,
-        isEditing: record !== undefined,
+        isEditing,
         hasSavedAlignment,
         isCopyBaseMissing: copy !== undefined && !initialDraft.baseId,
         savedName: baseline.name,
+        hasUnsavedChanges,
         isSaved,
         isSaving,
         saveError,
