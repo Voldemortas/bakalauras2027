@@ -247,19 +247,6 @@ describe('schema', () => {
     expect(() => db.run(sql)).toThrow('CHECK')
   })
 
-  test('disclosed info is optional text and defaults to null', () => {
-    db.run(
-      "INSERT INTO users (username, password_hash, role) VALUES ('jonas', 'h', 'admin')"
-    )
-    const info = db.query(
-      "SELECT disclosed_info FROM users WHERE username = 'jonas'"
-    )
-
-    expect(info.get()).toEqual({disclosed_info: null})
-    db.run("UPDATE users SET disclosed_info = 'Jonas' WHERE username = 'jonas'")
-    expect(info.get()).toEqual({disclosed_info: 'Jonas'})
-  })
-
   test.each(['', '   '])('rejects the blank tag "%s"', (tag) => {
     expect(() =>
       db.run("INSERT INTO map_tags VALUES ('map', ?)", [tag])

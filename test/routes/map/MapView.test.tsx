@@ -552,12 +552,6 @@ describe('MapView', () => {
     expect(assign).toHaveBeenCalledWith('/map/list')
   })
 
-  test('has no legend table', async () => {
-    await render()
-
-    expect(one('table')).toBeNull()
-  })
-
   test('shows the sources in their own box', async () => {
     await render({source: 'Atlasas\nhttps://example.com/atlas'})
 

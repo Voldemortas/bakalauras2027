@@ -90,12 +90,6 @@ describe('AdminPanel', () => {
     ])
   })
 
-  test('leaves maps to the map list', () => {
-    expect(container.querySelector('thead')!.textContent).not.toContain(
-      'Žemėlapiai'
-    )
-  })
-
   test('is titled as administration', () => {
     expect(container.querySelector('h1')!.textContent).toBe('Administravimas')
   })

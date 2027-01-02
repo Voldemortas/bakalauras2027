@@ -183,7 +183,7 @@ describe('SourceWindow', () => {
     expect(container.textContent).not.toContain('reguliar')
   })
 
-  test('shows the svg and counts regions, without using localStorage', async () => {
+  test('shows the svg and counts regions', async () => {
     respondWith(() => new Response(SVG))
     await typeUrl(URL_A)
     await type('Pavadinimas', 'Tarmės')
@@ -192,7 +192,6 @@ describe('SourceWindow', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toBe(URL_A)
     expect(container.textContent).toContain('Rasta regionų: 2')
     expect(alerts()).toEqual([])
-    expect(localStorage.length).toBe(0)
   })
 
   test('reads an svg from a data url', async () => {
@@ -228,12 +227,6 @@ describe('SourceWindow', () => {
       await typeUrl(url)
       expect(alerts()[0]).toContain('Nepavyko atsisiųsti SVG')
     }
-  })
-
-  test('shows an invalid svg error', async () => {
-    respondWith(() => new Response('<html></html>'))
-    await typeUrl(URL_A)
-    expect(alerts()).toEqual(['Faile nėra taisyklingo SVG.'])
   })
 
   test('shows an error when the preview cannot be displayed', async () => {

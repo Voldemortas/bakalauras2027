@@ -219,6 +219,7 @@ test('embeds only the map card', async () => {
   expect(container.querySelector('.map-viewer__card')).not.toBeNull()
   expect(container.querySelector('.map-sources')).toBeNull()
   expect(container.querySelector('.map-viewer__title')).toBeNull()
+  expect(container.querySelector('.share-buttons')).toBeNull()
 })
 
 test('reports a base svg which cannot be loaded', async () => {
@@ -246,12 +247,6 @@ test('shares the combined maps', async () => {
     '/overlay/map00001,map00002/svg',
     '/overlay/map00001,map00002/json',
   ])
-})
-
-test('has no share buttons when embedded', async () => {
-  await render(<GroupEmbedded {...record} />)
-
-  expect(container.querySelector('.share-buttons')).toBeNull()
 })
 
 const PHOTO = 'https://example.com/p.png'

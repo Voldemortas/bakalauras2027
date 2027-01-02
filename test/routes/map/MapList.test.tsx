@@ -77,21 +77,12 @@ describe('MapList', () => {
     ])
   })
 
-  test('links to the preview and edit pages of each map', async () => {
+  test('links to the preview, edit and copy pages of each map', async () => {
     await render(maps)
 
     expect(rows().map(hrefs)).toEqual([
-      ['/map/map00001', '/map/map00001/edit', expect.any(String)],
-      ['/map/map00002', '/map/map00002/edit', expect.any(String)],
-    ])
-  })
-
-  test('links to a new copy of each map', async () => {
-    await render(maps)
-
-    expect(rows().map((row) => hrefs(row).at(-1))).toEqual([
-      '/map/map00001/copy',
-      '/map/map00002/copy',
+      ['/map/map00001', '/map/map00001/edit', '/map/map00001/copy'],
+      ['/map/map00002', '/map/map00002/edit', '/map/map00002/copy'],
     ])
   })
 

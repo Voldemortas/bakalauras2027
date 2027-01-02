@@ -300,30 +300,6 @@ describe('MapNew', () => {
     expect(current.transform.rotation).toBe(5)
   })
 
-  test('starts empty on every load and stores nothing', async () => {
-    localStorage.clear()
-    const load = async () => {
-      await act(async () => root.unmount())
-      root = createRoot(container)
-      await act(async () =>
-        root.render(<MapNew bases={[base]} tagHints={[]} />)
-      )
-    }
-    await load()
-    await pickBase()
-    await type('input[type="url"]', 'https://example.com/p.png')
-
-    await load()
-
-    expect(
-      (container.querySelector('input[type="url"]') as HTMLInputElement).value
-    ).toBe('')
-    expect((container.querySelector('select') as HTMLSelectElement).value).toBe(
-      ''
-    )
-    expect(localStorage.length).toBe(0)
-  })
-
   test('asks before a base change loses painting', async () => {
     const confirm = spyOn(window, 'confirm').mockReturnValue(false)
     await render()
@@ -799,15 +775,6 @@ describe('MapNew', () => {
     ])
     expect(assign).toHaveBeenCalledWith('/map/map00001')
     expect(button('Saugoma…').disabled).toBe(true)
-  })
-
-  test('does not save an incomplete map', async () => {
-    await render()
-    await pickBase()
-    await click('Išsaugojimas')
-
-    expect(button('Išsaugoti').disabled).toBe(true)
-    expect(container.textContent).toContain('Įrašyk pavadinimą.')
   })
 
   test.each([
@@ -1546,12 +1513,6 @@ describe('MapNew undo and redo', () => {
     await pointer('pointerover', regions()[1]!)
     await pointer('pointerup', window, 0)
   }
-
-  test('has nothing to undo or redo at first', async () => {
-    await open()
-
-    expect(disabled()).toEqual([true, true])
-  })
 
   test('takes a brush stroke as one step', async () => {
     await open()

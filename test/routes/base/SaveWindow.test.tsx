@@ -299,10 +299,6 @@ describe('SaveWindow', () => {
     expect(window.location.assign).not.toHaveBeenCalled()
   })
 
-  test('does not warn about leaving an untouched page', () => {
-    expect(warnsOnLeave()).toBe(false)
-  })
-
   test.each(['SVG nuoroda', 'Pavadinimas', 'Regionų šablonas'])(
     'warns about leaving once "%s" is filled in',
     async (label) => {

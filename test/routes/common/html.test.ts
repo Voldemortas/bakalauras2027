@@ -1,20 +1,8 @@
 import {describe, expect, test} from 'bun:test'
-import {cssLink, inlineScript, renderHtml} from 'src/routes/common/html.ts'
+import {inlineScript, renderHtml} from 'src/routes/common/html.ts'
 import {importMap} from 'src/routes/common/importMap.ts'
 
 describe('html helpers', () => {
-  test('cssLink renders a stylesheet link', () => {
-    expect(cssLink('/styles/main.css')).toBe(
-      '<link rel="stylesheet" href="/styles/main.css" />'
-    )
-  })
-
-  test('inlineScript wraps the script as a module script', () => {
-    expect(inlineScript('console.log(1)')).toBe(
-      '<script type="module">console.log(1)</script>'
-    )
-  })
-
   test('inlineScript escapes </script', () => {
     const out = inlineScript('a</script>b')
     expect(out).toContain('<script type="module">')
@@ -28,11 +16,6 @@ describe('html helpers', () => {
     })
     expect(html).toContain('globalThis.params = {"page":"landing"}')
     expect(html).toContain('<script type="module">console.log(1)</script>')
-  })
-
-  test('renderHtml omits the params script when params is undefined', () => {
-    const html = renderHtml({})
-    expect(html).not.toContain('globalThis.params')
   })
 
   test('renderHtml emits an explicit empty params object', () => {

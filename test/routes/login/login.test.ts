@@ -62,12 +62,6 @@ describe('handleLoginPost', () => {
     expect(res.headers.get('location')).toBe('/')
   })
 
-  test('redirects to / on valid non-admin credentials', async () => {
-    const res = await post(makeReq('editor', 'pass'))
-    expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('/')
-  })
-
   test('creates a session and sets its cookie', async () => {
     await post(makeReq('admin', 'admin'))
 

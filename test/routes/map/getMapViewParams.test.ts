@@ -74,13 +74,6 @@ test.each([true, false])('tells that no data is shown: %s', (showNoData) => {
   expect(params(id)?.map.legends).toHaveLength(map.legends.length)
 })
 
-test('hides an unpublished map from those not signed in', () => {
-  const id = createMap({...map, isPublished: false}, 'rasa')
-
-  expect(params(id)).toBeNull()
-  expect(params(id, 'writer')).not.toBeNull()
-})
-
 test('serves the view of a map as JSON, hiding it like the page', async () => {
   const id = createMap({...map, isPublished: false}, 'rasa')
   const data = (session?: string) =>

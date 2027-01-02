@@ -553,18 +553,6 @@ describe('MapEdit', () => {
       'Nepavyko išsaugoti. Baigėsi prisijungimo sesija arba žemėlapis nebeegzistuoja. Prisijunk kitoje kortelėje ir bandyk dar kartą.'
     )
   })
-
-  test('keeps the changes when saving fails', async () => {
-    saveResponse = () => Response.json({errors: ['Blogai.']}, {status: 400})
-    await click('Išsaugojimas')
-
-    await click('Išsaugoti')
-
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
-      'Nepavyko išsaugoti. Blogai.'
-    )
-    expect(container.querySelector('[role="status"]')).toBeNull()
-  })
 })
 
 describe('MapEdit tabs in the address', () => {

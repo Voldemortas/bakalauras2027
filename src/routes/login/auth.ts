@@ -102,14 +102,6 @@ export function removeOtherSessions(username: string, token: string): void {
     .run(username, hashToken(token))
 }
 
-export function extendSession(token: string): boolean {
-  removeExpiredSessions()
-  const {changes} = getDatabase()
-    .query('UPDATE sessions SET expires_at = ? WHERE token_hash = ?')
-    .run(Date.now() + WEEK_MS, hashToken(token))
-  return changes > 0
-}
-
 export function getSessionToken(req: Request): string | undefined {
   return parseCookies(req)[SESSION_COOKIE]
 }

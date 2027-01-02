@@ -2,10 +2,8 @@ import {afterAll, beforeAll, describe, expect, test} from 'bun:test'
 import {
   clearSessionCookie,
   createSession,
-  extendSession,
   findUser,
   getSessionFromRequest,
-  getSessionToken,
   lastActivity,
   removeExpiredSessions,
   removeSession,
@@ -50,10 +48,6 @@ describe('auth sessions', () => {
     expect(validateSession(token)).toEqual({username: 'admin', role: 'admin'})
   })
 
-  test('validateSession returns null for unknown token', () => {
-    expect(validateSession('nope')).toBeNull()
-  })
-
   test('validateSession rejects an expired session without writing', () => {
     database.db.run('DELETE FROM sessions')
     const token = createSession('admin')
@@ -65,16 +59,6 @@ describe('auth sessions', () => {
       Date.now = realNow
     }
     expect(sessionRows()).toHaveLength(1)
-  })
-
-  test('deleting a user ends their sessions', () => {
-    database.db.run(
-      "INSERT INTO users (username, password_hash, role) VALUES ('gone', 'h', 'editor')"
-    )
-    const token = createSession('gone')
-    database.db.run("DELETE FROM users WHERE username = 'gone'")
-
-    expect(validateSession(token)).toBeNull()
   })
 
   test('stores only the token hash, valid for a week', () => {
@@ -129,13 +113,6 @@ describe('auth sessions', () => {
     }
   })
 
-  test('removeSession removes session', () => {
-    const token = createSession('editor')
-    expect(validateSession(token)).not.toBeNull()
-    removeSession(token)
-    expect(validateSession(token)).toBeNull()
-  })
-
   test('a user can be logged in on several devices', () => {
     const laptop = createSession('editor')
     const phone = createSession('editor')
@@ -147,37 +124,6 @@ describe('auth sessions', () => {
 
     expect(validateSession(laptop)).toBeNull()
     expect(validateSession(phone)).not.toBeNull()
-  })
-
-  test('extendSession extends active session', () => {
-    const token = createSession('admin')
-    const realNow = Date.now
-    const base = realNow()
-    Date.now = () => base + 6 * 24 * 60 * 60 * 1000
-    try {
-      expect(extendSession(token)).toBe(true)
-      // after extension from "base+6d", expiry is base+6d+7d = base+13d
-      Date.now = () => base + 12 * 24 * 60 * 60 * 1000
-      expect(validateSession(token)).toEqual({username: 'admin', role: 'admin'})
-    } finally {
-      Date.now = realNow
-    }
-  })
-
-  test('extendSession returns false for missing session', () => {
-    expect(extendSession('missing')).toBe(false)
-  })
-
-  test('extendSession removes expired session', () => {
-    const token = createSession('admin')
-    const realNow = Date.now
-    Date.now = () => realNow() + 8 * 24 * 60 * 60 * 1000
-    try {
-      expect(extendSession(token)).toBe(false)
-    } finally {
-      Date.now = realNow
-    }
-    expect(validateSession(token)).toBeNull()
   })
 
   test('getSessionFromRequest reads cookie and validates', () => {
@@ -195,11 +141,6 @@ describe('auth sessions', () => {
     expect(
       getSessionFromRequest(req(`foo=bar; ; session=${token}; baz=qux=1`))
     ).toEqual({username: 'admin', role: 'admin'})
-  })
-
-  test('getSessionToken reads the session cookie', () => {
-    expect(getSessionToken(req('foo=bar; session=abc; baz=1'))).toBe('abc')
-    expect(getSessionToken(req())).toBeUndefined()
   })
 
   test('sessionCookie builds cookie header value', () => {

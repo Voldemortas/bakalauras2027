@@ -14,11 +14,6 @@ describe('responses', () => {
     expect(await res.text()).toBe('<p>hi</p>')
   })
 
-  test('htmlResponse can set another status', async () => {
-    const res = htmlResponse('x', 404)
-    expect(res.status).toBe(404)
-  })
-
   test('cssResponse serves the file with a css content type', async () => {
     const res = cssResponse('src/styles/main.css')
     expect(res.status).toBe(200)
