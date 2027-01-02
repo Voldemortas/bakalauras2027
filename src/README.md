@@ -215,8 +215,8 @@ perduodami per `globalThis.params` skriptą.
   dažniausio; regionas, turintis kelias to paties žemėlapio reikšmes, dryžuojamas kelių
   derinių spalvomis. Virš kortelės rodoma antraštė
   (`GroupHeader.tsx`): kiekvieno žemėlapio kodas (jei kodo nėra – pavadinimas; pavadinimas
-  matomas ir užvedus pelę) su mygtuku „×“, „Išvalyti visus“, dalijimosi veiksmai ir rodinio
-  perjungiklis „Deriniai“ / „Panašumas“. Įterpimui skirtame puslapyje antraštės nėra.
+  matomas ir užvedus pelę) su mygtuku „×“ ir „Išvalyti visus“ pirmoje eilutėje, o rodinio
+  perjungiklis „Deriniai“ / „Panašumas“ ir dalijimosi veiksmai – antroje. Įterpimui skirtame puslapyje antraštės nėra.
   Žemėlapis, neturintis regione reikšmės, žymimas `∅`.
   Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
   turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id`), dryžiuojant, kaip `/map/:id`, tik pažymėtų derinių
@@ -284,6 +284,11 @@ Plačiuose ekranuose žemėlapių puslapiai (peržiūros, persidengimai, derinim
 peržiūra, pagrindo langai su žemėlapiu) užima visą lango aukštį: poraštė slepiama,
 žemėlapis užima visą laisvą vietą, o valdikliai ir informacija – dešiniajame skydelyje
 (dažymo lange kairėje lieka tik siaura įrankių juosta).
+
+Peržiūrų, persidengimų ir dažymo puslapiuose tarp antraštės, žemėlapio ir skydelių nėra
+tarpų – juos skiria tik linijos. Mastelis rodomas ant žemėlapio viršuje kairėje, nuotraukos
+slankiklis – apačioje kairėje, o dažymo lange dar įrankio pavadinimas viršuje dešinėje ir
+„× Išvalyti žymėjimą“ apačioje dešinėje.
 
 Kūrimo ir redagavimo puslapiuose antraštė yra viena eilutė (`common/StepBar.tsx`): kodas,
 pavadinimas, žingsniai, būsena ir „Išsaugoti“. Užpildytas žingsnis (išskyrus atvertą)

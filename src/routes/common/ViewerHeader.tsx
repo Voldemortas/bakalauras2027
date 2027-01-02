@@ -96,7 +96,6 @@ export function ViewerHeader({
   isDataOnly,
   embedTitle = '',
   lead,
-  tools,
   menu,
   children,
 }: {
@@ -105,16 +104,19 @@ export function ViewerHeader({
   isDataOnly?: boolean
   embedTitle?: string
   lead: ReactNode
-  tools?: ReactNode
   menu?: ReactNode
   children?: ReactNode
 }) {
   return (
-    <header className="viewer-header">
+    <header
+      className={
+        children ? 'viewer-header viewer-header--stacked' : 'viewer-header'
+      }
+    >
       <div className="viewer-header__bar">
         <div className="viewer-header__lead">{lead}</div>
+        {children}
         <div className="share-buttons">
-          {tools}
           {path === undefined ? null : (
             <>
               {isDataOnly ? null : (
@@ -138,7 +140,6 @@ export function ViewerHeader({
           {menu}
         </div>
       </div>
-      {children}
     </header>
   )
 }
