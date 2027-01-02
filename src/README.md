@@ -96,11 +96,13 @@ perduodami per `globalThis.params` skriptą.
   pagrindas (jei tokių nėra ar jis nepasirinktas, toliau eiti negalima); iš jo imamas SVG,
   kalibravimo taškai ir regionai. Tada paveikslas derinamas su pagrindu pagal taškus,
   įrašomas pavadinimas ir legenda, regionai nudažomi legendos reikšmėmis, peržiūrima
-  (galima eksportuoti SVG) ir išsaugoma. Juodraštis laikomas tik atmintyje, tad
+  (galima eksportuoti SVG). Išsaugoti galima iš bet kurio lango (žr. skyrių „Išsaugojimas“). Juodraštis laikomas tik atmintyje, tad
   perkrovus puslapį jis prarandamas (prieš tai naršyklė perspėja).
   `/map/:id/copy` (mygtukas „Kopijuoti“ sąraše `/map/list` ir puslapyje `/map/:id`)
   atveria tą patį vedlį su iš anksto įrašytomis kito žemėlapio reikšmėmis; išsaugojus
-  sukuriamas naujas žemėlapis, o kopijuotasis nekeičiamas. Nerastas žemėlapis – 404.
+  sukuriamas naujas žemėlapis, o kopijuotasis nekeičiamas. Puslapis neperkraunamas: adresas
+  pakeičiamas į `/map/:naujasId/edit` (kortelė po `#` lieka), ir toliau redaguojamas naujasis
+  žemėlapis. Nerastas žemėlapis – 404.
   Jei jo pagrindas nebepaskelbtas, reikia pasirinkti kitą ir regionus nudažyti iš naujo.
   Rodomas visas pagrindo SVG: dažymo lange ir sugeneruotame žemėlapyje (vedlio peržiūra,
   `/map/:id`, pagrindinis puslapis ir SVG eksportas) – virš regionų. Dažyti galima tik regionus.
@@ -137,8 +139,8 @@ perduodami per `globalThis.params` skriptą.
   `/map/:id/edit` naudoja tuos pačius langus ir būseną, o išsaugotą žemėlapį ir jo
   pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
   tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
-  tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje.
-  Išsaugojimo lange (ir kuriant, ir redaguojant) įrašomi žemėlapio kodas, šaltinis ir
+  tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje ir lange.
+  Paskutiniame lange „Išsaugojimas“ (ir kuriant, ir redaguojant) įrašomi žemėlapio kodas, šaltinis ir
   žymos (`MapDetails.tsx`). Šaltiniai rašomi daugiaeiliame laukelyje. Žyma
   pridedama mygtuku, `Enter` arba palikus laukelį; aplinkiniai tarpai pašalinami, tuščios
   ir pasikartojančios nepridedamos. Žymos lyginamos neskiriant didžiųjų ir mažųjų
@@ -170,8 +172,8 @@ perduodami per `globalThis.params` skriptą.
   puslapį neįterpiamas) ir išsaugojimo langai. Šaltinio lange SVG atsisiunčiamas ir išnagrinėjamas naršyklėje (todėl jo
   serveris turi leisti CORS), o regionai randami pagal regex, taikomą `path` id: regiono kodas yra visa regex atitikta id dalis.
   Būsena laikoma bendrame kontekste. Išsaugojimo lange rodoma
-  santrauka ir pasirenkama, ar pagrindas paskelbtas; kol ko nors trūksta, išsaugoti
-  negalima, o saugant langų keisti negalima. `POST /base/new` patikrina duomenis tomis pačiomis
+  santrauka ir pasirenkama, ar pagrindas paskelbtas. Išsaugoti galima iš bet kurio lango
+  (žr. skyrių „Išsaugojimas“). `POST /base/new` patikrina duomenis tomis pačiomis
   taisyklėmis ir vienoje transakcijoje įrašo pagrindą su regionais. Išsaugojus naršyklė nukreipiama į
   `/base/:id`.
   `/base/:id/edit` naudoja tuos pačius
@@ -241,6 +243,15 @@ perduodami per `globalThis.params` skriptą.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.
+
+## Išsaugojimas
+
+Kuriant, kopijuojant ir redaguojant žemėlapį ar pagrindą, mygtukas „Išsaugoti“ visada
+rodomas šalia žingsnių (`common/SaveBar.tsx`). Kol ko nors trūksta, jis neaktyvus, o po žingsniais
+išvardijama, ko trūksta. Ten pat rodoma būsena: yra neišsaugotų pakeitimų, išsaugota arba
+išsaugoti nepavyko. Naujas žemėlapis ar pagrindas išsaugojus atveriamas savo puslapyje, o
+redaguojant ir išsaugant kopiją liekama tame pačiame lange. Saugant negalima nei keisti lango, nei pildyti jo
+laukų.
 
 ## Kortelės adrese
 

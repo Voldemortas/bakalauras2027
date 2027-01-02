@@ -82,6 +82,20 @@ describe('StepBar', () => {
     await act(async () => last.unmount())
   })
 
+  test('shows what is given next to the steps', async () => {
+    const root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <StepBar title="A" steps={STEPS} current="a" onSelect={() => {}}>
+          <span className="extra">Papildomai</span>
+        </StepBar>
+      )
+    )
+
+    expect(container.querySelector('.step-bar > .extra')).not.toBeNull()
+    await act(async () => root.unmount())
+  })
+
   test('cannot open a disabled step', async () => {
     const steps = STEPS.map((step) => ({...step, disabled: step.id === 'b'}))
     const onSelect = mock((_id: string) => {})

@@ -5,6 +5,10 @@
   padding: 0;
 }
 
+.base__content {
+  display: contents;
+}
+
 .base__window {
   padding: var(--gutter-lg);
 }
@@ -310,11 +314,6 @@
   display: flex;
   align-items: center;
   gap: var(--gutter-sm);
-}
-
-.base-save__success {
-  margin: 0;
-  color: var(--primary);
 }
 
 .base-legend__canvas {

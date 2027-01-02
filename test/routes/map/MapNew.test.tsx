@@ -17,6 +17,7 @@ import {
   useMapDraft,
   type MapDraft,
 } from 'src/routes/map/useMapDraft.tsx'
+import {setURL} from 'test/setURL.ts'
 import {slideTo} from 'test/slideTo.ts'
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -84,7 +85,7 @@ const render = async (bases = [base, other]) => {
   await act(async () =>
     root.render(
       <MapDraftProvider bases={bases}>
-        <MapWizard title="Naujas žemėlapis" />
+        <MapWizard />
         <Probe />
       </MapDraftProvider>
     )
@@ -219,6 +220,16 @@ describe('MapNew without bases', () => {
 })
 
 describe('MapNew', () => {
+  test('shows the save button from the start and what is missing', async () => {
+    await render()
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(
+      container.querySelector('.save-bar__problems')?.textContent
+    ).toContain('Pasirink pagrindą.')
+    expect(container.querySelector('.save-bar__status')).toBeNull()
+  })
+
   test('cannot continue until a base is picked', async () => {
     await render()
     expect(button('Pirmyn').disabled).toBe(true)
@@ -917,6 +928,24 @@ describe('MapNew from a copy', () => {
     return !event.defaultPrevented
   }
 
+  test.each([
+    [
+      'Nepavyko įkelti SVG.',
+      () => Promise.resolve(new Response('', {status: 404})),
+    ],
+    ['Dar įkeliamas pagrindo SVG.', () => new Promise<Response>(() => {})],
+  ])('cannot be saved without its base: %s', async (problem, respond) => {
+    spyOn(globalThis, 'fetch').mockImplementation(
+      respond as unknown as typeof fetch
+    )
+    await renderCopy()
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(container.querySelector('.save-bar__problems')?.textContent).toBe(
+      problem
+    )
+  })
+
   test('opens the legend of the address once the SVG arrives', async () => {
     window.history.replaceState(null, '', '#legend')
     await renderCopy()
@@ -960,7 +989,48 @@ describe('MapNew from a copy', () => {
         })),
       },
     ])
-    expect(assign).toHaveBeenCalledWith('/map/map00001')
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  test('becomes the editor of the new map on the same window', async () => {
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
+    const requests: string[] = []
+    spyOn(globalThis, 'fetch').mockImplementation((async (
+      url: string,
+      init?: RequestInit
+    ) => {
+      if (!init?.method) return new Response(SVG)
+      requests.push(`${init.method} ${url}`)
+      return init.method === 'POST'
+        ? Response.json({id: 'map00001'}, {status: 201})
+        : new Response(null, {status: 204})
+    }) as unknown as typeof fetch)
+    const before = window.location.href
+    setURL('http://localhost/map/old00001/copy')
+    await renderCopy()
+    await click('Pavadinimas ir legenda')
+
+    await click('Išsaugoti')
+
+    expect(window.location.pathname).toBe('/map/map00001/edit')
+    expect(window.location.hash).toBe('#legend')
+    expect(assign).not.toHaveBeenCalled()
+    expect(container.querySelector('h1')?.textContent).toBe(
+      'Redaguojama: Tarmės'
+    )
+    expect(document.title).toBe('Tarmės – Kalbinių žemėlapių sistema')
+    expect(container.querySelector('.save-bar__status')?.textContent).toBe(
+      'Išsaugota.'
+    )
+    expect(leaves()).toBe(true)
+
+    await type('.map-legend__name', 'Naujas')
+    await click('Išsaugoti')
+
+    expect(requests).toEqual(['POST /map/new', 'PUT /map/map00001'])
+    await click('Įkėlimas ir derinimas')
+    expect(field('select').disabled).toBe(true)
+    setURL(before)
   })
 
   test('does not move a copied point by a stray click', async () => {

@@ -314,7 +314,9 @@ describe('MapEdit', () => {
     expect(container.querySelector('[role="status"]')).not.toBeNull()
 
     await click(container.querySelector('.map-checkbox')!)
-    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      'Neišsaugoti pakeitimai.'
+    )
     expect(leaves()).toBe(false)
   })
 
@@ -437,23 +439,64 @@ describe('MapEdit', () => {
     expect(container.querySelector('.map-details__tags')).not.toBeNull()
   })
 
-  test.each([
-    ['status', () => new Response(null, {status: 204})],
-    ['alert', () => Response.json({errors: ['Blogai.']}, {status: 400})],
-  ])(
-    'shows the %s under the save button, so clearing it does not move it',
-    async (role, respond) => {
-      saveResponse = respond
-      await click('Išsaugojimas')
-      await click('Išsaugoti')
+  const status = () => container.querySelector('.save-bar__status')?.textContent
 
-      const message = container.querySelector(`[role="${role}"]`)!
-      expect(
-        button('Išsaugoti').compareDocumentPosition(message) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBeTruthy()
-    }
-  )
+  test.each([
+    'Įkėlimas ir derinimas',
+    'Pavadinimas ir legenda',
+    'Dažymas',
+    'Peržiūra',
+  ])('saves from %s and stays there', async (label) => {
+    await click(label)
+    const current = () =>
+      container.querySelector('[aria-current="step"]')?.textContent
+    const opened = current()
+
+    await click('Išsaugoti')
+
+    expect(requests).toHaveLength(1)
+    expect(current()).toBe(opened)
+    expect(status()).toBe('Išsaugota.')
+  })
+
+  test('tells about unsaved changes on any window', async () => {
+    expect(status()).toBeUndefined()
+
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', 'Naujas')
+
+    expect(status()).toBe('Neišsaugoti pakeitimai.')
+  })
+
+  test('says what is missing and cannot be saved', async () => {
+    await click('Pavadinimas ir legenda')
+    await type('.map-legend__name', ' ')
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(container.querySelector('.save-bar__problems')?.textContent).toBe(
+      'Įrašyk pavadinimą.'
+    )
+  })
+
+  test('keeps the failure when another window is opened', async () => {
+    saveResponse = () => Response.json({errors: ['Blogai.']}, {status: 400})
+    await click('Išsaugoti')
+
+    await click('Peržiūra')
+
+    expect(status()).toBe('Nepavyko išsaugoti. Blogai.')
+  })
+
+  test('locks the window while saving', async () => {
+    saveResponse = () => new Promise(() => {}) as unknown as Response
+    const locked = () =>
+      container.querySelector('.map__window')!.hasAttribute('inert')
+    expect(locked()).toBe(false)
+
+    await click('Išsaugoti')
+
+    expect(locked()).toBe(true)
+  })
 
   test('adds a typed tag when the field loses focus', async () => {
     await click('Išsaugojimas')

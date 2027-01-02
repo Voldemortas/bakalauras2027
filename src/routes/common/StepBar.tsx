@@ -9,11 +9,13 @@ export function StepBar<Id extends string>({
   steps,
   current,
   onSelect,
+  children,
 }: {
   title: string
   steps: Step<Id>[]
   current: Id
   onSelect: (id: Id) => void
+  children?: React.ReactNode
 }) {
   const currentIndex = steps.findIndex((step) => step.id === current)
   const previous = steps[currentIndex - 1]
@@ -59,6 +61,7 @@ export function StepBar<Id extends string>({
           </button>
         </div>
       </nav>
+      {children}
     </div>
   )
 }

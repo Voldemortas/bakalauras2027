@@ -51,7 +51,7 @@ const summary = () =>
   ])
 const problems = () =>
   Array.from(
-    container.querySelectorAll('.base-save__problems li'),
+    container.querySelectorAll('.save-bar__problems li'),
     (item) => item.textContent
   )
 const alert = () => container.querySelector('[role="alert"]')?.textContent
@@ -164,6 +164,25 @@ describe('SaveWindow', () => {
       'Reikia dar taškų: 3.',
     ])
     expect(button('Išsaugoti').disabled).toBe(true)
+  })
+
+  test('offers saving from the first window and says what is missing', () => {
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(problems()).toContain('Įrašyk pavadinimą.')
+    expect(warnsOnLeave()).toBe(false)
+  })
+
+  test('cannot save while the preview is broken', async () => {
+    await complete()
+    await click('1. Šaltinis')
+    await act(async () => {
+      container
+        .querySelector('.base-source__preview')!
+        .dispatchEvent(new Event('error'))
+    })
+
+    expect(button('Išsaugoti').disabled).toBe(true)
+    expect(problems()).toEqual(['Nepavyko parodyti SVG.'])
   })
 
   test('is published by default and remembers being unchecked', async () => {

@@ -5,6 +5,10 @@
   padding: 0;
 }
 
+.map__window {
+  display: contents;
+}
+
 .map-checkbox {
   accent-color: var(--primary);
 }
@@ -587,10 +591,6 @@
   margin: 0;
 }
 
-.map-save__button {
-  align-self: flex-start;
-}
-
 @media (max-width: 1024px) {
   .map-legend__columns {
     grid-template-columns: minmax(0, 1fr);
@@ -603,11 +603,6 @@
   .map-paint__workspace .region-search {
     grid-column: 1 / -1;
   }
-}
-
-.map-save__success {
-  margin: 0;
-  color: var(--primary);
 }
 
 .map-sources {
@@ -636,11 +631,11 @@
   }
 
   .layout:has(.map-paint) .layout__content,
-  .map:has(> .map-paint) {
+  .map:has(.map-paint) {
     min-height: 0;
   }
 
-  .map:has(> .map-paint) {
+  .map:has(.map-paint) {
     flex: 1 1 0;
   }
 
