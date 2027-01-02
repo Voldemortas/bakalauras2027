@@ -4,6 +4,7 @@ import {getAdminParams} from 'src/routes/admin/getAdminParams.ts'
 import {getBaseParams} from 'src/routes/base/getBaseParams.ts'
 import {getBaseListParams} from 'src/routes/base/getBaseListParams.ts'
 import {handleBaseDelete} from 'src/routes/base/deleteBase.ts'
+import {handleBaseDefaultPut} from 'src/routes/base/setDefaultBase.ts'
 import {handleBasePost} from 'src/routes/base/saveBase.ts'
 import {handleBasePut} from 'src/routes/base/updateBase.ts'
 import {clientBundle} from 'src/routes/common/clientBundle.ts'
@@ -50,6 +51,7 @@ import {
   handleMapData,
 } from 'src/routes/map/getMapViewParams.ts'
 import {handleMapPut} from 'src/routes/map/updateMap.ts'
+import {handleMapDefaultPut} from 'src/routes/map/setDefaultMap.ts'
 import {getUserParams} from 'src/routes/user/getUserParams.ts'
 import {handleInfoPut} from 'src/routes/user/updateInfo.ts'
 import {handlePasswordPut} from 'src/routes/user/updatePassword.ts'
@@ -207,6 +209,9 @@ const appRoutes: Routes = {
   '/map/:id/svg': {
     GET: handleGeneratedSvg,
   },
+  '/map/:id/default': {
+    PUT: handleMapDefaultPut,
+  },
   '/map/:id/:region': {
     GET: linkedMapPage(),
   },
@@ -238,6 +243,9 @@ const appRoutes: Routes = {
       params: getBaseParams,
       css: [ZOOM_CSS, BASE_CSS],
     }),
+  },
+  '/base/:id/default': {
+    PUT: handleBaseDefaultPut,
   },
   '/base/:id': {
     GET: renderReact('src/routes/base/BasePreview.tsx', {

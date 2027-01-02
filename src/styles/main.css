@@ -589,7 +589,8 @@ input:-webkit-autofill:focus {
   color: var(--on-error-container);
 }
 
-.delete-button {
+.delete-button,
+.default-button {
   display: flex;
   align-items: center;
   gap: var(--gutter-sm);
@@ -745,4 +746,20 @@ input:-webkit-autofill:focus {
   .region-glow {
     animation: none;
   }
+}
+
+.default-badge {
+  display: inline-block;
+  padding: 0 var(--gutter-sm);
+  background: var(--surface-variant);
+  color: var(--primary);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+}
+
+.default-badge::before {
+  content: '★';
+  content: '★' / '';
+  margin-right: var(--gutter-xs);
 }

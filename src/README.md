@@ -187,7 +187,7 @@ perduodami per `globalThis.params` skriptą.
   rašmenis ir regionų pavadinimus; SVG nuorodos ir regionų kodų keisti neleidžia.
 - `routes/landing/` - pagrindinis puslapis (`/`), pasiekiamas visiems: žemėlapių sąrašas
   kairėje ir pasirinkto žemėlapio vaizdas (`MapViewer` iš `MapView.tsx`) dešinėje. Iš
-  pradžių rodomas pirmas sąrašo žemėlapis. Sąrašas rikiuojamas pagal kodą (be kodo –
+  pradžių rodomas numatytasis žemėlapis (žr. „Numatytieji žemėlapiai ir pagrindas“). Sąrašas rikiuojamas pagal kodą (be kodo –
   gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Paieška
   (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
   raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
@@ -240,6 +240,21 @@ perduodami per `globalThis.params` skriptą.
   punktu, o `/similarity/:maps` – be punkto. Nepasirinkus punkto (arba kai jo suma per didelė), siūlomas tik
   `/similarity/:maps/json`. Seni adresai `/group/:maps/all…` ir `/group/:maps/…` tebeveikia
   ir atiduoda tą patį, ką ir nauji.
+- Numatytieji žemėlapiai ir pagrindas: kiekvienas pagrindas turi daugiausia vieną
+  numatytąjį žemėlapį, o sistema – vieną numatytąjį pagrindą
+  (`user_maps.is_default`, `map_bases.is_default`, unikalumą užtikrina duomenų bazė).
+  Juos nustato tik `admin` mygtuku „Nustatyti numatytuoju“ sąrašuose `/map/list`
+  (`PUT /map/:id/default`, tik paskelbtas žemėlapis) ir `/base/list`
+  (`PUT /base/:id/default`, tik pagrindas su paskelbtu žemėlapiu); `editor` mato tik
+  ženklelį „Numatytasis“.
+  Pagrindinio puslapio sąraše ženklelis matomas visiems, o `/group` jo nerodo. Nustatytą galima tik pakeisti kitu. Ištrynus ar paslėpus
+  numatytąjį žemėlapį, o pagrindui netekus paskutinio paskelbto žemėlapio, žymė
+  panaikinama (duomenų bazės trigeriais). Kopija žymės nepaveldi.
+  `/` atveria numatytojo pagrindo numatytąjį žemėlapį (adresas lieka `/`), o
+  filtre pasirinkus pagrindą – jo numatytąjį; pagrindui be jo – pirmą paskelbtą.
+  Pasirinkus „Visi pagrindai“ ar pagrindą be paskelbtų žemėlapių, rodomas tas pats
+  žemėlapis. Nesant numatytojo pagrindo, `/` rodo pirmą sąrašo žemėlapį.
+  `/map/:id` nuo numatytųjų nepriklauso.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.
 - `routes/500/InternalServerError.tsx` - 500 puslapio komponentas.
 - `styles/main.css` - bendri stiliai, pasiekiami adresu `/styles/main.css`.

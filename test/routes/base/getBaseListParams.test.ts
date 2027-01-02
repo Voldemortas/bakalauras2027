@@ -28,6 +28,9 @@ describe('GET /base/list', () => {
     const lietuva = createBase(draft)
     addUserMap(database.db, 'first', lietuva)
     addUserMap(database.db, 'second', lietuva)
+    database.db.run('UPDATE map_bases SET is_default = 1 WHERE id = ?', [
+      lietuva,
+    ])
 
     const response = await get('admin')
 
@@ -40,6 +43,8 @@ describe('GET /base/list', () => {
           regionCount: 2,
           userMapCount: 2,
           isPublished: true,
+          isDefault: true,
+          hasPublishedMap: true,
         },
         {
           id: zemaitija,
@@ -47,6 +52,8 @@ describe('GET /base/list', () => {
           regionCount: 1,
           userMapCount: 0,
           isPublished: false,
+          isDefault: false,
+          hasPublishedMap: false,
         },
       ],
     })

@@ -29,6 +29,7 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   author: 'Rasa Rasaitė, VU',
   editedAt: Date.UTC(2026, 4, 17, 12),
   isPublished: true,
+  isDefault: false,
   ...map,
 })
 
@@ -70,10 +71,17 @@ const record = (name: string, id = 'map00001') => ({
 
 const render = async (
   listed = maps,
-  props: {mapId?: string; region?: string; canEdit?: boolean} = {}
+  props: {
+    mapId?: string
+    region?: string
+    canEdit?: boolean
+    defaultBaseId?: string
+  } = {}
 ) => {
   await act(async () =>
-    root.render(<Landing maps={listed} canEdit={false} {...props} />)
+    root.render(
+      <Landing maps={listed} canEdit={false} defaultBaseId={null} {...props} />
+    )
   )
   await act(async () => Bun.sleep(5))
 }
@@ -313,13 +321,89 @@ describe('Landing', () => {
 
   test('updates the path of the page footer', async () => {
     const Page = withLayout(Landing)
-    await act(async () => root.render(<Page maps={maps} canEdit={false} />))
+    await act(async () =>
+      root.render(<Page maps={maps} canEdit={false} defaultBaseId={null} />)
+    )
 
     await act(async () => cards()[1]!.click())
 
     expect(
       container.querySelector('.site-footer__text--mono')?.textContent
     ).toBe('/map/map00002')
+  })
+
+  const defaulted = [
+    browsed({}),
+    browsed({id: 'map00003', isPublished: false, baseId: 'base0002'}),
+    browsed({id: 'map00004', baseId: 'base0002', baseName: 'Aukštaitija'}),
+    browsed({
+      id: 'map00002',
+      baseId: 'base0002',
+      baseName: 'Aukštaitija',
+      isDefault: true,
+    }),
+  ]
+
+  test('opens the default map of the default base at /', async () => {
+    await render(defaulted, {defaultBaseId: 'base0002'})
+
+    expect(requested).toEqual(['/map/map00002/json'])
+    expect(window.location.pathname).toBe('/')
+  })
+
+  test('opens the first published map of a default base without a default map', async () => {
+    await render(
+      defaulted.map((map) => ({...map, isDefault: false})),
+      {defaultBaseId: 'base0002'}
+    )
+
+    expect(requested).toEqual(['/map/map00004/json'])
+  })
+
+  test('opens a linked map despite the defaults', async () => {
+    await render(defaulted, {mapId: 'map00001', defaultBaseId: 'base0002'})
+
+    expect(requested).toEqual(['/map/map00001/json'])
+  })
+
+  test('opens the default map of a chosen base', async () => {
+    await render(defaulted)
+
+    await change('select', 'base0002')
+
+    expect(window.location.pathname).toBe('/map/map00002')
+  })
+
+  test('keeps the current map when all bases are chosen', async () => {
+    await render(defaulted)
+    await change('select', 'base0002')
+
+    await change('select', '')
+
+    expect(window.location.pathname).toBe('/map/map00002')
+  })
+
+  test('keeps the current map for a base without published maps', async () => {
+    await render([
+      browsed({}),
+      browsed({id: 'map00003', isPublished: false, baseId: 'base0002'}),
+    ])
+
+    await change('select', 'base0002')
+
+    expect(window.location.pathname).toBe('/')
+    expect(requested).toEqual(['/map/map00001/json'])
+  })
+
+  test('badges the default maps', async () => {
+    await render(defaulted)
+
+    expect(
+      cards().map((card) =>
+        Boolean(card.querySelector('.map-browser__default'))
+      )
+    ).toEqual([false, false, false, true])
+    expect(text('.map-browser__default')).toEqual(['Numatytasis'])
   })
 
   const clickRegion = () =>

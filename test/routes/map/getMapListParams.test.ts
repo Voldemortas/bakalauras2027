@@ -40,11 +40,14 @@ describe('GET /map/list', () => {
 
     expect(response.status).toBe(200)
     expect(await paramsOf(response.clone())).toEqual({
+      canSetDefault: false,
       maps: [
         {
           id: 'map00001',
           name: 'Tarmės',
+          baseId: 'base0001',
           baseName: 'Lietuva',
+          isDefault: false,
           createdBy: 'admin',
           editedAt: 1000,
           isPublished: true,
@@ -52,7 +55,9 @@ describe('GET /map/list', () => {
         {
           id: 'map00002',
           name: 'Žodžiai',
+          baseId: 'base0001',
           baseName: 'Lietuva',
+          isDefault: false,
           createdBy: null,
           editedAt: 1000,
           isPublished: false,
@@ -65,7 +70,10 @@ describe('GET /map/list', () => {
   })
 
   test('passes an empty list when there are no maps', async () => {
-    expect(await paramsOf(await get('admin'))).toEqual({maps: []})
+    expect(await paramsOf(await get('admin'))).toEqual({
+      maps: [],
+      canSetDefault: true,
+    })
   })
 
   test('is not found for signed out visitors, as is its script', async () => {

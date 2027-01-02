@@ -16,7 +16,9 @@ const maps: MapListItem[] = [
   {
     id: 'map00001',
     name: 'Tarmės',
+    baseId: 'base0001',
     baseName: 'Lietuva',
+    isDefault: false,
     createdBy: 'admin',
     editedAt: new Date(2026, 0, 5, 12).getTime(),
     isPublished: true,
@@ -24,7 +26,9 @@ const maps: MapListItem[] = [
   {
     id: 'map00002',
     name: 'Žodžiai',
+    baseId: 'base0002',
     baseName: 'Latvija',
+    isDefault: false,
     createdBy: null,
     editedAt: new Date(2026, 11, 28, 12).getTime(),
     isPublished: false,
@@ -36,8 +40,10 @@ let root: Root
 let requests: {url: string; method?: string}[]
 let confirm: ReturnType<typeof spyOn<Window & typeof globalThis, 'confirm'>>
 
-const render = (listed: MapListItem[]) =>
-  act(async () => root.render(<MapList maps={listed} />))
+const render = (listed: MapListItem[], canSetDefault = false) =>
+  act(async () =>
+    root.render(<MapList maps={listed} canSetDefault={canSetDefault} />)
+  )
 const rows = () => Array.from(container.querySelectorAll('tbody tr'))
 const cells = (row: Element) =>
   Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent)
@@ -127,6 +133,58 @@ describe('MapList', () => {
 
     expect(requests).toEqual([])
     expect(rows()).toHaveLength(2)
+  })
+
+  const sameBase: MapListItem[] = [
+    {...maps[0]!, isDefault: true},
+    {...maps[0]!, id: 'map00003', name: 'Kitas'},
+    {...maps[1]!, isDefault: true},
+    {...maps[1]!, id: 'map00004', name: 'Juodraštis'},
+  ]
+  const badged = () =>
+    rows().map((row) => Boolean(row.querySelector('.list__default')))
+  const setters = () =>
+    rows().map((row) =>
+      Array.from(row.querySelectorAll('button')).find(
+        (button) => button.textContent === 'Nustatyti numatytuoju'
+      )
+    )
+
+  test('badges the default maps, without actions for editors', async () => {
+    await render(sameBase)
+
+    expect(badged()).toEqual([true, false, true, false])
+    expect(setters().some(Boolean)).toBe(false)
+  })
+
+  test('offers to set only published non-default maps as default', async () => {
+    await render(sameBase, true)
+
+    expect(setters().map(Boolean)).toEqual([false, true, false, false])
+  })
+
+  test('moves the badge within the base once set', async () => {
+    await render(sameBase, true)
+
+    await act(async () => setters()[1]!.click())
+
+    expect(requests).toEqual([{url: '/map/map00003/default', method: 'PUT'}])
+    expect(badged()).toEqual([false, true, true, false])
+  })
+
+  test('keeps the badge and says so when setting fails', async () => {
+    spyOn(globalThis, 'fetch').mockImplementation(
+      (async () => new Response(null, {status: 400})) as unknown as typeof fetch
+    )
+    await render(sameBase, true)
+
+    await act(async () => setters()[1]!.click())
+
+    expect(badged()).toEqual([true, false, true, false])
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Nepavyko nustatyti.'
+    )
+    expect(setters()[1]!.disabled).toBe(false)
   })
 
   test('keeps the map and says so when deleting fails', async () => {

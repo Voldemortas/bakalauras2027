@@ -68,7 +68,7 @@ describe('migrations', () => {
     const db = await open()
 
     expect(await Bun.file(path).exists()).toBe(true)
-    expect(version(db)).toBe(5)
+    expect(version(db)).toBe(6)
     expect(tables(db)).toEqual([
       'legends',
       'map_bases',
@@ -94,7 +94,7 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(5)
+    expect(version(db)).toBe(6)
     expect(count(db, 'users')).toBe(1)
   })
 
@@ -161,7 +161,7 @@ describe('migrations', () => {
 
     const db = await open()
 
-    expect(version(db)).toBe(5)
+    expect(version(db)).toBe(6)
     for (const table of tables(db)) {
       expect(count(db, table)).toBe(table === 'map_tags' ? 0 : 1)
     }
@@ -206,7 +206,7 @@ describe('migrations', () => {
   })
 
   test('rejects a database newer than the known migrations', async () => {
-    ;(await open()).run('PRAGMA user_version = 6')
+    ;(await open()).run('PRAGMA user_version = 7')
 
     await expect(openDatabase(path)).rejects.toThrow('newer')
   })
@@ -245,6 +245,83 @@ describe('schema', () => {
     "UPDATE map_bases SET legend_area = 'oops'",
   ])('rejects %s', (sql) => {
     expect(() => db.run(sql)).toThrow('CHECK')
+  })
+
+  const isDefault = (table: string) =>
+    db
+      .query(`SELECT id FROM ${table} WHERE is_default ORDER BY id`)
+      .all()
+      .map((row) => (row as {id: string}).id)
+
+  const addMap = (id: string, isPublished = 1) =>
+    db.run(
+      `INSERT INTO user_maps (id, name, map_base, map_photo_url, transform,
+        alignment_points, edited_at, is_published)
+      VALUES (?, 'n', 'base', 'u', '{}', '[]', 0, ?)`,
+      [id, isPublished]
+    )
+
+  const makeDefaults = () => {
+    db.run("UPDATE user_maps SET is_default = 1 WHERE id = 'map'")
+    db.run('UPDATE map_bases SET is_default = 1')
+  }
+
+  test('nothing is a default by default', () => {
+    expect(isDefault('user_maps')).toEqual([])
+    expect(isDefault('map_bases')).toEqual([])
+  })
+
+  test('allows one default map per base', () => {
+    addMap('other')
+    db.run("UPDATE user_maps SET is_default = 1 WHERE id = 'map'")
+
+    expect(() => db.run('UPDATE user_maps SET is_default = 1')).toThrow(
+      'UNIQUE'
+    )
+  })
+
+  test('allows one default base', () => {
+    db.run(
+      "INSERT INTO map_bases (id, name, svg_url, calibration_points) VALUES ('new', 'n', 'u', '[]')"
+    )
+
+    expect(() => db.run('UPDATE map_bases SET is_default = 1')).toThrow(
+      'UNIQUE'
+    )
+  })
+
+  test.each([
+    "DELETE FROM user_maps WHERE id = 'map'",
+    "UPDATE user_maps SET is_published = 0 WHERE id = 'map'",
+  ])('keeps the default base but no default map after %s', (sql) => {
+    addMap('other')
+    makeDefaults()
+
+    db.run(sql)
+
+    expect(isDefault('user_maps')).toEqual([])
+    expect(isDefault('map_bases')).toEqual(['base'])
+  })
+
+  test.each(['DELETE FROM user_maps', 'UPDATE user_maps SET is_published = 0'])(
+    'clears the default base without published maps after %s',
+    (sql) => {
+      addMap('hidden', 0)
+      makeDefaults()
+
+      db.run(sql.startsWith('DELETE') ? `${sql} WHERE id = 'map'` : sql)
+
+      expect(isDefault('map_bases')).toEqual([])
+    }
+  )
+
+  test('saving a published map keeps the defaults', () => {
+    makeDefaults()
+
+    db.run('UPDATE user_maps SET is_published = 1')
+
+    expect(isDefault('user_maps')).toEqual(['map'])
+    expect(isDefault('map_bases')).toEqual(['base'])
   })
 
   test.each(['', '   '])('rejects the blank tag "%s"', (tag) => {

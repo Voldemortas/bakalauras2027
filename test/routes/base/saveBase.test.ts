@@ -39,6 +39,7 @@ describe('createBase', () => {
         svg_url: draft.svgUrl,
         calibration_points: JSON.stringify(draft.points),
         is_published: 0,
+        is_default: 0,
         legend_area: null,
         special_characters: '',
       },

@@ -20,8 +20,10 @@ type MapBrowserProps = {
   lockedBaseId?: string
   isLinked?: boolean
   isFilling?: boolean
+  showsDefaults?: boolean
   stateOf: (id: string) => {'aria-current'?: true; 'aria-pressed'?: boolean}
   onPick: (id: string) => void
+  onPickBase?: (baseId: string) => void
   children: ReactNode
 }
 
@@ -30,8 +32,10 @@ export function MapBrowser({
   lockedBaseId,
   isLinked,
   isFilling,
+  showsDefaults,
   stateOf,
   onPick,
+  onPickBase,
   children,
 }: MapBrowserProps) {
   const [query, setQuery] = useState('')
@@ -62,7 +66,10 @@ export function MapBrowser({
           aria-label="Pagrindas"
           value={baseId}
           disabled={lockedBaseId !== undefined}
-          onChange={(event) => setBaseId(event.target.value)}
+          onChange={(event) => {
+            setBaseId(event.target.value)
+            onPickBase?.(event.target.value)
+          }}
         >
           <option value="">Visi pagrindai</option>
           {basesOf(maps).map(([id, name]) => (
@@ -114,6 +121,11 @@ export function MapBrowser({
                     <span className="map-browser__name">
                       {renderMarkup(map.name)}
                     </span>
+                    {showsDefaults && map.isDefault ? (
+                      <span className="map-browser__default default-badge">
+                        Numatytasis
+                      </span>
+                    ) : null}
                     <span className="map-browser__meta">{meta(map)}</span>
                   </button>
                 </li>
