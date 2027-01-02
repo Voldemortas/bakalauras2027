@@ -1,6 +1,5 @@
 .group-viewer__modes {
   width: fit-content;
-  margin-bottom: var(--gutter-md);
 }
 
 .group-viewer__map {

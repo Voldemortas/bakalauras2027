@@ -5,19 +5,24 @@ import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
 import {AdjustWindow} from './AdjustWindow.tsx'
 import {LegendWindow} from './LegendWindow.tsx'
-import {mapProblems, type MapBase, type MapRecord} from './mapDraft.ts'
-import {plainText} from './markup.tsx'
+import {
+  filledSteps,
+  mapProblems,
+  type MapBase,
+  type MapRecord,
+} from './mapDraft.ts'
+import {plainText, renderMarkup} from './markup.tsx'
 import {PaintingWindow} from './PaintingWindow.tsx'
 import {PreviewWindow} from './PreviewWindow.tsx'
 import {SaveWindow} from './SaveWindow.tsx'
 import {MapDraftProvider, useMapDraft, type MapWindow} from './useMapDraft.tsx'
 
 const WINDOWS: Step<MapWindow>[] = [
-  {id: 'adjust', label: 'Įkėlimas ir derinimas'},
-  {id: 'legend', label: 'Pavadinimas ir legenda'},
+  {id: 'adjust', label: 'Derinimas'},
+  {id: 'legend', label: 'Legenda'},
   {id: 'painting', label: 'Dažymas'},
   {id: 'preview', label: 'Peržiūra'},
-  {id: 'save', label: 'Išsaugojimas'},
+  {id: 'save', label: 'Informacija'},
 ]
 
 const VIEWS: Record<MapWindow, () => React.ReactNode> = {
@@ -36,6 +41,7 @@ export function MapWizard() {
     viewBox,
     isEditing,
     savedName,
+    savedCode,
     isSaving,
     isSaved,
     hasUnsavedChanges,
@@ -48,8 +54,10 @@ export function MapWizard() {
   const isAwaitingSvg = (id: MapWindow) =>
     !viewBox &&
     (isEditing ? id === 'painting' || id === 'preview' : id !== 'adjust')
+  const filled = filledSteps(payload)
   const steps = WINDOWS.map((step) => ({
     ...step,
+    done: filled[step.id],
     disabled: isSaving || !bases.length || isAwaitingSvg(step.id),
   }))
   const View = VIEWS[draft.currentWindow]
@@ -78,7 +86,8 @@ export function MapWizard() {
   return (
     <main className="map">
       <StepBar
-        title={isEditing ? `Redaguojama: ${savedName}` : 'Naujas žemėlapis'}
+        code={isEditing ? savedCode : ''}
+        title={isEditing ? renderMarkup(savedName) : 'Naujas žemėlapis'}
         steps={steps}
         current={draft.currentWindow}
         onSelect={(currentWindow) => update({currentWindow})}

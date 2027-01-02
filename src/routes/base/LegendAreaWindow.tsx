@@ -5,7 +5,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {toViewBoxPoint, type Point} from './calibration.ts'
 import {areaRect} from './legendArea.ts'
 import {useBaseForm} from './useBaseForm.tsx'
-import {zoomedSize} from './zoomedSize.ts'
+import {zoomedFill} from './zoomedSize.ts'
 
 const COMBINING_URL = 'https://en.wikipedia.org/wiki/Combining_character'
 
@@ -54,7 +54,6 @@ export function LegendAreaWindow() {
   return (
     <Workspace
       label="Legenda"
-      title="Legenda"
       controls={<ZoomControls {...zoomControls} />}
       canvasRef={viewportRef}
       rail={
@@ -97,7 +96,7 @@ export function LegendAreaWindow() {
       <svg
         className="base-legend__canvas"
         viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-        style={zoomedSize(zoom)}
+        style={zoomedFill(zoom)}
         onClick={markCorner}
         onMouseMove={(e) => corner && setHover(pointAt(e))}
         onMouseLeave={() => setHover(null)}

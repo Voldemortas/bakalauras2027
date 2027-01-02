@@ -13,7 +13,6 @@ import {
   type Selection,
 } from 'src/routes/map/useRegionViewer.ts'
 import type {Group} from './getGroupParams.ts'
-import {GroupHeader} from './GroupHeader.tsx'
 import {PointValues} from './PointValues.tsx'
 import {
   MAX_SCORE,
@@ -75,8 +74,6 @@ export function RegionViewer({
     .filter(({count}) => count)
     .reverse()
   const sources = [...new Set(maps.map(({source}) => source).filter(Boolean))]
-  const groupPath = `/similarity/${maps.map(({id}) => id).join()}`
-  const isPointShared = selected !== undefined && !isTooHigh
 
   const canvas = () => {
     if (!viewBox) return <SvgStatus isLoaded={isLoaded} />
@@ -108,65 +105,53 @@ export function RegionViewer({
   }
 
   return (
-    <div className="map-viewer">
-      {isEmbedded ? null : (
-        <GroupHeader
-          maps={maps}
-          path={isPointShared ? `${groupPath}/${selected.id}` : groupPath}
-          isDataOnly={!isPointShared}
-        />
-      )}
-      <div className="map-viewer__card">
-        <div className="map-viewer__stage">
-          <div className="map-viewer__toolbar">
-            <ZoomControls {...zoomControls} />
-          </div>
-          <div
-            className="map-viewer__viewport zoom__viewport"
-            ref={viewportRef}
-          >
-            {canvas()}
-          </div>
+    <div className="map-viewer__card">
+      <div className="map-viewer__stage">
+        <div className="map-viewer__toolbar">
+          <ZoomControls {...zoomControls} />
           {photo ? (
             <PhotoSlider value={pickedValue} onChange={setPickedValue} />
           ) : null}
         </div>
-        <aside className="map-viewer__side">
-          <section className="map-viewer__panel">
-            <h2 className="subheading">Panašumas</h2>
-            {isTooHigh ? (
-              <p className="error-message" role="alert">
-                Šio punkto suma didesnė nei {MAX_SCORE}.
-              </p>
-            ) : selected ? (
-              <ul className="map-viewer__list">
-                {found.map((value) => (
-                  <li className="map-viewer__legend" key={value.id}>
-                    <span
-                      className="map-viewer__swatch"
-                      style={{background: value.color}}
-                    />
-                    <span className="map-viewer__legend-label">
-                      {value.label}
-                    </span>
-                    <span className="map-viewer__count" title="Punktų skaičius">
-                      {value.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="map-viewer__hint">
-                Spustelk punktą, su kuriuo lyginti.
-              </p>
-            )}
-          </section>
-          <SelectedPoint region={selected} onDeselect={deselect}>
-            <PointValues maps={maps} region={selected?.id ?? ''} />
-          </SelectedPoint>
-        </aside>
+        <div className="map-viewer__viewport zoom__viewport" ref={viewportRef}>
+          {canvas()}
+        </div>
       </div>
-      {isEmbedded ? null : <MapSources source={sources.join('\n')} />}
+      <aside className="map-viewer__side">
+        <section className="map-viewer__panel">
+          <h2 className="subheading">Panašumas</h2>
+          {isTooHigh ? (
+            <p className="error-message" role="alert">
+              Šio punkto suma didesnė nei {MAX_SCORE}.
+            </p>
+          ) : selected ? (
+            <ul className="map-viewer__list">
+              {found.map((value) => (
+                <li className="map-viewer__legend" key={value.id}>
+                  <span
+                    className="map-viewer__swatch"
+                    style={{background: value.color}}
+                  />
+                  <span className="map-viewer__legend-label">
+                    {value.label}
+                  </span>
+                  <span className="map-viewer__count" title="Punktų skaičius">
+                    {value.count}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="map-viewer__hint">
+              Spustelk punktą, su kuriuo lyginti.
+            </p>
+          )}
+        </section>
+        <SelectedPoint region={selected} onDeselect={deselect}>
+          <PointValues maps={maps} region={selected?.id ?? ''} />
+        </SelectedPoint>
+        {isEmbedded ? null : <MapSources source={sources.join('\n')} />}
+      </aside>
     </div>
   )
 }

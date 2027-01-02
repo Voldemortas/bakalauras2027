@@ -37,7 +37,7 @@ const render = ({
         linkPath={linkPath}
         isDataOnly={isDataOnly}
         embedTitle={embedTitle}
-        meta={<p>meta</p>}
+        lead={<p>meta</p>}
       >
         <h1>Pavadinimas</h1>
       </ViewerHeader>

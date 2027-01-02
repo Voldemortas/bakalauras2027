@@ -1,3 +1,4 @@
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -57,13 +58,13 @@ const field = (label: string) =>
     .querySelector('input')!
 
 async function openRegions(url = URL_A, pattern = '(?<=kp-)\\d+') {
-  await click('1. Šaltinis')
+  await click('Šaltinis')
   await type(field('SVG nuoroda'), url)
   await act(async () => {
     jest.advanceTimersByTime(SVG_URL_DELAY_MS)
   })
   await type(field('Regionų šablonas'), pattern)
-  await click('3. Peržiūra')
+  await click('Peržiūra')
 }
 
 const rows = () =>
@@ -108,7 +109,9 @@ describe('RegionsWindow', () => {
   test('shows how many regions were found', async () => {
     await openRegions()
 
-    expect(container.querySelector('h2')?.textContent).toBe('Peržiūra')
+    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Peržiūra'
+    )
     expect(status()).toBe('Rasta regionų: 2')
   })
 
@@ -139,8 +142,8 @@ describe('RegionsWindow', () => {
     await openRegions()
     await type(nameInput('2'), 'Juodkrantė ')
 
-    await click('Atgal')
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, -1).click())
+    await act(async () => stepBeside(container, 1).click())
 
     expect(rows()).toEqual([
       ['1', 'Nida'],
@@ -263,7 +266,7 @@ describe('RegionsWindow', () => {
 
     const map = container.querySelector<SVGSVGElement>('.base-regions__canvas')!
     expect(map.style.width).toBe('120%')
-    expect(map.style.maxHeight).toBe('48vh')
+    expect(map.style.height).toBe('120%')
   })
 
   test('focuses the name and selects the clicked region', async () => {

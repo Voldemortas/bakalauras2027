@@ -4,7 +4,9 @@ import {GroupViewer} from './GroupViewer.tsx'
 export default function GroupEmbedded(record: GroupRecord) {
   return (
     <main className="map-embedded">
-      <GroupViewer {...record} isEmbedded />
+      <div className="map-viewer">
+        <GroupViewer {...record} isEmbedded />
+      </div>
     </main>
   )
 }

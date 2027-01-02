@@ -2,7 +2,7 @@ import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {useBaseForm, type SvgStatus} from './useBaseForm.tsx'
-import {zoomedSize} from './zoomedSize.ts'
+import {zoomedFill} from './zoomedSize.ts'
 
 const SVG_ERRORS: Partial<Record<SvgStatus, string>> = {
   'invalid-url': 'Neteisinga nuoroda.',
@@ -40,7 +40,6 @@ export function SourceWindow() {
   return (
     <Workspace
       label="Šaltinis"
-      title="Šaltinis"
       controls={hasPreview ? <ZoomControls {...zoomControls} /> : null}
       canvasRef={viewportRef}
       rail={
@@ -146,7 +145,7 @@ export function SourceWindow() {
           className="base-source__preview"
           key={url}
           src={url}
-          style={zoomedSize(zoomControls.zoom)}
+          style={zoomedFill(zoomControls.zoom)}
           alt="SVG peržiūra"
           onError={() => setPreviewBroken(true)}
           onLoad={() => setPreviewBroken(false)}

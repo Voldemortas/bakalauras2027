@@ -11,8 +11,8 @@ export function SaveWindow() {
   ]
 
   return (
-    <section className="map-panel" aria-label="Išsaugojimas">
-      <h2 className="heading">Išsaugojimas</h2>
+    <section className="map-panel" aria-label="Informacija">
+      <h2 className="heading">Informacija</h2>
       <MapDetails />
       <div className="map-card">
         <dl className="map-save__summary">

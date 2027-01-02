@@ -9,6 +9,8 @@ import type {GroupMode, GroupPageRecord} from './getGroupPageParams.ts'
 import type {Group, GroupRecord} from './getGroupParams.ts'
 import {MAX_GROUP_MAPS} from './groupCombos.ts'
 import {groupTitle} from './groupTitle.ts'
+import {GroupHeader} from './GroupHeader.tsx'
+import {comboShare, similarityShare} from './groupShare.ts'
 import {GroupViewer} from './GroupViewer.tsx'
 import {RegionViewer} from './RegionViewer.tsx'
 
@@ -66,7 +68,31 @@ export default function Groups({
     if (!next.length) setRegion(null)
   }
 
-  const view = () => {
+  const modes = (
+    <div className="map-viewer__modes group-viewer__modes">
+      {MODES.map((mode) => (
+        <button
+          className="map-viewer__mode"
+          type="button"
+          aria-pressed={currentMode === mode.id}
+          onClick={() => setMode(mode.id)}
+          key={mode.id}
+        >
+          {mode.label}
+        </button>
+      ))}
+    </div>
+  )
+  const chosen = selected.map((id) => maps.find((map) => map.id === id)!)
+  const isShareable = url !== undefined && !(result && !result.data)
+  const share = () => {
+    if (!isShareable) return {}
+    return isRegionView
+      ? similarityShare(selected, region, result?.data as Group | undefined)
+      : comboShare(selected, region)
+  }
+
+  const body = () => {
     if (isTooMany) {
       return (
         <p className="map-browser__status">
@@ -117,21 +143,24 @@ export default function Groups({
       isLinked={isLinked}
       stateOf={(id) => ({'aria-pressed': selected.includes(id)})}
       onPick={toggle}
+      isFilling
     >
-      <div className="map-viewer__modes group-viewer__modes">
-        {MODES.map((mode) => (
-          <button
-            className="map-viewer__mode"
-            type="button"
-            aria-pressed={currentMode === mode.id}
-            onClick={() => setMode(mode.id)}
-            key={mode.id}
+      <div className="map-viewer">
+        <div className="map-viewer__main">
+          <GroupHeader
+            {...share()}
+            maps={chosen}
+            onRemove={toggle}
+            onClear={() => {
+              setSelected([])
+              setRegion(null)
+            }}
           >
-            {mode.label}
-          </button>
-        ))}
+            {modes}
+          </GroupHeader>
+          {body()}
+        </div>
       </div>
-      {view()}
     </MapBrowser>
   )
 }

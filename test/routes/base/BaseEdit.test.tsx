@@ -56,12 +56,12 @@ afterEach(async () => {
 
 describe('BaseEdit', () => {
   test('shows the saved points and region names', async () => {
-    expect(container.querySelector('h1')?.textContent).toBe(
-      'Redaguojama: Lietuva'
-    )
+    expect(
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    ).toBe('Lietuva')
     expect(values('.point-list__item input')).toEqual(['A', 'B', 'C'])
 
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     expect(values('.base-regions__input')).toEqual(['Nida', 'Juodkrantė'])
   })
 
@@ -72,7 +72,7 @@ describe('BaseEdit', () => {
       )
 
     expect(fields()).toEqual([1, 2, 3].map((n) => `${n} taško aprašymas`))
-    await click('2. Peržiūra')
+    await click('Peržiūra')
 
     expect(fields()).toEqual([1, 2].map((n) => `Regiono ${n} pavadinimas`))
     expect(
@@ -92,7 +92,7 @@ describe('BaseEdit', () => {
     await act(async () => {
       root.render(<BaseEdit id="abc12345" base={draft} userMapCount={0} />)
     })
-    await click('2. Peržiūra')
+    await click('Peržiūra')
 
     expect(values('.base-regions__input')).toEqual(['Nida', 'Juodkrantė'])
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(
@@ -161,7 +161,7 @@ describe('BaseEdit saving', () => {
     act(async () => byLabel('Šalinti 1 tašką').click())
 
   test('does not search the svg for regions again while typing', async () => {
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     const search = spyOn(baseSvg, 'findOutlinesByCodes')
 
     await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
@@ -170,12 +170,12 @@ describe('BaseEdit saving', () => {
   })
 
   async function save() {
-    await click('4. Išsaugojimas')
+    await click('Išsaugojimas')
     await click('Išsaugoti')
   }
 
   async function replaceFirstPoint() {
-    await click('1. Kalibravimas')
+    await click('Kalibravimas')
     await removeFirstPoint()
     const map = container.querySelector('.base-calibration__canvas')!
     spyOn(map, 'getBoundingClientRect').mockReturnValue({
@@ -201,9 +201,9 @@ describe('BaseEdit saving', () => {
   }
 
   test('sends the changes and says they were saved', async () => {
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
-    await click('4. Išsaugojimas')
+    await click('Išsaugojimas')
     await type(byLabel('Pavadinimas'), 'Latvija')
     await act(async () => field('Paskelbtas').click())
     expect(warnsOnLeave()).toBe(true)
@@ -219,28 +219,28 @@ describe('BaseEdit saving', () => {
       isPublished: false,
       regions: [{code: '1', name: 'Preila'}, draft.regions[1]],
     })
-    expect(success()).toBe('Išsaugota.')
+    expect(success()).toBe('Išsaugota')
     expect(document.title).toBe('Latvija – Kalbinių žemėlapių sistema')
     expect(button('Išsaugoti').disabled).toBe(false)
     expect(warnsOnLeave()).toBe(false)
 
     await act(async () => field('Paskelbtas').click())
-    expect(success()).toBe('Neišsaugoti pakeitimai.')
+    expect(success()).toBe('Neišsaugota')
     expect(warnsOnLeave()).toBe(true)
   })
 
   test('edits the name inside the summary table', async () => {
-    await click('4. Išsaugojimas')
+    await click('Išsaugojimas')
 
     expect(byLabel('Pavadinimas').closest('.base-save__summary')).not.toBeNull()
     expect(container.querySelectorAll('input[type="text"]')).toHaveLength(1)
   })
 
   test('falls back to the last saved name of a region', async () => {
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
     await save()
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     await type(byLabel('Regiono 1 pavadinimas'), '')
 
     expect(byLabel('Regiono 1 pavadinimas').placeholder).toBe('Preila')
@@ -301,19 +301,19 @@ describe('BaseEdit saving', () => {
 
     expect(window.location.hash).toBe('#save')
     expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
-      '4. Išsaugojimas'
+      'Išsaugojimas'
     )
   })
 
   test('saves from any window and stays there', async () => {
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     await type(byLabel('Regiono 1 pavadinimas'), 'Preila')
-    expect(success()).toBe('Neišsaugoti pakeitimai.')
+    expect(success()).toBe('Neišsaugota')
 
     await click('Išsaugoti')
 
     expect(requests).toHaveLength(1)
-    expect(success()).toBe('Išsaugota.')
+    expect(success()).toBe('Išsaugota')
     expect(values('.base-regions__input')).toEqual(['Preila', 'Juodkrantė'])
   })
 
@@ -337,7 +337,7 @@ describe('BaseEdit saving', () => {
 
   test('says when saving fails and keeps warning', async () => {
     respond = async () => Response.json({errors: ['Blogai.']}, {status: 400})
-    await click('4. Išsaugojimas')
+    await click('Išsaugojimas')
     await type(byLabel('Pavadinimas'), 'Latvija')
     await click('Išsaugoti')
 
@@ -351,7 +351,7 @@ describe('BaseEdit tabs in the address', () => {
   test('writes and follows the hash', async () => {
     expect(window.location.hash).toBe('#calibration')
 
-    await click('2. Peržiūra')
+    await click('Peržiūra')
     expect(window.location.hash).toBe('#regions')
 
     await act(async () => {
@@ -359,7 +359,7 @@ describe('BaseEdit tabs in the address', () => {
       window.dispatchEvent(new Event('hashchange'))
     })
     expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
-      '4. Išsaugojimas'
+      'Išsaugojimas'
     )
   })
 })

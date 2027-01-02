@@ -1,5 +1,5 @@
 import {useRef, useState, type ReactNode} from 'react'
-import {useDismiss} from './useDismiss.ts'
+import {Popup} from './Popup.tsx'
 
 const escapeAttribute = (value: string) =>
   value
@@ -14,7 +14,7 @@ const iframeOf = (url: string, title: string) =>
 
 function ExportLink({href, text}: {href: string; text: string}) {
   return (
-    <a className="button share-buttons__export" href={href} target="_blank">
+    <a className="button" href={href} target="_blank">
       {text}
     </a>
   )
@@ -90,57 +90,52 @@ function SharePopup({link, code}: {link: string; code: string}) {
   )
 }
 
-function Share({link, code}: {link: string; code: string}) {
-  const [isOpen, setOpen] = useState(false)
-  const {rootRef, toggleRef, onBlur} = useDismiss(isOpen, setOpen)
-
-  return (
-    <div className="share-buttons__share" ref={rootRef} onBlur={onBlur}>
-      <button
-        className="button share-buttons__toggle"
-        ref={toggleRef}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        onClick={() => setOpen(!isOpen)}
-      >
-        Dalintis
-      </button>
-      {isOpen ? <SharePopup link={link} code={code} /> : null}
-    </div>
-  )
-}
-
 export function ViewerHeader({
   path,
   linkPath = path,
   isDataOnly,
-  embedTitle,
-  meta,
+  embedTitle = '',
+  lead,
+  tools,
+  menu,
   children,
 }: {
-  path: string
+  path?: string
   linkPath?: string
   isDataOnly?: boolean
-  embedTitle: string
-  meta: ReactNode
-  children: ReactNode
+  embedTitle?: string
+  lead: ReactNode
+  tools?: ReactNode
+  menu?: ReactNode
+  children?: ReactNode
 }) {
   return (
     <header className="viewer-header">
       <div className="viewer-header__bar">
-        <div className="viewer-header__meta">{meta}</div>
+        <div className="viewer-header__lead">{lead}</div>
         <div className="share-buttons">
-          {isDataOnly ? null : (
+          {tools}
+          {path === undefined ? null : (
             <>
-              <Share
-                link={urlOf(linkPath)}
-                code={iframeOf(urlOf(path), embedTitle)}
-              />
-              <ExportLink href={`${path}/svg`} text="SVG" />
+              {isDataOnly ? null : (
+                <>
+                  <Popup
+                    className="share-buttons__share"
+                    toggleClassName="share-buttons__toggle"
+                    toggle="Dalintis"
+                  >
+                    <SharePopup
+                      link={urlOf(linkPath!)}
+                      code={iframeOf(urlOf(path), embedTitle)}
+                    />
+                  </Popup>
+                  <ExportLink href={`${path}/svg`} text="SVG" />
+                </>
+              )}
+              <ExportLink href={`${path}/json`} text="JSON" />
             </>
           )}
-          <ExportLink href={`${path}/json`} text="JSON" />
+          {menu}
         </div>
       </div>
       {children}

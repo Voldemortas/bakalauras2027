@@ -142,6 +142,32 @@ export function parseMapPayload(value: unknown): MapPayload | null {
   }
 }
 
+function areLabelled(legends: MapLegend[]) {
+  const labels = legends.map((legend) => legend.label.trim()).filter(Boolean)
+  return (
+    legends.length > 0 &&
+    labels.length === legends.length &&
+    new Set(labels).size === labels.length
+  )
+}
+
+export function filledSteps({
+  name,
+  baseId,
+  photoUrl,
+  legends,
+  mapCode,
+  source,
+}: MapPayload) {
+  return {
+    adjust: baseId !== '' && isSvgUrl(photoUrl),
+    legend: name.trim() !== '' && areLabelled(legends),
+    painting: legends.some(({regions}) => regions.length > 0),
+    preview: false,
+    save: mapCode.trim() !== '' && source.trim() !== '',
+  }
+}
+
 export function mapProblems({
   name,
   baseId,

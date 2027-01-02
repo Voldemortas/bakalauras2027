@@ -1,7 +1,7 @@
 import {useEffect, useState, type MouseEvent} from 'react'
 import {toViewBoxPoint, type Point} from 'src/routes/base/calibration.ts'
 import {markerRadius} from 'src/routes/base/CalibrationMarker.tsx'
-import {zoomedSize} from 'src/routes/base/zoomedSize.ts'
+import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
@@ -75,8 +75,7 @@ export function AdjustWindow() {
 
   return (
     <Workspace
-      label="Įkėlimas ir derinimas"
-      title="Įkėlimas ir derinimas"
+      label="Derinimas"
       controls={<ZoomControls {...zoomControls} />}
       canvasRef={viewportRef}
       rail={
@@ -120,7 +119,7 @@ export function AdjustWindow() {
             />
           </label>
 
-          <div className="workspace__header">
+          <div className="map-adjust__header">
             <h3 className="subheading">Atraminių taškų žymėjimas</h3>
             <button
               className="button"
@@ -212,7 +211,7 @@ export function AdjustWindow() {
               : 'map-canvas__svg map-canvas__svg--marking'
           }
           viewBox={viewBoxAttribute(viewBox)}
-          style={zoomedSize(zoom)}
+          style={zoomedFill(zoom)}
           onClick={markOnMap}
         >
           <BaseImage

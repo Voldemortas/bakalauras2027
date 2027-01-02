@@ -232,48 +232,6 @@ export function PaintingWindow() {
 
   return (
     <section className="map-panel map-paint" aria-label="Dažymas">
-      <div className="map-paint__header">
-        <h2 className="heading">Dažymas</h2>
-        {selected ? (
-          <div className="map-paint__modes">
-            <button
-              className="button"
-              type="button"
-              disabled={isActiveHidden}
-              onClick={() => paintMany(regionIds, true)}
-            >
-              Pažymėti visus
-            </button>
-            <button
-              className="button"
-              type="button"
-              disabled={isEraseBlocked}
-              onClick={() => paintMany(regionIds, false)}
-            >
-              Nužymėti visus
-            </button>
-          </div>
-        ) : null}
-      </div>
-      {!selected ? (
-        <p className="map-text">
-          Pirmiausia pridėk legendos reikšmes „Pavadinimas ir legenda“ lange.
-        </p>
-      ) : (
-        <Palette
-          tool={paintTool}
-          legends={legends}
-          painted={painted}
-          regionIds={regionIds}
-          activeId={selected.id}
-          onActivate={setSelectedId}
-          hiddenIds={hiddenIds}
-          onHiddenChange={setHiddenIds}
-          isReplacing={isReplacing}
-          onReplacingChange={setReplacing}
-        />
-      )}
-
       <div className="map-paint__workspace">
         <Toolbar
           activeTool={tool}
@@ -299,6 +257,9 @@ export function PaintingWindow() {
               <button className="button" type="button" onClick={clearSelection}>
                 × Išvalyti žymėjimą
               </button>
+            ) : null}
+            {photoUrl ? (
+              <PhotoSlider value={photoValue} onChange={setPhotoValue} />
             ) : null}
             <ZoomControls {...zoomControls} />
           </div>
@@ -435,30 +396,69 @@ export function PaintingWindow() {
               ) : null}
             </svg>
           </div>
-          {photoUrl ? (
-            <PhotoSlider value={photoValue} onChange={setPhotoValue} />
+        </div>
+        <div className="map-paint__side">
+          {!selected ? (
+            <p className="map-text">
+              Pirmiausia pridėk legendos reikšmes „Legenda“ lange.
+            </p>
+          ) : (
+            <Palette
+              tool={paintTool}
+              legends={legends}
+              painted={painted}
+              regionIds={regionIds}
+              activeId={selected.id}
+              onActivate={setSelectedId}
+              hiddenIds={hiddenIds}
+              onHiddenChange={setHiddenIds}
+              isReplacing={isReplacing}
+              onReplacingChange={setReplacing}
+            />
+          )}
+          {selected ? (
+            <div className="map-paint__modes">
+              <button
+                className="button"
+                type="button"
+                disabled={isActiveHidden}
+                onClick={() => paintMany(regionIds, true)}
+              >
+                Pažymėti visus
+              </button>
+              <button
+                className="button"
+                type="button"
+                disabled={isEraseBlocked}
+                onClick={() => paintMany(regionIds, false)}
+              >
+                Nužymėti visus
+              </button>
+            </div>
+          ) : null}
+          {selected ? (
+            <RegionSearch
+              regions={sortedRegions}
+              legends={legends}
+              painted={painted}
+              hiddenIds={hiddenIds}
+              selectedId={searchedId}
+              onSelect={setSearchedId}
+              pickedIds={pickedIds}
+              onPick={pick}
+              loopRegions={
+                selection
+                  ? sortedRegions.filter(({id}) => selection.ids.includes(id))
+                  : undefined
+              }
+              isMultiple={isMultiple}
+              onMultipleChange={setMultiple}
+              onToggle={(ids, valueId, on) =>
+                paintMany(ids, on, valueId, false)
+              }
+            />
           ) : null}
         </div>
-        {selected ? (
-          <RegionSearch
-            regions={sortedRegions}
-            legends={legends}
-            painted={painted}
-            hiddenIds={hiddenIds}
-            selectedId={searchedId}
-            onSelect={setSearchedId}
-            pickedIds={pickedIds}
-            onPick={pick}
-            loopRegions={
-              selection
-                ? sortedRegions.filter(({id}) => selection.ids.includes(id))
-                : undefined
-            }
-            isMultiple={isMultiple}
-            onMultipleChange={setMultiple}
-            onToggle={(ids, valueId, on) => paintMany(ids, on, valueId, false)}
-          />
-        ) : null}
       </div>
     </section>
   )

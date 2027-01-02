@@ -65,6 +65,7 @@ type MapDraftContextValue = {
   hasSavedAlignment: boolean
   isCopyBaseMissing: boolean
   savedName: string
+  savedCode: string
   hasUnsavedChanges: boolean
   isSaved: boolean
   isSaving: boolean
@@ -351,6 +352,7 @@ export function MapDraftProvider({
         hasSavedAlignment,
         isCopyBaseMissing: copy !== undefined && !initialDraft.baseId,
         savedName: baseline.name,
+        savedCode: baseline.mapCode,
         hasUnsavedChanges,
         isSaved,
         isSaving,

@@ -37,7 +37,7 @@ beforeEach(async () => {
     root.render(<BaseEdit id="base0001" base={draft} userMapCount={0} />)
   )
   await act(async () => Bun.sleep(400))
-  await click('3. Legenda')
+  await click('Legenda')
 })
 
 afterEach(async () => {
@@ -71,7 +71,7 @@ const preview = () => {
   )
 }
 const save = async () => {
-  await click('4. Išsaugojimas')
+  await click('Išsaugojimas')
   await click('Išsaugoti')
 }
 

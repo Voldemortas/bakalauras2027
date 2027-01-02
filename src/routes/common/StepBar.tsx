@@ -1,31 +1,36 @@
+import type {ReactNode} from 'react'
+import {ExpandableTitle} from './ExpandableTitle.tsx'
+
 export type Step<Id extends string> = {
   id: Id
   label: string
   disabled?: boolean
+  done?: boolean
 }
 
 export function StepBar<Id extends string>({
+  code,
   title,
   steps,
   current,
   onSelect,
   children,
 }: {
-  title: string
+  code?: string
+  title: ReactNode
   steps: Step<Id>[]
   current: Id
   onSelect: (id: Id) => void
-  children?: React.ReactNode
+  children?: ReactNode
 }) {
-  const currentIndex = steps.findIndex((step) => step.id === current)
-  const previous = steps[currentIndex - 1]
-  const next = steps[currentIndex + 1]
-
   return (
     <div className="step-bar">
-      <h1 className="step-bar__title" title={title}>
-        {title}
-      </h1>
+      <div className="step-bar__heading">
+        {code ? (
+          <span className="map-viewer__code viewer-header__chip">{code}</span>
+        ) : null}
+        <ExpandableTitle>{title}</ExpandableTitle>
+      </div>
       <nav className="step-bar__nav" aria-label="Žingsniai">
         <ul className="step-bar__steps">
           {steps.map((step, index) => (
@@ -33,33 +38,16 @@ export function StepBar<Id extends string>({
               <button
                 className="step-bar__button"
                 type="button"
+                data-marker={step.done && step.id !== current ? '✓' : index + 1}
                 onClick={() => onSelect(step.id)}
                 disabled={step.disabled}
                 aria-current={step.id === current ? 'step' : undefined}
               >
-                {index + 1}. {step.label}
+                {step.label}
               </button>
             </li>
           ))}
         </ul>
-        <div className="step-bar__pager">
-          <button
-            className="step-bar__button"
-            type="button"
-            onClick={() => previous && onSelect(previous.id)}
-            disabled={!previous || previous.disabled}
-          >
-            Atgal
-          </button>
-          <button
-            className="step-bar__button step-bar__button--primary"
-            type="button"
-            onClick={() => next && onSelect(next.id)}
-            disabled={!next || next.disabled}
-          >
-            Pirmyn
-          </button>
-        </div>
       </nav>
       {children}
     </div>

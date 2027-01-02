@@ -85,7 +85,8 @@ const cards = () =>
   Array.from(
     container.querySelectorAll<HTMLButtonElement>('.map-browser__card')
   )
-const title = () => container.querySelector('.map-viewer__title')?.textContent
+const title = () =>
+  container.querySelector('.viewer-header__name-spoken')?.textContent
 
 const change = async (selector: string, value: string) => {
   const field = container.querySelector<HTMLInputElement>(selector)!
@@ -372,6 +373,11 @@ describe('Landing', () => {
 
   test('offers the actions of the shown map to editors', async () => {
     await render(maps, {canEdit: true})
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[aria-label="Veiksmai"]')!
+        .click()
+    )
 
     expect(
       container.querySelector('.map-viewer__actions a[href$="/edit"]')

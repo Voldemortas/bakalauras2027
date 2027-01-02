@@ -300,14 +300,12 @@ test('tells the view and the point apart by the path', async () => {
 
   await mode('Deriniai')
   expect(address()).toBe('/overlay/map00001/reg00002')
-  expect(await openDirectLink(container)).toBe(
-    '/overlay/map00001,map00002/reg00002'
-  )
+  expect(await openDirectLink(container)).toBe('/overlay/map00001/reg00002')
   expect(
     container
       .querySelector('.share-buttons a[href$="/svg"]')
       ?.getAttribute('href')
-  ).toBe('/overlay/map00001,map00002/svg')
+  ).toBe('/overlay/map00001/svg')
 
   await pickRegion(1)
   expect(address()).toBe('/overlay/map00001')
@@ -358,4 +356,84 @@ test('keeps the photo slider value when changing maps and views', async () => {
 
   await mode('Panašumas')
   expect(slider().value).toBe('60')
+})
+
+test('removes maps from the header, one or all at once', async () => {
+  await click(0)
+  await click(1)
+  const press = async (selector: string) => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>(selector)!.click()
+    )
+    await act(async () => Bun.sleep(5))
+  }
+
+  await press('.viewer-header__remove')
+  expect(requested.at(-1)).toBe('/overlay/map00002/json')
+
+  await press('.viewer-header__clear')
+  expect(container.textContent).toContain('Pasirink bent vieną žemėlapį.')
+  expect(container.querySelector('.viewer-header__map')).toBeNull()
+})
+
+const shared = () =>
+  Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
+    link.getAttribute('href')
+  )
+const find = (selector: string) =>
+  container.querySelector<HTMLButtonElement>(selector)!
+const pressFocused = async (button: HTMLButtonElement) => {
+  button.focus()
+  await act(async () => button.click())
+  await act(async () => Bun.sleep(5))
+}
+
+test('shares the combined maps', async () => {
+  await click(1)
+  await click(0)
+
+  expect(await openDirectLink(container)).toBe('/overlay/map00002,map00001')
+  expect(shared()).toEqual([
+    '/overlay/map00002,map00001/svg',
+    '/overlay/map00002,map00001/json',
+  ])
+})
+
+test('shares the picked point, or only the data without one', async () => {
+  await click(0)
+  await click(1)
+  await mode('Panašumas')
+  expect(shared()).toEqual(['/similarity/map00001,map00002/json'])
+
+  await pickRegion(1)
+
+  expect(await openDirectLink(container)).toBe(
+    '/similarity/map00001,map00002/reg00002'
+  )
+  expect(shared()).toEqual([
+    '/similarity/map00001,map00002/reg00002/svg',
+    '/similarity/map00001,map00002/reg00002/json',
+  ])
+})
+
+test('keeps the focus on the mode while the other view loads', async () => {
+  await click(0)
+  const similarity = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('.map-viewer__mode')
+  ).at(-1)!
+
+  await pressFocused(similarity)
+
+  expect(document.activeElement).toBe(similarity)
+})
+
+test('moves the focus to the next chip when one is removed', async () => {
+  await click(0)
+  await click(1)
+
+  await pressFocused(find('[aria-label="Pašalinti Balsiai"]'))
+
+  expect(document.activeElement).toBe(
+    find('[aria-label="Pašalinti Priebalsiai"]')
+  )
 })

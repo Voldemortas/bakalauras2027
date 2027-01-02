@@ -522,15 +522,18 @@ describe('MapView', () => {
     expect(link('Kopijuoti')).toBeUndefined()
     expect(link('Grįžti į sąrašą')).toBeUndefined()
     expect(button('Ištrinti')).toBeUndefined()
+    expect(button('Veiksmai')).toBeUndefined()
     expect(container.textContent).not.toContain('Paskelbtas')
   })
 
   test('shows editor actions and publication to editors', async () => {
     await render({}, {canEdit: true})
 
+    expect(link('Redaguoti')).toBeUndefined()
+    await click(button('Veiksmai'))
+
     expect(link('Redaguoti')).toBe('/map/map00001/edit')
     expect(link('Kopijuoti')).toBe('/map/map00001/copy')
-    expect(link('Grįžti į sąrašą')).toBe('/map/list')
     expect(button('Ištrinti')).toBeDefined()
     expect(text('.map-viewer__term').at(-1)).toBe('Paskelbtas:')
     expect(text('.map-viewer__fact').at(-1)).toBe('Taip')
@@ -540,11 +543,33 @@ describe('MapView', () => {
     expect(text('.map-viewer__fact').at(-1)).toBe('Ne')
   })
 
+  test('opens the actions like the share popup and closes them', async () => {
+    await render({}, {canEdit: true})
+    const toggle = button('Veiksmai') as HTMLButtonElement
+    const menu = () => one('[role="dialog"][aria-label="Veiksmai"]')
+    expect(toggle.getAttribute('aria-haspopup')).toBe('dialog')
+
+    await click(toggle)
+    expect(menu()).not.toBeNull()
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+    })
+    expect(menu()).toBeNull()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    await click(toggle)
+    await act(async () => {
+      document.body.dispatchEvent(new Event('pointerdown', {bubbles: true}))
+    })
+    expect(menu()).toBeNull()
+  })
+
   test('returns to the list after deleting the map', async () => {
     const confirm = spyOn(window, 'confirm').mockReturnValue(true)
     const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
     await render({}, {canEdit: true})
 
+    await click(button('Veiksmai'))
     await click(button('Ištrinti'))
 
     expect(confirm.mock.calls[0]![0]).toContain('„Tarmės“')

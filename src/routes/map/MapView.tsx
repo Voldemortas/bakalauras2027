@@ -1,6 +1,7 @@
 import {useMemo, useRef} from 'react'
 import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {regionPath} from 'src/routes/common/regionPath.ts'
+import {ExpandableTitle} from 'src/routes/common/ExpandableTitle.tsx'
 import {ViewerHeader} from 'src/routes/common/ViewerHeader.tsx'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import type {MapPageRecord, MapViewRecord} from './getMapViewParams.ts'
@@ -111,36 +112,30 @@ export function MapViewer({
             path={`/map/${id}`}
             linkPath={regionPath(`/map/${id}`, selected?.id)}
             embedTitle={plainText(map.name)}
-            meta={
-              map.mapCode || map.tags.length ? (
-                <p className="map-viewer__breadcrumb">
-                  {map.mapCode ? (
+            lead={
+              <>
+                {map.mapCode ? (
+                  <p className="map-viewer__breadcrumb">
                     <span className="map-viewer__code viewer-header__chip">
                       {map.mapCode}
                     </span>
-                  ) : null}
-                  {map.tags.length ? (
-                    <span className="map-viewer__tags">
-                      {map.tags.join(' · ')}
-                    </span>
-                  ) : null}
-                </p>
-              ) : null
+                  </p>
+                ) : null}
+                <ExpandableTitle>{renderMarkup(map.name)}</ExpandableTitle>
+              </>
             }
-          >
-            <div className="viewer-header__title-row map-viewer__heading">
-              <h1 className="heading map-viewer__title">
-                {renderMarkup(map.name)}
-              </h1>
-              {details?.canEdit ? <MapActions id={id} name={map.name} /> : null}
-            </div>
-            {details ? <MapFacts {...details} /> : null}
-          </ViewerHeader>
+            menu={
+              details?.canEdit ? <MapActions id={id} name={map.name} /> : null
+            }
+          />
         )}
         <div className="map-viewer__card">
           <div className="map-viewer__stage">
             <div className="map-viewer__toolbar">
               <ZoomControls {...zoomControls} />
+              {map.photoUrl ? (
+                <PhotoSlider value={pickedValue} onChange={setPickedValue} />
+              ) : null}
             </div>
             <div
               className="map-viewer__viewport zoom__viewport"
@@ -148,9 +143,6 @@ export function MapViewer({
             >
               {canvas()}
             </div>
-            {map.photoUrl ? (
-              <PhotoSlider value={pickedValue} onChange={setPickedValue} />
-            ) : null}
           </div>
           <aside className="map-viewer__side">
             <section className="map-viewer__panel">
@@ -197,10 +189,15 @@ export function MapViewer({
                 )}
               </ul>
             </SelectedPoint>
+            {isEmbedded ? null : (
+              <>
+                <MapFacts tags={map.tags} details={details} />
+                <MapSources source={map.source} />
+              </>
+            )}
           </aside>
         </div>
       </div>
-      {isEmbedded ? null : <MapSources source={map.source} />}
     </div>
   )
 }
