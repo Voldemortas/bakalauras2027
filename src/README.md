@@ -72,9 +72,12 @@ perduodami per `globalThis.params` skriptą.
 - `routes/map/` - vartotojų žemėlapiai (išskyrus peržiūras, prisijungusiems `admin` ir
   `editor`, kitiems 404).
   `/map/:id` - pagrindinis puslapis su pasirinktu šiuo žemėlapiu (žr. `routes/landing/`).
-  Žemėlapio vaizdas (`MapViewer` faile `MapView.tsx`, `mapViewer.css`) pasiekiamas visiems:
-  kodas ir žymos, pavadinimas, autorius (vartotojo `disclosed_info`, o ne prisijungimo vardas;
-  jei jo nėra – „—“), redagavimo data, sugeneruotas žemėlapis su slankikliu „Originali
+  Žemėlapio vaizdas (`MapViewer` faile `MapView.tsx`, `mapViewer.css`) pasiekiamas visiems.
+  Virš žemėlapio – vienos eilutės antraštė (kodas, pavadinimas ir veiksmai; netilpęs
+  pavadinimas nukerpamas „…“, o jį paspaudus išskleidžiamas – `common/ExpandableTitle.tsx`),
+  po žemėlapiu nieko nėra, o visa kita – dešiniajame skydelyje: autorius (vartotojo
+  `disclosed_info`, o ne prisijungimo vardas; jei jo nėra – „—“), redagavimo data, žymos,
+  šaltiniai. Taip pat rodomas sugeneruotas žemėlapis su slankikliu „Originali
   nuotrauka“ (`PhotoSlider.tsx`; 0 % – tik sugeneruotas žemėlapis, 100 % – nuotrauka, o
   sugeneruotas žemėlapis 0,1 nepermatomumo; regionai spustelimi esant bet kokiai reikšmei;
   pagrindiniame puslapyje reikšmė išlieka keičiant žemėlapį; be nuotraukos slankiklio
@@ -84,11 +87,10 @@ perduodami per `globalThis.params` skriptą.
   nė vienas regionas, pažymėti negalima) ir spustelėto regiono visos reikšmės (atžymima
   spustelėjus tą patį regioną dar kartą arba mygtuku „Atžymėti“). Pažymėjus vieną reikšmę, jos
   regionai nudažomi vientisai; dryžiai atsiranda tik pažymėjus antrą ir tik iš pažymėtų reikšmių
-  spalvų. Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, bei
-  redagavimo, kopijavimo, ištrynimo ir grįžimo į sąrašą veiksmai (įterpimui
-  skirtame puslapyje nerodomi nei jie, nei autorius su data). Nepaskelbtas žemėlapis
-  neprisijungusiems neegzistuoja (404). Šaltiniai rodomi atskirame langelyje
-  (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`, `www.`) paverčiami
+  spalvų. Prisijungusiems `admin` ir `editor` papildomai rodoma, ar paskelbtas, o antraštėje – mygtukas
+  „⋮“ su redagavimo, kopijavimo ir ištrynimo veiksmais (įterpimui skirtame puslapyje
+  nerodomi nei jie, nei autorius su data). Nepaskelbtas žemėlapis
+  neprisijungusiems neegzistuoja (404). Šaltiniai rodomi atskirame langelyje (`MapSources.tsx`): eilutės laužomos, o adresai (`http(s)://`, `www.`) paverčiami
   nuorodomis.
   Sugeneruotame žemėlapyje pagrindo SVG piešiamas virš nudažytų regionų (nepermatomas,
   nereaguoja į pelę); regionai dažomi nepermatomai.
@@ -140,7 +142,7 @@ perduodami per `globalThis.params` skriptą.
   pagrindą (net ir nebepaskelbtą) gauna per `params`. Redaguoti gali bet kurį žemėlapį
   tiek `admin`, tiek `editor`. Pagrindo keisti negalima, o atraminis taškas perkeliamas
   tik jį pirma pasirinkus sąraše. Išsaugojus liekama tame pačiame puslapyje ir lange.
-  Paskutiniame lange „Išsaugojimas“ (ir kuriant, ir redaguojant) įrašomi žemėlapio kodas, šaltinis ir
+  Paskutiniame lange „Informacija“ (ir kuriant, ir redaguojant) įrašomi žemėlapio kodas, šaltinis ir
   žymos (`MapDetails.tsx`). Šaltiniai rašomi daugiaeiliame laukelyje. Žyma
   pridedama mygtuku, `Enter` arba palikus laukelį; aplinkiniai tarpai pašalinami, tuščios
   ir pasikartojančios nepridedamos. Žymos lyginamos neskiriant didžiųjų ir mažųjų
@@ -211,10 +213,10 @@ perduodami per `globalThis.params` skriptą.
   Kiekvienas skirtingas regiono reikšmių derinys (`groupCombos.ts`), imant po vieną
   kiekvieno žemėlapio reikšmę, nudažomas atskira spalva (`comboColor.ts`), pradedant nuo
   dažniausio; regionas, turintis kelias to paties žemėlapio reikšmes, dryžuojamas kelių
-  derinių spalvomis. Virš kortelės, kaip pagrindiniame puslapyje, rodoma antraštė
-  (`GroupHeader.tsx`): žemėlapių kodai (pirmi 5, kiti išskleidžiami) ir pavadinimai, sujungti
-  `+`. Netilpę į vieną eilutę pavadinimai nukerpami, prieš juos įrašomas žemėlapių skaičius ir
-  juos galima išskleisti. Įterpimui skirtame puslapyje antraštės nėra.
+  derinių spalvomis. Virš kortelės rodoma antraštė
+  (`GroupHeader.tsx`): kiekvieno žemėlapio kodas (jei kodo nėra – pavadinimas; pavadinimas
+  matomas ir užvedus pelę) su mygtuku „×“, „Išvalyti visus“, dalijimosi veiksmai ir rodinio
+  perjungiklis „Deriniai“ / „Panašumas“. Įterpimui skirtame puslapyje antraštės nėra.
   Žemėlapis, neturintis regione reikšmės, žymimas `∅`.
   Langelyje „Reikšmės“ pažymėjus derinius rodomi regionai,
   turintys bent vieną iš jų (ARBA, ne IR kaip `/map/:id`), dryžiuojant, kaip `/map/:id`, tik pažymėtų derinių
@@ -270,11 +272,26 @@ perduodami per `globalThis.params` skriptą.
 ## Išsaugojimas
 
 Kuriant, kopijuojant ir redaguojant žemėlapį ar pagrindą, mygtukas „Išsaugoti“ visada
-rodomas šalia žingsnių (`common/SaveBar.tsx`). Kol ko nors trūksta, jis neaktyvus, o po žingsniais
-išvardijama, ko trūksta. Ten pat rodoma būsena: yra neišsaugotų pakeitimų, išsaugota arba
+rodomas šalia žingsnių (`common/SaveBar.tsx`). Kol ko nors trūksta, jis neaktyvus, o šalia
+yra mygtukas „Trūksta: N“, išskleidžiantis, ko trūksta. Ten pat rodoma būsena: yra neišsaugotų pakeitimų, išsaugota arba
 išsaugoti nepavyko. Naujas žemėlapis ar pagrindas išsaugojus atveriamas savo puslapyje, o
 redaguojant ir išsaugant kopiją liekama tame pačiame lange. Saugant negalima nei keisti lango, nei pildyti jo
 laukų.
+
+## Išdėstymas
+
+Plačiuose ekranuose žemėlapių puslapiai (peržiūros, persidengimai, derinimas, dažymas,
+peržiūra, pagrindo langai su žemėlapiu) užima visą lango aukštį: poraštė slepiama,
+žemėlapis užima visą laisvą vietą, o valdikliai ir informacija – dešiniajame skydelyje
+(dažymo lange kairėje lieka tik siaura įrankių juosta).
+
+Kūrimo ir redagavimo puslapiuose antraštė yra viena eilutė (`common/StepBar.tsx`): kodas,
+pavadinimas, žingsniai, būsena ir „Išsaugoti“. Užpildytas žingsnis (išskyrus atvertą)
+pažymimas „✓“ vietoj numerio: derinimas – pasirinktas pagrindas ir paveikslo nuoroda, legenda
+– pavadinimas ir unikaliai pavadintos reikšmės, dažymas – nudažytas bent vienas regionas,
+informacija – kodas ir šaltiniai; pagrindo šaltinis – nuoroda, pavadinimas ir regionai,
+kalibravimas – pakankamai aprašytų taškų, legenda – pažymėta sritis. Peržiūrose ir pagrindo
+išsaugojimo lange pildyti nėra ko, tad jie nežymimi.
 
 ## Kortelės adrese
 
@@ -317,8 +334,8 @@ Siauruose ekranuose, atvėrus adresą su pasirinkimu, žemėlapis rodomas virš 
 ## Dažymo langas
 
 `/map/new`, `/map/:id/copy` ir `/map/:id/edit` regionai dažomi tame pačiame lange
-(`PaintingWindow.tsx`): viršuje paletė, po ja – įrankių juosta, žemėlapis ir rankinio
-redagavimo skydelis. Po žemėlapiu, kai įkelta nuotrauka, yra toks pat slankiklis kaip
+(`PaintingWindow.tsx`): kairėje įrankių juosta, viduryje žemėlapis, dešinėje paletė ir rankinio
+redagavimo skydelis. Virš žemėlapio, kai įkelta nuotrauka, yra toks pat slankiklis kaip
 žiūryklėje, tik iš pradžių ties 50 %. Regionas gali turėti kelias reikšmes, tada jis dryžuojamas.
 
 ### Paletė

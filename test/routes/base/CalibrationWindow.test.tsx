@@ -1,3 +1,4 @@
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -41,12 +42,12 @@ const click = (text: string) =>
   })
 
 async function loadSvg(url: string) {
-  await click('1. Šaltinis')
+  await click('Šaltinis')
   await type(container.querySelector('input[type="url"]')!, url)
   await act(async () => {
     jest.advanceTimersByTime(SVG_URL_DELAY_MS)
   })
-  await click('2. Kalibravimas')
+  await click('Kalibravimas')
 }
 
 const canvas = () => container.querySelector('.base-calibration__canvas')
@@ -117,28 +118,29 @@ describe('CalibrationWindow', () => {
     Array.from(container.querySelectorAll('.step-bar__steps button'), (b) =>
       (b as HTMLButtonElement).disabled ? b.textContent : null
     ).filter(Boolean)
-  const LATER_STEPS = [
-    '2. Kalibravimas',
-    '3. Peržiūra',
-    '4. Legenda',
-    '5. Išsaugojimas',
-  ]
+  const LATER_STEPS = ['Kalibravimas', 'Peržiūra', 'Legenda', 'Išsaugojimas']
 
   test('cannot be left forwards without an svg', async () => {
     expect(disabledSteps()).toEqual(LATER_STEPS)
-    await click('Pirmyn')
-    expect(container.querySelector('h2')?.textContent).toBe('Šaltinis')
+    await act(async () => stepBeside(container, 1).click())
+    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Šaltinis'
+    )
 
     await loadSvg(URL_A)
     expect(disabledSteps()).toEqual([])
-    expect(container.querySelector('h2')?.textContent).toBe('Kalibravimas')
+    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Kalibravimas'
+    )
   })
 
   test('cannot be opened for an svg without a size', async () => {
     await loadSvg('https://example.com/unsized.svg')
 
     expect(disabledSteps()).toEqual(LATER_STEPS)
-    expect(container.querySelector('h2')?.textContent).toBe('Šaltinis')
+    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Šaltinis'
+    )
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       'viewBox'
     )
@@ -184,8 +186,8 @@ describe('CalibrationWindow', () => {
     zoom.zoom = 2
     await loadSvg(URL_A)
 
-    const {width, maxHeight} = (canvas() as SVGSVGElement).style
-    expect([width, maxHeight]).toEqual(['200%', '140vh'])
+    const {width, height} = (canvas() as SVGSVGElement).style
+    expect([width, height]).toEqual(['200%', '200%'])
   })
 
   test('keeps the markers the same size on screen while zoomed', async () => {
@@ -194,8 +196,8 @@ describe('CalibrationWindow', () => {
     const unzoomed = radius()
 
     zoom.zoom = 2
-    await click('Pirmyn')
-    await click('Atgal')
+    await act(async () => stepBeside(container, 1).click())
+    await act(async () => stepBeside(container, -1).click())
 
     expect(radius()).toBeCloseTo(unzoomed / 2)
   })
@@ -288,8 +290,8 @@ describe('CalibrationWindow', () => {
     await loadSvg(URL_A)
     await clickCanvas(10, 10)
     await type(inputs()[0]!, 'Nida')
-    await click('Pirmyn')
-    await click('Atgal')
+    await act(async () => stepBeside(container, 1).click())
+    await act(async () => stepBeside(container, -1).click())
 
     expect(inputs().map((i) => i.value)).toEqual(['Nida'])
   })

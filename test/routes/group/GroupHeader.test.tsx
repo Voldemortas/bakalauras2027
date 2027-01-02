@@ -1,24 +1,13 @@
-import {afterEach, beforeEach, expect, test} from 'bun:test'
+import {afterEach, beforeEach, expect, mock, test} from 'bun:test'
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
-import {GroupHeader} from 'src/routes/group/GroupHeader.tsx'
+import {GroupHeader, type GroupControls} from 'src/routes/group/GroupHeader.tsx'
 import {record} from './record.ts'
 
 let container: HTMLDivElement
 let root: Root
-let namesWidth: number
-
-const widths = {offsetWidth: () => namesWidth, clientWidth: () => 500}
-const originals = Object.keys(widths).map(
-  (key) =>
-    [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)] as const
-)
 
 beforeEach(() => {
-  namesWidth = 100
-  for (const [key, get] of Object.entries(widths)) {
-    Object.defineProperty(HTMLElement.prototype, key, {configurable: true, get})
-  }
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
@@ -27,11 +16,6 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
-  for (const [key, original] of originals) {
-    if (original) Object.defineProperty(HTMLElement.prototype, key, original)
-    else
-      delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key]
-  }
 })
 
 const mapsOf = (count: number) =>
@@ -41,82 +25,89 @@ const mapsOf = (count: number) =>
     name: `Nr${index}`,
     mapCode: `K-${index}`,
   }))
-const render = (count: number) =>
+const render = (count: number, controls: GroupControls = {}, path?: string) =>
   act(async () =>
-    root.render(<GroupHeader maps={mapsOf(count)} path="/group/a/all" />)
+    root.render(
+      <GroupHeader maps={mapsOf(count)} path={path} {...controls}>
+        <p className="modes">Rodiniai</p>
+      </GroupHeader>
+    )
   )
-const codes = () =>
+const labels = () =>
   Array.from(
-    container.querySelectorAll('.map-viewer__code'),
+    container.querySelectorAll('.viewer-header__label'),
     (node) => node.textContent
   )
-const title = () => container.querySelector('.map-viewer__title')!.textContent
 const button = (label: string) =>
   Array.from(container.querySelectorAll('button')).find(
-    (node) => node.textContent === label
+    (node) =>
+      node.textContent === label || node.getAttribute('aria-label') === label
   )
 const click = (label: string) => act(async () => button(label)!.click())
 
-test('shows names which fit without a count or a toggle', async () => {
-  await render(2)
-
-  expect(title()).toBe('Nr0 + Nr1')
-  expect(button('Rodyti visus 2 pavadinimus')).toBeUndefined()
-})
-
-test('counts the maps and offers all names when they do not fit', async () => {
-  namesWidth = 900
+test('shows the code of every map, with its name on hover', async () => {
   await render(8)
 
-  expect(title()).toStartWith('8 žemėlapių kombinacija: Nr0 + Nr1')
-  expect(codes()).toEqual(['K-0', 'K-1', 'K-2', 'K-3', 'K-4'])
-
-  await click('Rodyti visus 8 pavadinimus')
-  expect(codes()).toHaveLength(8)
+  expect(labels()).toHaveLength(8)
   expect(
-    container.querySelector('.viewer-header__name--expanded')
-  ).not.toBeNull()
-
-  await click('Rodyti mažiau')
-  expect(codes()).toHaveLength(5)
-  expect(container.querySelector('.viewer-header__name--expanded')).toBeNull()
+    container.querySelector('.viewer-header__map')?.getAttribute('title')
+  ).toBe('Nr0')
+  expect(container.querySelector('.modes')).not.toBeNull()
 })
 
-test('opens all codes and names from the codes too', async () => {
-  namesWidth = 900
-  await render(12)
+test('removes one map or all of them', async () => {
+  const onRemove = mock((_id: string) => {})
+  const onClear = mock(() => {})
+  await render(3, {onRemove, onClear})
 
-  await click('+7 daugiau')
+  await click('Pašalinti K-1')
+  await click('Išvalyti visus')
 
-  expect(codes()).toHaveLength(12)
-  expect(button('Rodyti mažiau')).toBeDefined()
+  expect(onRemove.mock.calls).toEqual([['map1']])
+  expect(onClear).toHaveBeenCalledTimes(1)
 })
 
-test('collapses long codes even when the names fit', async () => {
-  await render(6)
+test('offers nothing to remove when it cannot', async () => {
+  await render(2)
 
-  await click('+1 daugiau')
-  expect(codes()).toHaveLength(6)
-
-  await click('mažiau')
-  expect(codes()).toHaveLength(5)
+  expect(container.querySelector('.viewer-header__remove')).toBeNull()
+  expect(button('Išvalyti visus')).toBeUndefined()
 })
 
-test('agrees the words with the number of maps', async () => {
-  namesWidth = 900
-  await render(21)
+test('has nothing to clear without maps', async () => {
+  await render(0, {onClear: () => {}})
 
-  expect(title()).toStartWith('21 žemėlapio kombinacija: ')
-  expect(button('Rodyti visus 21 pavadinimą')).toBeDefined()
+  expect(button('Išvalyti visus')).toBeUndefined()
 })
 
-test('does not call a single map a combination', async () => {
-  namesWidth = 900
-  await render(1)
+test('shares only when there is something to share', async () => {
+  await render(2)
+  expect(container.querySelector('a')).toBeNull()
 
-  expect(title()).toBe('Nr0')
-  expect(button('Rodyti visą pavadinimą')).toBeDefined()
+  await render(2, {}, '/overlay/a,b')
+  expect(button('Dalintis')).toBeDefined()
+  expect(container.querySelector('a[href="/overlay/a,b/json"]')).not.toBeNull()
+})
 
-  await click('Rodyti visą pavadinimą')
-  expect(button('Rodyti mažiau')).toBeDefined()
+test.each([
+  [1, 'Nr0'],
+  [8, '8 žemėlapių kombinacija'],
+  [21, '21 žemėlapio kombinacija'],
+])('titles the embedded view of %i maps', async (count, title) => {
+  await act(async () =>
+    root.render(
+      <GroupHeader
+        maps={mapsOf(count)}
+        path="/overlay/a"
+        linkPath="/overlay/a"
+      />
+    )
+  )
+  await click('Dalintis')
+
+  expect(
+    container.querySelector<HTMLInputElement>(
+      'input[aria-label="Įterpti (iframe)"]'
+    )!.value
+  ).toContain(`title="${title}"`)
 })

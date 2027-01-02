@@ -1,3 +1,5 @@
+import {tickedSteps} from '../../tickedSteps.ts'
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -72,7 +74,7 @@ async function chooseSource(name = 'Lietuva') {
 }
 
 async function calibrate() {
-  await click('2. Kalibravimas')
+  await click('Kalibravimas')
   const map = container.querySelector<SVGSVGElement>(
     '.base-calibration__canvas'
   )!
@@ -104,7 +106,7 @@ async function calibrate() {
 async function complete() {
   await chooseSource()
   await calibrate()
-  await click('5. Išsaugojimas')
+  await click('Išsaugojimas')
 }
 
 beforeEach(async () => {
@@ -155,7 +157,7 @@ describe('SaveWindow', () => {
   test('disables saving and says what is missing', async () => {
     await chooseSource('')
     await type(field('Regionų šablonas'), 'none-\\d+')
-    await click('5. Išsaugojimas')
+    await click('Išsaugojimas')
 
     expect(summary()[0]).toEqual(['Pavadinimas', '–'])
     expect(problems()).toEqual([
@@ -174,7 +176,7 @@ describe('SaveWindow', () => {
 
   test('cannot save while the preview is broken', async () => {
     await complete()
-    await click('1. Šaltinis')
+    await click('Šaltinis')
     await act(async () => {
       container
         .querySelector('.base-source__preview')!
@@ -191,22 +193,22 @@ describe('SaveWindow', () => {
     expect(published().checked).toBe(true)
 
     await act(async () => published().click())
-    await click('Atgal')
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, -1).click())
+    await act(async () => stepBeside(container, 1).click())
 
     expect(published().checked).toBe(false)
   })
 
   test('sends the base and takes the user to its preview', async () => {
     await complete()
-    await click('3. Peržiūra')
+    await click('Peržiūra')
     await type(
       container.querySelector<HTMLInputElement>(
         '[aria-label="Regiono 2 pavadinimas"]'
       )!,
       'Juodkrantė'
     )
-    await click('5. Išsaugojimas')
+    await click('Išsaugojimas')
     await click('Išsaugoti')
 
     expect(posts).toHaveLength(1)
@@ -236,12 +238,11 @@ describe('SaveWindow', () => {
     await click('Išsaugoti')
 
     const locked = [
-      '1. Šaltinis',
-      '2. Kalibravimas',
-      '3. Peržiūra',
-      '4. Legenda',
-      '5. Išsaugojimas',
-      'Atgal',
+      'Šaltinis',
+      'Kalibravimas',
+      'Peržiūra',
+      'Legenda',
+      'Išsaugojimas',
       'Saugoma…',
     ]
     expect(locked.map((text) => button(text).disabled)).toEqual(
@@ -255,7 +256,7 @@ describe('SaveWindow', () => {
       window.dispatchEvent(new Event('hashchange'))
     })
     expect(window.location.hash).toBe('#save')
-    expect(button('5. Išsaugojimas').getAttribute('aria-current')).toBe('step')
+    expect(button('Išsaugojimas').getAttribute('aria-current')).toBe('step')
   })
 
   test('forgets the saving error once the data changes', async () => {
@@ -263,17 +264,17 @@ describe('SaveWindow', () => {
     await complete()
     await click('Išsaugoti')
 
-    await click('Atgal')
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, -1).click())
+    await act(async () => stepBeside(container, 1).click())
     expect(alert()).toBe('Nepavyko išsaugoti.')
 
     await act(async () => field('Paskelbtas').click())
     expect(alert()).toBeUndefined()
 
     await click('Išsaugoti')
-    await click('1. Šaltinis')
+    await click('Šaltinis')
     await type(field('Pavadinimas'), 'Latvija')
-    await click('5. Išsaugojimas')
+    await click('Išsaugojimas')
     expect(alert()).toBeUndefined()
   })
 
@@ -309,6 +310,18 @@ describe('SaveWindow', () => {
       expect(warnsOnLeave()).toBe(false)
     }
   )
+
+  test('ticks only the steps which are filled in', async () => {
+    expect(tickedSteps(container)).toEqual([])
+
+    await chooseSource()
+    await click('Legenda')
+    expect(tickedSteps(container)).toEqual(['Šaltinis'])
+
+    await calibrate()
+    await click('Išsaugojimas')
+    expect(tickedSteps(container)).toEqual(['Šaltinis', 'Kalibravimas'])
+  })
 
   test('does not warn when leaving after a successful save', async () => {
     let warned: boolean | undefined

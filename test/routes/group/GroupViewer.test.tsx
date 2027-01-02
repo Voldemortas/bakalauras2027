@@ -4,7 +4,6 @@ import {createRoot, type Root} from 'react-dom/client'
 import GroupEmbedded from 'src/routes/group/GroupEmbedded.tsx'
 import {GroupViewer} from 'src/routes/group/GroupViewer.tsx'
 import {record, SVG, withPhotos} from './record.ts'
-import {openDirectLink} from 'test/openDirectLink.ts'
 import {slideTo} from 'test/slideTo.ts'
 
 let container: HTMLDivElement
@@ -60,7 +59,10 @@ test('colors the regions by their combo and lists the combos', async () => {
 test('lists only the combos, under the values heading', async () => {
   await render()
 
-  expect(text('.map-viewer__side .subheading')).toEqual(['Reikšmės'])
+  expect(text('.map-viewer__side .subheading')).toEqual([
+    'Reikšmės',
+    'Šaltiniai',
+  ])
   expect(text('.map-viewer__count')).toEqual(['1', '1', '1'])
 })
 
@@ -190,29 +192,6 @@ test('shows the sources', async () => {
   expect(container.textContent).toContain('Atlasas')
 })
 
-test('heads the group with the map codes and names', async () => {
-  const [first, second] = record.maps
-  const maps = [
-    {...first!, name: '//Balsiai//'},
-    {...second!, mapCode: 'B-2'},
-  ]
-  await render(<GroupViewer {...record} maps={maps} />)
-
-  expect(text('.map-viewer__code')).toEqual(['A-1', 'B-2'])
-  expect(text('.map-viewer__title')).toEqual(['Balsiai + Priebalsiai'])
-  expect(container.querySelector('.map-viewer__title em')).not.toBeNull()
-})
-
-test('shows each code once and no empty code line', async () => {
-  const same = record.maps.map((map) => ({...map, mapCode: 'A-1'}))
-  await render(<GroupViewer {...record} maps={same} />)
-  expect(text('.map-viewer__code')).toEqual(['A-1'])
-
-  const none = record.maps.map((map) => ({...map, mapCode: ''}))
-  await render(<GroupViewer {...record} maps={none} />)
-  expect(container.querySelector('.map-viewer__breadcrumb')).toBeNull()
-})
-
 test('embeds only the map card', async () => {
   await render(<GroupEmbedded {...record} />)
 
@@ -232,21 +211,6 @@ test('reports a base svg which cannot be loaded', async () => {
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
     'Nepavyko įkelti SVG.'
   )
-})
-
-const shared = () =>
-  Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
-    link.getAttribute('href')
-  )
-
-test('shares the combined maps', async () => {
-  await render()
-
-  expect(await openDirectLink(container)).toBe('/overlay/map00001,map00002')
-  expect(shared()).toEqual([
-    '/overlay/map00001,map00002/svg',
-    '/overlay/map00001,map00002/json',
-  ])
 })
 
 const PHOTO = 'https://example.com/p.png'

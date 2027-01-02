@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
+import {filledBaseSteps} from './baseDraft.ts'
 import {BaseSaveBar} from './BaseSaveBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
@@ -22,18 +23,27 @@ function BaseWindowView() {
   if (currentWindow === 'source') return <SourceWindow />
   if (currentWindow === 'calibration') return <CalibrationWindow />
   if (currentWindow === 'legend') return <LegendAreaWindow />
+  if (currentWindow === 'regions') return <RegionsWindow />
   return (
     <div className="base__window container">
-      {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
+      <SaveWindow />
     </div>
   )
 }
 
 function BaseWizard() {
-  const {currentWindow, setCurrentWindow, viewBox, isPreviewBroken, isSaving} =
-    useBaseForm()
+  const {
+    currentWindow,
+    setCurrentWindow,
+    viewBox,
+    isPreviewBroken,
+    isSaving,
+    draft,
+  } = useBaseForm()
+  const filled = filledBaseSteps(draft)
   const steps = WINDOWS.map((step) => ({
     ...step,
+    done: filled[step.id],
     disabled:
       isSaving || (step.id !== 'source' && (!viewBox || isPreviewBroken)),
   }))

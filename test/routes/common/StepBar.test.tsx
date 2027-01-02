@@ -43,43 +43,59 @@ describe('StepBar', () => {
   test('shows the title and numbered steps, marking the current one', async () => {
     const root = await render('b', () => {})
 
-    expect(container.querySelector('h1')?.textContent).toBe('Antraštė')
-    expect(button('2. Antras').getAttribute('aria-current')).toBe('step')
-    expect(button('1. Pirmas').hasAttribute('aria-current')).toBe(false)
+    expect(
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    ).toBe('Antraštė')
+    expect(button('Antras').getAttribute('aria-current')).toBe('step')
+    expect(button('Pirmas').hasAttribute('aria-current')).toBe(false)
     await act(async () => root.unmount())
   })
 
-  test('shows the full title on hover', async () => {
-    const root = await render('a', () => {})
+  test('ticks the filled steps on either side of the current one', async () => {
+    const steps = STEPS.map((step) => ({...step, done: step.id !== 'a'}))
+    const root = await render('b', () => {}, steps)
 
-    expect(container.querySelector('h1')?.getAttribute('title')).toBe(
-      'Antraštė'
+    expect(
+      STEPS.map(({label}) => button(label).getAttribute('data-marker'))
+    ).toEqual(['1', '2', '✓'])
+    await act(async () => root.unmount())
+  })
+
+  test('shows the code only when there is one', async () => {
+    const root = createRoot(container)
+    const render = (code?: string) =>
+      act(async () =>
+        root.render(
+          <StepBar
+            code={code}
+            title="A"
+            steps={STEPS}
+            current="a"
+            onSelect={() => {}}
+          />
+        )
+      )
+
+    await render('K-1')
+    expect(container.querySelector('.map-viewer__code')?.textContent).toBe(
+      'K-1'
     )
+
+    await render('')
+    expect(container.querySelector('.map-viewer__code')).toBeNull()
     await act(async () => root.unmount())
   })
 
-  test('selects a step directly, backwards and forwards', async () => {
+  test('selects a step directly', async () => {
     const onSelect = mock((_id: string) => {})
     const root = await render('b', onSelect)
 
-    for (const text of ['3. Trečias', 'Atgal', 'Pirmyn']) {
+    for (const text of ['Trečias', 'Pirmas']) {
       await act(async () => button(text).click())
     }
 
-    expect(onSelect.mock.calls).toEqual([['c'], ['a'], ['c']])
+    expect(onSelect.mock.calls).toEqual([['c'], ['a']])
     await act(async () => root.unmount())
-  })
-
-  test('disables paging past either end', async () => {
-    const first = await render('a', () => {})
-    expect(button('Atgal').disabled).toBe(true)
-    expect(button('Pirmyn').disabled).toBe(false)
-    await act(async () => first.unmount())
-
-    const last = await render('c', () => {})
-    expect(button('Atgal').disabled).toBe(false)
-    expect(button('Pirmyn').disabled).toBe(true)
-    await act(async () => last.unmount())
   })
 
   test('shows what is given next to the steps', async () => {
@@ -98,16 +114,10 @@ describe('StepBar', () => {
 
   test('cannot open a disabled step', async () => {
     const steps = STEPS.map((step) => ({...step, disabled: step.id === 'b'}))
-    const onSelect = mock((_id: string) => {})
+    const root = await render('a', () => {}, steps)
 
-    const first = await render('a', onSelect, steps)
-    expect(button('2. Antras').disabled).toBe(true)
-    expect(button('Pirmyn').disabled).toBe(true)
-    await act(async () => first.unmount())
-
-    const last = await render('c', onSelect, steps)
-    expect(button('Atgal').disabled).toBe(true)
-    expect(button('3. Trečias').disabled).toBe(false)
-    await act(async () => last.unmount())
+    expect(button('Antras').disabled).toBe(true)
+    expect(button('Trečias').disabled).toBe(false)
+    await act(async () => root.unmount())
   })
 })

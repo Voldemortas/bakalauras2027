@@ -1,5 +1,6 @@
 import {StepBar, type Step} from 'src/routes/common/StepBar.tsx'
 import {useHashTab} from 'src/routes/common/useHashTab.ts'
+import {filledBaseSteps} from './baseDraft.ts'
 import {BaseSaveBar} from './BaseSaveBar.tsx'
 import {CalibrationWindow} from './CalibrationWindow.tsx'
 import {LegendAreaWindow} from './LegendAreaWindow.tsx'
@@ -16,8 +17,14 @@ const WINDOWS: Step<BaseWindow>[] = [
 ]
 
 function BaseEditor({title}: {title: string}) {
-  const {currentWindow, setCurrentWindow, svgStatus, isSaving} = useBaseForm()
-  const steps = WINDOWS.map((step) => ({...step, disabled: isSaving}))
+  const {currentWindow, setCurrentWindow, svgStatus, isSaving, draft} =
+    useBaseForm()
+  const filled = filledBaseSteps(draft)
+  const steps = WINDOWS.map((step) => ({
+    ...step,
+    done: filled[step.id],
+    disabled: isSaving,
+  }))
   useHashTab(
     currentWindow,
     steps.filter(({disabled}) => !disabled).map(({id}) => id),
@@ -44,9 +51,11 @@ function BaseEditor({title}: {title: string}) {
           <CalibrationWindow />
         ) : currentWindow === 'legend' ? (
           <LegendAreaWindow />
+        ) : currentWindow === 'regions' ? (
+          <RegionsWindow />
         ) : (
           <div className="base__window container">
-            {currentWindow === 'regions' ? <RegionsWindow /> : <SaveWindow />}
+            <SaveWindow />
           </div>
         )}
       </div>
@@ -57,7 +66,7 @@ function BaseEditor({title}: {title: string}) {
 export default function BaseEdit(record: BaseRecord) {
   return (
     <BaseFormProvider record={record}>
-      <BaseEditor title={`Redaguojama: ${record.base.name}`} />
+      <BaseEditor title={record.base.name} />
     </BaseFormProvider>
   )
 }

@@ -1,3 +1,4 @@
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -116,8 +117,8 @@ describe('SourceWindow', () => {
     respondWith(() => new Response(SVG))
     await typeUrl(URL_A)
 
-    const {width, maxHeight} = container.querySelector('img')!.style
-    expect([width, maxHeight]).toEqual(['200%', '140vh'])
+    const {width, height} = container.querySelector('img')!.style
+    expect([width, height]).toEqual(['200%', '200%'])
   })
 
   test('has zoom controls only while there is a preview', async () => {
@@ -319,10 +320,14 @@ describe('SourceWindow', () => {
       'Legenda',
       'Išsaugojimas',
     ]) {
-      await click('Pirmyn')
-      expect(container.querySelector('h2')?.textContent).toBe(title)
+      await act(async () => stepBeside(container, 1).click())
+      const section = container.querySelector('section')
+      expect(
+        section?.getAttribute('aria-label') ??
+          container.querySelector('h2')?.textContent
+      ).toBe(title)
     }
-    await click('1. Šaltinis')
+    await click('Šaltinis')
 
     expect(container.textContent).toContain('Rasta regionų: 2')
     expect(fetchSpy).toHaveBeenCalledTimes(1)
@@ -348,7 +353,7 @@ describe('BaseNew tabs in the address', () => {
 
     expect(window.location.hash).toBe('#source')
     expect(container.querySelector('[aria-current="step"]')?.textContent).toBe(
-      '1. Šaltinis'
+      'Šaltinis'
     )
   })
 })

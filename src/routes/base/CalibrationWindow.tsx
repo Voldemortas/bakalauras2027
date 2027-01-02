@@ -5,7 +5,7 @@ import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {calibrationProblems, toViewBoxPoint} from './calibration.ts'
 import {CalibrationMarker, markerRadius} from './CalibrationMarker.tsx'
 import {useBaseForm} from './useBaseForm.tsx'
-import {zoomedSize} from './zoomedSize.ts'
+import {zoomedFill} from './zoomedSize.ts'
 
 export function CalibrationWindow() {
   const {
@@ -47,7 +47,6 @@ export function CalibrationWindow() {
   return (
     <Workspace
       label="Kalibravimas"
-      title="Kalibravimas"
       controls={<ZoomControls {...zoomControls} />}
       canvasRef={viewportRef}
       rail={
@@ -111,7 +110,7 @@ export function CalibrationWindow() {
       <svg
         className="base-calibration__canvas"
         viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-        style={zoomedSize(zoom)}
+        style={zoomedFill(zoom)}
         onClick={addPointAtClick}
         onMouseDown={(e) => e.preventDefault()}
       >

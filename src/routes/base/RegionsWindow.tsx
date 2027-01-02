@@ -2,9 +2,7 @@ import {useRef, useState} from 'react'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {useBaseForm} from './useBaseForm.tsx'
-import {zoomedSize} from './zoomedSize.ts'
-
-const MAP_HEIGHT_VH = 40
+import {zoomedFill} from './zoomedSize.ts'
 
 export function RegionsWindow() {
   const {svgUrl, viewBox, regions, outlines, editedNames, setRegionName} =
@@ -38,17 +36,6 @@ export function RegionsWindow() {
 
   return (
     <section className="base-regions" aria-label="Peržiūra">
-      <h2 className="heading">Peržiūra</h2>
-      <details className="workspace__details" open>
-        <summary className="workspace__summary">Pagalba</summary>
-        <p className="base-regions__help-text">
-          Patikrink, ar rasti visi regionai ir ar teisingi jų pavadinimai.
-          Spustelk regioną žemėlapyje, kad galėtum keisti jo pavadinimą, arba
-          kodą sąraše, kad pamatytum, kur regionas yra. Regionas, ant kurio
-          užvesta pelė, nuspalvinamas tamsiai vyšnine spalva, o pasirinktas –
-          rausvai.
-        </p>
-      </details>
       <p className="base-regions__count" role="status">
         Rasta regionų: {regions.length}
       </p>
@@ -64,7 +51,7 @@ export function RegionsWindow() {
                 <svg
                   className="base-regions__canvas"
                   viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-                  style={zoomedSize(zoomControls.zoom, MAP_HEIGHT_VH)}
+                  style={zoomedFill(zoomControls.zoom)}
                 >
                   <image href={svgUrl.trim()} {...viewBox} />
                   {outlines.map(({code, d, transform, fillRule}, index) => (
@@ -82,50 +69,62 @@ export function RegionsWindow() {
               </div>
             </div>
           ) : null}
-          <div className="base-regions__scroll">
-            <table className="base-regions__table">
-              <thead>
-                <tr>
-                  <th className="base-regions__heading" scope="col">
-                    Kodas
-                  </th>
-                  <th className="base-regions__heading" scope="col">
-                    Pavadinimas
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {regions.map(({code, sourceName}) => (
-                  <tr key={code}>
-                    <th className="base-regions__code" scope="row">
-                      <button
-                        className="base-regions__code-button"
-                        type="button"
-                        aria-pressed={code === selectedCode}
-                        onClick={() => setSelectedCode(code)}
-                        {...hover(code)}
-                      >
-                        {code}
-                      </button>
+          <div className="base-regions__side">
+            <details className="workspace__details" open>
+              <summary className="workspace__summary">Pagalba</summary>
+              <p className="base-regions__help-text">
+                Patikrink, ar rasti visi regionai ir ar teisingi jų pavadinimai.
+                Spustelk regioną žemėlapyje, kad galėtum keisti jo pavadinimą,
+                arba kodą sąraše, kad pamatytum, kur regionas yra. Regionas, ant
+                kurio užvesta pelė, nuspalvinamas tamsiai vyšnine spalva, o
+                pasirinktas – rausvai.
+              </p>
+            </details>
+            <div className="base-regions__scroll">
+              <table className="base-regions__table">
+                <thead>
+                  <tr>
+                    <th className="base-regions__heading" scope="col">
+                      Kodas
                     </th>
-                    <td className="base-regions__cell">
-                      <input
-                        ref={(input) => {
-                          if (input) inputs.current.set(code, input)
-                          return () => void inputs.current.delete(code)
-                        }}
-                        className="input base-regions__input"
-                        type="text"
-                        aria-label={`Regiono ${code} pavadinimas`}
-                        placeholder={sourceName}
-                        value={editedNames.get(code) ?? sourceName}
-                        onChange={(e) => setRegionName(code, e.target.value)}
-                      />
-                    </td>
+                    <th className="base-regions__heading" scope="col">
+                      Pavadinimas
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {regions.map(({code, sourceName}) => (
+                    <tr key={code}>
+                      <th className="base-regions__code" scope="row">
+                        <button
+                          className="base-regions__code-button"
+                          type="button"
+                          aria-pressed={code === selectedCode}
+                          onClick={() => setSelectedCode(code)}
+                          {...hover(code)}
+                        >
+                          {code}
+                        </button>
+                      </th>
+                      <td className="base-regions__cell">
+                        <input
+                          ref={(input) => {
+                            if (input) inputs.current.set(code, input)
+                            return () => void inputs.current.delete(code)
+                          }}
+                          className="input base-regions__input"
+                          type="text"
+                          aria-label={`Regiono ${code} pavadinimas`}
+                          placeholder={sourceName}
+                          value={editedNames.get(code) ?? sourceName}
+                          onChange={(e) => setRegionName(code, e.target.value)}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       ) : (

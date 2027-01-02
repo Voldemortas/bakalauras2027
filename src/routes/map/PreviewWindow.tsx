@@ -1,4 +1,5 @@
 import {useRef, useState} from 'react'
+import {zoomedFill} from 'src/routes/base/zoomedSize.ts'
 import {useZoom} from 'src/routes/common/useZoom.ts'
 import {ZoomControls} from 'src/routes/common/ZoomControls.tsx'
 import {exportSvg} from './exportSvg.ts'
@@ -23,8 +24,26 @@ export function PreviewWindow() {
   })
 
   return (
-    <section className="map-panel" aria-label="Peržiūra">
-      <h2 className="heading">Peržiūra</h2>
+    <section className="map-panel map-preview" aria-label="Peržiūra">
+      <div className="map-card">
+        <ZoomControls {...zoomControls} />
+        <div className="map-preview__viewport zoom__viewport" ref={viewportRef}>
+          <MapCanvas
+            ref={svgRef}
+            svgUrl={base.svgUrl}
+            photoUrl={showPhoto ? photoUrl : ''}
+            viewBox={viewBox}
+            transform={transform}
+            outlines={outlines}
+            painted={shown.painted}
+            title={name}
+            legends={shown.legends}
+            legendArea={base.legendArea}
+            style={zoomedFill(zoomControls.zoom)}
+          />
+        </div>
+      </div>
+
       <div className="map-card map-preview__bar">
         <p className="map-text map-preview__item">
           <strong className="map-preview__term">Pavadinimas:</strong>{' '}
@@ -51,25 +70,6 @@ export function PreviewWindow() {
         >
           Eksportuoti SVG
         </button>
-      </div>
-
-      <div className="map-card">
-        <ZoomControls {...zoomControls} />
-        <div className="map-preview__viewport zoom__viewport" ref={viewportRef}>
-          <MapCanvas
-            ref={svgRef}
-            svgUrl={base.svgUrl}
-            photoUrl={showPhoto ? photoUrl : ''}
-            viewBox={viewBox}
-            transform={transform}
-            outlines={outlines}
-            painted={shown.painted}
-            title={name}
-            legends={shown.legends}
-            legendArea={base.legendArea}
-            style={{width: `${zoomControls.zoom * 100}%`}}
-          />
-        </div>
       </div>
     </section>
   )

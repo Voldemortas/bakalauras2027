@@ -6,7 +6,6 @@ import RegionEmbedded from 'src/routes/group/RegionEmbedded.tsx'
 import {MAX_SCORE} from 'src/routes/group/regionScores.ts'
 import {RegionViewer} from 'src/routes/group/RegionViewer.tsx'
 import {record, SVG, withPhotos} from './record.ts'
-import {openDirectLink} from 'test/openDirectLink.ts'
 import {slideTo} from 'test/slideTo.ts'
 
 const {base, maps} = record
@@ -107,38 +106,6 @@ test('does not compare with a point whose sum is above the maximum', async () =>
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
     'Šio punkto suma didesnė nei 255.'
   )
-})
-
-const shared = () =>
-  Array.from(container.querySelectorAll('.share-buttons a'), (link) =>
-    link.getAttribute('href')
-  )
-
-test('shares the picked point, or only the data without one', async () => {
-  await render()
-  expect(shared()).toEqual(['/similarity/map00001,map00002/json'])
-
-  await click(1)
-
-  expect(await openDirectLink(container)).toBe(
-    '/similarity/map00001,map00002/reg00002'
-  )
-  expect(shared()).toEqual([
-    '/similarity/map00001,map00002/reg00002/svg',
-    '/similarity/map00001,map00002/reg00002/json',
-  ])
-})
-
-test('shares only the data of a point whose sum is above the maximum', async () => {
-  const many = Array.from({length: MAX_SCORE + 1}, (_, index) => ({
-    ...maps[0]!,
-    id: `many${index}`,
-  }))
-  await render(<RegionViewer base={base} maps={many} />)
-
-  await click(0)
-
-  expect(shared()).toHaveLength(1)
 })
 
 const PHOTO = 'https://example.com/p.png'

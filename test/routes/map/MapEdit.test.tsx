@@ -1,3 +1,4 @@
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -135,48 +136,49 @@ const leaves = () => {
 
 describe('MapEdit', () => {
   test('opens the saved map with its base locked', () => {
-    expect(container.querySelector('h1')?.textContent).toBe(
-      'Redaguojama: Tarmės'
-    )
+    expect(
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    ).toBe('Tarmės')
     const select = container.querySelector('select')!
     expect(select.value).toBe(base.id)
     expect(select.disabled).toBe(true)
     expect(input('input[type="url"]').value).toBe(saved.photoUrl)
     expect(input('input[name="rotation"]').value).toBe('3')
-    expect(button('Pirmyn').disabled).toBe(false)
+    expect(stepBeside(container, 1).disabled).toBe(false)
     expect(leaves()).toBe(true)
   })
 
   test('shows the new name in the title only once it is saved', async () => {
-    const title = () => container.querySelector('h1')?.textContent
-    await click('Pavadinimas ir legenda')
+    const title = () =>
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    await click('Legenda')
     await type('.map-legend__name', 'Naujas')
-    expect(title()).toBe('Redaguojama: Tarmės')
+    expect(title()).toBe('Tarmės')
 
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
 
-    expect(title()).toBe('Redaguojama: Naujas')
+    expect(title()).toBe('Naujas')
     expect(document.title).toBe('Naujas – Kalbinių žemėlapių sistema')
   })
 
   test('leaves formatting marks out of the tab title after saving', async () => {
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', '//Naujas//')
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
 
     expect(document.title).toBe('Naujas – Kalbinių žemėlapių sistema')
   })
 
   test('turns the regions without data on and saves it', async () => {
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     expect(input('input[name="showNoData"]').checked).toBe(false)
 
     await click(input('input[name="showNoData"]'))
 
     expect(leaves()).toBe(false)
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
     expect(requests[0]?.body).toMatchObject({showNoData: true})
     expect(leaves()).toBe(true)
@@ -214,9 +216,9 @@ describe('MapEdit', () => {
     expect(leaves()).toBe(true)
 
     await type('input[name="rotation"]', '10')
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
-    await click('Įkėlimas ir derinimas')
+    await click('Derinimas')
     await type('input[name="rotation"]', '20')
     await click('Atstatyti taškus')
 
@@ -224,7 +226,7 @@ describe('MapEdit', () => {
   })
 
   test('restores the saved legends and painting', async () => {
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     expect(
       Array.from(
         container.querySelectorAll<HTMLInputElement>(
@@ -277,10 +279,10 @@ describe('MapEdit', () => {
 
   test('saves the changes and stays on the page', async () => {
     const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Naujas')
     expect(leaves()).toBe(false)
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     await click('Išsaugoti')
 
@@ -303,19 +305,19 @@ describe('MapEdit', () => {
       },
     ])
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      'Išsaugota.'
+      'Išsaugota'
     )
     expect(button('Išsaugoti').disabled).toBe(false)
     expect(leaves()).toBe(true)
     expect(assign).not.toHaveBeenCalled()
 
-    await click('Atgal')
-    await click('Išsaugojimas')
+    await act(async () => stepBeside(container, -1).click())
+    await click('Informacija')
     expect(container.querySelector('[role="status"]')).not.toBeNull()
 
     await click(container.querySelector('.map-checkbox')!)
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      'Neišsaugoti pakeitimai.'
+      'Neišsaugota'
     )
     expect(leaves()).toBe(false)
   })
@@ -334,7 +336,7 @@ describe('MapEdit', () => {
     })
 
   test('edits the code, source and tags and saves them', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     expect(input('input[name="mapCode"]').value).toBe('K-1')
     expect(input('textarea[name="source"]').value).toBe('Atlasas')
     expect(tags()).toEqual(['tarmės', 'žemaičiai'])
@@ -363,7 +365,7 @@ describe('MapEdit', () => {
   })
 
   test('keeps a comma as part of the tag', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     expect(input('input[name="tag"]').closest('label')?.textContent).toBe(
       'Žymos'
     )
@@ -382,7 +384,7 @@ describe('MapEdit', () => {
         (option) => option.value
       )
     }
-    await click('Išsaugojimas')
+    await click('Informacija')
     expect(hints()).toEqual(['dzūkai'])
 
     await click(
@@ -392,7 +394,7 @@ describe('MapEdit', () => {
   })
 
   test('keeps several sources on separate lines', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     const field = input('textarea[name="source"]')
     expect(field.closest('label')?.textContent).toStartWith('Šaltiniai')
 
@@ -403,7 +405,7 @@ describe('MapEdit', () => {
   })
 
   test('does not add blank or repeated tags', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     for (const value of ['   ', ' tarmės ']) {
       await type('input[name="tag"]', value)
@@ -416,7 +418,7 @@ describe('MapEdit', () => {
   })
 
   test('ignores case when comparing tags and hints', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     await type('input[name="tag"]', 'ŽEMAIČIAI')
     await pressEnter()
@@ -429,7 +431,7 @@ describe('MapEdit', () => {
   })
 
   test('keeps room for the tags before there are any', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     for (const tag of saved.tags ?? []) {
       await click(
         container.querySelector(`[aria-label="Pašalinti žymą ${tag}"]`)!
@@ -441,35 +443,33 @@ describe('MapEdit', () => {
 
   const status = () => container.querySelector('.save-bar__status')?.textContent
 
-  test.each([
-    'Įkėlimas ir derinimas',
-    'Pavadinimas ir legenda',
-    'Dažymas',
-    'Peržiūra',
-  ])('saves from %s and stays there', async (label) => {
-    await click(label)
-    const current = () =>
-      container.querySelector('[aria-current="step"]')?.textContent
-    const opened = current()
+  test.each(['Derinimas', 'Legenda', 'Dažymas', 'Peržiūra'])(
+    'saves from %s and stays there',
+    async (label) => {
+      await click(label)
+      const current = () =>
+        container.querySelector('[aria-current="step"]')?.textContent
+      const opened = current()
 
-    await click('Išsaugoti')
+      await click('Išsaugoti')
 
-    expect(requests).toHaveLength(1)
-    expect(current()).toBe(opened)
-    expect(status()).toBe('Išsaugota.')
-  })
+      expect(requests).toHaveLength(1)
+      expect(current()).toBe(opened)
+      expect(status()).toBe('Išsaugota')
+    }
+  )
 
   test('tells about unsaved changes on any window', async () => {
     expect(status()).toBeUndefined()
 
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Naujas')
 
-    expect(status()).toBe('Neišsaugoti pakeitimai.')
+    expect(status()).toBe('Neišsaugota')
   })
 
   test('says what is missing and cannot be saved', async () => {
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', ' ')
 
     expect(button('Išsaugoti').disabled).toBe(true)
@@ -499,7 +499,7 @@ describe('MapEdit', () => {
   })
 
   test('adds a typed tag when the field loses focus', async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     await act(async () => input('input[name="tag"]').focus())
     await type('input[name="tag"]', 'dzūkai')
 
@@ -529,9 +529,9 @@ describe('MapEdit', () => {
     expect(container.textContent).toContain('Nepavyko įkelti SVG.')
     expect(button('Dažymas').disabled).toBe(true)
     expect(button('Peržiūra').disabled).toBe(true)
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Naujas')
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click(container.querySelector('.map-checkbox')!)
     await click('Išsaugoti')
 
@@ -545,7 +545,7 @@ describe('MapEdit', () => {
 
   test('says the map may be gone when saving finds nothing', async () => {
     saveResponse = () => new Response(null, {status: 404})
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     await click('Išsaugoti')
 
@@ -601,17 +601,17 @@ describe('MapEdit tabs in the address', () => {
     await visit('#painting')
 
     expect(window.location.hash).toBe('#legend')
-    expect(step()).toBe('2. Pavadinimas ir legenda')
+    expect(step()).toBe('Legenda')
   })
 
   test('keeps the window while saving', async () => {
     saveResponse = () => new Promise(() => {}) as unknown as Response
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
 
     await visit('#painting')
 
     expect(window.location.hash).toBe('#save')
-    expect(step()).toBe('5. Išsaugojimas')
+    expect(step()).toBe('Informacija')
   })
 })

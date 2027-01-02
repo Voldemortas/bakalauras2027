@@ -3,12 +3,11 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {Workspace} from 'src/routes/common/Workspace.tsx'
 
 describe('Workspace', () => {
-  test('puts the side panel next to a titled canvas', () => {
+  test('puts the side panel next to a canvas', () => {
     const container = document.createElement('div')
     container.innerHTML = renderToStaticMarkup(
       <Workspace
         label="Sritis"
-        title="Antraštė"
         rail={<p>Šonas</p>}
         controls={<button type="button">Valdiklis</button>}
       >
@@ -19,8 +18,7 @@ describe('Workspace', () => {
 
     expect(find('section')?.getAttribute('aria-label')).toBe('Sritis')
     expect(find('.workspace__rail')?.textContent).toBe('Šonas')
-    expect(find('.workspace__header h2')?.textContent).toBe('Antraštė')
-    expect(find('.workspace__header button')?.textContent).toBe('Valdiklis')
+    expect(find('.workspace__controls button')?.textContent).toBe('Valdiklis')
     expect(find('.workspace__canvas.zoom__viewport img')).not.toBeNull()
   })
 })

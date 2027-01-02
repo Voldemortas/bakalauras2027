@@ -23,7 +23,8 @@ async function render(props: Partial<ComponentProps<typeof SaveBar>> = {}) {
   })
 }
 
-const button = () => container.querySelector('button')!
+const button = () =>
+  container.querySelector<HTMLButtonElement>('.save-bar__button')!
 const status = () => container.querySelector('.save-bar__status')
 const problems = () =>
   Array.from(
@@ -60,6 +61,69 @@ describe('SaveBar', () => {
     )
   })
 
+  test('shows what is missing only when asked', async () => {
+    await render({problems: ['Vienas.', 'Du.']})
+    const toggle =
+      container.querySelector<HTMLButtonElement>('.save-bar__toggle')!
+    const list = () =>
+      container.querySelector<HTMLUListElement>('.save-bar__problems')!
+
+    expect(toggle.textContent).toBe('Trūksta: 2')
+    expect(list().hidden).toBe(true)
+
+    await act(async () => toggle.click())
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(list().hidden).toBe(false)
+
+    await act(async () => toggle.click())
+    expect(list().hidden).toBe(true)
+  })
+
+  test('forgets the open list once nothing is missing', async () => {
+    const toggle = () =>
+      container.querySelector<HTMLButtonElement>('.save-bar__toggle')!
+    const update = (problems: string[]) =>
+      act(async () =>
+        root.render(
+          <SaveBar
+            problems={problems}
+            isSaving={false}
+            isSaved={false}
+            hasUnsavedChanges={false}
+            error=""
+            onSave={() => {}}
+          />
+        )
+      )
+    await render({problems: ['Vienas.']})
+    await act(async () => toggle().click())
+
+    await update([])
+    await update(['Du.'])
+
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('closes the list on Escape and on a press outside', async () => {
+    await render({problems: ['Vienas.']})
+    document.body.appendChild(container)
+    const toggle =
+      container.querySelector<HTMLButtonElement>('.save-bar__toggle')!
+
+    await act(async () => toggle.click())
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    await act(async () => toggle.click())
+    await act(async () => {
+      document.body.dispatchEvent(new Event('pointerdown', {bubbles: true}))
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    container.remove()
+  })
+
   test('is disabled while saving', async () => {
     await render({isSaving: true, hasUnsavedChanges: true})
 
@@ -69,13 +133,9 @@ describe('SaveBar', () => {
   })
 
   test.each([
-    [{isSaved: true}, 'status', 'Išsaugota.'],
-    [{hasUnsavedChanges: true}, 'status', 'Neišsaugoti pakeitimai.'],
-    [
-      {isSaved: true, hasUnsavedChanges: true},
-      'status',
-      'Neišsaugoti pakeitimai.',
-    ],
+    [{isSaved: true}, 'status', 'Išsaugota'],
+    [{hasUnsavedChanges: true}, 'status', 'Neišsaugota'],
+    [{isSaved: true, hasUnsavedChanges: true}, 'status', 'Neišsaugota'],
     [{error: 'Blogai.', hasUnsavedChanges: true}, 'alert', 'Blogai.'],
   ])('tells the state %o', async (props, role, text) => {
     await render(props)

@@ -1,3 +1,5 @@
+import {tickedSteps} from '../../tickedSteps.ts'
+import {stepBeside} from '../../stepBeside.ts'
 import {
   afterEach,
   beforeEach,
@@ -220,6 +222,38 @@ describe('MapNew without bases', () => {
 })
 
 describe('MapNew', () => {
+  test('ticks only the steps which are filled in', async () => {
+    await render()
+    await pickBase()
+    await click('Peržiūra')
+    expect(tickedSteps(container)).toEqual([])
+
+    await click('Derinimas')
+    await type('input[type="url"]', 'https://example.com/p.png')
+    await click('Legenda')
+    expect(tickedSteps(container)).toEqual(['Derinimas'])
+
+    await type('.map-legend__name', 'Tarmės')
+    await type('.map-legend__value-input', 'Vienas')
+    await paintFirst()
+    await click('Derinimas')
+    expect(tickedSteps(container)).toEqual(['Legenda', 'Dažymas'])
+
+    await click('Informacija')
+    await type('.map-details__sources', 'Atlasas')
+    await click('Derinimas')
+    expect(tickedSteps(container)).toEqual(['Legenda', 'Dažymas'])
+
+    await click('Informacija')
+    await type('input[name="mapCode"]', 'LKA-1')
+    await click('Derinimas')
+    expect(tickedSteps(container)).toEqual([
+      'Legenda',
+      'Dažymas',
+      'Informacija',
+    ])
+  })
+
   test('shows the save button from the start and what is missing', async () => {
     await render()
 
@@ -232,11 +266,11 @@ describe('MapNew', () => {
 
   test('cannot continue until a base is picked', async () => {
     await render()
-    expect(button('Pirmyn').disabled).toBe(true)
+    expect(stepBeside(container, 1).disabled).toBe(true)
 
     await pickBase()
 
-    expect(button('Pirmyn').disabled).toBe(false)
+    expect(stepBeside(container, 1).disabled).toBe(false)
     expect(container.querySelector('image')?.getAttribute('href')).toBe(
       base.svgUrl
     )
@@ -250,7 +284,7 @@ describe('MapNew', () => {
     await pickBase()
 
     expect(container.textContent).toContain('Nepavyko įkelti SVG.')
-    expect(button('Pirmyn').disabled).toBe(true)
+    expect(stepBeside(container, 1).disabled).toBe(true)
   })
 
   test('aligns the base to the photo by its calibration points', async () => {
@@ -305,7 +339,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await paintFirst()
-    await click('1. Įkėlimas')
+    await click('Derinimas')
 
     await pickBase(other.id)
     expect(current.baseId).toBe(base.id)
@@ -319,7 +353,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, 1).click())
 
     await type('.map-legend__value-input', 'Vienas')
     await click('Pridėti reikšmę')
@@ -355,7 +389,7 @@ describe('MapNew', () => {
   test('offers the special characters of the base', async () => {
     await render([{...base, specialCharacters: '◌̀ æ'}])
     await pickBase()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'a')
 
     await click(container.querySelector('.map-legend__char')!)
@@ -392,7 +426,7 @@ describe('MapNew', () => {
       await render()
       await pickBase()
       await type('input[type="url"]', 'https://example.com/p.png')
-      await click('Pirmyn')
+      await act(async () => stepBeside(container, 1).click())
       const source = container.querySelector(
         '.map-legend__source'
       ) as HTMLElement
@@ -415,7 +449,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, 1).click())
     await loadPhoto(3904, 2888, '.map-legend__image')
     const source = container.querySelector('.map-legend__source') as HTMLElement
     source.getBoundingClientRect = rect(0, 0, 100)
@@ -577,7 +611,7 @@ describe('MapNew', () => {
   test('gives new legend values the palette colours in order', async () => {
     await render()
     await pickBase()
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, 1).click())
 
     for (let i = 0; i < 14; i++) await click('Pridėti reikšmę')
 
@@ -604,7 +638,7 @@ describe('MapNew', () => {
   test('gives a new legend value a colour that is not in use', async () => {
     await render()
     await pickBase()
-    await click('Pirmyn')
+    await act(async () => stepBeside(container, 1).click())
     await click('Pridėti reikšmę')
 
     await click('Pašalinti')
@@ -621,7 +655,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await paintFirst()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     const {legends, painted} = current
 
     await click('Pašalinti')
@@ -636,7 +670,7 @@ describe('MapNew', () => {
     confirm.mockReturnValue(true)
     await click('Pažymėti visus')
     confirm.mockReturnValue(false)
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pašalinti')
     expect(confirm).toHaveBeenLastCalledWith(
       'Ši reikšmė bus pašalinta iš 2 regionų. Tęsti?'
@@ -647,7 +681,7 @@ describe('MapNew', () => {
     const confirm = spyOn(window, 'confirm')
     await render()
     await pickBase()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
 
     await click('Pašalinti')
 
@@ -660,7 +694,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await paintFirst()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
 
     await click('Pašalinti')
 
@@ -679,7 +713,7 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pridėti reikšmę')
     await paintFirst()
     await click('Reikšmė 2')
@@ -721,7 +755,7 @@ describe('MapNew', () => {
     expect(container.textContent).toContain('Nėra duomenų')
     expect(container.textContent).toContain('1 / 2')
 
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click(container.querySelector('input[name="showNoData"]')!)
     await click('Peržiūra')
 
@@ -734,11 +768,11 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Tarmės')
     await type('.map-legend__value-input', 'Vienas')
     await paintFirst()
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click(container.querySelector('input[type="checkbox"]')!)
     await type('input[name="mapCode"]', 'K-1')
     await type('textarea[name="source"]', 'Atlasas')
@@ -801,10 +835,10 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Tarmės')
     await type('.map-legend__value-input', 'Vienas')
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     await click('Išsaugoti')
 
@@ -836,10 +870,10 @@ describe('MapNew', () => {
     await render()
     await pickBase()
     await type('input[type="url"]', 'https://example.com/p.png')
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__name', 'Tarmės')
     await type('.map-legend__value-input', 'Vienas')
-    await click('Išsaugojimas')
+    await click('Informacija')
 
     await click('Išsaugoti')
 
@@ -885,7 +919,7 @@ describe('MapNew from a copy', () => {
     container.querySelector(selector) as HTMLInputElement
 
   const save = async () => {
-    await click('Išsaugojimas')
+    await click('Informacija')
     await click('Išsaugoti')
   }
 
@@ -940,7 +974,9 @@ describe('MapNew from a copy', () => {
     const assign = spyOn(window.location, 'assign').mockImplementation(() => {})
     await renderCopy()
 
-    expect(container.querySelector('h1')?.textContent).toBe('Naujas žemėlapis')
+    expect(
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    ).toBe('Naujas žemėlapis')
     expect(field('select').value).toBe(base.id)
     expect(field('select').disabled).toBe(false)
     expect(leaves()).toBe(true)
@@ -975,19 +1011,19 @@ describe('MapNew from a copy', () => {
     const before = window.location.href
     setURL('http://localhost/map/old00001/copy')
     await renderCopy()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
 
     await click('Išsaugoti')
 
     expect(window.location.pathname).toBe('/map/map00001/edit')
     expect(window.location.hash).toBe('#legend')
     expect(assign).not.toHaveBeenCalled()
-    expect(container.querySelector('h1')?.textContent).toBe(
-      'Redaguojama: Tarmės'
-    )
+    expect(
+      container.querySelector('h1 .viewer-header__name-spoken')?.textContent
+    ).toBe('Tarmės')
     expect(document.title).toBe('Tarmės – Kalbinių žemėlapių sistema')
     expect(container.querySelector('.save-bar__status')?.textContent).toBe(
-      'Išsaugota.'
+      'Išsaugota'
     )
     expect(leaves()).toBe(true)
 
@@ -995,7 +1031,7 @@ describe('MapNew from a copy', () => {
     await click('Išsaugoti')
 
     expect(requests).toEqual(['POST /map/new', 'PUT /map/map00001'])
-    await click('Įkėlimas ir derinimas')
+    await click('Derinimas')
     expect(field('select').disabled).toBe(true)
     setURL(before)
   })
@@ -1068,7 +1104,7 @@ describe('MapNew palette', () => {
   const open = async () => {
     await render()
     await pickBase()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pridėti reikšmę')
     await openPainting()
   }
@@ -1269,7 +1305,7 @@ describe('MapNew palette', () => {
 
   test('names the eye button without the formatting marks', async () => {
     await open()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await type('.map-legend__value-input', '**Vie**nas')
     await openPainting()
 
@@ -1328,7 +1364,7 @@ describe('MapNew brush and eraser', () => {
   const open = async () => {
     await render()
     await pickBase()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pridėti reikšmę')
     await openPainting()
   }
@@ -1342,7 +1378,7 @@ describe('MapNew brush and eraser', () => {
 
   test('has one active tool, named above the map', async () => {
     await open()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Dažymas')
     const pressed = () =>
       Array.from(
@@ -1492,7 +1528,7 @@ describe('MapNew undo and redo', () => {
   const open = async () => {
     await render()
     await pickBase()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pridėti reikšmę')
     await openPainting()
   }
@@ -1587,7 +1623,7 @@ describe('MapNew undo and redo', () => {
     await press(regions()[0]!)
     await click('Reikšmė 2')
     await press(regions()[1]!)
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click(container.querySelectorAll('.map-legend__remove')[1]!)
     await openPainting()
 
@@ -1614,7 +1650,7 @@ describe('MapNew undo and redo', () => {
     await undo()
     await undo()
     await undo()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click(container.querySelectorAll('.map-legend__remove')[1]!)
     await openPainting()
     expect(current.painted).toEqual({reg00001: [first]})
@@ -1650,7 +1686,7 @@ describe('MapNew undo and redo', () => {
     spyOn(window, 'confirm').mockReturnValue(true)
     await open()
     await press(regions()[0]!)
-    await click('Įkėlimas ir derinimas')
+    await click('Derinimas')
     await pickBase(other.id)
     await openPainting()
 
@@ -1746,7 +1782,7 @@ describe('MapNew manual region editing', () => {
 
   test('paints and unpaints any legend value of the region', async () => {
     await open()
-    await click('Pavadinimas ir legenda')
+    await click('Legenda')
     await click('Pridėti reikšmę')
     await openPainting()
     await search('nida')

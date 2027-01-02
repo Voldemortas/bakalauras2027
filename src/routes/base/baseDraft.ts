@@ -83,6 +83,22 @@ export function parseBaseDraft(value: unknown): BaseDraft | null {
   }
 }
 
+export function filledBaseSteps({
+  name,
+  svgUrl,
+  regions,
+  points,
+  legendArea,
+}: BaseDraft) {
+  return {
+    source: name.trim() !== '' && isSvgUrl(svgUrl) && regions.length > 0,
+    calibration: calibrationProblems(points).length === 0,
+    regions: false,
+    legend: legendArea !== null,
+    save: false,
+  }
+}
+
 export function baseProblems({
   name,
   svgUrl,

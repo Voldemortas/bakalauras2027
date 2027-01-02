@@ -264,7 +264,7 @@ export function LegendWindow() {
             </>
           ) : (
             <p className="map-text">
-              Nėra paveikslo URL (nustatyk „Įkėlimas ir derinimas“ lange).
+              Nėra paveikslo URL (nustatyk „Derinimas“ lange).
             </p>
           )}
         </div>

@@ -302,7 +302,11 @@
 @media (min-width: 1025px) {
   .layout:has(.map-browser--filling) {
     height: 100dvh;
-    min-height: 820px;
+    min-height: 600px;
+  }
+
+  .layout:has(.map-browser--filling) .site-footer {
+    display: none;
   }
 
   .layout:has(.map-browser--filling) .layout__content {
@@ -376,8 +380,7 @@
   }
 
   .map-browser--filling .map-viewer__side > :first-child {
-    flex-shrink: 1;
-    min-height: 120px;
+    max-height: 60%;
     overflow-y: auto;
   }
 
