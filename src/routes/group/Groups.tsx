@@ -22,6 +22,7 @@ export default function Groups({
   selectedIds = [],
   mode: linkedMode,
   region: linkedRegion,
+  defaultBaseId,
 }: GroupPageRecord) {
   const [selected, setSelected] = useState(selectedIds)
   const [isLinked] = useState(selectedIds.length > 0)
@@ -111,6 +112,7 @@ export default function Groups({
   return (
     <MapBrowser
       maps={maps}
+      initialBaseId={baseId ?? defaultBaseId}
       lockedBaseId={baseId}
       isLinked={isLinked}
       stateOf={(id) => ({'aria-pressed': selected.includes(id)})}

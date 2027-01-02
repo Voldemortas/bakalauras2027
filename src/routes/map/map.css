@@ -92,7 +92,7 @@
 .map-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gutter-smd);
   min-width: 0;
   padding: var(--gutter-md);
   background: var(--surface-container-lowest);

@@ -10,8 +10,6 @@ export type BrowsedMap = {
   legends: string[]
   baseId: string
   baseName: string
-  regionCount: number
-  paintedCount: number
   author: string | null
   editedAt: number
   isPublished: boolean
@@ -47,11 +45,6 @@ export function getLandingParams(req: Request): LandingRecord {
       `SELECT user_maps.id, user_maps.name,
         coalesce(map_code, '') AS mapCode, map_base AS baseId,
         map_bases.name AS baseName,
-        (SELECT count(*) FROM regions
-          WHERE regions.map_base = user_maps.map_base) AS regionCount,
-        (SELECT count(DISTINCT region) FROM region_legends
-          JOIN legends ON legends.id = legend
-          WHERE map = user_maps.id) AS paintedCount,
         disclosed_info AS author, edited_at AS editedAt,
         user_maps.is_published AS isPublished,
         user_maps.is_default AS isDefault

@@ -1,22 +1,18 @@
 import {useState, type ReactNode} from 'react'
+import {Icon} from 'src/routes/common/Icon.tsx'
 import {plural} from 'src/routes/common/plural.ts'
 import {renderMarkup} from 'src/routes/map/markup.tsx'
+import {BaseFilter} from './BaseFilter.tsx'
 import type {BrowsedMap} from './getLandingParams.ts'
 import {searchMaps} from './mapSearch.ts'
+import {TagFilter} from './TagFilter.tsx'
 
-const meta = ({paintedCount, regionCount, legends}: BrowsedMap) =>
-  [
-    `${paintedCount} / ${regionCount} ${plural(regionCount, 'kalbinis punktas', 'kalbiniai punktai', 'kalbinių punktų')}`,
-    `${legends.length} legendos ${plural(legends.length, 'kategorija', 'kategorijos', 'kategorijų')}`,
-  ].join(' · ')
-
-const basesOf = (maps: BrowsedMap[]) =>
-  Array.from(new Map(maps.map((map) => [map.baseId, map.baseName]))).sort(
-    ([, a], [, b]) => a.localeCompare(b, 'lt')
-  )
+const SEARCH =
+  'M10 3a7 7 0 0 1 5.6 11.2l5.6 5.6-1.4 1.4-5.6-5.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'
 
 type MapBrowserProps = {
   maps: BrowsedMap[]
+  initialBaseId?: string | null
   lockedBaseId?: string
   isLinked?: boolean
   isFilling?: boolean
@@ -29,6 +25,7 @@ type MapBrowserProps = {
 
 export function MapBrowser({
   maps,
+  initialBaseId,
   lockedBaseId,
   isLinked,
   isFilling,
@@ -39,9 +36,14 @@ export function MapBrowser({
   children,
 }: MapBrowserProps) {
   const [query, setQuery] = useState('')
-  const [chosenBaseId, setBaseId] = useState('')
-  const baseId = lockedBaseId ?? chosenBaseId
-  const shown = searchMaps(maps, query, baseId)
+  const [chosenBaseId, setBaseId] = useState(initialBaseId)
+  const [tags, setTags] = useState<string[]>([])
+  const wantedBaseId = lockedBaseId ?? chosenBaseId
+  const baseId = maps.some((map) => map.baseId === wantedBaseId)
+    ? wantedBaseId!
+    : (maps[0]?.baseId ?? '')
+  const baseMaps = maps.filter((map) => map.baseId === baseId)
+  const shown = searchMaps(maps, query, baseId, tags)
   const className = [
     'map-browser',
     isLinked && 'map-browser--linked',
@@ -52,84 +54,76 @@ export function MapBrowser({
 
   return (
     <main className={className}>
-      <div className="map-browser__toolbar">
-        <input
-          className="input map-browser__search"
-          type="search"
-          aria-label="Žemėlapių paieška"
-          placeholder="Filtruoti pagal pavadinimą, kodą, žymas, legendą…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <select
-          className="input map-browser__base"
-          aria-label="Pagrindas"
-          value={baseId}
-          disabled={lockedBaseId !== undefined}
-          onChange={(event) => {
-            setBaseId(event.target.value)
-            onPickBase?.(event.target.value)
-          }}
-        >
-          <option value="">Visi pagrindai</option>
-          {basesOf(maps).map(([id, name]) => (
-            <option value={id} key={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <p className="map-browser__shown" aria-live="polite">
-          Rodoma {shown.length} iš {maps.length}{' '}
-          {plural(
-            maps.length,
-            'suskaitmeninto žemėlapio',
-            'suskaitmenintų žemėlapių',
-            'suskaitmenintų žemėlapių'
-          )}
-        </p>
-      </div>
       <div className="map-browser__body">
-        <section className="map-browser__rail">
-          <div className="map-browser__rail-header">
-            <h2 className="subheading">Suskaitmeninti žemėlapiai</h2>
-            <span className="map-browser__total">{maps.length}</span>
+        <section
+          className="map-browser__rail"
+          aria-label="Suskaitmeninti žemėlapiai"
+        >
+          <div className="map-browser__filters">
+            <div className="map-browser__search-field">
+              <Icon path={SEARCH} />
+              <input
+                className="input map-browser__search"
+                type="search"
+                aria-label="Žemėlapių paieška"
+                placeholder="Pavadinimas, kodas, žyma…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            <div className="map-browser__menus">
+              <BaseFilter
+                maps={maps}
+                baseId={baseId}
+                isLocked={lockedBaseId !== undefined}
+                onPick={(id) => {
+                  setBaseId(id)
+                  onPickBase?.(id)
+                }}
+              />
+              <TagFilter
+                maps={maps}
+                baseId={baseId}
+                checked={tags}
+                onChange={setTags}
+              />
+            </div>
           </div>
+          <p className="map-browser__shown" aria-live="polite">
+            Rodoma {shown.length} iš {baseMaps.length}{' '}
+            {plural(baseMaps.length, 'žemėlapio', 'žemėlapių', 'žemėlapių')}
+          </p>
           {shown.length ? (
             <ul className="map-browser__list">
-              {shown.map((map) => (
-                <li key={map.id}>
-                  <button
-                    className="map-browser__card"
-                    type="button"
-                    {...stateOf(map.id)}
-                    onClick={() => onPick(map.id)}
-                  >
-                    {map.mapCode || map.tags.length ? (
-                      <span className="map-browser__breadcrumb">
-                        {map.mapCode ? (
+              {shown.map((map) => {
+                const isBadged = showsDefaults && map.isDefault
+                return (
+                  <li key={map.id}>
+                    <button
+                      className="map-browser__card"
+                      type="button"
+                      {...stateOf(map.id)}
+                      onClick={() => onPick(map.id)}
+                    >
+                      {map.mapCode || isBadged ? (
+                        <span className="map-browser__heading">
                           <span className="map-browser__code">
                             {map.mapCode}
                           </span>
-                        ) : null}
-                        {map.tags.length ? (
-                          <span className="map-browser__tags">
-                            {map.tags.join(' · ')}
-                          </span>
-                        ) : null}
+                          {isBadged ? (
+                            <span className="map-browser__default default-badge">
+                              Numatytasis
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : null}
+                      <span className="map-browser__name">
+                        {renderMarkup(map.name)}
                       </span>
-                    ) : null}
-                    <span className="map-browser__name">
-                      {renderMarkup(map.name)}
-                    </span>
-                    {showsDefaults && map.isDefault ? (
-                      <span className="map-browser__default default-badge">
-                        Numatytasis
-                      </span>
-                    ) : null}
-                    <span className="map-browser__meta">{meta(map)}</span>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           ) : (
             <p className="map-browser__status">

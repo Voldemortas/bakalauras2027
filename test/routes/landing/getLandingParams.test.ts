@@ -49,8 +49,6 @@ test('lists a map with what it can be searched and described by', () => {
         legends: ['Vienas', 'Du'],
         baseId: 'base0001',
         baseName: 'Lietuva',
-        regionCount: 2,
-        paintedCount: 2,
         author: 'Rasa Rasaitė, VU',
         editedAt: expect.any(Number),
         isPublished: true,
@@ -58,18 +56,6 @@ test('lists a map with what it can be searched and described by', () => {
       },
     ],
   })
-})
-
-test('counts only the regions having a legend value', () => {
-  createMap(
-    {
-      ...map,
-      legends: [{label: 'A', color: '#000000', regions: ['reg00001']}],
-    },
-    'editor'
-  )
-
-  expect(params().maps[0]).toMatchObject({regionCount: 2, paintedCount: 1})
 })
 
 test('orders by code naturally, then by name, with uncoded maps last', () => {

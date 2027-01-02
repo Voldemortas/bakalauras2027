@@ -9,6 +9,7 @@ export type GroupMode = 'combos' | 'similarity'
 
 export type GroupPageRecord = {
   maps: BrowsedMap[]
+  defaultBaseId?: string | null
   selectedIds?: string[]
   mode?: GroupMode
   region?: string
@@ -18,7 +19,7 @@ function getLinkedParams(
   req: Request,
   mode: GroupMode
 ): GroupPageRecord | null {
-  const {maps} = getLandingParams(req)
+  const {maps, defaultBaseId} = getLandingParams(req)
   const {maps: linked, region} = (req as BunRequest).params
   const found = [...new Set(linked!.split(','))].flatMap(
     (wantedId) => maps.find(({id}) => id === wantedId) ?? []
@@ -28,9 +29,10 @@ function getLinkedParams(
     .filter(({baseId}) => baseId === base)
     .map(({id}) => id)
 
-  if (!base || !region) return {maps, mode, selectedIds}
+  const params = {maps, defaultBaseId, mode, selectedIds}
+  if (!base || !region) return params
 
-  return isRegionOf(base, region) ? {maps, mode, selectedIds, region} : null
+  return isRegionOf(base, region) ? {...params, region} : null
 }
 
 export function getCombosPageParams(req: Request): GroupPageRecord | null {

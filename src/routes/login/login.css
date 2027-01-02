@@ -28,7 +28,7 @@
 }
 
 .login__error {
-  padding: 8px 12px;
+  padding: 8px var(--gutter-smd);
   background: var(--error-container);
   color: var(--on-error-container);
   border-radius: var(--radius-sm);
@@ -55,7 +55,7 @@
 
 .login__input {
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px var(--gutter-smd);
   background: var(--surface);
   color: var(--on-surface);
   border: var(--hairline);

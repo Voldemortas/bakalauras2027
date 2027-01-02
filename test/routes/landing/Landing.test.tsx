@@ -24,8 +24,6 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   legends: ['Vienas', 'Du'],
   baseId: 'base0001',
   baseName: 'Lietuva',
-  regionCount: 714,
-  paintedCount: 482,
   author: 'Rasa Rasaitė, VU',
   editedAt: Date.UTC(2026, 4, 17, 12),
   isPublished: true,
@@ -41,10 +39,6 @@ const maps = [
     mapCode: '',
     tags: [],
     legends: ['Kietas'],
-    baseId: 'base0002',
-    baseName: 'Aukštaitija',
-    regionCount: 1,
-    paintedCount: 1,
   }),
 ]
 
@@ -102,6 +96,20 @@ const change = async (selector: string, value: string) => {
     field.dispatchEvent(new Event('change', {bubbles: true}))
   })
 }
+const options = () =>
+  Array.from(
+    container.querySelectorAll<HTMLButtonElement>('.filter-menu__option')
+  )
+const toggleOf = (name: string) =>
+  container.querySelector<HTMLButtonElement>(`.filter-menu--${name} > button`)!
+const openMenu = (name: string) => act(async () => toggleOf(name).click())
+const chooseBase = async (name: string) => {
+  await openMenu('base')
+  const option = options().find((candidate) =>
+    candidate.textContent!.startsWith(name)
+  )!
+  await act(async () => option.click())
+}
 const search = (query: string) => change('input[type="search"]', query)
 
 beforeEach(() => {
@@ -155,36 +163,14 @@ describe('Landing', () => {
     expect(slider().value).toBe('70')
   })
 
-  test('lists the maps with their code, name and counts', async () => {
+  test('lists the maps with only their code and name', async () => {
     await render()
 
-    expect(text('.map-browser__code')).toEqual(['LKA-I-014'])
-    expect(text('.map-browser__name')).toEqual(['Dvibalsiai', 'Priebalsiai'])
-    expect(text('.map-browser__meta')).toEqual([
-      '482 / 714 kalbinių punktų · 2 legendos kategorijos',
-      '1 / 1 kalbinis punktas · 1 legendos kategorija',
+    expect(cards().map((card) => card.textContent)).toEqual([
+      'LKA-I-014Dvibalsiai',
+      'Priebalsiai',
     ])
-    expect(text('.map-browser__total')).toEqual(['2'])
-    expect(text('.map-browser__shown')).toEqual([
-      'Rodoma 2 iš 2 suskaitmenintų žemėlapių',
-    ])
-  })
-
-  test('shows the tags after the code, also without one', async () => {
-    await render([
-      browsed({tags: ['Fonetika', 'Dvibalsiai']}),
-      browsed({id: 'map00002', mapCode: '', tags: ['Morfologija']}),
-      browsed({id: 'map00003', mapCode: '', tags: []}),
-    ])
-
-    expect(text('.map-browser__breadcrumb')).toEqual([
-      'LKA-I-014Fonetika · Dvibalsiai',
-      'Morfologija',
-    ])
-    expect(text('.map-browser__tags')).toEqual([
-      'Fonetika · Dvibalsiai',
-      'Morfologija',
-    ])
+    expect(text('.map-browser__shown')).toEqual(['Rodoma 2 iš 2 žemėlapių'])
   })
 
   test('shows the first map and then the chosen one', async () => {
@@ -210,9 +196,7 @@ describe('Landing', () => {
     await search('kietas')
 
     expect(text('.map-browser__name')).toEqual(['Priebalsiai'])
-    expect(text('.map-browser__shown')).toEqual([
-      'Rodoma 1 iš 2 suskaitmenintų žemėlapių',
-    ])
+    expect(text('.map-browser__shown')).toEqual(['Rodoma 1 iš 2 žemėlapių'])
     expect(title()).toBe('Pirmas')
 
     await search('nėra tokio')
@@ -221,14 +205,116 @@ describe('Landing', () => {
     expect(container.textContent).toContain('Nieko nerasta.')
   })
 
-  test('filters the list by base', async () => {
-    await render()
+  const twoBases = [
+    browsed({}),
+    browsed({id: 'map00003', name: 'Antras'}),
+    browsed({
+      id: 'map00002',
+      name: 'Priebalsiai',
+      baseId: 'base0002',
+      baseName: 'Aukštaitija',
+    }),
+  ]
 
-    expect(text('option')).toEqual(['Visi pagrindai', 'Aukštaitija', 'Lietuva'])
-
-    await change('select', 'base0002')
-
+  test('always lists one base, starting with that of the shown map', async () => {
+    await render(twoBases, {mapId: 'map00002'})
+    expect(toggleOf('base').textContent).toBe('Aukštaitija (1)')
+    expect(toggleOf('base').getAttribute('aria-label')).toBe(
+      'Pagrindas: Aukštaitija (1)'
+    )
+    expect(toggleOf('tags').hasAttribute('aria-label')).toBe(false)
     expect(text('.map-browser__name')).toEqual(['Priebalsiai'])
+
+    await openMenu('base')
+    expect(options().map((option) => option.textContent)).toEqual([
+      'Aukštaitija1',
+      'Lietuva2',
+    ])
+    expect(options()[0]!.getAttribute('aria-pressed')).toBe('true')
+
+    await act(async () => options()[1]!.click())
+
+    expect(options()).toHaveLength(0)
+    expect(toggleOf('base').textContent).toBe('Lietuva (2)')
+    expect(text('.map-browser__name')).toEqual(['Dvibalsiai', 'Antras'])
+    expect(text('.map-browser__shown')).toEqual(['Rodoma 2 iš 2 žemėlapių'])
+  })
+
+  const tagged = [
+    browsed({tags: ['fonetika', 'galūnės']}),
+    browsed({id: 'map00002', name: 'Antras', tags: ['Fonetika']}),
+    browsed({id: 'map00004', name: 'Ketvirtas', tags: ['leksika']}),
+    browsed({
+      id: 'map00003',
+      name: 'Trečias',
+      tags: ['morfologija'],
+      baseId: 'base0002',
+      baseName: 'Aukštaitija',
+    }),
+  ]
+  const boxes = () =>
+    Array.from(
+      container.querySelectorAll<HTMLInputElement>('.filter-menu__checkbox')
+    )
+  const tagRows = () => text('.filter-menu__check')
+  const check = (index: number) => act(async () => boxes()[index]!.click())
+
+  test('filters the list by any checked tag until cleared', async () => {
+    await render(tagged)
+    expect(toggleOf('tags').textContent).toBe('Žymos')
+
+    await openMenu('tags')
+    expect(text('.filter-menu__title')).toEqual(['Filtruoti pagal žymas (3)'])
+    expect(tagRows()).toEqual(['fonetika2', 'galūnės1', 'leksika1'])
+
+    await check(1)
+    expect(text('.map-browser__name')).toEqual(['Dvibalsiai'])
+    await check(2)
+
+    expect(text('.map-browser__name')).toEqual(['Dvibalsiai', 'Ketvirtas'])
+    expect(toggleOf('tags').textContent).toBe('Žymos (2)')
+
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('.filter-menu__clear')!.click()
+    )
+
+    expect(cards()).toHaveLength(3)
+    expect(toggleOf('tags').textContent).toBe('Žymos')
+  })
+
+  test('offers the tags of the chosen base and those still checked', async () => {
+    await render(tagged)
+    await openMenu('tags')
+    await check(2)
+
+    await chooseBase('Aukštaitija')
+
+    expect(tagRows()).toEqual(['leksika0', 'morfologija1'])
+    expect(boxes()[0]!.checked).toBe(true)
+
+    await check(0)
+
+    expect(tagRows()).toEqual(['morfologija1'])
+  })
+
+  test('closes a menu on Escape and on a press outside it', async () => {
+    await render()
+    const press = (target: EventTarget, event: Event) =>
+      act(async () => {
+        target.dispatchEvent(event)
+      })
+
+    await openMenu('base')
+    await press(options()[0]!, new Event('pointerdown', {bubbles: true}))
+    expect(toggleOf('base').getAttribute('aria-expanded')).toBe('true')
+
+    await press(document, new KeyboardEvent('keydown', {key: 'Escape'}))
+    expect(options()).toHaveLength(0)
+    expect(document.activeElement).toBe(toggleOf('base'))
+
+    await openMenu('base')
+    await press(document.body, new Event('pointerdown', {bubbles: true}))
+    expect(options()).toHaveLength(0)
   })
 
   test('reports a map which could not be loaded', async () => {
@@ -334,7 +420,12 @@ describe('Landing', () => {
 
   const defaulted = [
     browsed({}),
-    browsed({id: 'map00003', isPublished: false, baseId: 'base0002'}),
+    browsed({
+      id: 'map00003',
+      isPublished: false,
+      baseId: 'base0002',
+      baseName: 'Aukštaitija',
+    }),
     browsed({id: 'map00004', baseId: 'base0002', baseName: 'Aukštaitija'}),
     browsed({
       id: 'map00002',
@@ -369,16 +460,7 @@ describe('Landing', () => {
   test('opens the default map of a chosen base', async () => {
     await render(defaulted)
 
-    await change('select', 'base0002')
-
-    expect(window.location.pathname).toBe('/map/map00002')
-  })
-
-  test('keeps the current map when all bases are chosen', async () => {
-    await render(defaulted)
-    await change('select', 'base0002')
-
-    await change('select', '')
+    await chooseBase('Aukštaitija')
 
     expect(window.location.pathname).toBe('/map/map00002')
   })
@@ -386,23 +468,28 @@ describe('Landing', () => {
   test('keeps the current map for a base without published maps', async () => {
     await render([
       browsed({}),
-      browsed({id: 'map00003', isPublished: false, baseId: 'base0002'}),
+      browsed({
+        id: 'map00003',
+        isPublished: false,
+        baseId: 'base0002',
+        baseName: 'Aukštaitija',
+      }),
     ])
 
-    await change('select', 'base0002')
+    await chooseBase('Aukštaitija')
 
     expect(window.location.pathname).toBe('/')
     expect(requested).toEqual(['/map/map00001/json'])
   })
 
   test('badges the default maps', async () => {
-    await render(defaulted)
+    await render(defaulted, {defaultBaseId: 'base0002'})
 
     expect(
       cards().map((card) =>
         Boolean(card.querySelector('.map-browser__default'))
       )
-    ).toEqual([false, false, false, true])
+    ).toEqual([false, false, true])
     expect(text('.map-browser__default')).toEqual(['Numatytasis'])
   })
 
