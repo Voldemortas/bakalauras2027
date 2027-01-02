@@ -69,6 +69,7 @@ export default function Landing({
   return (
     <MapBrowser
       maps={maps}
+      initialBaseId={selectedMap?.baseId}
       isLinked={mapId !== undefined}
       isFilling
       showsDefaults

@@ -60,6 +60,7 @@
   --radius-sm: 4px;
   --gutter-xs: 4px;
   --gutter-sm: 8px;
+  --gutter-smd: 12px;
   --gutter-md: 16px;
   --gutter-lg: 24px;
   --gutter-xl: 32px;
@@ -157,7 +158,7 @@ main {
 }
 
 .site-header__link {
-  padding: 6px 12px;
+  padding: 6px var(--gutter-smd);
   color: var(--on-surface-variant);
   border-radius: var(--radius-sm);
   font-weight: var(--font-weight-semibold);
@@ -175,7 +176,7 @@ a.site-header__link:not([aria-current]):hover {
 .site-header__account {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gutter-smd);
   margin-left: auto;
 }
 
@@ -326,7 +327,7 @@ input:-webkit-autofill:focus {
   grid-template-columns: fit-content(14rem) minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px var(--gutter-md);
-  padding: 12px var(--gutter-lg);
+  padding: var(--gutter-smd) var(--gutter-lg);
   background: var(--surface-container-low);
   border-bottom: var(--hairline);
 }
@@ -365,7 +366,7 @@ input:-webkit-autofill:focus {
 }
 
 .step-bar__button {
-  padding: 6px 12px;
+  padding: 6px var(--gutter-smd);
   background: var(--surface-container-lowest);
   color: var(--on-surface);
   border: var(--hairline);
@@ -484,7 +485,7 @@ input:-webkit-autofill:focus {
 }
 
 .button {
-  padding: 6px 12px;
+  padding: 6px var(--gutter-smd);
   background: var(--surface-container-lowest);
   color: var(--on-surface);
   border: var(--hairline);
@@ -514,7 +515,7 @@ input:-webkit-autofill:focus {
 .input {
   width: 100%;
   min-width: 0;
-  padding: 8px 12px;
+  padding: 8px var(--gutter-smd);
   background: var(--surface-container-lowest);
   color: var(--on-surface);
   border: var(--hairline);
@@ -618,7 +619,7 @@ input:-webkit-autofill:focus {
 }
 
 .workspace__details {
-  padding: 12px;
+  padding: var(--gutter-smd);
   background: var(--surface-container-lowest);
   border: var(--hairline);
   border-radius: var(--radius-sm);

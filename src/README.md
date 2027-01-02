@@ -188,9 +188,17 @@ perduodami per `globalThis.params` skriptą.
 - `routes/landing/` - pagrindinis puslapis (`/`), pasiekiamas visiems: žemėlapių sąrašas
   kairėje ir pasirinkto žemėlapio vaizdas (`MapViewer` iš `MapView.tsx`) dešinėje. Iš
   pradžių rodomas numatytasis žemėlapis (žr. „Numatytieji žemėlapiai ir pagrindas“). Sąrašas rikiuojamas pagal kodą (be kodo –
-  gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Paieška
+  gale), tada pagal pavadinimą; neprisijungusiems rodomi tik paskelbti. Sąraše
+  rodomas tik kodas, pavadinimas ir „Numatytasis“ ženklelis. Virš jo – paieška, pagrindo
+  išskleidžiamas sąrašas (`BaseFilter.tsx`, su žemėlapių skaičiumi), žymų varnelės
+  (`TagFilter.tsx`) ir rodomų žemėlapių skaičius. Paieška
   (naršyklėje) ieško pavadinime, kode, žymose ir legendos reikšmėse, neskirdama didžiųjų
-  raidžių ir nepaisydama formatavimo žymų; papildomai galima atrinkti pagal pagrindą.
+  raidžių ir nepaisydama formatavimo žymų; sąraše visada tik vieno pagrindo žemėlapiai
+  (pradžioje – rodomo žemėlapio, o `/group` – numatytojo arba pirmo sąraše), tad „Rodoma X iš
+  Y“ skaičiuojama pagrinde. Papildomai galima atrinkti pagal žymas: pažymėjus kelias,
+  rodomi žemėlapiai, turintys bent vieną iš jų. Siūlomos
+  pasirinkto pagrindo žymos (ir jau pažymėtos), o „Išvalyti“ jas atžymi. Abu sąrašai
+  užsidaro kaip dalijimosi langelis (`common/useDismiss.ts`).
   Pasirinkto žemėlapio duomenys gaunami iš `GET /map/:id/json` (tos pačios matomumo
   taisyklės kaip `/map/:id`). Nepavykus įkelti, dar kartą spustelėjus tą patį
   žemėlapį bandoma iš naujo. `/map/:id` yra tas pats puslapis su iš anksto pasirinktu
@@ -252,7 +260,7 @@ perduodami per `globalThis.params` skriptą.
   panaikinama (duomenų bazės trigeriais). Kopija žymės nepaveldi.
   `/` atveria numatytojo pagrindo numatytąjį žemėlapį (adresas lieka `/`), o
   filtre pasirinkus pagrindą – jo numatytąjį; pagrindui be jo – pirmą paskelbtą.
-  Pasirinkus „Visi pagrindai“ ar pagrindą be paskelbtų žemėlapių, rodomas tas pats
+  Pasirinkus pagrindą be paskelbtų žemėlapių, rodomas tas pats
   žemėlapis. Nesant numatytojo pagrindo, `/` rodo pirmą sąrašo žemėlapį.
   `/map/:id` nuo numatytųjų nepriklauso.
 - `routes/404/NotFound.tsx` - 404 puslapio komponentas.

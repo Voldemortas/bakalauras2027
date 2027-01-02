@@ -8,6 +8,9 @@ export function uniqueTags(tags: string[]): string[] {
   return [...byKey.values()]
 }
 
+export const hasTag = (tags: string[], wanted: string) =>
+  tags.some((tag) => tagKey(tag) === tagKey(wanted))
+
 export function withoutTags(tags: string[], excluded: string[]): string[] {
   const keys = new Set(excluded.map(tagKey))
   return tags.filter((tag) => !keys.has(tagKey(tag)))

@@ -1,4 +1,5 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react'
+import {useRef, useState, type ReactNode} from 'react'
+import {useDismiss} from './useDismiss.ts'
 
 const escapeAttribute = (value: string) =>
   value
@@ -91,40 +92,13 @@ function SharePopup({link, code}: {link: string; code: string}) {
 
 function Share({link, code}: {link: string; code: string}) {
   const [isOpen, setOpen] = useState(false)
-  const shareRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!isOpen) return
-    const onPress = (event: Event) => {
-      if (!shareRef.current!.contains(event.target as Node)) setOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      buttonRef.current!.focus()
-    }
-    document.addEventListener('pointerdown', onPress, true)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPress, true)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [isOpen])
+  const {rootRef, toggleRef, onBlur} = useDismiss(isOpen, setOpen)
 
   return (
-    <div
-      className="share-buttons__share"
-      ref={shareRef}
-      onBlur={({currentTarget, relatedTarget}) => {
-        if (relatedTarget && !currentTarget.contains(relatedTarget)) {
-          setOpen(false)
-        }
-      }}
-    >
+    <div className="share-buttons__share" ref={rootRef} onBlur={onBlur}>
       <button
         className="button share-buttons__toggle"
-        ref={buttonRef}
+        ref={toggleRef}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}

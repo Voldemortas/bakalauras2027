@@ -66,6 +66,13 @@ test('selects the point of the base', () => {
   ).toMatchObject({selectedIds: []})
 })
 
+test('tells the default base to the linked pages', () => {
+  const maps = createMap(map, 'editor')
+  database.db.run('UPDATE map_bases SET is_default = 1')
+
+  expect(getCombosPageParams(request({maps}))!.defaultBaseId).toBe('base0001')
+})
+
 test('selects the point of the combos too', () => {
   const maps = createMap(map, 'editor')
 

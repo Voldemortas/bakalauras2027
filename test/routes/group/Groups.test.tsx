@@ -17,8 +17,6 @@ const browsed = (map: Partial<BrowsedMap>): BrowsedMap => ({
   legends: ['Vienas'],
   baseId: 'base0001',
   baseName: 'Lietuva',
-  regionCount: 3,
-  paintedCount: 2,
   author: null,
   editedAt: 0,
   isPublished: true,
@@ -75,12 +73,24 @@ const click = async (index: number) => {
   await act(async () => cards[index]!.click())
   await act(async () => Bun.sleep(5))
 }
-const baseSelect = () => container.querySelector('select')!
+const baseButton = () =>
+  container.querySelector<HTMLButtonElement>('.filter-menu--base > button')!
 
-test('starts with nothing selected', () => {
-  expect(names()).toEqual(['Balsiai', 'Priebalsiai', 'Latviai'])
+test('starts with nothing selected and the maps of one base', () => {
+  expect(names()).toEqual(['Balsiai', 'Priebalsiai'])
+  expect(baseButton().textContent).toBe('Lietuva (2)')
   expect(container.textContent).toContain('Pasirink bent vieną žemėlapį.')
   expect(requested).toEqual([])
+})
+
+test('starts with the default base', async () => {
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  await act(async () =>
+    root.render(<Groups maps={maps} defaultBaseId="base0002" />)
+  )
+
+  expect(names()).toEqual(['Latviai'])
 })
 
 test('has no default badges', async () => {
@@ -96,8 +106,8 @@ test('hides maps of other bases and loads the selected group', async () => {
   await click(1)
 
   expect(names()).toEqual(['Balsiai', 'Priebalsiai'])
-  expect(baseSelect().value).toBe('base0001')
-  expect(baseSelect().disabled).toBe(true)
+  expect(baseButton().textContent).toBe('Lietuva (2)')
+  expect(baseButton().disabled).toBe(true)
 
   await click(0)
 
@@ -110,8 +120,8 @@ test('hides maps of other bases and loads the selected group', async () => {
   await click(0)
   await click(1)
 
-  expect(names()).toEqual(['Balsiai', 'Priebalsiai', 'Latviai'])
-  expect(baseSelect().disabled).toBe(false)
+  expect(names()).toEqual(['Balsiai', 'Priebalsiai'])
+  expect(baseButton().disabled).toBe(false)
   expect(container.querySelector('.map-viewer__card')).toBeNull()
 })
 
@@ -310,7 +320,7 @@ test('opens the maps of a direct link', async () => {
   })
 
   expect(pressed()).toEqual(['Balsiai', 'Priebalsiai'])
-  expect(baseSelect().value).toBe('base0001')
+  expect(baseButton().textContent).toBe('Lietuva (2)')
   expect(requested).toEqual(['/overlay/map00002,map00001/json'])
   expect(address()).toBe('/overlay/map00002,map00001')
   expect(container.querySelector('.map-browser--linked')).not.toBeNull()
