@@ -111,3 +111,18 @@ test.each([
     )!.value
   ).toContain(`title="${title}"`)
 })
+
+test('keeps clearing beside the maps, above the view switch and sharing', async () => {
+  await render(2, {onClear: () => {}}, '/overlay/a,b')
+
+  expect(
+    container.querySelector('.viewer-header__lead .viewer-header__clear')
+  ).not.toBeNull()
+  expect(
+    Array.from(
+      container.querySelector('.viewer-header__bar')!.children,
+      (node) => node.classList[0]
+    )
+  ).toEqual(['viewer-header__lead', 'modes', 'share-buttons'])
+  expect(container.querySelector('.viewer-header--stacked')).not.toBeNull()
+})

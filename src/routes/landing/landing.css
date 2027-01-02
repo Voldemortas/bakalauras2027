@@ -339,31 +339,43 @@
     align-self: stretch;
     max-height: none;
     min-height: 0;
-    padding: var(--gutter-smd);
+    padding: 0;
+  }
+
+  .map-browser--filling .map-browser__pane > .map-browser__status,
+  .map-browser--filling .map-browser__pane > .error-message,
+  .map-browser--filling .map-viewer__main > .map-browser__status,
+  .map-browser--filling .map-viewer__main > .error-message {
+    padding: var(--gutter-smd) var(--gutter-md);
   }
 
   .map-browser--filling .map-viewer {
     height: 100%;
-    gap: var(--gutter-sm);
+    gap: 0;
   }
 
   .map-browser--filling .map-viewer__main {
     flex: 0 0 100%;
+    gap: 0;
     min-height: 0;
   }
 
   .map-browser--filling .viewer-header {
     gap: 6px;
     padding: var(--gutter-sm) var(--gutter-md);
+    border-width: 0 0 1px;
+    border-radius: 0;
   }
 
   .map-browser--filling .map-viewer__card {
     flex: 1;
     grid-template-columns: minmax(0, 1fr) 220px;
     grid-template-rows: minmax(0, 1fr);
-    gap: var(--gutter-sm);
+    gap: 0;
     min-height: 0;
-    padding: var(--gutter-sm);
+    padding: 0;
+    border: none;
+    border-radius: 0;
   }
 
   .map-browser--filling .map-viewer__stage,
@@ -371,12 +383,43 @@
     min-height: 0;
   }
 
+  .map-browser--filling .map-viewer__stage {
+    position: relative;
+    border: none;
+    border-radius: 0;
+  }
+
+  .map-browser--filling .map-viewer__toolbar {
+    display: contents;
+  }
+
+  .map-browser--filling .map-viewer__toolbar > * {
+    position: absolute;
+    left: var(--gutter-smd);
+    z-index: 2;
+  }
+
+  .map-browser--filling .map-viewer__toolbar > .zoom {
+    top: var(--gutter-smd);
+  }
+
+  .map-browser--filling .map-viewer__toolbar > .photo-slider {
+    bottom: var(--gutter-smd);
+  }
+
   .map-browser--filling .map-viewer__side {
+    gap: 0;
     overflow-y: auto;
+    background: var(--surface-container-low);
+    border-left: var(--hairline);
   }
 
   .map-browser--filling .map-viewer__side > * {
     flex-shrink: 0;
+    padding: var(--gutter-smd) var(--gutter-md);
+    border: none;
+    border-bottom: var(--hairline);
+    border-radius: 0;
   }
 
   .map-browser--filling .map-viewer__side > :first-child {
@@ -394,5 +437,6 @@
     min-height: 0;
     max-height: none;
     padding: var(--gutter-sm);
+    border-radius: 0;
   }
 }

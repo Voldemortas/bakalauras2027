@@ -38,6 +38,16 @@
   min-height: 30px;
 }
 
+.viewer-header--stacked .viewer-header__bar {
+  align-items: center;
+}
+
+.viewer-header--stacked .viewer-header__lead {
+  flex-basis: 100%;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
 .viewer-header__maps {
   display: flex;
   flex-wrap: wrap;

@@ -47,43 +47,43 @@ export function GroupHeader({
       isDataOnly={isDataOnly}
       embedTitle={titleOf(maps)}
       lead={
-        <div className="viewer-header__maps">
-          {maps.map(({id, name, mapCode}) => {
-            const label = mapCode || plainText(name)
-            return (
-              <span
-                className="viewer-header__chip viewer-header__map"
-                title={plainText(name)}
-                key={id}
-              >
-                <span className="map-viewer__code viewer-header__label">
-                  {label}
+        <>
+          <div className="viewer-header__maps">
+            {maps.map(({id, name, mapCode}) => {
+              const label = mapCode || plainText(name)
+              return (
+                <span
+                  className="viewer-header__chip viewer-header__map"
+                  title={plainText(name)}
+                  key={id}
+                >
+                  <span className="map-viewer__code viewer-header__label">
+                    {label}
+                  </span>
+                  {onRemove ? (
+                    <button
+                      className="viewer-header__remove"
+                      type="button"
+                      aria-label={`Pašalinti ${label}`}
+                      onClick={(event) => remove(id, event)}
+                    >
+                      ×
+                    </button>
+                  ) : null}
                 </span>
-                {onRemove ? (
-                  <button
-                    className="viewer-header__remove"
-                    type="button"
-                    aria-label={`Pašalinti ${label}`}
-                    onClick={(event) => remove(id, event)}
-                  >
-                    ×
-                  </button>
-                ) : null}
-              </span>
-            )
-          })}
-        </div>
-      }
-      tools={
-        onClear && maps.length ? (
-          <button
-            className="viewer-header__clear"
-            type="button"
-            onClick={onClear}
-          >
-            Išvalyti visus
-          </button>
-        ) : null
+              )
+            })}
+          </div>
+          {onClear && maps.length ? (
+            <button
+              className="viewer-header__clear"
+              type="button"
+              onClick={onClear}
+            >
+              Išvalyti visus
+            </button>
+          ) : null}
+        </>
       }
     >
       {children}
